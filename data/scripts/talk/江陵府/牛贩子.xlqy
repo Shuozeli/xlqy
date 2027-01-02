@@ -1,0 +1,27 @@
+// Migrated from talk\江陵府\牛贩子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/牛贩子.txt", sha256 = "25e2a6e7d201f4c0f97f2efa84872b079194e45b2ff451ec922bd15d66c93402", bytes = 1029, encoding = "utf-8-sig")]
+on_talk npc("江陵府/牛贩子") id "talk\\江陵府\\牛贩子.txt" vpath "\\Talk\\江陵府\\牛贩子.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 53) {
+            @4 say("牛贩子", "最近生意不太好做!", portrait = "\\head\\城镇\\家丁\\001.Img", id = "52e6caf8f82c540b4f1883b8")
+            @5 return
+        } @6
+        @7 if ($一牛两命 == 0) {
+            @8 say("牛贩子", "最近生意不太好做!", portrait = "\\head\\城镇\\家丁\\001.Img", id = "3c905031ee3b816407cb2e92")
+            @9 return
+        } @10
+        @11 if ($一牛两命 == 1) {
+            @12 say("主角", "前天是不是有两个二十岁左右的年轻人,一个穿白色长袍,一个穿绿色短衣,来你这买过牛?", portrait = "主角", id = "3ccbc6c38b4da95a3506b06c")
+            @13 say("牛贩子", "不错,确实有这样的两个人买了头青色水牛,直接赶着牛出城去了", portrait = "\\head\\城镇\\家丁\\001.Img", id = "035d7082be81abdbf5ddda49")
+            @14 say("主角", "出城?你是说两个人没有回家反而出城去了?", portrait = "主角", id = "0044da018338c8a7c1631288")
+            @15 say("牛贩子", "真的是出城了,我也很奇怪,但是那两个人什么也没有告诉我.你去城外问问吧,城外有个无赖张四整天乱转,他或许知道.", portrait = "\\head\\城镇\\家丁\\001.Img", id = "ac25b0f22235d96cf1ad6d80")
+            @16 run_task("\\Task\\江陵府\\一牛两命.txt", target = "task\\江陵府\\一牛两命.txt", resolution = "resolved")
+            @17 return
+        } @18
+        @19 if ($一牛两命 > 1) {
+            @20 say("牛贩子", "最近生意不太好做!", portrait = "\\head\\城镇\\家丁\\001.Img", id = "bdd285c22461f41552552825")
+            @21 return
+        } @22
+    } @23
+}

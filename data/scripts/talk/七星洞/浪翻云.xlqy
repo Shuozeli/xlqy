@@ -1,0 +1,16 @@
+// Migrated from talk\七星洞\浪翻云.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/七星洞/浪翻云.txt", sha256 = "c6517576ca447c3d8e2ed2e0474b9299a246fd2031cc85845249746c8c6b8078", bytes = 531, encoding = "utf-8-sig")]
+on_talk npc("七星洞/浪翻云") id "talk\\七星洞\\浪翻云.txt" vpath "\\Talk\\七星洞\\浪翻云.txt" {
+    @1 proc Main {
+        @2 if ($秋风鸿雁 == 11) {
+            @3 say("主角", "请问你是浪翻云吗？", portrait = "主角", id = "2ac0c7615db7f4e1bc7f75bf")
+            @4 say("浪翻云", "正是在下。请问有什么事吗？", portrait = "\\head\\城镇\\公子\\020.Img", id = "bd65932a89239ef621342bf3")
+            @5 say("主角", "这是慧明方丈要我交给你的信。", portrait = "主角", id = "50daad9263ea4881cb50befb")
+            @6 say("浪翻云", "哦，谢谢你啊。请稍等下。", portrait = "\\head\\城镇\\公子\\020.Img", id = "5c8ce00155bb3981665aaeb2")
+            @7 run_task("\\Task\\主线任务\\浪翻云的奖励.txt", target = "task\\主线任务\\浪翻云的奖励.txt", resolution = "resolved")
+            @8 Sleep(3)
+            @9 return
+        } @10
+        @11 say("浪翻云", "最近不知道为什么总觉得不舒服。", portrait = "\\head\\城镇\\公子\\020.Img", id = "16c67f481a62f747dfbbb52e")
+    } @12
+}

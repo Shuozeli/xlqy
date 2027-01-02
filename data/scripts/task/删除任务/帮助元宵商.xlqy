@@ -1,0 +1,9 @@
+// Migrated from task\删除任务\帮助元宵商.txt
+#[source(path = "Usr/GameServer/Task/删除任务/帮助元宵商.txt", sha256 = "f544bb54d7f865c49bcd020ff78496b95bae7f88e75e07d2941a511d969ed765", bytes = 134, encoding = "utf-8-sig")]
+script server "task\\删除任务\\帮助元宵商.txt" vpath "\\Task\\删除任务\\帮助元宵商.txt" {
+    @1 proc Main {
+        @2 DeleTaskLog($帮助元宵商)
+        @3 SendMsgToSpc("帮助元宵商已删除")
+        @4 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @5
+}

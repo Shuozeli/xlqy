@@ -8,6 +8,7 @@ script server "task\\情侣任务\\感受平淡奖励.txt" vpath "\\Task\\情侣
         } @5
         @7 GetTeamNum($人数)
         @8 if ($人数 != 2) {
+            @9 TellTwoPersonQuest()
             @9 return
         } @10
         @12 GetPartner($情侣)
@@ -16,6 +17,7 @@ script server "task\\情侣任务\\感受平淡奖励.txt" vpath "\\Task\\情侣
         } @15
         @17 GetTeamPartner($队友情侣)
         @18 if ($队友情侣 != 1) {
+            @19 TellTwoPersonQuest()
             @19 return
         } @20
         @22 GetTaskLog($感受平淡)
@@ -39,6 +41,13 @@ script server "task\\情侣任务\\感受平淡奖励.txt" vpath "\\Task\\情侣
             @42 SetTaskVar($感受平淡, 2)
         } @43
         @45 if ($感受平淡 == 2) {
+            @45 PayCoupleRewardOnce("感受平淡")
+            @45 if ($PaidBefore == 1) {
+                @51 SetTaskVar($感受平淡, 3)
+                @52 SetTaskLog($感受平淡, 2)
+                @53 AddEffect("\\Skill\\效果\\任务\\003.txt")
+                @54 return
+            } @45
             @46 GiveItem("比翼双飞符", 4)
             @47 GiveItem("蓝玫瑰", 5)
             @48 GiveItem("黑玫瑰", 5)

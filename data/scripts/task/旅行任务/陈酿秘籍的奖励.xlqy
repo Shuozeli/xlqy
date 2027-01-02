@@ -1,0 +1,36 @@
+// Migrated from task\旅行任务\陈酿秘籍的奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/陈酿秘籍的奖励.txt", sha256 = "191195a31af79489d00f40e7ee5ed765ee36fe6fafc926cb5a593dec239d2799", bytes = 727, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\陈酿秘籍的奖励.txt" vpath "\\Task\\旅行任务\\陈酿秘籍的奖励.txt" {
+    @1 proc Main {
+        @2 GetTeamNum($人数)
+        @3 GetTaskLog($玫瑰陈酿)
+        @4 if ($人数 != 2) {
+            @5 return
+        } @6
+        @8 if ($陈酿秘籍 == 0) {
+            @9 AddTeamLog($玫瑰陈酿)
+            @10 SetTeamVar($陈酿秘籍, 1)
+            @11 SetTeamLog($玫瑰陈酿, 1)
+            @12 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @13 return
+        } @14
+        @16 GetTaskVar($陈酿秘籍)
+        @17 if ($陈酿秘籍 == 1) {
+            @18 GetItem("玫瑰红配方", 1, $tmp)
+            @19 if ($tmp < 1) {
+                @20 return
+            } @21
+            @23 TakeItem("玫瑰红配方", 1)
+            @24 SetTeamVar($陈酿秘籍, 2)
+        } @26
+        @28 if ($陈酿秘籍 == 2) {
+            @29 GiveItem("比翼双飞符", 10)
+            @30 AddFavor(100)
+            @31 SetTaskVar($陈酿秘籍, 3)
+            @32 SetTaskLog($玫瑰陈酿, 2)
+            @33 run_script("\\Talk\\测试\\旅行任务\\玫瑰红（仙霞岭密道）\\任溪", target = "talk\\测试\\旅行任务\\玫瑰红（仙霞岭密道）\\任溪", resolution = "missing")
+            @34 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @35 return
+        } @36
+    } @38
+}

@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\天长地久有时尽.txt
+#[source(path = "Usr/GameServer/Task/删除任务/天长地久有时尽.txt", sha256 = "5c6c020532923a95f0483721374cf6e2ad728b9497554bd20ead63f70da97d19", bytes = 240, encoding = "utf-8-sig")]
+script server "task\\删除任务\\天长地久有时尽.txt" vpath "\\Task\\删除任务\\天长地久有时尽.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($天长地久有时尽)
+        @3 if ($天长地久有时尽 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($天长地久有时尽)
+        @8 SetTaskVar($天长地久有时尽, 0)
+        @9 SetTaskVar($五九, 4)
+    } @10
+}

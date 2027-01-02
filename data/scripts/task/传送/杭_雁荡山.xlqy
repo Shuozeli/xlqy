@@ -1,0 +1,17 @@
+// Migrated from task\传送\杭_雁荡山.txt
+#[source(path = "Usr/GameServer/Task/传送/杭_雁荡山.txt", sha256 = "139908e0e5047340240f1783d6ec4ede48e974867725e6c5ba97c4005cb1878e", bytes = 198, encoding = "utf-8-sig")]
+script server "task\\传送\\杭_雁荡山.txt" vpath "\\Task\\传送\\杭_雁荡山.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("驿站车夫", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @6 GetGold($tmp)
+        @7 if ($tmp < 89) {
+            @8 return
+        } @9
+        @10 TakeGold(89)
+        @11 LoadMap("\\map\\华东\\雁荡山.map")
+        @12 Stand(433, 17828, 7)
+    } @13
+}

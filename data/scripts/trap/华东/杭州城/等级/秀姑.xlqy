@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\秀姑.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/秀姑.txt", sha256 = "16114166362ca4fd1c62e3f32ec2bf6a147de0665b03a6d45a581503d97c603f", bytes = 133, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\秀姑.txt" vpath "\\Trap\\华东\\杭州城\\等级\\秀姑.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\杭州城.map")
+        @4 Stand(19179, 11856, 5)
+        @5 FadeIn()
+    } @6
+}

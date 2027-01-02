@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\混沌五行.txt
+#[source(path = "Usr/GameServer/Task/删除任务/混沌五行.txt", sha256 = "f579111e6ff709043818e091d4526d22355c69587c34830041768cda88bc8d9c", bytes = 219, encoding = "utf-8-sig")]
+script server "task\\删除任务\\混沌五行.txt" vpath "\\Task\\删除任务\\混沌五行.txt" {
+    @1 proc Main {
+        @2 DelKillNpc($炽火)
+        @3 DelKillNpc($金魔)
+        @4 DelKillNpc($木魔)
+        @5 DelKillNpc($水魔)
+        @6 DelKillNpc($火魔)
+        @7 DelKillNpc($土魔)
+        @8 DeleTaskLog($混沌五行)
+        @9 SendMsgToSpc("『混沌五行』已经重置")
+    } @10
+}

@@ -1,0 +1,90 @@
+// Migrated from talk\七星洞\守阵一族--天星.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\七星洞\\守阵一族--天星.txt", sha256 = "69624947fa943d62556119bf48f80aaf59dffb8dd18fe3760ce02b702084f2cb", bytes = 3244, encoding = "gb18030")]
+on_talk npc("七星洞/守阵一族--天星") id "talk\\七星洞\\守阵一族--天星.txt" vpath "\\Talk\\七星洞\\守阵一族--天星.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 40) {
+            @4 return
+        } @5
+        @7 if ($邪魔龙神现世 == 1) {
+            @8 if ($初探八卦阵 == 0) {
+                @9 say("守阵一族--天星", "少侠此八卦秘阵乃本门创派祖师爷创造，一般人进去后根本无法找到出口.因为邪魔龙神挣脱封印所以我又在八卦秘阵入口处画了一个封印咒.防止邪魔龙神轻易找到出口.", portrait = "head\\天宫\\019.Img", id = "01a402c64079a2fa3c090339")
+                @10 say("守阵一族--天星", "少侠此去凶多吉少.不知少侠是否愿意前往消灭邪魔龙神?", portrait = "head\\天宫\\019.Img", id = "45854798ba9e1b61f955ed6d")
+                @12 prompt_choice(speaker = "主角", portrait = "主角", id = "5275b5a372bb143234785254", [1 => ("72ff579dabca66386dced000", "既然来了,我定会尽力的!"), 2 => ("6816acbba08200faef3dd738", "还是让我再想想吧!")], args = ["主角", "主角", "既然来了,我定会尽力的!\"，\"还是让我再想想吧!", ""])
+                @13 read_choice($Sel)
+                @15 if ($Sel == 1) {
+                    @16 say("守阵一族--天星", "你先进入八卦秘阵去先给我带<color=255,128,0>破碎火之水晶</color>4片、<color=255,128,0>破碎冰之水晶</color>4片、 <color=255,128,0>破碎雷之水晶</color>4片回来.", portrait = "head\\天宫\\019.Img", id = "91163527b33c2324aeafac3a")
+                    @17 AddTaskLog("初探八卦阵")
+                    @18 SetTaskVar($初探八卦阵, 1)
+                    @19 return
+                } @20
+                @22 if ($Sel == 2) {
+                    @23 say("守阵一族--天星", "看来我对少侠的期望真是太高了!", portrait = "head\\天宫\\019.Img", id = "ec870d13f4a94a8967211101")
+                    @24 return
+                } @25
+                @27 return
+            } @28
+            @31 if ($初探八卦阵 == 1) {
+                @32 GetItem("破碎火之水晶", 4, $tmp)
+                @33 if ($tmp < 4) {
+                    @34 say("守阵一族--天星", "少侠<color=255,128,0>破碎火之水晶</color>不够,再去收集些吧.", portrait = "head\\天宫\\019.Img", id = "4339ba72057b59ca6b0c90c1")
+                    @35 return
+                } @36
+                @38 GetItem("破碎冰之水晶", 4, $tmp)
+                @39 if ($tmp < 4) {
+                    @40 say("守阵一族--天星", "少侠<color=255,128,0>破碎冰之水晶</color>不够,再去收集些吧.", portrait = "head\\天宫\\019.Img", id = "f5b547680496c769ee6cd707")
+                    @41 return
+                } @42
+                @44 GetItem("破碎雷之水晶", 4, $tmp)
+                @45 if ($tmp < 4) {
+                    @46 say("守阵一族--天星", "少侠<color=255,128,0>破碎雷之水晶</color>不够,再去收集些吧.", portrait = "head\\天宫\\019.Img", id = "aa3d36a3d5e6c2a356407db6")
+                    @47 return
+                } @48
+                @50 say("守阵一族--天星", "不错少侠我马上帮你将这些碎片合在一起.少侠对八卦秘阵也有所熟悉了,赶快进八卦秘阵去找我的大师兄<color=255,128,0>守阵一族--罗刹</color>吧.", portrait = "head\\天宫\\019.Img", id = "7692c52567cfca155406fb2c")
+                @51 run_task("\\Task\\杭州城\\初探八卦阵奖励.txt", target = "task\\杭州城\\初探八卦阵奖励.txt", resolution = "resolved")
+                @52 return
+            } @53
+            @55 return
+        } @56
+        @58 if ($初探八卦阵 == 2) {
+            @59 say("守阵一族--天星", "赶快进八卦秘阵去找我的大师兄<color=255,128,0>守阵一族--罗刹</color>吧.", portrait = "head\\天宫\\019.Img", id = "981849cf8903f807fbf9f164")
+            @60 return
+        } @61
+        @63 return
+        @65 if ($初探八卦阵 > 1) {
+            @66 if ($收集水晶 == 0) {
+                @67 say("守阵一族--天星", "少侠可以将合好的<color=255,128,0>完整的水晶</color>与<color=255,128,0>守阵一族--宝星</color>换取仙家物品.", portrait = "head\\天宫\\019.Img", id = "797942958a886022b0c05235")
+                @68 say("守阵一族--天星", "少侠还有<color=255,128,0>破碎的水晶</color>吗？少侠可以将以后收集到的<color=255,128,0>破碎的水晶</color>拿来我这里帮你合成<color=255,128,0>完整的水晶</color>.", portrait = "head\\天宫\\019.Img", id = "b809b50fb2e61492e5d4092b")
+                @69 prompt_choice(speaker = "主角", portrait = "主角", id = "c72320e536447623aca7c9c3", [1 => ("76556b5f2a37e328615c636b", "是的我这里有多余的水晶片，我想换水晶!"), 2 => ("5d0fca5bdbe5d56da749563d", "我可没那个闲功夫!")], args = ["主角", "主角", "是的我这里有多余的水晶片，我想换水晶!\"，\"我可没那个闲功夫!", ""])
+                @70 read_choice($Sel)
+                @72 if ($Sel == 1) {
+                    @73 AddTaskLog("收集水晶")
+                    @74 GetItem("破碎火之水晶", 4, $tmp)
+                    @75 if ($tmp < 4) {
+                        @76 say("守阵一族--天星", "少侠<color=255,128,0>破碎火之水晶</color>不够.再去收集些吧.", portrait = "head\\天宫\\019.Img", id = "2945a1f4fa7de3ec7ff1d763")
+                        @77 return
+                    } @78
+                    @79 GetItem("破碎冰之水晶", 4, $tmp)
+                    @80 if ($tmp < 4) {
+                        @81 say("守阵一族--天星", "少侠<color=255,128,0>破碎冰之水晶</color>不够.再去收集些吧.", portrait = "head\\天宫\\019.Img", id = "dbe43ffc7dc616b0adddcc8b")
+                        @82 return
+                    } @83
+                    @84 GetItem("破碎雷之水晶", 4, $tmp)
+                    @85 if ($tmp < 4) {
+                        @86 say("守阵一族--天星", "少侠<color=255,128,0>破碎雷之水晶</color>不够.再去收集些吧.", portrait = "head\\天宫\\019.Img", id = "d5568357d39006593b7d6fad")
+                        @87 return
+                    } @88
+                    @89 say("守阵一族--天星", "少侠请稍等.", portrait = "head\\天宫\\019.Img", id = "24a650094e6803f661c72e3d")
+                    @90 run_task("\\Task\\杭州城\\收集水晶.txt", target = "task\\杭州城\\收集水晶.txt", resolution = "missing")
+                    @91 return
+                } @92
+                @94 if ($Sel == 2) {
+                    @95 say("守阵一族--天星", "后会有期!", portrait = "head\\天宫\\019.Img", id = "27a8734ef69c732c4dad906a")
+                    @96 return
+                } @97
+                @99 return
+            } @100
+        } @102
+        @104 say("守阵一族--天星", "少侠八卦秘阵可不是什么好玩的地方.", portrait = "head\\天宫\\019.Img", id = "740bc847f81905f14f2e24e1")
+    } @106
+}

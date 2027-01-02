@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\珠宝商人.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/珠宝商人.txt", sha256 = "ec94ff8712f8df2f79787f0d425cc0cef9c42f65a292034645f90fd408f4e314", bytes = 133, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\珠宝商人.txt" vpath "\\Trap\\华东\\杭州城\\等级\\珠宝商人.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\杭州城.map")
+        @4 Stand(12558, 12666, 5)
+        @5 FadeIn()
+    } @6
+}

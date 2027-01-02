@@ -1,0 +1,25 @@
+// Migrated from talk\天台山\小树苗.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\天台山\\小树苗.txt", sha256 = "db59c415b0d19df418ba00bd1822f8ffa2a5cedec88f9bc55a35c51d358d613f", bytes = 515, encoding = "gb18030")]
+on_talk npc("天台山/小树苗") id "talk\\天台山\\小树苗.txt" vpath "\\Talk\\天台山\\小树苗.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("绿化杭州城", $tmp)
+        @3 if ($tmp == 1) {
+            @4 say("主角", "树种好了，该准备浇水了。", portrait = "主角", id = "2c440b5ceb098711eb49a56f")
+            @5 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @6 run_task("\\task\\活动\\绿化杭州城.txt", target = "task\\活动\\绿化杭州城.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @9 if ($tmp == 2) {
+            @10 GetItem("泉水", 1, $fm)
+            @11 if ($fm < 10) {
+                @12 say("主角", "还不够10桶泉水呢，再去杭州城附近看看。", portrait = "主角", id = "3bf5148daeb27a9c1e567f9d")
+                @13 return
+            } @14
+            @15 say("主角", "多浇点水。", portrait = "主角", id = "9a3b817a78608f4a56c8bd37")
+            @16 say("主角", "这样就差不多了吧。", portrait = "主角", id = "2ae9b3730a14d36621248ad5")
+            @17 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @18 run_task("\\task\\活动\\绿化杭州城.txt", target = "task\\活动\\绿化杭州城.txt", resolution = "resolved")
+            @19 return
+        } @20
+    } @21
+}

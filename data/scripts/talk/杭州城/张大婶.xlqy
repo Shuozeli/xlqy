@@ -1,0 +1,18 @@
+// Migrated from talk\杭州城\张大婶.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\张大婶.txt", sha256 = "b09d08aff82dc5cb844fc27dddb5a8404818125d19190fba0e3e57b8c6fad37a", bytes = 498, encoding = "gb18030")]
+on_talk npc("杭州城/张大婶") id "talk\\杭州城\\张大婶.txt" vpath "\\Talk\\杭州城\\张大婶.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 30) {
+            @5 say("张大婶", "你还不到30级啊！虽然事情紧急，但是还不能拜托你。", portrait = "\\Head\\城镇\\夫人\\006.img", id = "dae2963f2fb80b28fed7df8d")
+            @6 return
+        } @7
+        @8 GetItem("张大婶的鸡", 1, $lf)
+        @9 if ($lf < 1) {
+            @10 say("张大婶", "我的鸡丢了，可能跑出了城。你能帮我找回来吗？我会拿金蛋酬谢你的！", portrait = "\\Head\\城镇\\夫人\\006.img", id = "16409832be2ff7567540fe19")
+            @11 return
+        } @12
+        @14 say("张大婶", "这真的是我的鸡吗？哎呀！你可回来了！没你谁来给我下金蛋啊！谢谢少侠，谢谢少侠，给你金蛋。", portrait = "\\Head\\城镇\\夫人\\006.img", id = "dd864d07306765728780fe68")
+        @15 run_task("\\task\\活动\\下金蛋的鸡.txt", target = "task\\活动\\下金蛋的鸡.txt", resolution = "missing")
+    } @17
+}

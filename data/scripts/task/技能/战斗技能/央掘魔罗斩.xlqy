@@ -1,0 +1,8 @@
+// Migrated from task\技能\战斗技能\央掘魔罗斩.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/央掘魔罗斩.txt", sha256 = "d874fd9db50ea7abda6f1dd9a1b36584bf50fa7d187f9288c978d1f3cc8dba3f", bytes = 104, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\央掘魔罗斩.txt" vpath "\\Task\\技能\\战斗技能\\央掘魔罗斩.txt" {
+    @1 proc Main {
+        @3 AddSkill("\\Skill\\释家\\密宗\\001.txt")
+        @4 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @5
+}

@@ -1,0 +1,8 @@
+// Migrated from talk\江陵府\坐骑商人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/坐骑商人.txt", sha256 = "d73ce1da089840037d79a9d3035b8a9b47181992148219b70756df026d601bfd", bytes = 198, encoding = "utf-8-sig")]
+on_talk npc("江陵府/坐骑商人") id "talk\\江陵府\\坐骑商人.txt" vpath "\\Talk\\江陵府\\坐骑商人.txt" {
+    @1 proc Main {
+        @2 say("坐骑商人", "客官，江陵府上好的坐骑都出自本店，请随便看看有没有看中的！", portrait = "\\Head\\城镇\\老人\\009.Img", id = "f7ed813f7aef3b8f9387d822")
+        @3 Shop("\\shop\\江陵府\\坐骑.txt")
+    } @4
+}

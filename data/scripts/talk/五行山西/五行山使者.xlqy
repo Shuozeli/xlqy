@@ -1,0 +1,13 @@
+// Migrated from talk\五行山西\五行山使者.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\五行山西\\五行山使者.txt", sha256 = "600dee942153292de3926f16e5057486477ecb6e97f5b397566414f3750037d9", bytes = 221, encoding = "gb18030")]
+on_talk npc("五行山西/五行山使者") id "talk\\五行山西\\五行山使者.txt" vpath "\\Talk\\五行山西\\五行山使者.txt" {
+    @1 proc Main {
+        @2 say("五行山使者", "您想返回杭州城么？", portrait = "\\Head\\天宫\\019.img", id = "e41e5b0c129d053eb40051ec")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "54310b0ef7c06af1b2a60ccb", [1 => ("b7a0b99b799fe3571bb9f0a1", "我想回去休息一下"), 2 => ("f3a9ca82daa5ac973f3d290b", "暂时先不回去")], args = ["主角", "主角", "我想回去休息一下", "暂时先不回去", ""])
+        @4 read_choice($S)
+        @5 if ($S == 1) {
+            @6 run_task("\\Trap\\五行山\\杭州城.txt", target = "trap\\五行山\\杭州城.txt", resolution = "resolved")
+            @7 return
+        } @8
+    } @9
+}

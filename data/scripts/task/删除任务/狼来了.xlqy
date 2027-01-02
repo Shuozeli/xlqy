@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\狼来了.txt
+#[source(path = "Usr/GameServer/Task/删除任务/狼来了.txt", sha256 = "c2ec34c1f0ce5e1a05ea7cb074635f33fb3d8e1ff8cdbc23f74dcec8418c7854", bytes = 229, encoding = "utf-8-sig")]
+script server "task\\删除任务\\狼来了.txt" vpath "\\Task\\删除任务\\狼来了.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($狼来了)
+        @3 if ($狼来了 <= 40) {
+            @4 DeleTaskLog($狼来了)
+            @5 SendMsgToSpc("任务狼来了已删除")
+            @6 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @7 return
+        } @8
+        @9 SendMsgToSpc("此任务已经完成")
+    } @10
+}

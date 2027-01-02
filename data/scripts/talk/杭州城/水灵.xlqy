@@ -1,0 +1,31 @@
+// Migrated from talk\杭州城\水灵.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\水灵.txt", sha256 = "bd702d3aa8e408295ccc06fe96336e1fc21f3862fe6e34b968212562d4b0f55b", bytes = 1090, encoding = "gb18030")]
+on_talk npc("杭州城/水灵") id "talk\\杭州城\\水灵.txt" vpath "\\Talk\\杭州城\\水灵.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("观音托梦", $tmp)
+        @3 if ($tmp == 3) {
+            @4 say("主角", "你就是水灵吧？大眼睛水灵灵的真好看。", portrait = "主角", id = "1e5eeab052c6f056df480faf")
+            @5 say("水灵", "你，你是谁？我不认识你。", portrait = "\\head\\天宫\\016.Img", id = "58522193faacf4b7e60c56b6")
+            @6 say("主角", "你眼睛怎么了？是富商让我来帮你的。", portrait = "主角", id = "245116a0370aa57d120d4573")
+            @7 say("水灵", "一年前村里失火，烧了一排房子。为了救火，浓烟把眼睛熏瞎了。真想再看一眼满山的花花草草……", portrait = "\\head\\天宫\\016.Img", id = "133a3650a4c72f1c34481b19")
+            @8 say("主角", "你别乱动，我去给你找明目的办法。", portrait = "主角", id = "1d5b0dadd393d2d4ba3ebde6")
+            @9 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @10 return
+        } @11
+        @12 if ($tmp == 32) {
+            @13 GetItem("明目泉水", 20, $mmqs)
+            @14 if ($mmqs < 20) {
+                @15 say("水灵", "你找到明目泉水了？太好了！不过这些好象不够，能再找一些来吗？", portrait = "\\head\\天宫\\016.Img", id = "7e75dde71e976501ac2b945a")
+                @16 return
+            } @17
+            @18 say("主角", "水灵？快来！我把泉水找来了，我帮你洗洗。", portrait = "主角", id = "f98e985f4f3c2c9fff9cb8bb")
+            @19 say("水灵", "真的？！太好了！", portrait = "\\head\\天宫\\016.Img", id = "b2cfcc3a9d291160f1e7ddc4")
+            @20 say("主角", "好点吗？", portrait = "主角", id = "b11f7be5b1c8474459d6c8a8")
+            @21 say("水灵", "好多了，模模糊糊的能看到些东西了。你可以每天都来吗？", portrait = "\\head\\天宫\\016.Img", id = "3a6cbace1e955eb1b772224e")
+            @22 say("主角", "当然可以。好好休息吧，明天再来看你。", portrait = "主角", id = "587c369aebed7bc3f293b84a")
+            @23 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @24 return
+        } @25
+        @26 say("水灵", "树上的小鸟又在叫呢，好羡慕它们……", portrait = "\\head\\天宫\\016.Img", id = "d44b37820ec4af348422d4b8")
+    } @27
+}

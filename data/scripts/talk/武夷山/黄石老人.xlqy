@@ -1,0 +1,104 @@
+// Migrated from talk\武夷山\黄石老人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山/黄石老人.txt", sha256 = "b669a7defe35e47d5f7b70e80bc6c4823f32560d22dd22d34bf7544e5f8cb087", bytes = 4205, encoding = "utf-8-sig")]
+on_talk npc("武夷山/黄石老人") id "talk\\武夷山\\黄石老人.txt" vpath "\\Talk\\武夷山\\黄石老人.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 say("鬼谷", "道兄过誉了，道兄也是仙气升腾，怕是要渡劫而去了吧！", portrait = "\\Head\\天宫\\075.Img", id = "9e05295769eda8bf1b3ec634")
+            @5 say("黄石老人", "仙友数载未见，今风采依然！", portrait = "\\Head\\天宫\\055.Img", id = "5698005d4a597df8e9ad602d")
+            @6 say("鬼谷", "嗯，是啊，有缘之人还没出现，我等看来还不能走!", portrait = "\\Head\\天宫\\075.Img", id = "84290d67d80ac322b0a81368")
+            @7 say("黄石老人", "仙友有所不知，如今乱世，心有所系，如何去得！", portrait = "\\Head\\天宫\\055.Img", id = "93feb05e4e861ee41cbb7ec5")
+            @8 say("鬼谷", "......", portrait = "\\Head\\天宫\\075.Img", id = "f11cad80d2908c486ddcee26")
+            @9 return
+        } @10
+        @12 if ($天地之书 < 2) {
+            @13 say("鬼谷", "道兄过誉了，道兄也是仙气升腾，怕是要渡劫而去了吧！", portrait = "\\Head\\天宫\\075.Img", id = "3f9cd2a1af23aab93e3cf319")
+            @14 say("黄石老人", "仙友数载未见，今风采依然！", portrait = "\\Head\\天宫\\055.Img", id = "3a38d9f3366f73b90b61369d")
+            @15 say("鬼谷", "嗯，是啊，有缘之人还没出现，我等看来还不能走!", portrait = "\\Head\\天宫\\075.Img", id = "35dccd74f4151e57703ab487")
+            @16 say("黄石老人", "仙友有所不知，如今乱世，心有所系，如何去得！", portrait = "\\Head\\天宫\\055.Img", id = "953b09cb93eae4d118414f70")
+            @17 say("鬼谷", "......", portrait = "\\Head\\天宫\\075.Img", id = "4ed6ed05353684afdb2a62ac")
+            @18 return
+        } @19
+        @21 if ($天地之书 == 2) {
+            @22 say("黄石老人", "天有道，地有常。世间能人奇士多如牛毛!曾经有人以己之术窥其天道，后传世著书十二部，多为奇功异术!", portrait = "\\Head\\天宫\\055.Img", id = "650cd44d02f058e0fe0d997e")
+            @23 say("黄石老人", "如今却散落于<color=255,128,0>七星洞</color>周围，是否属实却不得而知!不知道你是否愿意去帮我查看一番？", portrait = "\\Head\\天宫\\055.Img", id = "45163943d2f78ebdcfb63e1f")
+            @24 prompt_choice(speaker = "主角", portrait = "主角", id = "a7fb48105286e84127ffc9af", [1 => ("f768353e570e7bbf704b9fa9", "愿意"), 2 => ("fed6512a4c0f239b692cc782", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @25 read_choice($选择)
+            @26 if ($选择 == 1) {
+                @27 say("黄石老人", "还有几句嘱咐，首先地书是根据十二地支来命名的.", portrait = "\\Head\\天宫\\055.Img", id = "455195e48f6d321910af4271")
+                @28 say("黄石老人", "它们分别为<color=255,128,0>子</color>、<color=255,128,0>丑</color>、<color=255,128,0>寅</color>、<color=255,128,0>卯</color>、<color=255,128,0>辰</color>、<color=255,128,0>巳</color>、<color=255,128,0>午</color>、<color=255,128,0>未</color>、<color=255,128,0>申</color>、<color=255,128,0>酉</color>、<color=255,128,0>戌</color>、<color=255,128,0>亥</color>。其次，据说那<color=255,128,0>七星洞穴</color>内妖魔鬼怪很多，你一定要多注意安全。", portrait = "\\Head\\天宫\\055.Img", id = "d35656083313be5377fd9c74")
+                @29 run_task("\\task\\杭州城\\黄石老人的奖励.txt", target = "task\\杭州城\\黄石老人的奖励.txt", resolution = "resolved")
+                @31 return
+            } @32
+            @34 return
+        } @35
+        @37 if ($天地之书 == 3) {
+            @38 GetItem("地书卷子", 1, $ds1)
+            @39 GetItem("地书卷丑", 1, $ds2)
+            @40 GetItem("地书卷寅", 1, $ds3)
+            @41 GetItem("地书卷卯", 1, $ds4)
+            @42 GetItem("地书卷辰", 1, $ds5)
+            @43 GetItem("地书卷巳", 1, $ds6)
+            @44 GetItem("地书卷午", 1, $ds7)
+            @45 GetItem("地书卷未", 1, $ds8)
+            @46 GetItem("地书卷申", 1, $ds9)
+            @47 GetItem("地书卷酉", 1, $ds10)
+            @48 GetItem("地书卷戌", 1, $ds11)
+            @49 GetItem("地书卷亥", 1, $ds12)
+            @50 if ($ds1 < 1) {
+                @51 say("黄石老人", "缺少地书卷子!", portrait = "\\Head\\天宫\\055.Img", id = "06bc461889a0f9f96492458a")
+                @52 return
+            } @53
+            @54 if ($ds2 < 1) {
+                @55 say("黄石老人", "缺少地书卷丑!", portrait = "\\Head\\天宫\\055.Img", id = "4ca59706352d7dd27d4aa85f")
+                @56 return
+            } @57
+            @58 if ($ds3 < 1) {
+                @59 say("黄石老人", "缺少地书卷寅!", portrait = "\\Head\\天宫\\055.Img", id = "889ebcce5b0d16adc2735bdc")
+                @60 return
+            } @61
+            @62 if ($ds4 < 1) {
+                @63 say("黄石老人", "缺少地书卷卯!", portrait = "\\Head\\天宫\\055.Img", id = "a51b91a0eb597ea5e66a87f3")
+                @64 return
+            } @65
+            @66 if ($ds5 < 1) {
+                @67 say("黄石老人", "缺少地书卷辰!", portrait = "\\Head\\天宫\\055.Img", id = "b63e0d054aeb2bf513e0c5d6")
+                @68 return
+            } @69
+            @70 if ($ds6 < 1) {
+                @71 say("黄石老人", "缺少地书卷巳!", portrait = "\\Head\\天宫\\055.Img", id = "2c46b2edc150f02a700864f4")
+                @72 return
+            } @73
+            @74 if ($ds7 < 1) {
+                @75 say("黄石老人", "缺少地书卷午!", portrait = "\\Head\\天宫\\055.Img", id = "ac76a42be052f8a252db7866")
+                @76 return
+            } @77
+            @78 if ($ds8 < 1) {
+                @79 say("黄石老人", "缺少地书卷未!", portrait = "\\Head\\天宫\\055.Img", id = "b0b6a08c12e66f05f0d36fae")
+                @80 return
+            } @81
+            @82 if ($ds9 < 1) {
+                @83 say("黄石老人", "缺少地书卷申!", portrait = "\\Head\\天宫\\055.Img", id = "a278c7feffc3dea72ad4a2e4")
+                @84 return
+            } @85
+            @86 if ($ds10 < 1) {
+                @87 say("黄石老人", "缺少地书卷酉!", portrait = "\\Head\\天宫\\055.Img", id = "e0866bae29e863fdd67cdb7f")
+                @88 return
+            } @89
+            @90 if ($ds11 < 1) {
+                @91 say("黄石老人", "缺少地书卷戌!", portrait = "\\Head\\天宫\\055.Img", id = "e53e9edce9f9c8c31d5ee470")
+                @92 return
+            } @93
+            @94 if ($ds12 < 1) {
+                @95 say("黄石老人", "缺少地书卷亥!", portrait = "\\Head\\天宫\\055.Img", id = "409f8aa6c6320c33ac62ded1")
+                @96 return
+            } @97
+            @98 say("黄石老人", "真乃神人也!十二部地书居然全部找齐，真是太好了!", portrait = "\\Head\\天宫\\055.Img", id = "36da12d9cf4c8952ec0b0a93")
+            @99 run_task("\\task\\杭州城\\黄石老人的奖励.txt", target = "task\\杭州城\\黄石老人的奖励.txt", resolution = "resolved")
+            @101 return
+        } @102
+        @103 if ($天地之书 >= 4) {
+            @104 say("黄石老人", "终于找到地书了，真不容易。", portrait = "\\Head\\天宫\\055.Img", id = "f057cb6a70dcdda82460d2cf")
+        } @105
+    } @106
+}

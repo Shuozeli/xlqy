@@ -1,0 +1,14 @@
+// Migrated from talk\武陵源\小七.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/小七.txt", sha256 = "86feb119b1e7432597152b1b0b71c18840d592b5278c505592a3f01541f7bcc0", bytes = 779, encoding = "utf-8-sig")]
+on_talk npc("武陵源/小七") id "talk\\武陵源\\小七.txt" vpath "\\Talk\\武陵源\\小七.txt" {
+    @1 proc Main {
+        @2 say("大磊", "小七，你的饼，能让我吃一口好吗？", portrait = "\\head\\城镇\\小孩\\001.img", id = "122908c07f19a7d29be0846e")
+        @3 say("小七", "才不要呢，上次让你咬一口，你一嘴就把我的饼给吞了。", portrait = "\\head\\城镇\\小孩\\010.img", id = "9bccec7749b3d4b3bacfb8a7")
+        @4 say("大磊", "你就让我吃一口吧，我这次不会一口吞下去的。真的。", portrait = "\\head\\城镇\\小孩\\001.img", id = "5499f8feba7e66ef0362f836")
+        @5 say("小七", "真的？好吧，就给你吃一口好了。", portrait = "\\head\\城镇\\小孩\\010.img", id = "80f3e2b4949fd9273210c0f2")
+        @6 say("大磊", "太好了。", portrait = "\\head\\城镇\\小孩\\001.img", id = "ccaa174747a1ce3a99023c2a")
+        @7 say("小七", "啊，你不是说不一口吞了我的饼子的吗？", portrait = "\\head\\城镇\\小孩\\010.img", id = "78b289b69e6021e32136bd2f")
+        @8 say("大磊", "是啊，所以我手里还剩了一小块。", portrait = "\\head\\城镇\\小孩\\001.img", id = "d253feb88600de80734a91dc")
+        @9 say("小七", "。。。。。。", portrait = "\\head\\城镇\\小孩\\010.img", id = "747aff47de88f4cfb808670e")
+    } @10
+}

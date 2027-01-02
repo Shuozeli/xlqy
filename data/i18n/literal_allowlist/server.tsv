@@ -474,33 +474,10 @@ server/crates/server/src/task_ir.rs	1	飞升礼包
 server/crates/server/src/task_ir.rs	1	驯服宠物
 server/crates/server/src/task_ir.rs	1	黑狼妖
 server/crates/server/src/task_ir.rs	1	黑猪妖
-server/crates/server/src/task_ir/eight_immortals.rs	1	task\\物品\\被禁锢的元神.txt
 server/crates/server/src/task_ir/exp_pill.rs	1	task\\物品\\经验丹.txt
-server/crates/server/src/task_ir/exp_pill.rs	1	{EXP_PILL_SCRIPT} source script changed; review the 经验丹 value
 server/crates/server/src/task_ir/exp_pill.rs	1	已经达到当前等级上限，经验丹无法使用
 server/crates/server/src/task_ir/exp_pill.rs	1	经验丹
-server/crates/server/src/task_ir/free_guild_creation.rs	1	talk\\杭州城\\智者.txt
-server/crates/server/src/task_ir/free_guild_creation.rs	1	talk\\杭州城\\聚义碑.txt
-server/crates/server/src/task_ir/free_guild_creation.rs	1	task\\杭州城\\创建帮派.txt
-server/crates/server/src/task_ir/free_guild_creation.rs	1	成立帮派目前比较简单，只要<color=255,128,0>30声望</color>和<color=255,128,0>10000金钱</color>即可。
-server/crates/server/src/task_ir/free_guild_creation.rs	1	成立帮派目前非常简单，只要起一个响亮的帮派名称即可。
-server/crates/server/src/task_ir/free_guild_creation.rs	1	若要开启帝王天命之数，则需置奉天令于聚义碑中.
 server/crates/server/src/task_ir/item_origin.rs	1	礼包
-server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\凤烛.txt
-server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\出师礼包.txt
-server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\师傅的心意.txt
-server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\打扫工具.txt
-server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\福包.txt
-server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\锄头.txt
-server/crates/server/src/task_ir/item_use_guards.rs	1	task\\物品\\青炔玉.txt
-server/crates/server/src/task_ir/ouyezi_enhance.rs	1	talk\\杭州城\\欧冶子.txt
-server/crates/server/src/task_ir/ouyezi_upgrade.rs	1	talk\\杭州城\\欧冶子.txt
-server/crates/server/src/task_ir/ouyezi_upgrade.rs	1	欧冶子 If($S == 2) does not end with Return
-server/crates/server/src/task_ir/ouyezi_upgrade.rs	1	欧冶子 If($S == 2) has no EndIf
-server/crates/server/src/task_ir/ouyezi_upgrade.rs	1	欧冶子 has a procedure or label inside the upgrade menu
-server/crates/server/src/task_ir/ouyezi_upgrade.rs	1	欧冶子 has no 装备升级 menu
-server/crates/server/src/task_ir/ouyezi_upgrade.rs	1	欧冶子 source script changed; review the equipment upgrade window
-server/crates/server/src/task_ir/ouyezi_upgrade.rs	1	欧冶子 装备升级 menu is not the If($S == 2) body
 server/crates/server/src/task_objectives.rs	1	奖励
 server/crates/server/src/task_state.rs	1	任务变量
 server/crates/server/src/task_state.rs	1	任务记录

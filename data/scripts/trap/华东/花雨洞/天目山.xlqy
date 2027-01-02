@@ -1,0 +1,13 @@
+// Migrated from trap\华东\花雨洞\天目山.txt
+#[source(path = "Usr/GameServer/Trap/华东/花雨洞/天目山.txt", sha256 = "48ebd73ec7e1eebee81cb64a2df1af3003f663bca489ea4c4352a165d274369e", bytes = 134, encoding = "utf-8-sig")]
+script server "trap\\华东\\花雨洞\\天目山.txt" vpath "\\Trap\\华东\\花雨洞\\天目山.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 LoadMap("\\map\\华东\\天目山.map")
+        @7 Stand(6676, 10277, 1)
+        @8 FadeIn()
+    } @9
+}

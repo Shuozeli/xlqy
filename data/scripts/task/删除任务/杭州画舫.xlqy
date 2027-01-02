@@ -1,0 +1,22 @@
+// Migrated from task\删除任务\杭州画舫.txt
+#[source(path = "Usr/GameServer/Task/删除任务/杭州画舫.txt", sha256 = "1e2472bf98e1456b70ff337b6a36d4e613b7f6dbed7e0e7a898d8ec6d10e22e6", bytes = 494, encoding = "utf-8-sig")]
+script server "task\\删除任务\\杭州画舫.txt" vpath "\\Task\\删除任务\\杭州画舫.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($杭州画舫)
+        @3 if ($杭州画舫 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($灵隐妖僧)
+        @9 DeleTaskLog($洗心先贤)
+        @10 DeleTaskLog($柳家大院)
+        @11 DeleTaskLog($杭州画舫)
+        @13 SetTaskVar($洗心先贤, 0)
+        @14 SetTaskVar($柳家大院, 0)
+        @15 SetTaskVar($杭州画舫, 0)
+        @16 SetTaskVar($灵隐妖僧, 0)
+        @17 SendMsgToSpc("牛刀小试已删除")
+        @18 SendMsgToSpc("你可以到释武尊处重新接任务")
+        @19 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @20
+}

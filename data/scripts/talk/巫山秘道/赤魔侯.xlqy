@@ -1,0 +1,140 @@
+// Migrated from talk\巫山秘道\赤魔侯.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\巫山秘道\\赤魔侯.txt", sha256 = "668945c27b03c57e540451380f6aa45ae6c87b3b8b6327b81efa95fe671f4dd9", bytes = 5624, encoding = "gb18030")]
+on_talk npc("巫山秘道/赤魔侯") id "talk\\巫山秘道\\赤魔侯.txt" vpath "\\Talk\\巫山秘道\\赤魔侯.txt" {
+    @1 proc Main {
+        @4 if ($一拍两散 == 1) {
+            @6 say("赤魔侯", "是你！", portrait = "\\head\\邪派\\掌门\\003.img", id = "b72fe9ae7846f595d8311490")
+            @7 say("主角", "这巫山秘道还舒服吧？", portrait = "主角", id = "13fcfa301a837a3cd17095dc")
+            @10 say("赤魔侯", "不见天日，何舒服之有？", portrait = "\\head\\邪派\\掌门\\003.img", id = "336087ca00092a4c7959168b")
+            @11 say("主角", "蜈炎蛊的毒可曾领教？", portrait = "主角", id = "058bdc4a10348484343e9390")
+            @12 say("赤魔侯", "日日煎熬，我生不如死。", portrait = "\\head\\邪派\\掌门\\003.img", id = "9c893ff9a5d0506b321244dd")
+            @13 say("主角", "给你一个翻身的机会。现在马上集结之前的党羽亲信，等我的号令，一起对付五损魔君。", portrait = "主角", id = "c9a930ad33f916fc0b317c80")
+            @14 say("赤魔侯", "求之不得！", portrait = "\\head\\邪派\\掌门\\003.img", id = "3b0d66db69edad63a79eb04f")
+            @15 say("主角", "你去部署吧！等我来联络。（现在去找兰溪子，他还欠我一件事情，这次帮上大忙了。）", portrait = "主角", id = "84363acb78e5dfdfa0bc1856")
+            @16 run_task("\\Task\\主线任务\\一拍两散.txt", target = "task\\主线任务\\一拍两散.txt", resolution = "resolved")
+            @17 return
+        } @18
+        @20 if ($一拍两散 == 3) {
+            @21 say("主角", "部署得怎么样了？", portrait = "主角", id = "914e5f6533dcfeb7d30dbf48")
+            @22 say("赤魔侯", "亲信集结了不少，但有一个厉害的朋友没有请动。", portrait = "\\head\\邪派\\掌门\\003.img", id = "1d5bd30bc3671da7fd969776")
+            @23 say("主角", "哦？是什么样的朋友？", portrait = "主角", id = "290e82839cb49f6dc22acbc2")
+            @24 say("赤魔侯", "我的发小青须寒鬼，他要我弄来二十份熊胆才肯加入，但我没这个能耐。", portrait = "\\head\\邪派\\掌门\\003.img", id = "f80936d8c7576104679e7465")
+            @25 say("主角", "既然如此，我来准备吧。", portrait = "主角", id = "3c66eb7e2cb65db89cfc9262")
+            @26 run_task("\\Task\\主线任务\\一拍两散.txt", target = "task\\主线任务\\一拍两散.txt", resolution = "resolved")
+            @27 return
+        } @28
+        @30 if ($一拍两散 == 4) {
+            @31 GetItem("熊胆", 1, $xd)
+            @32 if ($xd < 20) {
+                @33 say("赤魔侯", "熊胆不够呢.", portrait = "\\head\\邪派\\掌门\\003.img", id = "99df4ef5596cfc0df34198eb")
+                @34 return
+            } @35
+            @36 say("赤魔侯", "有了这些就能说动青须寒鬼了。还有一件棘手的事，我试着拉拢这巫山秘道的魔物加盟，但巨爪熊怪与石锤象魔有宿怨，拉一方便要得罪另一方，我们要拉拢哪边？", portrait = "\\head\\邪派\\掌门\\003.img", id = "c2d31ab1d99d7da498bc9045")
+            @37 prompt_choice(speaker = "主角", portrait = "主角", id = "2a9297733eb9e5c971e0a97e", [1 => ("297b158e49f537f7acc51135", "拉拢巨爪熊怪。"), 2 => ("4a53574efdfe60bf24894c6c", "拉拢石锤象魔")], args = ["主角", "主角", "拉拢巨爪熊怪。", "拉拢石锤象魔", ""])
+            @38 read_choice($s)
+            @39 if ($s == 1) {
+                @40 say("赤魔侯", "既然如此，就去杀死石锤象魔，取回十五颗象魔獠牙以表明我们的诚意吧！我来与巨爪熊怪的首领交涉！", portrait = "\\head\\邪派\\掌门\\003.img", id = "c5c2beca430062eaf2f1a66b")
+                @41 run_task("\\Task\\主线任务\\一拍两散.txt", target = "task\\主线任务\\一拍两散.txt", resolution = "resolved")
+                @42 return
+            } @43
+            @44 if ($s == 2) {
+                @45 say("赤魔侯", "既然如此，就去杀死巨爪熊怪，取回十五张熊怪之皮以表明我们的诚意吧！我来与石锤象魔的首领交涉！", portrait = "\\head\\邪派\\掌门\\003.img", id = "e41dcb9b350e9d5db5effec3")
+                @46 run_task("\\Task\\主线任务\\一拍两散一.txt", target = "task\\主线任务\\一拍两散一.txt", resolution = "resolved")
+                @47 return
+            } @48
+            @49 return
+        } @50
+        @52 if ($一拍两散 == 5) {
+            @53 GetItem("象魔獠牙", 15, $ly)
+            @54 if ($ly < 15) {
+                @55 say("赤魔侯", "象魔獠牙的数量还不够。", portrait = "\\head\\邪派\\掌门\\003.img", id = "c980af681d995da88d5b2fe0")
+                @56 return
+            } @57
+            @58 say("赤魔侯", "现在万事俱备，只欠东风了！", portrait = "\\head\\邪派\\掌门\\003.img", id = "66c119d517d80e0419315b84")
+            @59 say("主角", "这次多亏了你，事成之后我便给你蜈炎蛊的解药。", portrait = "主角", id = "40829b80bdd7d1dab332db9a")
+            @60 say("赤魔侯", "快看他手上拿的什么？这些信物正是屠杀你们族人的证据！上！", portrait = "\\head\\邪派\\掌门\\003.img", id = "d2e13345da533313421122e7")
+            @61 ResetKillNum($锤象魔)
+            @62 run_task("\\Task\\主线任务\\一拍两散.txt", target = "task\\主线任务\\一拍两散.txt", resolution = "resolved")
+            @63 return
+        } @64
+        @66 if ($一拍两散 == 6) {
+            @67 GetItem("熊怪之皮", 15, $jj)
+            @68 if ($jj < 15) {
+                @69 say("赤魔侯", "熊怪之皮的数量还不够。", portrait = "\\head\\邪派\\掌门\\003.img", id = "bf04722d31cd619f71d9a969")
+                @70 return
+            } @71
+            @72 say("赤魔侯", "现在万事俱备，只欠东风了！", portrait = "\\head\\邪派\\掌门\\003.img", id = "796da221089b4add7e963bdc")
+            @73 say("主角", "这次多亏了你，事成之后我便给你蜈炎蛊的解药。", portrait = "主角", id = "6cee3e61a40c98c3660d2817")
+            @74 say("赤魔侯", "快看他手上拿的什么？这些信物正是屠杀你们族人的证据！上！", portrait = "\\head\\邪派\\掌门\\003.img", id = "bcc3a1076229ed1fa486c9a0")
+            @75 ResetKillNum($巨熊怪)
+            @76 run_task("\\Task\\主线任务\\一拍两散一.txt", target = "task\\主线任务\\一拍两散一.txt", resolution = "resolved")
+            @77 return
+        } @78
+        @80 if ($一拍两散 == 7) {
+            @81 if ($锤象魔 < 4) {
+                @82 say("赤魔侯", "这些信物正是屠杀你们族人的证据！上", portrait = "\\head\\邪派\\掌门\\003.img", id = "71f07314c9f7cb0586c18132")
+                @83 run_task("\\Task\\主线任务\\一拍一.txt", target = "task\\主线任务\\一拍一.txt", resolution = "resolved")
+                @84 return
+            } @85
+            @86 say("主角", "你这是什么意思？", portrait = "主角", id = "c0a7897d2aae9144fb1ca5c9")
+            @87 say("赤魔侯", "我告诉他们的头领你在滥杀他们的族人，这些头脑简单的魔物当然不会放过你！", portrait = "\\head\\邪派\\掌门\\003.img", id = "884655ff35cc75e42c876964")
+            @88 say("主角", "出卖我？你不想要解药了？", portrait = "主角", id = "5ccabd0e09e621dc7dfd0e4b")
+            @89 say("赤魔侯", "哈哈哈，这点小把戏能难倒我？", portrait = "\\head\\邪派\\掌门\\003.img", id = "31d3f64749c426d642b5bdc6")
+            @90 say("主角", "不对，你不是赤魔侯，在这秘道遇见你的时候，我就觉得有些奇怪，赤魔侯没有这么冷静，也没有这么好的头脑。", portrait = "主角", id = "9f0c3b63597c00a32122816c")
+            @91 say("赤魔侯", "你马上就是死人，无需知道太多！", portrait = "\\head\\邪派\\掌门\\003.img", id = "c13169e2ce6bb53e32a0b3dc")
+            @92 say("主角", "你为何要杀我？", portrait = "主角", id = "0d56e9eb6d8eccc2aa45421d")
+            @93 say("赤魔侯", "到那边你再慢慢想吧！青须寒鬼，动手！", portrait = "\\head\\邪派\\掌门\\003.img", id = "63970f47705d34c5bd717a0d")
+            @94 ResetKillNum($青须寒鬼)
+            @95 run_task("\\Task\\主线任务\\一拍两散.txt", target = "task\\主线任务\\一拍两散.txt", resolution = "resolved")
+            @96 return
+        } @97
+        @99 if ($一拍两散 == 8) {
+            @100 if ($巨熊怪 < 4) {
+                @101 say("赤魔侯", "这些信物正是屠杀你们族人的证据！上", portrait = "\\head\\邪派\\掌门\\003.img", id = "f608f8264789f9a2cb329cd5")
+                @102 run_task("\\Task\\主线任务\\一拍一.txt", target = "task\\主线任务\\一拍一.txt", resolution = "resolved")
+                @103 return
+            } @104
+            @105 say("主角", "你这是什么意思？", portrait = "主角", id = "a9fa82a000a323b6bae3d380")
+            @106 say("赤魔侯", "我告诉他们的头领你在滥杀他们的族人，这些头脑简单的魔物当然不会放过你！", portrait = "\\head\\邪派\\掌门\\003.img", id = "0d1f4962cd0c08d4281f4a99")
+            @107 say("主角", "出卖我？你不想要解药了？", portrait = "主角", id = "153284e2f7558e7edd10cffa")
+            @108 say("赤魔侯", "哈哈哈，这点小把戏能难倒我？", portrait = "\\head\\邪派\\掌门\\003.img", id = "1ad28261d90aa1e5535a6daa")
+            @109 say("主角", "不对，你不是赤魔侯，在这秘道遇见你的时候，我就觉得有些奇怪，赤魔侯没有这么冷静，也没有这么好的头脑。", portrait = "主角", id = "93d6479a3e55f58f0bc151df")
+            @110 say("赤魔侯", "你马上就是死人，无需知道太多！", portrait = "\\head\\邪派\\掌门\\003.img", id = "44eb4f9e195c365ab450a338")
+            @111 say("主角", "你为何要杀我？", portrait = "主角", id = "45600368af27dde105a54d6b")
+            @112 say("赤魔侯", "到那边你再慢慢想吧！青须寒鬼，动手！", portrait = "\\head\\邪派\\掌门\\003.img", id = "5ce0b88a44ab8b9ed3b1f131")
+            @113 ResetKillNum($青须寒鬼)
+            @114 run_task("\\Task\\主线任务\\一拍两散一.txt", target = "task\\主线任务\\一拍两散一.txt", resolution = "resolved")
+            @115 return
+        } @116
+        @118 if ($一拍两散 == 9) {
+            @119 if ($青须寒鬼 < 1) {
+                @120 say("赤魔侯", "青须寒鬼，动手！", portrait = "\\head\\邪派\\掌门\\003.img", id = "793959ce94af51b34a1030ef")
+                @121 return
+            } @122
+            @123 say("主角", "这是魔界的冰尸之术！你们是玄武尸妖的人？", portrait = "主角", id = "02ffdac30718c20affcb45c6")
+            @124 say("赤魔侯", "好眼力，其实我们就是……", portrait = "\\head\\邪派\\掌门\\003.img", id = "459f38b0bdc1007861e7698a")
+            @125 AddEffect("\\Skill\\效果\\任务\\010.txt")
+            @126 say("主角", "偷袭我？真是卑鄙！", portrait = "主角", id = "73bd3ffddc27a9f392882f44")
+            @127 say("赤魔侯", "中了寒冰白骨手，送你黄泉路上走！", portrait = "\\head\\邪派\\掌门\\003.img", id = "1f75da437e023465b75356e5")
+            @128 NpcAttack("赤魔侯")
+            @129 ResetKillNum($赤魔侯)
+            @130 run_task("\\Task\\主线任务\\一拍两散.txt", target = "task\\主线任务\\一拍两散.txt", resolution = "resolved")
+            @131 return
+        } @132
+        @134 if ($一拍两散 == 10) {
+            @135 if ($赤魔侯 < 1) {
+                @136 say("赤魔侯", "拿命来！！！", portrait = "\\head\\邪派\\掌门\\003.img", id = "7f0b2e631634192c5939bac5")
+                @137 NpcAttack("赤魔侯")
+                @138 return
+            } @139
+            @140 say("主角", "这是什么？", portrait = "主角", id = "1ed10a79c2be61478e6a1393")
+            @141 say("赤魔侯", "还给我！哇——", portrait = "\\head\\邪派\\掌门\\003.img", id = "4e9f50f5b48bc71f70d7e93a")
+            @142 say("主角", "五色仙石！你才是真正的寒冰尸魔？何时附体在赤魔侯身上的！", portrait = "主角", id = "82dddeff557dfd7da93e5506")
+            @143 say("赤魔侯", "混账！今天老子放过你，下次见面要你魂飞魄散！", portrait = "\\head\\邪派\\掌门\\003.img", id = "8accb7fe6815d9a5a589a823")
+            @144 say("主角", "又是元神脱壳，赤魔侯的躯体算是废了。这颗就是真正的五色仙石？看看五损魔君怎么说。", portrait = "主角", id = "5b4e6b1cffccf303527982ac")
+            @145 run_task("\\Task\\主线任务\\一拍两散.txt", target = "task\\主线任务\\一拍两散.txt", resolution = "resolved")
+            @146 return
+        } @147
+        @149 say("赤魔侯", "……", portrait = "\\head\\邪派\\掌门\\003.img", id = "752239fefe871bae2db4c075")
+    } @151
+}

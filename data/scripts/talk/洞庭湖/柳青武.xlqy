@@ -1,0 +1,63 @@
+// Migrated from talk\洞庭湖\柳青武.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\洞庭湖\\柳青武.txt", sha256 = "863a3eb16ec8f07084285ebb6c1e5526732cdf879b81744fb06d47d98d13d8a1", bytes = 2287, encoding = "gb18030")]
+on_talk npc("洞庭湖/柳青武") id "talk\\洞庭湖\\柳青武.txt" vpath "\\Talk\\洞庭湖\\柳青武.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("天人五衰", $tmp)
+        @3 GetLevel($L)
+        @4 GetClassType($Ct)
+        @5 if ($Ct != 1) {
+            @6 say("柳青武", "唉~！", portrait = "\\head\\天宫\\012.img", id = "59e31a7d862378642cff8b83")
+            @7 return
+        } @8
+        @9 if ($L < 80) {
+            @10 say("柳青武", "唉~！", portrait = "\\head\\天宫\\012.img", id = "bbd9d907ae73c05bf9330a83")
+            @11 return
+        } @12
+        @14 if ($tmp == 6) {
+            @15 GetItem("家书", 1, $js)
+            @16 if ($js < 1) {
+                @17 say("柳青武", "最近几日修行时心烦意乱，不知家兄是否安好。哎要是大哥能遣人给我送封家书就好了。", portrait = "\\head\\天宫\\012.img", id = "2a52a1dcfc40a54ae8fa03c0")
+                @18 return
+            } @19
+            @20 GetItem("大悲", 1, $db)
+            @21 if ($db < 1) {
+                @22 say("柳青武", "最近几日修行时心烦意乱，不知家兄是否安好。哎要是大哥能遣人给我送封家书就好了。", portrait = "\\head\\天宫\\012.img", id = "eb06e8f6a2b08ce445599678")
+                @23 return
+            } @24
+            @25 say("柳青武", "你说什么！我大哥他们家。。。全家都。。。", portrait = "\\head\\天宫\\012.img", id = "935aba3ae136e3c01099a9a6")
+            @26 say("主角", "请柳老你节哀！", portrait = "主角", id = "5dd9da5aad28b98dd555dcc2")
+            @27 say("柳青武", "啊~！！！（柳青武大愤怒的大叫）", portrait = "\\head\\天宫\\012.img", id = "d3b63b9a378afe7b553dab58")
+            @28 say("柳青武", "你。。。你。。。，大哥，我会救你们的，你放心！", portrait = "\\head\\天宫\\012.img", id = "b81a99ec10e364ffb8757c8b")
+            @29 say("主角", "。。。。。。", portrait = "主角", id = "47067d0e5c7480279c7f5ff3")
+            @30 say("柳青武", "这世间，三仙二老，都与老夫有些交情，老夫以蜀山长眉真人座下九代传人的身分，向他们发出请求相信有他们相助，积合这三仙二老的力量就算是死了也能将其救活。", portrait = "\\head\\天宫\\012.img", id = "1b70a73cc55e8e99a59cf66e")
+            @31 say("主角", "（这柳青武到底是什么人啊，这么大口气。）", portrait = "主角", id = "e4f5abadaac731123f59a521")
+            @32 say("柳青武", "现在我要去找落魂幡，你帮我带个口信给这些人，时间紧急，要是过了七七四十九天，那我大哥一家就真的没得救了。", portrait = "\\head\\天宫\\012.img", id = "6fc91bd2755a5a74400ac718")
+            @33 FadeOut()
+            @34 say("道童", "师傅，方才三仙二老门徒来报，祖师已遇难！", id = "967a0bedb6020348997ef4cd")
+            @35 say("主角", "柳青武一听这个消息之后，勃然大怒，大喝一声突然发了疯似的对你大打出手", portrait = "主角", id = "48f096b5404e2b5764a43957")
+            @36 FadeIn()
+            @37 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @38 run_task("\\Task\\飞升\\三飞之天人五衰.txt", target = "task\\飞升\\三飞之天人五衰.txt", resolution = "resolved")
+            @39 NpcAttack("柳青武")
+            @40 return
+        } @41
+        @43 if ($tmp == 7) {
+            @44 GetItem("大怒", 1, $dn)
+            @45 if ($dn < 1) {
+                @46 say("柳青武", "啊！~~~~~还我兄长家人的命来。", portrait = "\\head\\天宫\\012.img", id = "03de1bc5704465facfe7ffcf")
+                @47 NpcAttack("柳青武")
+                @48 return
+            } @49
+            @50 say("柳青武", "刚才我是怎么了？", portrait = "\\head\\天宫\\012.img", id = "4451009bf2c2f4e089439e5f")
+            @51 say("主角", "刚才你听到三仙二老遇难的消息之后，发了疯似的向我出手。我也不明所以.", portrait = "主角", id = "41ff43aca627761bb930be8e")
+            @52 say("柳青武", "这，真是对不起！", portrait = "\\head\\天宫\\012.img", id = "37b0917e3119f84927e41585")
+            @53 say("主角", "算了！柳家的事我是只能帮到这里了。后会有期！", portrait = "主角", id = "64a6d21b285b97e710a3724c")
+            @54 say("柳青武", "唉~！", portrait = "\\head\\天宫\\012.img", id = "4dba28cef2dbef698d156394")
+            @55 say("主角", "事情走到今天这步实非我本意，得到五情之三，还是先找老头看看吧。", portrait = "主角", id = "03ed27f0bbacdd3625391b8c")
+            @56 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @57 run_task("\\Task\\飞升\\三飞之天人五衰.txt", target = "task\\飞升\\三飞之天人五衰.txt", resolution = "resolved")
+            @58 return
+        } @59
+        @60 say("柳青武", "唉~！", portrait = "\\head\\天宫\\012.img", id = "0234bf07060c282db4e9d9ec")
+    } @61
+}

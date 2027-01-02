@@ -6,6 +6,6 @@ script server "task\\杭州城\\补蓝采和元神.txt" vpath "\\Task\\杭州城
         @3 if ($【八仙】采和归元 < 2) {
             @4 return
         } @5
-        @6 GiveItem("蓝采和元神", 1)
+        @6 ReplaceEightImmortalsSpirit("蓝采和元神", 1)
     } @7
 }

@@ -1,0 +1,10 @@
+// Migrated from talk\武陵源\叶秋寒.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/叶秋寒.txt", sha256 = "39593940585c654e710dbba447faf0e34278362cc39fd0ec369de08c863fabac", bytes = 448, encoding = "utf-8-sig")]
+on_talk npc("武陵源/叶秋寒") id "talk\\武陵源\\叶秋寒.txt" vpath "\\Talk\\武陵源\\叶秋寒.txt" {
+    @1 proc Main {
+        @2 say("叶秋寒", "这位少侠，看你似乎身怀绝技，最近村庄经常有马贼前来骚扰，你何不帮助村民剿灭马贼呢？", portrait = "\\head\\城镇\\公子\\006.img", id = "1e327ed83f11dba780921ddf")
+        @3 say("主角", "好啊，看这位大哥也是习武之人，为何不一起前往呢？", portrait = "主角", id = "984da86f6f1f71eb5266e983")
+        @4 say("叶秋寒", "我又不傻，那么多的马贼怎么可能打得过。", portrait = "\\head\\城镇\\公子\\006.img", id = "a07725a0834d99fa01566c2f")
+        @5 say("主角", "。。。。。。", portrait = "主角", id = "7beae21b3c098cddac8db872")
+    } @6
+}

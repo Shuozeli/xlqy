@@ -1,0 +1,14 @@
+// Migrated from task\洗点\技能\电.txt
+#[source(path = "Usr/GameServer/Task/洗点/技能/电.txt", sha256 = "1bc8943fe3c38170062c8919725d68127717fe1465da5cbcfd48f0ca2a20e466", bytes = 221, encoding = "utf-8-sig")]
+script server "task\\洗点\\技能\\电.txt" vpath "\\Task\\洗点\\技能\\电.txt" {
+    @1 proc Main {
+        @2 GetItem("尚儒徙心经", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("你没有[尚儒徙心经]")
+            @5 return
+        } @6
+        @7 TakeItem("尚儒徙心经", 1)
+        @8 ResetFightPoint(2)
+        @9 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @10
+}

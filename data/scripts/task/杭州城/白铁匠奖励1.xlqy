@@ -1,0 +1,29 @@
+// Migrated from task\杭州城\白铁匠奖励1.txt
+#[source(path = "Usr/GameServer/Task/杭州城/白铁匠奖励1.txt", sha256 = "4ae42c573a29e82e9519a2069901881b546b637c3ce1eb547cc8dc0ee3ce279f", bytes = 567, encoding = "utf-8-sig")]
+script server "task\\杭州城\\白铁匠奖励1.txt" vpath "\\Task\\杭州城\\白铁匠奖励1.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($武师的烦恼)
+        @3 GetLevel($L)
+        @4 if ($L < 47) {
+            @5 SendMsgToSpc("等级不到47级")
+            @6 return
+        } @7
+        @8 GetGold($Gold)
+        @9 if ($Gold < 200) {
+            @10 SendMsgToSpc("身上的仙币不足200")
+            @11 return
+        } @12
+        @14 if ($武师的烦恼 == 1) {
+            @15 GetItem("铁胆", 1, $铁胆)
+            @16 if ($铁胆 < 1) {
+                @17 return
+            } @18
+            @20 TakeItem("铁胆", 1)
+            @21 TakeGold(200)
+            @22 GiveItem("破碎的铁胆", 1)
+            @23 SetTaskVar($武师的烦恼, 3)
+            @24 SetTaskLog($武师的烦恼, 2)
+            @25 return
+        } @26
+    } @27
+}

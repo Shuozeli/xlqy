@@ -1,0 +1,36 @@
+// Migrated from talk\衡山\洒扫丫鬟.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/衡山/洒扫丫鬟.txt", sha256 = "0a0ab7a13200798ab0271dd2cbb07569512d94d7dc423cd0b6ddd2e260c3b67a", bytes = 1737, encoding = "utf-8-sig")]
+on_talk npc("衡山/洒扫丫鬟") id "talk\\衡山\\洒扫丫鬟.txt" vpath "\\Talk\\衡山\\洒扫丫鬟.txt" {
+    @1 proc Main {
+        @4 if ($同室操戈 == 4) {
+            @5 say("洒扫丫鬟", "你是什么人，竟敢私闯民宅！", portrait = "\\head\\城镇\\丫鬟\\002.img", id = "89914a42e856c662628618bf")
+            @6 say("主角", "这后面就是寒冰尸魔的藏身处？倒是雅致！", portrait = "主角", id = "d386d1865a41a1c9013b4034")
+            @7 say("洒扫丫鬟", "站住！什么寒冰尸魔？我不认识，后面是我的闺房，你再乱来我就喊人了！", portrait = "\\head\\城镇\\丫鬟\\002.img", id = "ae0cb77859454e27603b632b")
+            @8 say("主角", "哈哈哈，那你就大声喊好了，我看这衡山荒岭能有谁来？", portrait = "主角", id = "eac9caf8d9785b42fbce6286")
+            @9 say("洒扫丫鬟", "非礼啊！来人啊！！", portrait = "\\head\\城镇\\丫鬟\\002.img", id = "fe666406a50d9b19bc016be6")
+            @10 ResetKillNum($九尾狐)
+            @11 run_task("\\Task\\主线任务\\同室操戈.txt", target = "task\\主线任务\\同室操戈.txt", resolution = "resolved")
+            @12 return
+        } @13
+        @15 if ($同室操戈 == 5) {
+            @16 if ($九尾狐 < 2) {
+                @17 say("洒扫丫鬟", "——", portrait = "\\head\\城镇\\丫鬟\\002.img", id = "fb16387627d3dccf1c539f89")
+                @18 run_task("\\Task\\主线任务\\同室一.txt", target = "task\\主线任务\\同室一.txt", resolution = "resolved")
+                @19 return
+            } @20
+            @21 say("主角", "喊！接着喊！魔界的怪物都能给你喊来，倒也不简单！", portrait = "主角", id = "da646494b1cf10f9e4c11318")
+            @22 say("洒扫丫鬟", "你要干什么！救命啊！", portrait = "\\head\\城镇\\丫鬟\\002.img", id = "e78c03651e055b735808e784")
+            @23 FadeOut()
+            @24 say("寒冰尸魔", "住手！", portrait = "\\head\\邪派\\护法\\008.img", id = "452ad6625beffd3d30fc3b81")
+            @25 say("主角", "你就是寒冰尸魔？终于肯现身了？", portrait = "主角", id = "3a06bc368f9d6320060dab03")
+            @26 say("寒冰尸魔", "你是什么人？大家井水不犯河水，为何苦苦相逼？", portrait = "\\head\\邪派\\护法\\008.img", id = "94fa79c88c25dee3672c55a5")
+            @27 say("主角", "我只是执行五损魔君的命令，只要你交出仙石，大家都好交代。", portrait = "主角", id = "47021be0ae4ef0953ff73326")
+            @28 say("寒冰尸魔", "又是冲着仙石来的？我那些手下死得不明不白，这笔帐今天一起算！", portrait = "\\head\\邪派\\护法\\008.img", id = "3b24e6121a0f2dfe8f1b1f99")
+            @29 ResetKillNum($寒冰尸魔)
+            @30 run_task("\\Task\\主线任务\\同室操戈.txt", target = "task\\主线任务\\同室操戈.txt", resolution = "resolved")
+            @31 FadeIn()
+            @32 return
+        } @33
+        @34 say("洒扫丫鬟", "你是什么人，竟敢私闯民宅！", portrait = "\\head\\城镇\\丫鬟\\002.img", id = "56bcf0f02099ee209d4f3d6b")
+    } @35
+}

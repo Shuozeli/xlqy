@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\好酒如狂.txt
+#[source(path = "Usr/GameServer/Task/删除任务/好酒如狂.txt", sha256 = "b5fc86b84329eb383eec8b5464cbe25e87832a49be518d4e7edd63151e7e4765", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\好酒如狂.txt" vpath "\\Task\\删除任务\\好酒如狂.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($好酒如狂)
+        @3 if ($好酒如狂 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($好酒如狂)
+        @8 SetTaskVar($好酒如狂, 0)
+        @9 SendMsgToSpc("好酒如狂已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

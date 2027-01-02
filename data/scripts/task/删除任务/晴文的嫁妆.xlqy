@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\晴文的嫁妆.txt
+#[source(path = "Usr/GameServer/Task/删除任务/晴文的嫁妆.txt", sha256 = "84ce7152c4390249a2f6bc2a39b5fea16eabe5d12e28c4573babca6a3432c15e", bytes = 279, encoding = "utf-8-sig")]
+script server "task\\删除任务\\晴文的嫁妆.txt" vpath "\\Task\\删除任务\\晴文的嫁妆.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($晴文的嫁妆)
+        @3 if ($晴文的嫁妆 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($晴文的嫁妆)
+        @9 SetTaskVar($晴文的嫁妆, 0)
+        @10 SendMsgToSpc("晴文的嫁妆已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

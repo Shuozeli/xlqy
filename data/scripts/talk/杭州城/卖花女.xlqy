@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\卖花女.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/卖花女.txt", sha256 = "daf59171ce16603bbde6f6a07e851deb16fa20cf9bb547606bcedff3f6a96212", bytes = 170, encoding = "utf-8-sig")]
+on_talk npc("杭州城/卖花女") id "talk\\杭州城\\卖花女.txt" vpath "\\Talk\\杭州城\\卖花女.txt" {
+    @1 proc Main {
+        @2 say("卖花女", "卖花了,新鲜的茉莉花,客官要买花吗?", portrait = "\\head\\城镇\\老板娘\\007.Img", id = "65a18e308e35322c8ae29205")
+        @3 say("主角", "不需要,谢谢.", portrait = "主角", id = "12a452493377ab6be7f18ae2")
+    } @4
+}

@@ -1,0 +1,26 @@
+// Migrated from task\江陵府\刘郎的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/刘郎的奖励.txt", sha256 = "7642e66c101064e26a2798a4e3dcf535c7b5a222f7acec08a9e642eb54e707e0", bytes = 403, encoding = "utf-8-sig")]
+script server "task\\江陵府\\刘郎的奖励.txt" vpath "\\Task\\江陵府\\刘郎的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 51) {
+            @4 return
+        } @5
+        @6 GetTaskLog($礼尚往来)
+        @7 if ($礼尚往来 == 1) {
+            @8 GetItem("道士回信", 1, $dshx)
+            @9 if ($dshx < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("道士回信", 1)
+            @13 AddExp(46300)
+            @14 AddFame(1)
+            @15 GiveItem("龙虎宝酒", 8)
+            @16 SetTaskLog($礼尚往来, 2)
+            @17 SetTaskVar($礼尚往来, 3)
+            @18 DelTaskVar("礼尚往来")
+            @19 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @20 return
+        } @21
+    } @22
+}

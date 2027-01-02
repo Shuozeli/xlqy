@@ -1,0 +1,11 @@
+// Migrated from task\自动运行\每小时脚本.txt
+#[source(path = "Usr/GameServer/Task/自动运行/每小时脚本.txt", sha256 = "6f72b9408e6f1d051dda20dbdbbed3207eab2a6374e2588d3a39f2c20e2fa458", bytes = 193, encoding = "utf-8-sig")]
+script server "task\\自动运行\\每小时脚本.txt" vpath "\\Task\\自动运行\\每小时脚本.txt" {
+    @1 proc Main {
+        @3 CheckTime("00:00", "24:00", $zd)
+        @4 if ($zd == 1) {
+            @5 SendMsgToWorld("七夕玫瑰、缘助有情人活动开始啦，月老做媒，还不快快行动！")
+        } @6
+        @7 return
+    } @10
+}

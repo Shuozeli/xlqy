@@ -1,0 +1,183 @@
+// Migrated from talk\杭州城\行货商.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\行货商.txt", sha256 = "8923bf6f6672ed3640427e86cbd04cad4d1fc1755689b6bf30fc09c0a4181c07", bytes = 5630, encoding = "gb18030")]
+on_talk npc("杭州城/行货商") id "talk\\杭州城\\行货商.txt" vpath "\\Talk\\杭州城\\行货商.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "3601b463ef2b88957d8a479b", [1 => ("1aa097266fb322c232f19875", "蛮横行货商任务"), 2 => ("b94747176c181fbe2bd6f659", "狼来了任务")], args = ["主角", "主角", "蛮横行货商任务", "狼来了任务", ""])
+        @3 read_choice($S)
+        @4 if ($S == 1) {
+            @5 call B
+            @6 return
+        } @7
+        @8 if ($S == 2) {
+            @9 call A
+            @10 return
+        } @11
+    } @13
+    @15 proc A {
+        @16 GetTaskLog("狼来了", $tmp)
+        @17 if ($tmp == 19) {
+            @18 say("行货商", "大侠，今天来买点什么？", portrait = "\\Head\\城镇\\老板\\017.Img", id = "669461fe336bc14935833bc2")
+            @19 say("主角", "不知道你这里有没有墓碑卖？", portrait = "主角", id = "f3e4e1d4ea26a1d4bf183382")
+            @20 say("行货商", "哎呀，那东西没什么销路，我可是不进的，但是，要是大侠不着急，我可以在下次进货的时候帮您带上一个，大概一个月后吧。", portrait = "\\Head\\城镇\\老板\\017.Img", id = "9e2aa073286f563343a167f5")
+            @21 say("主角", "要那么久啊！有没有别的办法啊？", portrait = "主角", id = "106c72ac0609ec96f5de9a42")
+            @22 say("行货商", "这么着急的话，那这样好了，您自己准备些材料，我来做一个好了，虽然，我的手艺不如工匠师傅，但是，也绝对不会很粗糙的，你只需要提供给我一些必备的材料就好了", portrait = "\\Head\\城镇\\老板\\017.Img", id = "35d679474f2d8fbf4fbdcd77")
+            @23 say("主角", "好，没问题。", portrait = "主角", id = "f310e7cb91f5200f743f629a")
+            @24 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+            @25 return
+        } @26
+        @28 if ($tmp == 20) {
+            @29 prompt_choice(speaker = "主角", portrait = "主角", id = "d78ab9770e56cd826e472894", [1 => ("15895560648cb8f83eaa10d4", "我想按照正常步骤完成任务需求"), 2 => ("9905efd36f7494aff2815694", "我想用7万5千仙币来替代任务需求")], args = ["主角", "主角", "我想按照正常步骤完成任务需求", "我想用7万5千仙币来替代任务需求", ""])
+            @30 read_choice($s)
+            @31 if ($s == 1) {
+                @32 GetItem("石料", 10, $sl)
+                @33 GetItem("刻刀", 2, $kd)
+                @34 GetItem("颜料", 10, $yl)
+                @35 if ($sl < 10) {
+                    @36 say("行货商", "石料还不够.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "31b0e69961e01655062956a2")
+                    @37 return
+                } @38
+                @39 if ($kd < 2) {
+                    @40 say("行货商", "刻刀还不够.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "95498f5434b9b494682ecfaf")
+                    @41 return
+                } @42
+                @43 if ($yl < 10) {
+                    @44 say("行货商", "颜料还不够.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "d37316f7e5df8a7471e7dc00")
+                    @45 return
+                } @46
+                @47 say("行货商", "少侠动作还真快，我马上动手做，立等可取.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "23199d9ef1b6a8df60d2cd12")
+                @48 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+                @49 return
+            } @50
+            @51 if ($s == 2) {
+                @52 say("行货商", "你确定用7万5千仙币来替代任务需求吗？", portrait = "\\Head\\城镇\\老板\\017.Img", id = "7b697b341f5cc88615ac7cad")
+                @53 prompt_choice(speaker = "主角", portrait = "主角", id = "f802ad6af79e78d44c214e71", [1 => ("08b990f350aa6189d7b3e263", "是的我确定用7万5千仙币来替代任务需求"), 2 => ("5f62f142b8f992340bce136b", "再让我考虑考虑")], args = ["主角", "主角", "是的我确定用7万5千仙币来替代任务需求", "再让我考虑考虑", ""])
+                @54 read_choice($S)
+                @55 if ($S == 1) {
+                    @56 run_task("\\Task\\活动\\金钱狼来了.txt", target = "task\\活动\\金钱狼来了.txt", resolution = "resolved")
+                    @57 return
+                } @58
+                @59 return
+            } @60
+            @61 return
+        } @62
+        @64 if ($tmp == 21) {
+            @65 prompt_choice(speaker = "主角", portrait = "主角", id = "e78bf54c6702d869fce8c95f", [1 => ("7e3925a87258c79c79e39736", "我想按照正常步骤完成任务需求"), 2 => ("644ae671f0d3b83b6e3a73bd", "我想用7万5千仙币来替代任务需求")], args = ["主角", "主角", "我想按照正常步骤完成任务需求", "我想用7万5千仙币来替代任务需求", ""])
+            @66 read_choice($s)
+            @67 if ($s == 1) {
+                @68 GetItem("木料", 10, $mc)
+                @69 GetItem("刻刀", 2, $kd)
+                @70 GetItem("油漆", 10, $yq)
+                @71 if ($mc < 10) {
+                    @72 say("行货商", "木料还不够.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "0a4f7abe4f1bb8214845516b")
+                    @73 return
+                } @74
+                @75 if ($kd < 2) {
+                    @76 say("行货商", "刻刀还不够.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "e49ededdcb113581c50d61b0")
+                    @77 return
+                } @78
+                @79 if ($yq < 10) {
+                    @80 say("行货商", "油漆还不够.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "baaaf0c01728759b95cc24a4")
+                    @81 return
+                } @82
+                @83 say("行货商", "少侠动作还真快，我马上动手做。立等可取.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "2ebe42765df4b8b53424a29f")
+                @84 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+                @85 return
+            } @86
+            @87 if ($s == 2) {
+                @88 say("行货商", "你确定用7万5千仙币来替代任务需求吗？", portrait = "\\Head\\城镇\\老板\\017.Img", id = "4e07c6a075d6549019d6d170")
+                @89 prompt_choice(speaker = "主角", portrait = "主角", id = "a2b718feec56fe2ca9119f40", [1 => ("c66ef1b3813f7e0bed20221e", "是的我确定用7万5千仙币来替代任务需求"), 2 => ("d846b9f91a4ef4c20292dff3", "再让我考虑考虑")], args = ["主角", "主角", "是的我确定用7万5千仙币来替代任务需求", "再让我考虑考虑", ""])
+                @90 read_choice($S)
+                @91 if ($S == 1) {
+                    @92 run_task("\\Task\\活动\\金钱狼来了.txt", target = "task\\活动\\金钱狼来了.txt", resolution = "resolved")
+                    @93 return
+                } @94
+                @95 return
+            } @96
+            @97 return
+        } @98
+        @100 if ($tmp == 21) {
+            @101 say("行货商", "瞧一瞧，看一看，各种货物应有尽有.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "58977ce61d17e6ac0f1521eb")
+            @102 return
+        } @103
+        @104 if ($tmp == 22) {
+            @105 say("行货商", "瞧一瞧，看一看，各种货物应有尽有.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "9676487ce756d721346763eb")
+            @106 return
+        } @107
+        @108 if ($tmp == 23) {
+            @109 say("行货商", "瞧一瞧，看一看，各种货物应有尽有.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "d228ce7a31f2c8219aa0d66b")
+            @110 return
+        } @111
+        @112 if ($tmp == 24) {
+            @113 say("行货商", "怎么还是你？墓碑不是已经给你做好了吗？", portrait = "\\Head\\城镇\\老板\\017.Img", id = "85c6231314b9103152a75b5c")
+            @114 say("主角", "不是墓碑的问题，我来是问你这有没有风筝卖？", portrait = "主角", id = "f5f99aec0c06e76bfd256db5")
+            @115 say("行货商", "风筝呀~少侠你算找对地方了，最新本店新进了一批风筝，我给你说呀，这批风筝可是来之不易....", portrait = "\\Head\\城镇\\老板\\017.Img", id = "1482cd42d84625082112305a")
+            @116 say("主角", "你就直接说你怎样才可以给我吧！", portrait = "主角", id = "96d7adac437890e282e8aa42")
+            @117 say("行货商", "少侠真是爽快，别说了，给2万吧~", portrait = "\\Head\\城镇\\老板\\017.Img", id = "ed439a80736e0ed656a90659")
+            @118 say("主角", "啊？这么多？", portrait = "主角", id = "0675d30a9a910ce2262cf2f8")
+            @119 say("行货商", "已经不算贵了，杭州城可没有第二家卖风筝的，况且前番帮忙做墓碑，我可是一分钱的工本费都没收啊.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "844fc76a1bf7e26b3b645273")
+            @120 prompt_choice(speaker = "主角", portrait = "主角", id = "e6c4c26d69a00486ea5a6fe0", [1 => ("922d470ff1249002724d13e3", "好吧，我买了"), 2 => ("f1e73d5ff40106d5a6979134", "自己留着吧你")], args = ["主角", "主角", "好吧，我买了", "自己留着吧你", ""])
+            @121 read_choice($Sel)
+            @122 if ($Sel == 1) {
+                @123 say("行货商", "在我这买东西，绝对不亏，少侠拿好了.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "cdfcf7c8ac90041b36ab4eb8")
+                @124 run_task("\\Task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+                @125 return
+            } @126
+            @127 if ($Sel == 2) {
+                @128 say("行货商", "我的风筝才不愁卖呢，哈哈.", portrait = "\\Head\\城镇\\老板\\017.Img", id = "4034f6400023ecca9867645a")
+                @129 return
+            } @130
+            @131 return
+        } @132
+    } @133
+    @135 proc B {
+        @136 GetLevel($L)
+        @137 if ($L < 17) {
+            @138 say("行货商", "客官要点什么？", portrait = "\\Head\\城镇\\老板\\017.Img", id = "f5c806a92d6bf6e86084b1f9")
+            @139 return
+        } @140
+        @141 if ($商人的烦恼 == 0) {
+            @142 say("行货商", "客官要点什么？", portrait = "\\Head\\城镇\\老板\\017.Img", id = "6547d21a4f2610dd99494428")
+            @143 return
+        } @144
+        @145 if ($蛮横行货商 == 0) {
+            @146 say("行货商", "加入沈三万？行！当然行喽，可是我是有要求的！", portrait = "\\Head\\城镇\\老板\\017.Img", id = "fe6e368c11c96185dfe4d3a7")
+            @147 say("主角", "你这么横，还有要求?", portrait = "主角", id = "2332bdadcb405f33587e7424")
+            @148 say("行货商", "不然怎么样，你难不成还想强迫我？", portrait = "\\Head\\城镇\\老板\\017.Img", id = "b7b5218f9db69266b3740524")
+            @149 say("主角", "……（把刀晃一晃）", portrait = "主角", id = "6473638eaa635fc56e8fef87")
+            @150 say("行货商", "你少吓唬我，这里严禁PK，特别是严禁PK我们NPC，哼，想杀我？你做梦吧！", portrait = "\\Head\\城镇\\老板\\017.Img", id = "fdcf0cc1626c47a2829eac97")
+            @151 say("主角", "＆＃＾%￥＊这么厉害！那好吧，你想怎么样？", portrait = "主角", id = "cd67458b7a96b61fa3fa5f42")
+            @152 say("行货商", "去给我找<color=255,128,0>10张狐皮</color>，<color=255,128,0>10颗虎牙</color>吧，少一个都免谈！", portrait = "\\Head\\城镇\\老板\\017.Img", id = "2c635969df074ae1d3726d3d")
+            @153 prompt_choice(speaker = "主角", portrait = "主角", id = "ce5e0e24f20e71a42dbfcfab", [1 => ("eb90d1ba06f90e1eb44112e9", "愿意"), 2 => ("2fe3c364613a975d94040463", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @154 read_choice($Sel)
+            @155 if ($Sel == 1) {
+                @156 say("主角", "……这叫什么事儿啊？好吧，你等着！", portrait = "主角", id = "d89eb1bbb943ea2795403c7d")
+                @157 SetTaskVar($蛮横行货商, 1)
+                @158 AddTaskLog("蛮横行货商")
+                @159 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @160 return
+            } @161
+            @162 say("主角", "我还没能力找到这些东西，先走开了！", portrait = "主角", id = "4702acb70e802c56f0a0ce32")
+            @163 say("行货商", "那好吧！", portrait = "\\Head\\城镇\\老板\\017.Img", id = "04781eac682d23cb2a323f7d")
+            @164 return
+        } @165
+        @166 if ($蛮横行货商 >= 2) {
+            @167 say("行货商", "我会去找他的！", portrait = "\\Head\\城镇\\老板\\017.Img", id = "a61c6b1dd719b25672fc1166")
+            @168 return
+        } @169
+        @170 if ($蛮横行货商 == 1) {
+            @171 GetItem("狐皮", 1, $jm)
+            @172 GetItem("虎牙", 1, $mt)
+            @173 if ($jm < 10) {
+                @174 say("行货商", "狐皮还不够！", portrait = "\\Head\\城镇\\老板\\017.Img", id = "072717f70aa4c46d52cd0516")
+                @175 return
+            } @176
+            @177 if ($mt < 10) {
+                @178 say("行货商", "虎牙还不够！", portrait = "\\Head\\城镇\\老板\\017.Img", id = "f2f7d3c8aaf219cd57dfdb27")
+                @179 return
+            } @180
+            @181 say("行货商", "行了，你回去吧，我自己会去找沈三万的！", portrait = "\\Head\\城镇\\老板\\017.Img", id = "8cd12379057f23282286ac1c")
+            @182 run_task("\\Task\\杭州城\\蛮横行货商.txt", target = "task\\杭州城\\蛮横行货商.txt", resolution = "resolved")
+            @185 return
+        } @186
+    } @187
+}

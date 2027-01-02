@@ -1,0 +1,48 @@
+// Migrated from talk\杭州城\珠宝商人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\珠宝商人.txt", sha256 = "08acf478f7a0657f6c824cca45f9d3d7715ac1e8a2473a78bee62e8a4f4d22a7", bytes = 1456, encoding = "gb18030")]
+on_talk npc("杭州城/珠宝商人") id "talk\\杭州城\\珠宝商人.txt" vpath "\\Talk\\杭州城\\珠宝商人.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 30) {
+            @4 say("珠宝商人", "你的等级还不够，结婚需要30级才可以。", portrait = "\\Head\\城镇\\老板\\016.img", id = "5031f395704e8b373e5a0f8b")
+            @5 return
+        } @6
+        @8 GetFavor($好感)
+        @9 GetPartner($情侣)
+        @10 if ($情侣 != 1) {
+            @11 say("珠宝商人", "你还没有情人，等找到情人再来找我吧！", portrait = "\\Head\\城镇\\老板\\016.img", id = "0cab705425237a89c0f342c1")
+            @12 return
+        } @13
+        @14 if ($好感 < 30000) {
+            @15 say("珠宝商人", "你和你情侣的好感还不够！", portrait = "\\Head\\城镇\\老板\\016.img", id = "29674e1e6599d0edbb7faa41")
+            @16 return
+        } @17
+        @19 GetTaskLog("结婚戒指", $tmp)
+        @20 if ($tmp == 2) {
+            @21 say("珠宝商人", "各种珠宝玉器手饰，欢迎选购！", portrait = "\\Head\\城镇\\老板\\016.img", id = "0d2813d9f440ab13bfcc5c13")
+            @22 return
+        } @23
+        @25 if ($结婚戒指 == 0) {
+            @26 say("珠宝商人", "你想要买点什么！我这里提供订做结婚钻戒。结婚过程的钻戒是必备物品,你只需要交给我1000仙侣币，戒指做好之后我会直接交给为你们主持婚礼的情缘仙子手里。你们典礼的时候，就可以直接获得了！诚信为本，信誉至上！", portrait = "\\Head\\城镇\\老板\\016.img", id = "3c58b71a4c171983c971477c")
+            @27 say("珠宝商人", "你要订做结婚用的戒指吗？", portrait = "\\Head\\城镇\\老板\\016.img", id = "58ab92fd7183994d1fc41d72")
+            @28 prompt_choice(speaker = "主角", portrait = "主角", id = "55d96f372388238cff1378ed", [1 => ("8bda3f18270683dc838615dc", "是的我需要订做"), 2 => ("175a7224dc4023297fdf0cfc", "我不需要，谢谢！")], args = ["主角", "主角", "是的我需要订做", "我不需要，谢谢！", ""])
+            @29 read_choice($sel)
+            @30 if ($sel == 1) {
+                @31 GetGold($q)
+                @32 if ($q < 1000) {
+                    @33 say("珠宝商人", "你钱不够哦！", portrait = "\\Head\\城镇\\老板\\016.img", id = "3ce5cd789d3435167995a814")
+                    @34 return
+                } @35
+                @36 AddTaskLog("结婚戒指")
+                @37 say("珠宝商人", "啊，好好好，你的订单我收下了！放心好了，你结婚的时候，定能拿到你心仪的戒指。", portrait = "\\Head\\城镇\\老板\\016.img", id = "b80514e41910b79546e388e6")
+                @38 run_task("\\Task\\结婚\\订做钻戒.txt", target = "task\\结婚\\订做钻戒.txt", resolution = "resolved")
+                @39 return
+            } @40
+            @41 if ($sel == 2) {
+                @42 say("珠宝商人", "那就不要挡着我做生意！", portrait = "\\Head\\城镇\\老板\\016.img", id = "b5c3d670bbb6e37d4291dbe9")
+                @43 return
+            } @44
+        } @45
+        @46 say("珠宝商人", "各种珠宝玉器手饰，欢迎选购！", portrait = "\\Head\\城镇\\老板\\016.img", id = "0da6e0d4c8a7120f2fdcd3fd")
+    } @47
+}

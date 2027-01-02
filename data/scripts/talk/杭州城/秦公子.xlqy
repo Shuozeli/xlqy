@@ -1,0 +1,24 @@
+// Migrated from talk\杭州城\秦公子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/秦公子.txt", sha256 = "3f1cd36a495c1368e62346e009138e79b72e69b7773520fc64add91a34919953", bytes = 901, encoding = "utf-8-sig")]
+on_talk npc("杭州城/秦公子") id "talk\\杭州城\\秦公子.txt" vpath "\\Talk\\杭州城\\秦公子.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 48) {
+            @4 say("秦公子", "凉风有信,秋月无边,亏我思娇的情绪好比度日如年……", portrait = "\\head\\城镇\\公子\\017.Img", id = "df017291fe918da7a2d1abc9")
+            @5 return
+        } @6
+        @7 if ($美味的烤兔肉 == 2) {
+            @8 GetItem("烤兔肉", 1, $烤兔肉)
+            @9 if ($烤兔肉 < 1) {
+                @10 say("秦公子", "哎,兔肉怎么还没有送过来啊。饿死我了。", portrait = "\\head\\城镇\\公子\\017.Img", id = "9e1c9801bb7e37ba67f37206")
+                @11 return
+            } @12
+            @13 say("秦公子", "哎,兔肉怎么还没有送过来啊。饿死我了。", portrait = "\\head\\城镇\\公子\\017.Img", id = "0fb6dea20a81d6fbeacf6565")
+            @14 say("主角", "这就来了，是李昆让你把这个送给你的。", portrait = "主角", id = "26f28ee8fc195c693419244c")
+            @15 say("秦公子", "我的兔肉啊哈哈，这些是你的奖励。", portrait = "\\head\\城镇\\公子\\017.Img", id = "e05d0abc0d552a78f84fa1ab")
+            @16 run_task("\\Task\\杭州城\\秦公子奖励.txt", target = "task\\杭州城\\秦公子奖励.txt", resolution = "resolved")
+            @17 return
+        } @18
+        @19 say("秦公子", "凉风有信,秋月无边,亏我思娇的情绪好比度日如年……", portrait = "\\head\\城镇\\公子\\017.Img", id = "cd5979a8aed31d1cc5a83683")
+    } @20
+}

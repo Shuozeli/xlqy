@@ -1,0 +1,44 @@
+// Migrated from talk\杭州城\慧清.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/慧清.txt", sha256 = "ec2281b8028ef3a16a216c858bd0a7cedbe42fd3a93e0232c71535812eba75c1", bytes = 2496, encoding = "utf-8-sig")]
+on_talk npc("杭州城/慧清") id "talk\\杭州城\\慧清.txt" vpath "\\Talk\\杭州城\\慧清.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 10) {
+            @5 return
+        } @6
+        @8 if ($灵隐妖僧 == 2) {
+            @9 say("慧清", "阿弥陀佛，施主找我有何事？", portrait = "\\head\\正派\\掌门\\014.Img", id = "3b740515731251fa369c425f")
+            @10 say("主角", "慧清大师，听说你有只古董花瓶？不知道晚生是不是有幸可以借来一观？", portrait = "主角", id = "9043d6685957f6c5735dfb60")
+            @11 say("慧清", "我并不认识你，为什么要借给你。", portrait = "\\head\\正派\\掌门\\014.Img", id = "e4d3798b306a3f4cae266607")
+            @12 say("主角", "大师，可认识释武尊？", portrait = "主角", id = "cee90f5e0b659ed5ddc9ec7d")
+            @13 say("慧清", "释武尊是贫僧的师尊，当然认识。", portrait = "\\head\\正派\\掌门\\014.Img", id = "01b9e20311ce6390c558d0c8")
+            @14 say("主角", "那大师可认得此物？", portrait = "主角", id = "c017a3a5c7c3766785769721")
+            @15 say("慧清", "啊~~~~~~师尊的信物。", portrait = "\\head\\正派\\掌门\\014.Img", id = "0bfae60c0d58e34ef5b6f607")
+            @16 say("主角", "不知道大师是不是愿意将花瓶借我一观。", portrait = "主角", id = "e46f01ae4655df5f8dba0a6f")
+            @17 say("慧清", "……..(慧清此时眼神闪烁) ", portrait = "\\head\\正派\\掌门\\014.Img", id = "da2f36bfd3c6006e583a3246")
+            @18 say("慧清", "我没有什么古董花瓶，我想你找错地方了!", portrait = "\\head\\正派\\掌门\\014.Img", id = "8e0371739617923ac8d2b05e")
+            @19 say("主角", "哼，慧清，你还敢胡说，你利用死人魂魄练邪术，还不承认，是不是非要我拿着花瓶去见方丈大师，你才肯承认。到时候怕由不得你不承认。", portrait = "主角", id = "3be33ddeedeaa02c190186e2")
+            @20 say("慧清", "(双眼精光爆射!)", portrait = "\\head\\正派\\掌门\\014.Img", id = "62e94f9273ef1cde1d3a4524")
+            @21 say("慧清", "哼，凭你，怕还奈何不了贫僧。", portrait = "\\head\\正派\\掌门\\014.Img", id = "0eed265367be5c03e4d8be70")
+            @22 say("主角", "身为出家人，居然做出有违天理的事。害得人家无辜的人鸡犬不宁，真是看不过去，非得教训教训你不可。", portrait = "主角", id = "eb1185f40d0de9808938587b")
+            @23 say("慧清", "那就让你尝尝贫僧宠物的厉害!", portrait = "\\head\\正派\\掌门\\014.Img", id = "e3830af17e5f13d279462876")
+            @24 ResetKillNum($慧清的魔宠)
+            @25 run_task("\\Task\\主线任务\\灵隐妖僧奖励.txt", target = "task\\主线任务\\灵隐妖僧奖励.txt", resolution = "resolved")
+            @26 return
+        } @27
+        @29 if ($灵隐妖僧 == 3) {
+            @31 if ($慧清的魔宠 < 1) {
+                @32 say("慧清", "就这点儿本事，还敢在本座面前叫嚣！", portrait = "\\head\\正派\\掌门\\014.Img", id = "fbb094150562bdb70fd0800d")
+                @33 run_task("\\Task\\主线任务\\灵隐妖僧奖励.txt", target = "task\\主线任务\\灵隐妖僧奖励.txt", resolution = "resolved")
+                @34 return
+            } @35
+            @37 say("慧清", "啊~~~看不出来，居然还有点本事!(心道：要不是大法还没练成，又岂是你能伤得了贫僧的魔宠。哼!)", portrait = "\\head\\正派\\掌门\\014.Img", id = "fc0ad925d88eee4c34520f4c")
+            @38 say("主角", "我要把这事告诉方丈大师。", portrait = "主角", id = "d7563879cfe7c335ef47ac1c")
+            @39 say("慧清", "…….(在方丈知道之前，你能抓到我才是怪事儿，哼!)", portrait = "\\head\\正派\\掌门\\014.Img", id = "d9734f3e1e55452135c82a5f")
+            @40 run_task("\\Task\\主线任务\\灵隐妖僧奖励.txt", target = "task\\主线任务\\灵隐妖僧奖励.txt", resolution = "resolved")
+            @41 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @42 return
+        } @43
+        @44 say("慧清", "……(在方丈知道之前，你能抓到我才是怪事儿，哼!)", portrait = "\\head\\正派\\掌门\\014.Img", id = "73bfbd36960c011c472a333a")
+    } @45
+}

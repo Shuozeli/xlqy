@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\五毒虫痴.txt
+#[source(path = "Usr/GameServer/Task/删除任务/五毒虫痴.txt", sha256 = "7170cbc058e72acd49808da4d97c400e2f58621cf85789ad30337dded7274b7a", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\五毒虫痴.txt" vpath "\\Task\\删除任务\\五毒虫痴.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($五毒虫痴)
+        @3 if ($五毒虫痴 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($五毒虫痴)
+        @8 SetTaskVar($五毒虫痴, 0)
+        @9 SendMsgToSpc("五毒虫痴已删除")
+    } @10
+}

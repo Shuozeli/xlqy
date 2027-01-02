@@ -1,0 +1,8 @@
+// Migrated from trap\华东\杭州城\快速\天目山.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/快速/天目山.txt", sha256 = "41e148d733e9a63f7ae55c0c925b237edabcc454ed0ccc1652dd8ab99fb367fd", bytes = 82, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\快速\\天目山.txt" vpath "\\Trap\\华东\\杭州城\\快速\\天目山.txt" {
+    @1 proc Main {
+        @3 LoadMap("\\map\\华东\\天目山.map")
+        @4 Stand(25182, 18916, 3)
+    } @6
+}

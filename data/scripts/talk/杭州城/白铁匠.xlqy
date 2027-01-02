@@ -1,0 +1,160 @@
+// Migrated from talk\杭州城\白铁匠.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\白铁匠.txt", sha256 = "5172706425982b50a64651e3830c4ca5f0005e4a175ac698b56ced803519030a", bytes = 4935, encoding = "gb18030")]
+on_talk npc("杭州城/白铁匠") id "talk\\杭州城\\白铁匠.txt" vpath "\\Talk\\杭州城\\白铁匠.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "641697068ede8feea9697b42", [1 => ("641dff575b6e11d2d20d72c8", "铁匠的烦恼任务"), 2 => ("e10133d4bedf1e88dd94461d", "寻找通灵宝剑")], args = ["主角", "主角", "铁匠的烦恼任务", "寻找通灵宝剑", ""])
+        @3 read_choice($S)
+        @4 if ($S == 1) {
+            @5 call A
+            @6 return
+        } @7
+        @8 if ($S == 2) {
+            @9 call B
+            @10 return
+        } @11
+    } @12
+    @14 proc B {
+        @15 GetTaskLog("幽冥界再袭", $tmp)
+        @16 if ($tmp == 3) {
+            @17 say("白铁匠", "敲打，敲打，我在行。", portrait = "\\head\\城镇\\路人\\038.Img", id = "2c5f13b1b83225f4367add0d")
+            @18 say("主角", "请问您是否收藏有一柄通灵宝剑？", portrait = "主角", id = "bf61cbcee7c6f65a20631f78")
+            @19 say("白铁匠", "不错。", portrait = "\\head\\城镇\\路人\\038.Img", id = "e2042c8da543b71844984105")
+            @20 say("主角", "不知能否借用一下？", portrait = "主角", id = "89522d58bec75fb9c1908e75")
+            @21 say("白铁匠", "借倒不是不可以，只是我现在缺少一些矿石，你去帮我弄些矿石来一切好商量。", portrait = "\\head\\城镇\\路人\\038.Img", id = "222d5fa8cb1eb1164d61b16f")
+            @22 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @23 return
+        } @24
+        @27 if ($tmp == 4) {
+            @28 GetItem("水灵石", 1, $sls)
+            @29 if ($sls < 20) {
+                @30 say("白铁匠", "水灵石不够啊", portrait = "\\head\\城镇\\路人\\038.Img", id = "99619fb01c69a7643fe4e846")
+                @31 return
+            } @32
+            @33 GetItem("木灵石", 1, $mls)
+            @34 if ($mls < 20) {
+                @35 say("白铁匠", "木灵石不够啊", portrait = "\\head\\城镇\\路人\\038.Img", id = "ee83ad5a3c977540a70fab7c")
+                @36 return
+            } @37
+            @38 say("白铁匠", "看在矿石的面子上，通灵宝剑就借给你了。不过我提醒你，这通灵宝剑还未开刃，你最好先去杀些怪祭剑。", portrait = "\\head\\城镇\\路人\\038.Img", id = "8c8b1ad879ef80efc2325743")
+            @39 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @40 return
+        } @41
+        @43 if ($tmp == 5) {
+            @44 GetItem("红宝石", 1, $sls)
+            @45 if ($sls < 20) {
+                @46 say("白铁匠", "红宝石不够啊", portrait = "\\head\\城镇\\路人\\038.Img", id = "b5c2f015680787ba4b8b44a9")
+                @47 return
+            } @48
+            @49 GetItem("木灵石", 1, $mls)
+            @50 if ($mls < 20) {
+                @51 say("白铁匠", "木灵石不够啊", portrait = "\\head\\城镇\\路人\\038.Img", id = "aa87d3de229ce46883ec9ff9")
+                @52 return
+            } @53
+            @54 say("白铁匠", "看在矿石的面子上，通灵宝剑就借给你了。不过我提醒你，这通灵宝剑还未开刃，你最好先去杀些怪祭剑。", portrait = "\\head\\城镇\\路人\\038.Img", id = "8468932f3dfe8c82127effbf")
+            @55 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @56 return
+        } @57
+        @59 if ($tmp == 6) {
+            @60 GetItem("红宝石", 1, $sls)
+            @61 if ($sls < 20) {
+                @62 say("白铁匠", "红宝石不够啊", portrait = "\\head\\城镇\\路人\\038.Img", id = "71a42aba2c30764b2506878a")
+                @63 return
+            } @64
+            @65 GetItem("蓝宝石", 1, $mls)
+            @66 if ($mls < 20) {
+                @67 say("白铁匠", "蓝宝石不够啊", portrait = "\\head\\城镇\\路人\\038.Img", id = "a2e51952b2969512d6245a96")
+                @68 return
+            } @69
+            @70 say("白铁匠", "看在矿石的面子上，通灵宝剑就借给你了。不过我提醒你，这通灵宝剑还未开刃，你最好先去杀些怪祭剑。", portrait = "\\head\\城镇\\路人\\038.Img", id = "3ab2876eba996e2815e0bb87")
+            @71 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @72 return
+        } @73
+        @75 if ($tmp == 7) {
+            @76 GetItem("蓝宝石", 1, $sls)
+            @77 if ($sls < 20) {
+                @78 say("白铁匠", "蓝宝石不够啊", portrait = "\\head\\城镇\\路人\\038.Img", id = "66c5695d014ae17936d1f8f6")
+                @79 return
+            } @80
+            @81 GetItem("银沙矿", 1, $mls)
+            @82 if ($mls < 20) {
+                @83 say("白铁匠", "银沙矿不够啊", portrait = "\\head\\城镇\\路人\\038.Img", id = "e1de014eaa3569a984b32dac")
+                @84 return
+            } @85
+            @86 say("白铁匠", "看在矿石的面子上，通灵宝剑就借给你了。不过我提醒你，这通灵宝剑还未开刃，你最好先去杀些怪祭剑。", portrait = "\\head\\城镇\\路人\\038.Img", id = "b3f129fef083dfe4feec7559")
+            @87 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @88 return
+        } @89
+        @92 if ($tmp == 8) {
+            @93 if ($雉鸡怪 < 10) {
+                @94 say("白铁匠", "杀死雉鸡怪的数目不够啊", portrait = "\\head\\城镇\\路人\\038.Img", id = "f7d34f3eb8a2fe6fa36914c5")
+                @95 return
+            } @96
+            @97 say("白铁匠", "不错，我现在就帮你把宝剑开刃。", portrait = "\\head\\城镇\\路人\\038.Img", id = "015f783f62c288275715cb72")
+            @98 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @99 return
+        } @100
+        @102 if ($tmp == 9) {
+            @103 if ($黑鹰 < 10) {
+                @104 say("白铁匠", "杀死黑鹰的数目不够啊", portrait = "\\head\\城镇\\路人\\038.Img", id = "bcd097ca3bcc5b45e16eb268")
+                @105 return
+            } @106
+            @107 say("白铁匠", "不错，我现在就帮你把宝剑开刃。", portrait = "\\head\\城镇\\路人\\038.Img", id = "ac20eedd942139ad8b5e86da")
+            @108 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @109 return
+        } @110
+        @112 if ($tmp == 10) {
+            @113 if ($白虎 < 10) {
+                @114 say("白铁匠", "杀死白虎的数目不够啊", portrait = "\\head\\城镇\\路人\\038.Img", id = "888c701e4a300d65323d0420")
+                @115 return
+            } @116
+            @117 say("白铁匠", "不错，我现在就帮你把宝剑开刃。", portrait = "\\head\\城镇\\路人\\038.Img", id = "981b85f10783de1520dcfe4f")
+            @118 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @119 return
+        } @120
+        @122 if ($tmp == 11) {
+            @123 if ($雪熊 < 10) {
+                @124 say("白铁匠", "杀死雪熊的数目不够啊", portrait = "\\head\\城镇\\路人\\038.Img", id = "9ca51ee33cbbcc4015b94d54")
+                @125 return
+            } @126
+            @127 say("白铁匠", "不错，我现在就帮你把宝剑开刃。", portrait = "\\head\\城镇\\路人\\038.Img", id = "bc7eaa06d627f209c5b2c141")
+            @128 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @129 return
+        } @130
+        @131 say("白铁匠", "敲打，敲打，我在行。", portrait = "\\head\\城镇\\路人\\038.Img", id = "46149588588688b2eaf6d7c9")
+    } @132
+    @134 proc A {
+        @135 GetLevel($L)
+        @136 if ($L < 47) {
+            @137 say("白铁匠", "敲打，敲打，我在行。", portrait = "\\head\\城镇\\路人\\038.Img", id = "3630e83a15879e69b9352d50")
+            @138 return
+        } @139
+        @140 if ($武师的烦恼 == 2) {
+            @141 GetItem("铁胆", 1, $铁胆)
+            @142 if ($铁胆 < 1) {
+                @143 say("白铁匠", "敲打，敲打，我在行。", portrait = "\\head\\城镇\\路人\\038.Img", id = "7c4a94e887d75fe1ec38f60e")
+                @144 return
+            } @145
+            @146 say("主角", "请问你就是白铁匠吧？", portrait = "主角", id = "644127105dbd0179a9e35f0b")
+            @147 say("白铁匠", "是啊，找我有什么事情吗？", portrait = "\\head\\城镇\\路人\\038.Img", id = "41659994d54c392ab949c3c9")
+            @148 say("主角", "我这有个铁胆，你看看能否打开它。", portrait = "主角", id = "21e5e6cc906965706d193d27")
+            @149 say("白铁匠", "噢，原来是这样的啊。少侠，实不相瞒，这铁里的宝贝，拿给我看的时候，我就知道其价值了。帮你可以，给我200仙币这个没什么大问题吧？", portrait = "\\head\\城镇\\路人\\038.Img", id = "32bfa3ce02af8d98692f7757")
+            @150 prompt_choice(speaker = "主角", portrait = "主角", id = "6647048cb6c9e03ab94e898f", [1 => ("2af34738b441c64f0caf3f34", "1、好吧，给你就是了。"), 2 => ("9bcbee472341762a8efa316a", "2、我再考虑考虑。")], args = ["主角", "主角", "1、好吧，给你就是了。", "2、我再考虑考虑。", ""])
+            @151 read_choice($se)
+            @152 if ($se == 1) {
+                @153 GetGold($Gold)
+                @154 if ($Gold < 200) {
+                    @155 say("白铁匠", "少侠似乎身上带的钱不够啊。", portrait = "\\head\\城镇\\路人\\038.Img", id = "8ec625c33a12583400e98224")
+                    @156 return
+                } @157
+                @158 say("主角", "好吧，给你就是了。", portrait = "主角", id = "d78d9445078e36926f2c3eca")
+                @159 say("白铁匠", "稍等片刻,马上好。", portrait = "\\head\\城镇\\路人\\038.Img", id = "5616c577414f2fb8ab9592a3")
+                @160 say("白铁匠", "好了，把铁胆撬开了，这里绝对是个好东西。给你吧。", portrait = "\\head\\城镇\\路人\\038.Img", id = "3f9f275fa2904f31cdddb8d6")
+                @161 run_task("\\Task\\杭州城\\白铁匠奖励1.txt", target = "task\\杭州城\\白铁匠奖励1.txt", resolution = "resolved")
+                @162 return
+            } @163
+            @164 say("白铁匠", "那你就好好考虑考虑吧。", portrait = "\\head\\城镇\\路人\\038.Img", id = "b63e85fef45182cf6344a11c")
+            @165 return
+        } @166
+        @167 say("白铁匠", "敲打，敲打，我在行。", portrait = "\\head\\城镇\\路人\\038.Img", id = "2ada62dd2168c4353f0b637c")
+    } @168
+}

@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\孙小姐.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/孙小姐.txt", sha256 = "a642d9526e9b346dfafa285958818b3b0ad449189254adff5894ebe729e6241a", bytes = 201, encoding = "utf-8-sig")]
+on_talk npc("杭州城/孙小姐") id "talk\\杭州城\\孙小姐.txt" vpath "\\Talk\\杭州城\\孙小姐.txt" {
+    @1 proc Main {
+        @2 say("孙小姐", "我最大的愿望就是开一家布店,那样我想穿什么衣服就可以穿什么衣服,想用什么布料就用什么布料.", portrait = "\\head\\城镇\\小姐\\003.Img", id = "80a48f284a051598790f38e8")
+    } @3
+}

@@ -1,0 +1,50 @@
+// Migrated from talk\杭州城\铁匠徒弟.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/铁匠徒弟.txt", sha256 = "7d845a19b6e3ef9d3239ffc2d89a0188d6470246609ef8352c94b62f60c085e2", bytes = 1884, encoding = "utf-8-sig")]
+on_talk npc("杭州城/铁匠徒弟") id "talk\\杭州城\\铁匠徒弟.txt" vpath "\\Talk\\杭州城\\铁匠徒弟.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("铁匠的烦恼", $tmp)
+        @3 if ($tmp >= 4) {
+            @4 say("铁匠徒弟", "多谢少侠帮我!", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "992786d4ece052cd34876e03")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 19) {
+            @9 say("铁匠徒弟", "师傅最近火气可真大!", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "b65f4c44a9e6e2b30f62d754")
+            @10 return
+        } @11
+        @13 if ($铁匠的烦恼 == 0) {
+            @14 say("铁匠徒弟", "哎，少侠，你来得正好!师傅最近火气可真大!……非要我去找<color=255,128,0>10块铜矿结晶</color>和<color=255,128,0>10块玛瑙结晶</color>啊！可我又不知道上哪儿去找，不知少侠能否帮我去找呢？", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "7dc57e0c98f95306935110ef")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "3c28e5accf0116df972937a5", [1 => ("b0c30c990df927ae0215a6b3", "愿意"), 2 => ("e0d220241935a4a3c1f0972e", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("主角", "放心吧，此事就交给我去办吧。", portrait = "主角", id = "4a87b08229b2538bd4c90052")
+                @19 AddTaskLog("铁匠的烦恼")
+                @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @21 SetTaskVar($铁匠的烦恼, 1)
+                @22 return
+            } @23
+            @24 if ($Sel == 2) {
+                @25 say("主角", "我还有事，帮不了你！", portrait = "主角", id = "82dcf02a6537fb8758b9f1a6")
+                @26 say("铁匠徒弟", "好吧，我再找别人想想办法！", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "3239d1ddacc6a2053c74152e")
+                @27 return
+            } @28
+            @29 return
+        } @30
+        @32 if ($铁匠的烦恼 == 1) {
+            @33 GetItem("铜矿结晶", 10, $tkjj)
+            @34 GetItem("玛瑙结晶", 10, $mnjj)
+            @35 if ($tkjj < 10) {
+                @36 say("铁匠徒弟", "铜矿结晶还不够啊，师傅一眼就能看出来啊。", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "f2dd34216150f25392a6d36d")
+                @37 return
+            } @38
+            @39 if ($mnjj < 10) {
+                @40 say("铁匠徒弟", "玛瑙结晶还不够啊，师傅一眼就能看出来啊。", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "91d01fafa0ad83f606b47651")
+                @41 return
+            } @42
+            @43 say("铁匠徒弟", "真是多谢少侠了!你去找我妻子<color=255,128,0>小兰</color>吧，我曾经偷偷从客人送给师傅的礼物中留下过一件衣服!就送给你做为感谢你帮我的报酬吧！", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "e575a3ae8019f24ef7601902")
+            @44 run_task("\\Task\\杭州城\\铁匠徒弟的奖励.txt", target = "task\\杭州城\\铁匠徒弟的奖励.txt", resolution = "resolved")
+            @47 return
+        } @48
+        @49 say("铁匠徒弟", "你去找我妻子小兰吧!", portrait = "\\Head\\城镇\\铁匠\\003.Img", id = "5999285c42d1411f57d5e2a7")
+    } @50
+}

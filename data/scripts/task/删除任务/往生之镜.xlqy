@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\往生之镜.txt
+#[source(path = "Usr/GameServer/Task/删除任务/往生之镜.txt", sha256 = "d300afe59fbedfdc3d283e8b979eae838490ac7cd53000412177d52c05c2c66e", bytes = 264, encoding = "utf-8-sig")]
+script server "task\\删除任务\\往生之镜.txt" vpath "\\Task\\删除任务\\往生之镜.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($往生之镜)
+        @3 if ($往生之镜 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($往生之镜)
+        @9 SetTaskVar($往生之镜, 0)
+        @10 SendMsgToSpc("往生之镜已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

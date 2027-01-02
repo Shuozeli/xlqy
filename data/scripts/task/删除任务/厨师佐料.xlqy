@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\厨师佐料.txt
+#[source(path = "Usr/GameServer/Task/删除任务/厨师佐料.txt", sha256 = "b9b54de3bf45e4098bb86793f833808d364af0c8b925769fe23a75a3e8fc4b88", bytes = 264, encoding = "utf-8-sig")]
+script server "task\\删除任务\\厨师佐料.txt" vpath "\\Task\\删除任务\\厨师佐料.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($厨师佐料)
+        @3 if ($厨师佐料 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($厨师佐料)
+        @9 SetTaskVar($厨师佐料, 0)
+        @10 SendMsgToSpc("厨师佐料已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

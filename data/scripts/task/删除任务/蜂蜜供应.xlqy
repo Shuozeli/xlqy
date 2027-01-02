@@ -1,0 +1,12 @@
+// Migrated from task\删除任务\蜂蜜供应.txt
+#[source(path = "Usr/GameServer/Task/删除任务/蜂蜜供应.txt", sha256 = "9cd1283af0cc4525b7f841850623dd36a03244b476b6b08b04a93992db29b419", bytes = 184, encoding = "utf-8-sig")]
+script server "task\\删除任务\\蜂蜜供应.txt" vpath "\\Task\\删除任务\\蜂蜜供应.txt" {
+    @1 proc Main {
+        @2 if ($蜂蜜供应 >= 0) {
+            @3 DeleTaskLog($蜂蜜供应)
+            @4 SetTaskVar($蜂蜜供应, 0)
+            @5 SendMsgToSpc("[蜂蜜供应]已删除")
+            @6 return
+        } @7
+    } @8
+}

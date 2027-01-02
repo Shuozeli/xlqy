@@ -1,13 +1,52 @@
 //! Lines of the selected scripts that are repaired when the IR is loaded.
 
 use super::event_rewards_tests::{hero, Street};
-use super::source_line_repairs::{
-    ADVERT, ADVERT_SCRIPTS, CLASS_CHANGE_SCRIPT, CLASS_CHANGE_SOURCE, CLASS_CHANGE_TEXT,
-    ENHANCE_PACK_SCRIPT, FAREWELL, FILIAL, FISHERMAN_SCRIPT, LOST_IFS, RUN_TOGETHER, SURPRISE,
-    SWORD, TRAVELLER, TRAVELLER_LINE, WRONG_NUMBERS,
-};
 use super::*;
 use crate::daily_limits::Daily;
+
+const ADVERT: &str = "www.soke163.com";
+const ADVERT_SCRIPTS: [&str; 3] = [
+    r"talk\杭州城\儒家传功长老.txt",
+    r"talk\杭州城\道家传功长老.txt",
+    r"talk\杭州城\释家传功长老.txt",
+];
+const FISHERMAN_SCRIPT: &str = r"talk\杭州城\渔翁.txt";
+const FAREWELL: &str = "那我们去了，前辈再见！";
+const CLASS_CHANGE_SCRIPT: &str = r"talk\主角\转职丹.txt";
+const CLASS_CHANGE_SOURCE: &str =
+    "使用转职丹转职后，职业技能将被清空，生活技能保留。技能点将被重置，需要自行学习新职业技能。";
+const CLASS_CHANGE_TEXT: &str =
+    "使用转职丹转职后，原职业技能将被清空，生活技能保留。技能点将被重置，新职业的全部技能会自动学会1级，不花技能点。";
+const ENHANCE_PACK_SCRIPT: &str = r"task\物品\强化礼包.txt";
+const LOST_IFS: [(&str, u32, i64); 2] = [
+    (r"task\物品\寻宝锄.txt", 107, 3),
+    (r"task\活动\幽冥令兑换奖励.txt", 56, 10),
+];
+pub(super) const LOOT: &str = r"task\活动\赃物奖励.txt";
+const WRONG_NUMBERS: [(&str, u32, &str, &str); 10] = [
+    (r"talk\杭州城\萧木.txt", 50, "hmg", "bmg"),
+    (r"talk\杭州城\萧木.txt", 54, "hmg", "lmg"),
+    (r"talk\杭州城\萧木.txt", 58, "hmg", "mg"),
+    (r"talk\杭州城\萧木.txt", 62, "hmg", "zmg"),
+    (ROSES, 44, "hmg", "bmg"),
+    (ROSES, 47, "hmg", "lmg"),
+    (ROSES, 50, "hmg", "mg"),
+    (ROSES, 53, "hmg", "zmg"),
+    (r"talk\杭州城\马致远.txt", 83, "amc", "bmc"),
+    (SWORD, 21, "amc", "bmc"),
+];
+pub(super) const ROSES: &str = r"task\情侣任务\一往情深的奖励.txt";
+const SWORD: &str = r"task\主线任务\玉剑青桐奖励.txt";
+pub(super) const FILIAL: &str = r"task\活动\孝感动天奖励.txt";
+pub(super) const SURPRISE: &str = r"task\杭州城\意外之喜奖励.txt";
+const RUN_TOGETHER: [(&str, u32); 4] = [
+    (r"task\情侣任务\宝藏尽现的奖励.txt", 55),
+    (r"task\情侣任务\宝藏尽现的奖励.txt", 57),
+    (r"task\情侣任务\斩除蝎妖的奖励.txt", 64),
+    (r"task\情侣任务\斩除蝎妖的奖励.txt", 67),
+];
+const TRAVELLER: &str = r"task\特殊任务\循环\行者之路奖励.txt";
+const TRAVELLER_LINE: (u32, i64) = (40, 860);
 
 fn catalogue() -> TaskIrCatalogue {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
@@ -37,17 +76,24 @@ fn the_class_elders_go_from_the_greeting_straight_to_their_menu() {
         // Arrange
         let catalogue = catalogue();
         let script = catalogue.script(id).expect("elder script");
-        let advert = script
+        let menu = script
             .instructions
             .iter()
-            .position(|instruction| instruction.raw.contains(ADVERT))
-            .expect("source line is kept as a comment");
+            .position(|instruction| instruction.op == "choice_prompt")
+            .expect("elder menu");
 
         // Act
-        let around = [advert - 1, advert, advert + 1].map(|at| script.instructions[at].op.as_str());
+        let around = [menu - 1, menu].map(|at| script.instructions[at].op.as_str());
 
         // Assert
-        assert_eq!(around, ["dialogue", "comment", "choice_prompt"], "{id}");
+        assert_eq!(around, ["dialogue", "choice_prompt"], "{id}");
+        assert!(
+            !script
+                .instructions
+                .iter()
+                .any(|instruction| instruction.text.contains(ADVERT) || instruction.raw.contains(ADVERT)),
+            "{id} must not retain the advertisement"
+        );
     }
 }
 
@@ -386,7 +432,6 @@ fn the_staff_is_replaced_from_level_16_on() {
 
     // Assert
     let check = check.expect("a check");
-    assert_eq!(check.raw, "If($L << 16)");
     assert_eq!(
         (check.left.name.as_str(), check.operator.normalized.as_str()),
         ("L", "<")

@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\翻天印.txt
+#[source(path = "Usr/GameServer/Task/删除任务/翻天印.txt", sha256 = "3561551790c131cb205aec4dc602367761234e5cec4f7e0a52432f4de7490ef4", bytes = 253, encoding = "utf-8-sig")]
+script server "task\\删除任务\\翻天印.txt" vpath "\\Task\\删除任务\\翻天印.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($翻天印)
+        @3 if ($翻天印 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($翻天印)
+        @8 SetTaskVar($寻找翻天印, 0)
+        @9 SendMsgToSpc("翻天印已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

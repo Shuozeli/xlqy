@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\云游僧人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/云游僧人.txt", sha256 = "313ec87fca11ae98a9b7f1bb033d52dcfa1cccee770fca32c9e5292a6436ae7a", bytes = 260, encoding = "utf-8-sig")]
+on_talk npc("杭州城/云游僧人") id "talk\\杭州城\\云游僧人.txt" vpath "\\Talk\\杭州城\\云游僧人.txt" {
+    @1 proc Main {
+        @2 say("云游僧人", "三十年前看山是山，看水是水，三十年后看山不是山，看水不是水，而今看山还是山，看水还是水！阿弥陀佛！", portrait = "\\head\\城镇\\特色\\021.Img", id = "f27a07c13d99917a6bd96d48")
+        @3 say("主角", "多谢.", portrait = "主角", id = "89048db213e231bce41a6643")
+    } @4
+}

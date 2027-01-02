@@ -1,0 +1,14 @@
+// Migrated from task\杭州城\比翼双飞任务4.txt
+#[source(path = "Usr/GameServer/Task/杭州城/比翼双飞任务4.txt", sha256 = "7800ad27e0aa07467297a753bbb53ac64586cac6a9147ece5b92c25c61f854eb", bytes = 247, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 8)]
+#[allow(legacy_unbalanced, legacy_truncated)]
+script server "task\\杭州城\\比翼双飞任务4.txt" vpath "\\Task\\杭州城\\比翼双飞任务4.txt" {
+    @1 proc_open Main
+    @2 GetTaskLog($比翼双飞)
+    @3 if ($比翼双飞 != 3) {
+        @4 return
+    } @5
+    @6 GetItem("孙冰雪书信", 1, $孙冰雪书信)
+    @7 if_open ($孙冰雪书信 < 1)
+    @8 unsupported(token = "Retrun", reason = "unregistered-command") @raw("\t\tRetrun")
+}

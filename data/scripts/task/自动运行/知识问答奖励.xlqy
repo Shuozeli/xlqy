@@ -1,0 +1,37 @@
+// Migrated from task\自动运行\知识问答奖励.txt
+#[source(path = "Usr/GameServer/Task/自动运行/知识问答奖励.txt", sha256 = "ac011b1fe334a90efeca5a85e465d5baba3e58e4c34b4ebb1518266e8fa90c0f", bytes = 2576, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 36)]
+#[allow(legacy_unbalanced, legacy_truncated)]
+script server "task\\自动运行\\知识问答奖励.txt" vpath "\\Task\\自动运行\\知识问答奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("文曲星", $wqx)
+        @3 if ($wqx >= 1) {
+            @4 call A
+            @5 return
+        } @6
+        @8 GetNpcNum("知百事", $zbs)
+        @9 if ($zbs >= 1) {
+            @10 call B
+            @11 return
+        } @12
+        @14 GetNpcNum("蔡邕", $zbs)
+        @15 CheckDate("2007-3-3", "2029-3-5", $TS)
+        @16 if ($TS == 0) {
+            @17 SendMsgToSpc("活动时间还没开始或已经结束")
+            @18 return
+        } @19
+        @20 if ($zbs >= 1) {
+            @21 call C
+            @22 return
+        } @23
+    } @24
+    @27 proc_open C
+    @28 GetItem("仙侣结", 1, $仙侣结)
+    @29 if ($仙侣结 < 1) {
+        @30 SendMsgToSpc("你身上没有仙侣结")
+        @31 return
+    } @32
+    @33 TakeItem("仙侣结", 1)
+    @35 DelTaskLog($知识问答奖励)
+    @36 unsupported(token = "GetQuestion", reason = "unregistered-command") @raw("GetQuestion($Num);")
+}

@@ -1,0 +1,16 @@
+// Migrated from talk\杭州城\蔡邕.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\蔡邕.txt", sha256 = "3e632a3e6cbe57bfac0eedfc28598733b4becab8a427db4ddaf741eef26f4678", bytes = 427, encoding = "gb18030")]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/蔡邕") id "talk\\杭州城\\蔡邕.txt" vpath "\\Talk\\杭州城\\蔡邕.txt" {
+    @1 proc_open Main
+    @2 say("蔡邕", "元宵节怎么能少了猜灯谜呢，答对了当然有奖，答错了也有安慰奖，还等什么，百分百的获奖几率，只需一个仙侣结。", portrait = "\\head\\城镇\\老人\\007.img", id = "fc693b22aec21b9b0cc09114")
+    @3 prompt_choice(speaker = "主角", portrait = "主角", id = "1121bc07e049bf9917e4604f", [1 => ("df4e5ead29452fdadaa5d61c", "这么好当然要答了"), 2 => ("78bbd7ea3f6346aaf0238fb4", "一个仙侣结啊，让我考虑考虑吧")], args = ["主角", "主角", "这么好当然要答了", "一个仙侣结啊，让我考虑考虑吧", ""])
+    @4 read_choice($Sel)
+    @5 if ($Sel == 1) {
+        @6 run_task("\\Task\\活动\\猜灯谜.txt", target = "task\\活动\\猜灯谜.txt", resolution = "missing")
+        @7 return
+    } @8
+    @9 if_open ($Sel == 2)
+    @10 say("蔡邕", "过了这个村没有这个店了啊，不要让自己后悔啊。", portrait = "\\head\\城镇\\老人\\007.img", id = "99d2ae8a6224fd2588603754")
+    @11 end_proc
+}

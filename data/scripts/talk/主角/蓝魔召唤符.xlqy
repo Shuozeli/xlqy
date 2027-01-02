@@ -1,0 +1,148 @@
+// Migrated from talk\主角\蓝魔召唤符.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\蓝魔召唤符.txt", sha256 = "858faa2b29e0133ab20dcf58ee110335305c29b1ca449a407d068c84308011bb", bytes = 2833, encoding = "gb18030")]
+on_talk npc("主角/蓝魔召唤符") id "talk\\主角\\蓝魔召唤符.txt" vpath "\\Talk\\主角\\蓝魔召唤符.txt" {
+    @1 proc Main {
+        @2 ChoiceTitle("请选择您召唤的蓝怪物") @raw("ChoiceTitle(\"请选择您召唤的蓝怪物\");")
+        @3 AddChoice("怪物名称", "", "") @raw("AddChoice(\"怪物名称\",\"\",\"\")")
+        @4 AddChoice("三色花妖", "", "") @raw("AddChoice(\"三色花妖\",\"\",\"\")")
+        @5 AddChoice("枯藤妖王", "", "") @raw("AddChoice(\"枯藤妖王\",\"\",\"\")")
+        @6 AddChoice("六角魔牛", "", "") @raw("AddChoice(\"六角魔牛\",\"\",\"\")")
+        @7 AddChoice("毒蝎精", "", "") @raw("AddChoice(\"毒蝎精\",\"\",\"\")")
+        @8 AddChoice("血眼豹王", "", "") @raw("AddChoice(\"血眼豹王\",\"\",\"\")")
+        @9 AddChoice("狮面兽王", "", "") @raw("AddChoice(\"狮面兽王\",\"\",\"\")")
+        @10 AddChoice("鹏魔王", "", "") @raw("AddChoice(\"鹏魔王\",\"\",\"\")")
+        @11 AddChoice("金甲牛头怪", "", "") @raw("AddChoice(\"金甲牛头怪\",\"\",\"\")")
+        @12 AddChoice("蜘蛛妖女", "", "") @raw("AddChoice(\"蜘蛛妖女\",\"\",\"\")")
+        @13 AddChoice("巨蛙水妖", "", "") @raw("AddChoice(\"巨蛙水妖\",\"\",\"\")")
+        @14 AddChoice("鹰爪翼人", "", "") @raw("AddChoice(\"鹰爪翼人\",\"\",\"\")")
+        @15 AddChoice("千年树妖", "", "") @raw("AddChoice(\"千年树妖\",\"\",\"\")")
+        @16 AddChoice("金身虎王", "", "") @raw("AddChoice(\"金身虎王\",\"\",\"\")")
+        @17 AddChoice("赤发鬼", "", "") @raw("AddChoice(\"赤发鬼\",\"\",\"\")")
+        @18 AddChoice("腐尸将军", "", "") @raw("AddChoice(\"腐尸将军\",\"\",\"\")")
+        @19 AddChoice("赤发鬼王", "", "") @raw("AddChoice(\"赤发鬼王\",\"\",\"\")")
+        @20 AddChoice("索命白无常", "", "") @raw("AddChoice(\"索命白无常\",\"\",\"\")")
+        @21 AddChoice("剪刀羊精", "", "") @raw("AddChoice(\"剪刀羊精\",\"\",\"\")")
+        @22 AddChoice("飞鱼", "", "") @raw("AddChoice(\"飞鱼\",\"\",\"\")")
+        @23 AddChoice("洞庭龙女", "", "") @raw("AddChoice(\"洞庭龙女\",\"\",\"\")")
+        @24 AddChoice("蝠翼鬼王", "", "") @raw("AddChoice(\"蝠翼鬼王\",\"\",\"\")")
+        @25 AddChoice("食人妖女", "", "") @raw("AddChoice(\"食人妖女\",\"\",\"\")")
+        @26 AddChoice("巨斧恶鬼头领", "", "") @raw("AddChoice(\"巨斧恶鬼头领\",\"\",\"\")")
+        @27 ShowChoice()
+        @28 GetChoice($tmp)
+        @29 if ($tmp == 2) {
+            @30 SetTaskVar($Name, 1)
+            @31 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @32 return
+        } @33
+        @34 if ($tmp == 3) {
+            @35 SetTaskVar($Name, 2)
+            @36 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @37 return
+        } @38
+        @39 if ($tmp == 4) {
+            @40 SetTaskVar($Name, 3)
+            @41 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @42 return
+        } @43
+        @44 if ($tmp == 5) {
+            @45 SetTaskVar($Name, 4)
+            @46 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @47 return
+        } @48
+        @49 if ($tmp == 6) {
+            @50 SetTaskVar($Name, 5)
+            @51 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @52 return
+        } @53
+        @54 if ($tmp == 7) {
+            @55 SetTaskVar($Name, 6)
+            @56 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @57 return
+        } @58
+        @59 if ($tmp == 8) {
+            @60 SetTaskVar($Name, 7)
+            @61 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @62 return
+        } @63
+        @64 if ($tmp == 9) {
+            @65 SetTaskVar($Name, 8)
+            @66 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @67 return
+        } @68
+        @69 if ($tmp == 10) {
+            @70 SetTaskVar($Name, 9)
+            @71 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @72 return
+        } @73
+        @74 if ($tmp == 11) {
+            @75 SetTaskVar($Name, 10)
+            @76 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @77 return
+        } @78
+        @79 if ($tmp == 12) {
+            @80 SetTaskVar($Name, 11)
+            @81 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @82 return
+        } @83
+        @84 if ($tmp == 13) {
+            @85 SetTaskVar($Name, 12)
+            @86 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @87 return
+        } @88
+        @89 if ($tmp == 14) {
+            @90 SetTaskVar($Name, 13)
+            @91 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @92 return
+        } @93
+        @94 if ($tmp == 15) {
+            @95 SetTaskVar($Name, 14)
+            @96 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @97 return
+        } @98
+        @99 if ($tmp == 16) {
+            @100 SetTaskVar($Name, 15)
+            @101 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @102 return
+        } @103
+        @104 if ($tmp == 17) {
+            @105 SetTaskVar($Name, 16)
+            @106 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @107 return
+        } @108
+        @109 if ($tmp == 18) {
+            @110 SetTaskVar($Name, 17)
+            @111 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @112 return
+        } @113
+        @114 if ($tmp == 19) {
+            @115 SetTaskVar($Name, 18)
+            @116 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @117 return
+        } @118
+        @119 if ($tmp == 20) {
+            @120 SetTaskVar($Name, 19)
+            @121 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @122 return
+        } @123
+        @124 if ($tmp == 21) {
+            @125 SetTaskVar($Name, 20)
+            @126 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @127 return
+        } @128
+        @129 if ($tmp == 22) {
+            @130 SetTaskVar($Name, 21)
+            @131 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @132 return
+        } @133
+        @134 if ($tmp == 23) {
+            @135 SetTaskVar($Name, 22)
+            @136 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @137 return
+        } @138
+        @139 if ($tmp == 24) {
+            @140 SetTaskVar($Name, 23)
+            @141 run_task("\\task\\特殊道具\\蓝魔召唤.txt", target = "task\\特殊道具\\蓝魔召唤.txt", resolution = "resolved")
+            @142 return
+        } @143
+    } @144
+}

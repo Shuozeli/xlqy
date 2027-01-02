@@ -1,0 +1,28 @@
+// Migrated from talk\杭州城\许仙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\许仙.txt", sha256 = "dc47b59c204655c2efd7f5121909a7e460458a048c3a7541cb28d0283ba48277", bytes = 1048, encoding = "gb18030")]
+on_talk npc("杭州城/许仙") id "talk\\杭州城\\许仙.txt" vpath "\\Talk\\杭州城\\许仙.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("千年之恋", $tmp)
+        @4 if ($tmp == 32) {
+            @5 say("许仙", "想我那娘子竟然是蛇妖所变，真是吓死我了", portrait = "\\Head\\城镇\\公子\\024.img", id = "061a139f57c06d6becb95484")
+            @6 say("主角", "人又如何，妖又如何，人至恶则成妖，妖至善则成人，你可知你两缘定千年以前，你可知如何起死复生？你可知白素贞为了你付出了多少？人妖善恶自在你心，你且好好想想", portrait = "主角", id = "bd8a5656e0ed20d055920eff")
+            @7 say("许仙", "我知道娘子无心害我，只是我们缘定千年以前？请恩公明示。", portrait = "\\Head\\城镇\\公子\\024.img", id = "38cbf454020791b12d6ed19a")
+            @8 say("主角", "传说有三世轮回丹服后可知前世因果，待我给你寻来你服用了便知。", portrait = "主角", id = "29d021cd61078378580f0d8f")
+            @9 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @10 say("许仙", "那劳烦公子帮我找到这三世轮回丹.", portrait = "\\Head\\城镇\\公子\\024.img", id = "b55fa36c7fc5ef6160923006")
+            @11 return
+        } @12
+        @14 if ($tmp == 33) {
+            @15 GetItem("三世轮回丹", 1, $lhd)
+            @16 if ($lhd < 1) {
+                @17 say("许仙", "还没有拿回三世轮回丹吗？", portrait = "\\Head\\城镇\\公子\\024.img", id = "a549e597ce0777eff3514853")
+                @18 return
+            } @19
+            @20 say("许仙", "多谢恩公了。容我好好想想。", portrait = "\\Head\\城镇\\公子\\024.img", id = "2b0758d58c88fa3d3907d5a0")
+            @21 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @22 say("许仙", "多谢恩公了,你去告诉我的娘子吧!", portrait = "\\Head\\城镇\\公子\\024.img", id = "c9cdaa0b1b05327edeb1682e")
+            @23 return
+        } @24
+        @25 say("许仙", "百年修得同船渡，千年修得共枕眠.", portrait = "\\Head\\城镇\\公子\\024.img", id = "f9e919ea722bf80700a1ff94")
+    } @26
+}

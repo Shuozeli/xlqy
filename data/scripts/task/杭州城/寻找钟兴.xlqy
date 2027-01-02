@@ -1,0 +1,23 @@
+// Migrated from task\杭州城\寻找钟兴.txt
+#[source(path = "Usr/GameServer/Task/杭州城/寻找钟兴.txt", sha256 = "4e7852bf02629caedceb00564c3997ea0979b5c2fa70552664fcd9dd73b9e36d", bytes = 417, encoding = "utf-8-sig")]
+script server "task\\杭州城\\寻找钟兴.txt" vpath "\\Task\\杭州城\\寻找钟兴.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【八仙】寻找钟兴)
+        @4 if ($【八仙】寻找钟兴 == 0) {
+            @5 GiveItem("五香扇", 1)
+            @6 SetTaskLog($【八仙】寻找钟兴, 1)
+            @7 SetTaskVar($钟离后人, 2)
+            @8 return
+        } @9
+        @11 if ($【八仙】寻找钟兴 == 1) {
+            @12 GetItem("五香扇", 1, $扇子)
+            @13 if ($扇子 < 1) {
+                @14 return
+            } @15
+            @16 TakeItem("五香扇", 1)
+            @17 SetTaskLog($【八仙】寻找钟兴, 2)
+            @18 SetTaskVar($钟离后人, 3)
+            @19 return
+        } @20
+    } @21
+}

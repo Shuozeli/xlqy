@@ -1,0 +1,15 @@
+// Migrated from talk\杭州城\满神.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/满神.txt", sha256 = "4f9271064fef8d3ec71ea5446b61c7018d360f8cdcb497c4e9a47712ab262a0d", bytes = 675, encoding = "utf-8-sig")]
+on_talk npc("杭州城/满神") id "talk\\杭州城\\满神.txt" vpath "\\Talk\\杭州城\\满神.txt" {
+    @1 proc Main {
+        @2 say("满神", "《仙侣II》的公测，离不开各位的支持，当然也包括终免的玩家，为了感谢终免玩家对我们长久以来的支持，只要是终免玩家便可从我这里获得惊喜大奖。你是来领取奖励的吗？", portrait = "\\Head\\天宫\\009.Img", id = "f4fe4fda12a33f1fef52fa12")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "79582cae7fc0778623fa5caf", [1 => ("20214440106d4ad0730aad49", "1、我是终免玩家，我是来领取奖励的。"), 2 => ("959004dfa02de4beede60b9b", "2、我只是随便来看看的。")], args = ["主角", "主角", "1、我是终免玩家，我是来领取奖励的。", "2、我只是随便来看看的。", ""])
+        @4 read_choice($S)
+        @5 if ($S == 1) {
+            @6 say("满神", "祝你在仙侣II中玩的开心～！！", portrait = "\\Head\\天宫\\009.Img", id = "0bf6a5c119f2bb17a2faf0e5")
+            @7 run_task("\\task\\活动\\满神奖励.txt", target = "task\\活动\\满神奖励.txt", resolution = "missing")
+            @8 return
+        } @9
+        @10 say("满神", "也祝你在仙侣II中玩的开心～！！", portrait = "\\Head\\天宫\\009.Img", id = "58cf01df3b42379811ed751d")
+    } @11
+}

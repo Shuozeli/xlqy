@@ -1,0 +1,17 @@
+// Migrated from task\传送\杭_杭西门.txt
+#[source(path = "Usr/GameServer/Task/传送/杭_杭西门.txt", sha256 = "dcf16ae7e78eb5c8a4660bc4e5f7b9bea65284ac0490929ae0bf058e026b33f6", bytes = 196, encoding = "utf-8-sig")]
+script server "task\\传送\\杭_杭西门.txt" vpath "\\Task\\传送\\杭_杭西门.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("驿站车夫", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @6 GetGold($tmp)
+        @7 if ($tmp < 1) {
+            @8 return
+        } @9
+        @10 TakeGold(1)
+        @11 LoadMap("\\map\\华东\\杭州城.map")
+        @12 Stand(7036, 7058, 1)
+    } @13
+}

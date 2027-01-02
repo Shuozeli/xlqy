@@ -1,0 +1,56 @@
+// Migrated from talk\衡山\虬髯道人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/衡山/虬髯道人.txt", sha256 = "cdd5b93e375acf174bea5ce96f78a51a110e45191f86391db524d6dc244e0998", bytes = 2472, encoding = "utf-8-sig")]
+on_talk npc("衡山/虬髯道人") id "talk\\衡山\\虬髯道人.txt" vpath "\\Talk\\衡山\\虬髯道人.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 1) {
+            @4 say("虬髯道人", "找到了！终于找到了！哈哈哈，十年的辛苦总算没有白费！", portrait = "\\head\\正派\\弟子\\003.img", id = "4567fe1b9971e81005a56ba9")
+            @5 return
+        } @6
+        @8 if ($往日重现 == 2) {
+            @9 GetItem("流光石", 1, $lgs)
+            @10 if ($lgs < 1) {
+                @11 say("虬髯道人", "——", portrait = "\\head\\正派\\弟子\\003.img", id = "4db3ef36d2944b82de2748af")
+                @12 return
+            } @13
+            @14 say("虬髯道人", "找到了！终于找到了！哈哈哈，十年的辛苦总算没有白费！", portrait = "\\head\\正派\\弟子\\003.img", id = "ba1e04d00afb0edf00b2b098")
+            @15 AddEffect("\\Skill\\效果\\烟花\\010.txt")
+            @16 say("虬髯道人", "什么人暗算我？", portrait = "\\head\\正派\\弟子\\003.img", id = "c592ef6837f31d5bcfbda77c")
+            @17 say("李旺年", "哈哈哈，中了老子的赤蝎粉，你们都去死吧！", portrait = "\\head\\邪派\\弟子\\020.img", id = "3f3fccf5218e739fe311290a")
+            @18 AddEffect("\\Skill\\效果\\任务\\008.txt")
+            @19 FadeOut()
+            @20 say("孙大贵", "哇——", portrait = "\\head\\城镇\\路人\\003.img", id = "8cbe4466effd4198f3f33ded")
+            @21 say("程富远", "救命——", portrait = "\\head\\城镇\\路人\\005.img", id = "e2c375b2bd690ab524a7418a")
+            @22 say("卢小根", "你——啊——", portrait = "\\head\\城镇\\路人\\012.img", id = "a479f06d9c63b6dd316be53f")
+            @23 FadeIn()
+            @24 say("虬髯道人", "这是魔界的寒冰白骨手！你是魔界的人？", portrait = "\\head\\正派\\弟子\\003.img", id = "c24bb8dec0749c4562dbf280")
+            @25 say("李旺年", "老东西，你知道的太晚了！只有把五色仙石献给魔主，你们这些凡胎才能安分！", portrait = "\\head\\邪派\\弟子\\020.img", id = "0d732391d7e0767d9711b62c")
+            @26 say("主角", "住手！", portrait = "主角", id = "70b0b1b55b25353c7b4204bf")
+            @27 ResetKillNum($李旺年)
+            @28 NpcAttack("李旺年")
+            @29 run_task("\\Task\\主线任务\\往日重现.txt", target = "task\\主线任务\\往日重现.txt", resolution = "resolved")
+            @30 return
+        } @31
+        @33 if ($往日重现 == 4) {
+            @34 if ($无头战魔 < 4) {
+                @35 say("虬髯道人", "——", portrait = "\\head\\正派\\弟子\\003.img", id = "7a92553b2158734172ed81bc")
+                @36 run_task("\\Task\\主线任务\\往日一.txt", target = "task\\主线任务\\往日一.txt", resolution = "resolved")
+                @37 return
+            } @38
+            @39 say("主角", "还是被他逃走了！道长，你的伤势怎么样了？我这有金疮药。", portrait = "主角", id = "31fac8b9e21971a17ab3f0e5")
+            @40 say("虬髯道人", "我……", portrait = "\\head\\正派\\弟子\\003.img", id = "0b2efd7ae72a721fc01c0f79")
+            @41 say("主角", "道长！你振作些！", portrait = "主角", id = "418eae1a35319ed16cc9a1d9")
+            @42 say("虬髯道人", "没用了，这块石头你拿好！仙——", portrait = "\\head\\正派\\弟子\\003.img", id = "7a74882f757cd69d09fd667c")
+            @43 say("主角", "道长！道长！", portrait = "主角", id = "4ddd31edf9354b35103e6025")
+            @44 FadeOut()
+            @45 say("飞飞仙女", "流光石已经失效了，你快出来！", id = "8c356df5f876a8d5c18ef64c")
+            @46 say("主角", "你再给我一块石头，我要救道长！", portrait = "主角", id = "b0a98c8d974025ea594bda28")
+            @47 say("飞飞仙女", "时间的逆转不能挽回已死的人，你现在能做的就是不要让虬髯道长他们白白流血。", id = "f565687e572a02309b9ee4b5")
+            @48 say("主角", "我……", portrait = "主角", id = "a4e487f822a9bac3b5bfa5ba")
+            @49 run_task("\\Task\\主线任务\\往日重现.txt", target = "task\\主线任务\\往日重现.txt", resolution = "resolved")
+            @50 FadeIn()
+            @51 return
+        } @52
+        @53 say("虬髯道人", "找到了！终于找到了！哈哈哈，十年的辛苦总算没有白费！", portrait = "\\head\\正派\\弟子\\003.img", id = "0d9b825fdd30683f6ff901fd")
+    } @54
+}

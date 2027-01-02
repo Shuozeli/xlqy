@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\吹箫艺人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/吹箫艺人.txt", sha256 = "43564b954a6c4a0206ba1ec4c45c2f3f783fac832cca6963519b78ce5d70b5ca", bytes = 97, encoding = "utf-8-sig")]
+on_talk npc("杭州城/吹箫艺人") id "talk\\杭州城\\吹箫艺人.txt" vpath "\\Talk\\杭州城\\吹箫艺人.txt" {
+    @1 proc Main {
+        @2 say("吹箫艺人", "呜~~~~~~呜~~~~呜~~.", portrait = "\\head\\城镇\\伙计\\009.Img", id = "0d92e56255f298b17f8b5bc9")
+    } @3
+}

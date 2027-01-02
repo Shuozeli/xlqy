@@ -1,0 +1,14 @@
+// Migrated from task\杭州城\雪里烧.txt
+#[source(path = "Usr/GameServer/Task/杭州城/雪里烧.txt", sha256 = "fdca8f3a942ad8974fc336946afc93c9ef6f678b5e1702fe395621a30bcc881b", bytes = 116, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\杭州城\\雪里烧.txt" vpath "\\Task\\杭州城\\雪里烧.txt" {
+    @1 proc Main {
+        @2 GetItem("雪里烧", 1, $xls)
+        @3 if ($xls < 1) {
+            @4 return
+        } @5
+        @6 TakeItem("雪里烧", 1)
+        @7 return
+        @8 end_if
+    } @9
+}

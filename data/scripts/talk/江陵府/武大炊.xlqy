@@ -1,0 +1,9 @@
+// Migrated from talk\江陵府\武大炊.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/武大炊.txt", sha256 = "c3d2a65a63501833fe7282c6a168ad82a3c23be106b7c049f15e980070e91e6f", bytes = 338, encoding = "utf-8-sig")]
+on_talk npc("江陵府/武大炊") id "talk\\江陵府\\武大炊.txt" vpath "\\Talk\\江陵府\\武大炊.txt" {
+    @1 proc Main {
+        @2 say("武大炊", "卖烧饼了啊！又圆又大又好吃的烧饼了。包管你吃了一个想两个，吃了两个想三个啊！", portrait = "\\head\\城镇\\伙计\\003.img", id = "ab73700ed0c8e7710a2dbd8f")
+        @3 say("主角", "为了口袋里面的钱，我还是不吃了的好。", portrait = "主角", id = "22b2014e8d1afa2fd8507551")
+        @4 say("武大炊", "。。。。。。", portrait = "\\head\\城镇\\伙计\\003.img", id = "8fc7dd1eda58cfb772bedede")
+    } @5
+}

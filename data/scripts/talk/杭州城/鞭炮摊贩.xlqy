@@ -1,0 +1,357 @@
+// Migrated from talk\杭州城\鞭炮摊贩.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\鞭炮摊贩.txt", sha256 = "6a96217fbb81ef0783191d3c6e2b399a54558c7fdf8204f4a9f60a9a359f8f6a", bytes = 12356, encoding = "gb18030")]
+on_talk npc("杭州城/鞭炮摊贩") id "talk\\杭州城\\鞭炮摊贩.txt" vpath "\\Talk\\杭州城\\鞭炮摊贩.txt" {
+    @1 proc Main {
+        @4 GetLevel($L)
+        @5 if ($L < 10) {
+            @6 say("鞭炮摊贩", "你还不够10级啊？小孩子玩什么鞭炮礼花，去去去，一边玩去。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "e58e233352aa5e2ea1724ddc")
+            @7 return
+        } @8
+        @11 GetTaskLog("鞭炮辞旧岁", $tmp)
+        @12 if ($tmp == 0) {
+            @13 say("鞭炮摊贩", "想要鞭炮礼花吗？只要你能答上我的问题，我就免费给你做。怎么样？试试吗？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "0f695f07355bae6b56f2720b")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "aa57925b14f1cda26b7b716d", [1 => ("628c709925b5088f1ab63e61", "还有这好事？我来试试"), 2 => ("72c49669882a5644265a121d", "没有天上掉馅饼的好事，还是算了")], args = ["主角", "主角", "还有这好事？我来试试", "没有天上掉馅饼的好事，还是算了", ""])
+            @15 read_choice($Sel)
+            @17 if ($Sel == 2) {
+                @18 return
+            } @19
+            @21 if ($Sel == 1) {
+                @22 call A
+                @23 return
+            } @24
+            @25 return
+        } @26
+        @28 if ($tmp == 1) {
+            @29 say("鞭炮摊贩", "你先去仙霞岭密道从独眼盗贼怪那借10份铝粉来。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "347ea0eb59a7dededbb57264")
+            @30 say("主角", "说的好听，借，哼！还不是要我去抢！", portrait = "主角", id = "c0aa45b7324610179ccc2488")
+            @31 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @32 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+            @33 return
+        } @34
+        @36 if ($tmp == 2) {
+            @37 GetItem("铝粉", 1, $lf)
+            @39 if ($lf < 10) {
+                @40 say("鞭炮摊贩", "你先去仙霞岭密道从独眼盗贼怪那借10份铝粉来。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "c6c2f6975b180d18655da76e")
+                @41 return
+            } @42
+            @44 if ($lf >= 10) {
+                @45 say("鞭炮摊贩", "这么容易就搞到了，很强嘛。我看看还缺什么。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "a472982187a55f05bbb0eb65")
+                @46 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @47 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+                @48 return
+            } @49
+            @52 return
+        } @53
+        @55 if ($tmp == 3) {
+            @56 say("鞭炮摊贩", "还缺硫磺和硝石各10份，这些在仙霞岭就能采到。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "a8784fd41903b152e26776eb")
+            @57 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @58 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+            @59 return
+        } @60
+        @62 if ($tmp == 4) {
+            @63 GetItem("硫磺", 1, $lh)
+            @64 if ($lh >= 10) {
+                @65 GetItem("硝石", 1, $xs)
+                @66 if ($xs >= 10) {
+                    @67 say("鞭炮摊贩", "这些花费了不少时日吧？不过这是必须品，一定要用到的。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "ae81a0ac6ead0b53ede135cf")
+                    @68 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @69 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+                    @70 return
+                } @71
+                @72 return
+            } @73
+            @74 say("鞭炮摊贩", "硫磺硝石各10份。仙霞岭离这里不远，速去速回。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "1113a4902c5f88b4cd563c3a")
+            @75 return
+        } @76
+        @77 if ($tmp == 5) {
+            @78 say("鞭炮摊贩", "杭州城附近有直原木，你去采一些做一张好点的鞭炮用纸。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "adac39c5edc04f965068c12e")
+            @79 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @80 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+            @81 return
+        } @82
+        @84 if ($tmp == 6) {
+            @85 GetItem("鞭炮用纸", 1, $lh)
+            @86 if ($lh >= 1) {
+                @87 say("鞭炮摊贩", "不错，只有这样的纸才能做出好鞭炮来。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "fdd4c7c91f5fbc0a1b4747b2")
+                @88 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @89 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+                @90 return
+            } @91
+            @92 say("鞭炮摊贩", "你去杭州城附近采些直原木给我做一张好点的鞭炮用纸来。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "22bfab3ecf6807576f370a6f")
+            @93 return
+        } @94
+        @96 if ($tmp == 7) {
+            @97 say("鞭炮摊贩", "做鞭炮的麻茎没有了，不过这东西一般人可找不到，你可以去找天目山的万全问问。不过那个人很难说话。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "c19f8a76485892e8dd570b0c")
+            @98 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @99 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+            @100 return
+        } @101
+        @103 if ($tmp == 8) {
+            @104 say("鞭炮摊贩", "那老头子可不好说话了，上次我想买点服魔草他竟然连赶带骂的把我哄走了，你去可要小心啊。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "cd486fb552cdbc3786b40411")
+            @105 return
+        } @106
+        @108 if ($tmp == 9) {
+            @109 GetItem("麻茎", 1, $lh)
+            @110 if ($lh >= 1) {
+                @111 say("鞭炮摊贩", "这东西一般人还真就没有，你是怎么说动万全的？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "9075be3aa10f86e02dc50b3f")
+                @112 say("主角", "山人自有妙计，嘿嘿嘿……", portrait = "主角", id = "4c07a481cac9306857c2948d")
+                @113 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @114 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+                @115 return
+            } @116
+            @117 say("鞭炮摊贩", "做鞭炮的麻茎没有了，不过这东西一般人可找不到，你可以去找天目山的万全问问。不过那个人很难说话。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "dee9e54ccb3042058b37fab9")
+            @118 return
+        } @119
+        @121 if ($tmp == 10) {
+            @122 say("鞭炮摊贩", "天不早了，你也饿了吧？去找点吃的咱们先垫垫。就拿10瓶红花酒吧，咱也别要菜了，再拿10块腊肉就得了。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "6e574c22d16d0b27c90fdf3e")
+            @123 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @124 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+            @125 return
+        } @126
+        @128 if ($tmp == 11) {
+            @129 GetItem("红花酒", 1, $hj)
+            @130 if ($hj >= 10) {
+                @131 GetItem("腊肉", 1, $lr)
+                @132 if ($lr >= 10) {
+                    @133 say("鞭炮摊贩", "这红花酒虽不名贵，可我就好这口。来来来坐下先填饱肚子再说。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "2047c1e6f6eb0cf613e898e1")
+                    @134 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @135 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+                    @136 return
+                } @137
+                @138 say("鞭炮摊贩", "腊肉还不够啊！", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "bde5c00283c4228d070748d7")
+                @139 return
+            } @140
+            @141 say("鞭炮摊贩", "天不早了，你也饿了吧？去找点吃的咱们先垫垫。就拿10瓶红花酒吧，咱也别要菜了，再拿10块腊肉就得了。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "e23d18fe1f0a8443f3892b69")
+            @142 return
+        } @143
+        @145 if ($tmp == 12) {
+            @146 say("鞭炮摊贩", "给我找人帮帮忙吧，没看我都上气不接下气了吗？要30级以上，声望80的", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "232c7a116d1e99cc535e2798")
+            @147 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @148 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+            @149 return
+        } @150
+        @152 if ($tmp == 13) {
+            @154 GetTeamLevel($队友等级)
+            @155 if ($队友等级 < 30) {
+                @156 say("鞭炮摊贩", "你找的人不符合要求啊！", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "3a742651a5e9c223fdbb1a71")
+                @157 return
+            } @158
+            @160 if ($队友等级 >= 30) {
+                @161 say("鞭炮摊贩", "你们先做会，注意密封，我得歇会，累死了。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "7031e3d56c57447bf7dbae2a")
+                @162 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @163 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+                @165 return
+            } @166
+            @167 say("鞭炮摊贩", "快给我找人去啊，没看我都上气不接下气了吗？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "d0ce2e22cf2b1152598152c8")
+            @168 return
+        } @169
+        @171 if ($tmp == 14) {
+            @172 GetItem("仙侣结", 1, $xlj)
+            @173 if ($xlj < 1) {
+                @174 say("鞭炮摊贩", "不是告诉你留一个仙侣结给我的吗？快找找，丢哪了？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "d657605371ad74ba246fd598")
+                @175 return
+            } @176
+            @177 say("鞭炮摊贩", "终于完成了，下次给钱我都不做了。可累坏我了。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "c6fb45fedb9fcf5dc15c5f65")
+            @178 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @179 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+            @180 return
+        } @181
+        @183 if ($tmp == 15) {
+            @184 say("鞭炮摊贩", "你先去仙霞岭密道从独眼盗贼怪那借15份铝粉来。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "049e0a85e2053134b675cf53")
+            @185 say("主角", "说的好听，借，哼！还不是要我去抢！", portrait = "主角", id = "1f1ccf0221a4b5558069c07f")
+            @186 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @187 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+            @188 return
+        } @189
+        @191 if ($tmp == 16) {
+            @192 GetItem("铝粉", 1, $lf)
+            @194 if ($lf < 15) {
+                @195 say("鞭炮摊贩", "你先去仙霞岭密道从独眼盗贼怪那借15份铝粉来。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "3ea492b1a1e8d9b6340b35d5")
+                @196 return
+            } @197
+            @199 if ($lf >= 15) {
+                @200 say("鞭炮摊贩", "这么容易就搞到了，很强嘛。我看看还缺什么。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "75088f26ca797dc3ae6d89fc")
+                @201 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @202 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+                @203 return
+            } @204
+            @207 return
+        } @208
+        @210 if ($tmp == 17) {
+            @211 say("鞭炮摊贩", "还缺硫磺和硝石各15份，这些在仙霞岭就能采到。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "bfd4a2e9ae02212891e79699")
+            @212 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @213 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+            @214 return
+        } @215
+        @217 if ($tmp == 18) {
+            @218 GetItem("硫磺", 1, $lh)
+            @219 if ($lh >= 15) {
+                @220 GetItem("硝石", 1, $xs)
+                @221 if ($xs >= 15) {
+                    @222 say("鞭炮摊贩", "这些花费了不少时日吧？不过这是必须品，一定要用到的。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "cd74cc8e7fd8f96ec718b9a7")
+                    @223 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @224 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+                    @225 return
+                } @226
+                @227 return
+            } @228
+            @229 say("鞭炮摊贩", "硫磺硝石各15份。仙霞岭离这里不远，速去速回。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "f47806fc2d33527f6324018b")
+            @230 return
+        } @231
+        @232 if ($tmp == 19) {
+            @233 say("鞭炮摊贩", "杭州城附近有直原木，你去采一些做一张好点的鞭炮用纸。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "9a3f8d37cdfac8c0b53efa1d")
+            @234 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @235 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+            @236 return
+        } @237
+        @239 if ($tmp == 20) {
+            @240 GetItem("鞭炮用纸", 1, $lh)
+            @241 if ($lh >= 1) {
+                @242 say("鞭炮摊贩", "不错，只有这样的纸才能做出好鞭炮来。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "eee80dcf770a0db12a964b1c")
+                @243 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @244 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+                @245 return
+            } @246
+            @247 say("鞭炮摊贩", "你去杭州城附近采些直原木给我做一张好点的鞭炮用纸来。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "671454bbfdb48fa322995ae4")
+            @248 return
+        } @249
+        @251 if ($tmp == 21) {
+            @252 say("鞭炮摊贩", "做鞭炮的麻茎没有了，不过这东西一般人可找不到，你可以去找天目山的万全问问。不过那个人很难说话。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "b0885748cfe7b6901df549b0")
+            @253 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @254 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+            @255 return
+        } @256
+        @258 if ($tmp == 22) {
+            @259 say("鞭炮摊贩", "那老头子可不好说话了，上次我想买点服魔草他竟然连赶带骂的把我哄走了，你去可要小心啊。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "5ccb254a4c3f7c67ab27f0d8")
+            @260 return
+        } @261
+        @263 if ($tmp == 23) {
+            @264 GetItem("麻茎", 1, $lh)
+            @265 if ($lh >= 1) {
+                @266 say("鞭炮摊贩", "这东西一般人还真就没有，你是怎么说动万全的？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "de92541b31affa8509d8e666")
+                @267 say("主角", "山人自有妙计，嘿嘿嘿……", portrait = "主角", id = "20268e3dd56ed0e0a922af1c")
+                @268 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @269 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+                @270 return
+            } @271
+            @272 say("鞭炮摊贩", "做鞭炮的麻茎没有了，不过这东西一般人可找不到，你可以去找天目山的万全问问。不过那个人很难说话。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "ce5439e0014a98f335e30e4d")
+            @273 return
+        } @274
+        @276 if ($tmp == 24) {
+            @277 say("鞭炮摊贩", "天不早了，你也饿了吧？去找点吃的咱们先垫垫。就拿15瓶桂花酒吧，菜嘛，就10份辣子鸡丁就得了。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "a5817c03907afe90f161b926")
+            @278 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @279 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+            @280 return
+        } @281
+        @283 if ($tmp == 25) {
+            @284 GetItem("桂花酒", 1, $hj)
+            @285 if ($hj >= 15) {
+                @286 GetItem("辣子鸡丁", 1, $lr)
+                @287 if ($lr >= 10) {
+                    @288 say("鞭炮摊贩", "这桂花酒虽不名贵，可我就好这口。来来来坐下先填饱肚子再说。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "e2eafe4f2c78e01ccda48f46")
+                    @289 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @290 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+                    @291 return
+                } @292
+                @293 say("鞭炮摊贩", "辣子鸡丁还不够啊！", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "17f9efe6c1c3184e3dd6252d")
+                @294 return
+            } @295
+            @296 say("鞭炮摊贩", "天不早了，你也饿了吧？去找点吃的咱们先垫垫。就拿15瓶桂花酒吧，菜嘛，就10份辣子鸡丁就得了。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "02f664f95e37ed3432522466")
+            @297 return
+        } @298
+        @300 if ($tmp == 26) {
+            @301 say("鞭炮摊贩", "给我找人帮帮忙吧，没看我都上气不接下气了吗？要40级以上，声望120的", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "9b5dd6f0b5144e15f0cb3b24")
+            @302 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @303 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+            @304 return
+        } @305
+        @307 if ($tmp == 27) {
+            @309 GetTeamLevel($队友等级)
+            @310 if ($队友等级 < 40) {
+                @311 say("鞭炮摊贩", "你找的人不符合要求啊！", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "9cc291ac8ec32c1bf86ed093")
+                @312 return
+            } @313
+            @315 if ($队友等级 >= 40) {
+                @316 say("鞭炮摊贩", "你们先做会，注意密封，我得歇会，累死了。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "74d1198400063f1fd1fa9434")
+                @317 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @318 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+                @320 return
+            } @321
+            @322 say("鞭炮摊贩", "快给我找人去啊，没看我都上气不接下气了吗？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "3202eef521a87b6514370fab")
+            @323 return
+        } @324
+        @326 if ($tmp == 28) {
+            @327 GetItem("仙侣结", 1, $xlj)
+            @328 if ($xlj < 1) {
+                @329 say("鞭炮摊贩", "不是告诉你留一个仙侣结给我的吗？快找找，丢哪了？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "46a5b844d0f721ab117da335")
+                @330 return
+            } @331
+            @332 say("鞭炮摊贩", "终于完成了，下次给钱我都不做了。可累坏我了。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "628a85280ba65b7ac2e5b3d5")
+            @333 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @334 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+            @335 return
+        } @336
+        @337 say("鞭炮摊贩", "今年的鞭炮卖真火！早早就卖光了。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "59c831fb74382744908e5cc3")
+    } @339
+    @342 proc A {
+        @344 say("鞭炮摊贩", "听好了，我要出题了。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "93f73abc5c93935deba673b4")
+        @345 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @347 say("鞭炮摊贩", "最早的爆竹是什么样的？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "866df12878ac0a356c35f582")
+        @348 prompt_choice(speaker = "主角", portrait = "主角", id = "c5208f029293d34d874f2cf1", [1 => ("66ab1e4966536691ab47a62b", "1、把火药放在竹子里，点燃引线，使其爆炸"), 2 => ("a9129533d48632371b4d67f3", "2、火烧竹子，使之爆裂发声")], args = ["主角", "主角", "1、把火药放在竹子里，点燃引线，使其爆炸", "2、火烧竹子，使之爆裂发声", ""])
+        @349 read_choice($s)
+        @350 if ($s == 2) {
+            @351 say("鞭炮摊贩", "北方除夕夜多包饺子吃，那么饺子名称的由来是取的什么意思？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "f7557f6268213b4251129df0")
+            @352 prompt_choice(speaker = "主角", portrait = "主角", id = "1253a5f6ce046d0e9b19925e", [1 => ("9600c506a391fd7b07f250c1", "交好运"), 2 => ("edce16d6bfd01961ee8fa554", "交桃花运"), 3 => ("63398ca57a9b2ebc738ce959", "更岁交子")], args = ["主角", "主角", "交好运", "交桃花运", "更岁交子", ""])
+            @353 read_choice($s)
+            @354 if ($s == 3) {
+                @355 say("鞭炮摊贩", "《荆楚岁时记》中记载的爆竹是用来驱除什么怪物的？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "8dd02e28adc07c05011bba25")
+                @356 prompt_choice(speaker = "主角", portrait = "主角", id = "dff914ebf46f32e59c76ab43", [1 => ("09001b71a8ae93be6b4652e0", "夕"), 2 => ("124005d6ad9044651aca3ee7", "年"), 3 => ("4e198ae4b141c3eb372867cd", "山臊")], args = ["主角", "主角", "夕", "年", "山臊", ""])
+                @357 read_choice($s)
+                @358 if ($s == 3) {
+                    @359 say("鞭炮摊贩", "传说中，“灶王爷”是玉帝派来人间监督善恶之神，每年的这一天都要上天向玉帝汇报。全国各地都有送灶王爷的习俗。那么，“送灶”是在农历的哪一天？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "9a8a8b8bc4494ca4d2653254")
+                    @360 prompt_choice(speaker = "主角", portrait = "主角", id = "7c2b1184aa8e5c7dd6606ce6", [1 => ("b62c9bfffdfc1a0939f07819", "12月24日"), 2 => ("85e8acbbc5e34fc0b6d2e970", "12月25日"), 3 => ("3cc029abe71327568c463d6c", "12月28日")], args = ["主角", "主角", "12月24日", "12月25日", "12月28日", ""])
+                    @361 read_choice($s)
+                    @362 if ($s == 1) {
+                        @363 say("鞭炮摊贩", "请问《甲午元旦》中“鼓角梅花添一部，五更欢笑拜新年。”的上一句是什么？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "93522108933192df9fe281a6")
+                        @364 prompt_choice(speaker = "主角", portrait = "主角", id = "eaf3db6800f3ab314f5d55ec", [1 => ("e62409e01dc239a662625280", "萧疏白发不盈颠，守岁围炉竟废眠。"), 2 => ("ced2b9625c1d529a4f084c54", "听烧爆竹童心在，看换桃符老兴偏。"), 3 => ("98b02bdde5d2aae31d783ee6", "剪烛催干消夜酒，倾囊分遍买春钱。")], args = ["主角", "主角", "萧疏白发不盈颠，守岁围炉竟废眠。", "听烧爆竹童心在，看换桃符老兴偏。", "剪烛催干消夜酒，倾囊分遍买春钱。", ""])
+                        @365 read_choice($s)
+                        @366 if ($s == 2) {
+                            @367 say("鞭炮摊贩", "人不可貌相，海水不可斗量。还真是小瞧你了。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "44ca0a921c04a5a3768bbcab")
+                            @368 say("鞭炮摊贩", "既然你答对了，那我就给你免费做一次。说吧，想要鞭炮还是礼花？", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "6221bfdc41d09111acc8f8a3")
+                            @369 prompt_choice(speaker = "主角", portrait = "主角", id = "0e63249fe992f68967c3a762", [1 => ("c7de31ada675d24cf1dc40c1", "鞭炮"), 2 => ("2752a12459db0bbafd744abc", "礼花")], args = ["主角", "主角", "鞭炮", "礼花", ""])
+                            @370 read_choice($Sel)
+                            @372 if ($Sel == 1) {
+                                @373 say("鞭炮摊贩", "做鞭炮可以，但是做成后你得给我一个仙侣结。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "e252a99b580e17ee86af0882")
+                                @374 prompt_choice(speaker = "主角", portrait = "主角", id = "518da5379a9a8192f36563e0", [1 => ("54783086521c6ea91d855f9a", "好吧"), 2 => ("660f7dfb86a8f461fe70bc01", "不是说好免费的吗？那我不做了")], args = ["主角", "主角", "好吧", "不是说好免费的吗？那我不做了", ""])
+                                @375 read_choice($Sel)
+                                @376 if ($Sel == 2) {
+                                    @378 return
+                                } @379
+                                @380 if ($Sel == 1) {
+                                    @381 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                                    @382 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+                                    @383 return
+                                } @384
+                                @385 return
+                            } @386
+                            @388 if ($Sel == 2) {
+                                @389 say("鞭炮摊贩", "做礼花可以，但是做成后你得给我一个仙侣结。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "3f67490ca1a8d729a0ae0393")
+                                @390 prompt_choice(speaker = "主角", portrait = "主角", id = "2b927fe365aaf7b20bca21a8", [1 => ("fa8a46f6422eb52be0c37420", "好吧"), 2 => ("da99eecb1682bd70cff20141", "不是说好免费的吗？那我不做了")], args = ["主角", "主角", "好吧", "不是说好免费的吗？那我不做了", ""])
+                                @391 read_choice($Sel)
+                                @392 if ($Sel == 2) {
+                                    @394 return
+                                } @395
+                                @396 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                                @397 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+                                @398 return
+                            } @399
+                            @400 return
+                        } @401
+                    } @403
+                } @405
+            } @407
+            @409 say("鞭炮摊贩", "很可惜啊，从头再答吧。", portrait = "\\Head\\城镇\\伙计\\009.Img", id = "6398eb2423b7a8eacc0a6ed7")
+            @410 return
+        } @411
+    } @413
+}

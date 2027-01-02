@@ -1,0 +1,51 @@
+// Migrated from task\杭州城\东施借镜.txt
+#[source(path = "Usr/GameServer/Task/杭州城/东施借镜.txt", sha256 = "0f1fd966f503559bf95f6166efd9d66191840185dc2485a28dd7bf3894dd1625", bytes = 998, encoding = "utf-8-sig")]
+script server "task\\杭州城\\东施借镜.txt" vpath "\\Task\\杭州城\\东施借镜.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】东施借镜)
+        @3 if ($【启缘篇】东施借镜 == 0) {
+            @4 GiveItem("铜镜", 1)
+            @5 SetTaskLog($【启缘篇】东施借镜, 1)
+            @6 return
+        } @7
+        @8 if ($【启缘篇】东施借镜 == 1) {
+            @9 GetItem("铜镜", 1, $铜镜)
+            @10 if ($铜镜 < 1) {
+                @11 return
+            } @12
+            @14 TakeItem("铜镜", 1)
+            @15 GetSex($性别)
+            @16 GetProfession($职业)
+            @17 if ($性别 == 0) {
+                @18 if ($职业 == 0) {
+                    @19 GiveTaskItem("金鳞刀", 1, 0, 7340032, 1)
+                } @20
+                @22 if ($职业 == 1) {
+                    @23 GiveTaskItem("金顶杖", 1, 0, 7340032, 1)
+                } @24
+                @26 if ($职业 == 2) {
+                    @27 GiveTaskItem("青锋剑", 1, 0, 7340032, 1)
+                } @28
+            } @29
+            @31 if ($性别 == 1) {
+                @32 if ($职业 == 0) {
+                    @33 GiveTaskItem("百炼刀", 1, 0, 7340032, 1)
+                } @34
+                @36 if ($职业 == 1) {
+                    @37 GiveTaskItem("星辉杖", 1, 0, 7340032, 1)
+                } @38
+                @40 if ($职业 == 2) {
+                    @41 GiveTaskItem("青霜剑", 1, 0, 7340032, 1)
+                } @42
+            } @43
+            @44 GiveGold(20)
+            @45 AddFame(1)
+            @46 GiveItem("止血散", 3)
+            @47 AddExp(6500)
+            @48 SetTaskLog($【启缘篇】东施借镜, 2)
+            @49 DelTaskVar("东施借镜")
+            @50 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @51 return
+        } @52
+    } @53
+}

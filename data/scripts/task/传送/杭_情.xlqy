@@ -1,0 +1,13 @@
+// Migrated from task\传送\杭_情.txt
+#[source(path = "Usr/GameServer/Task/传送/杭_情.txt", sha256 = "2fcb918cb1d83e7dd9af9178b2cd4964eeee8238940f6ea4685a8658095a2414", bytes = 143, encoding = "utf-8-sig")]
+script server "task\\传送\\杭_情.txt" vpath "\\Task\\传送\\杭_情.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 150) {
+            @4 return
+        } @5
+        @6 TakeGold(150)
+        @7 LoadMap("\\map\\海岛\\情缘岛.map")
+        @8 Stand(6199, 13825, 5)
+    } @9
+}

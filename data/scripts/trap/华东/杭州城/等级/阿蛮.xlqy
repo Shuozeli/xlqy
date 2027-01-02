@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\阿蛮.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/阿蛮.txt", sha256 = "c8b7d2335f6fb5764105ec244420bef45f3466b4e27ec2890b193f6b251a73a1", bytes = 130, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\阿蛮.txt" vpath "\\Trap\\华东\\杭州城\\等级\\阿蛮.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\花雨洞.map")
+        @4 Stand(1389, 592, 4)
+        @5 FadeIn()
+    } @6
+}

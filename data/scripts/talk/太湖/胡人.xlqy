@@ -1,0 +1,47 @@
+// Migrated from talk\太湖\胡人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖/胡人.txt", sha256 = "f35373fae0e9d97b55b0453434b16fb35e91828cca60d9a910413050f687d9bc", bytes = 1965, encoding = "utf-8-sig")]
+on_talk npc("太湖/胡人") id "talk\\太湖\\胡人.txt" vpath "\\Talk\\太湖\\胡人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("水草之患", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("胡人", "这样一来,我又可以潜水摸珍珠了.", portrait = "\\Head\\城镇\\船夫\\012.Img", id = "9c59e75b7907611aa12a4c59")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 41) {
+            @9 say("胡人", "太可怕了,再也不敢潜水了.", portrait = "\\Head\\城镇\\船夫\\012.Img", id = "cdd73c86a4026a6ff53938f5")
+            @10 return
+        } @11
+        @13 if ($水草之患 == 0) {
+            @14 say("胡人", "太可怕了,再也不敢潜水了.", portrait = "\\Head\\城镇\\船夫\\012.Img", id = "cefdcb4e7ebdf602724b178e")
+            @15 say("主角", "什么事这么可怕？", portrait = "主角", id = "d0476bcd39cc6279f492891d")
+            @16 say("胡人", "我是这里的居民,以潜水摸珍珠为业.但不知为何最近湖底的<color=255,128,0>水草</color>越来越多,下水时一不小心就会被<color=255,128,0>水草</color>缠住.昨天我还差点死在水里.你是习武之人吧?帮我下水除去<color=255,128,0>十五棵水草</color>如何?", portrait = "\\Head\\城镇\\船夫\\012.Img", id = "7d40409edb5a0c8666afea8b")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "c493c715b7bf2cbafd6a9fd3", [1 => ("3a0b26286acb1f55ae8c85bb", "好的，放心吧，我一定帮你铲除这些祸害！"), 2 => ("3f7fc9abedeece83d9f54625", "我现在有要事在身，等有空了就帮你好吗？")], args = ["主角", "主角", "好的，放心吧，我一定帮你铲除这些祸害！", "我现在有要事在身，等有空了就帮你好吗？", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("主角", "当然可以,我正好要去领略太湖湖底风光.", portrait = "主角", id = "5e82a5cc2d5021520317bdf8")
+                @21 say("胡人", "多加小心,你一下去它们就会主动攻击你.", portrait = "\\Head\\城镇\\船夫\\012.Img", id = "1208044b6a8b5c71a4018eb6")
+                @22 ResetKillNum($水草)
+                @23 AddTaskLog("水草之患")
+                @24 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @25 SetTaskVar($水草之患, 1)
+                @26 run_task("\\Task\\杭州城\\胡人的奖励.txt", target = "task\\杭州城\\胡人的奖励.txt", resolution = "resolved")
+                @28 return
+            } @29
+            @30 if ($Sel == 2) {
+                @31 say("胡人", "也罢！只盼少侠早日来帮我.", portrait = "\\Head\\城镇\\船夫\\012.Img", id = "b5f9738010b52edac45b0cb2")
+                @32 return
+            } @33
+        } @34
+        @36 if ($水草之患 == 1) {
+            @37 if ($水草 < 15) {
+                @38 say("胡人", "这些水草不好对付,你还没杀够<color=255,128,0>15棵水草</color>,多加小心啊!", portrait = "\\Head\\城镇\\船夫\\012.Img", id = "fd7103ddf34d095ff3fb3356")
+                @39 return
+            } @40
+            @41 say("胡人", "这么快就解决了！大侠,你真厉害！", portrait = "\\Head\\城镇\\船夫\\012.Img", id = "a5378f9c4e9d1d0ba8051f71")
+            @42 run_task("\\Task\\杭州城\\胡人的奖励.txt", target = "task\\杭州城\\胡人的奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+        @45 say("胡人", "这样一来,我又可以潜水摸珍珠了.", portrait = "\\Head\\城镇\\船夫\\012.Img", id = "333b3428626a49fca908229c")
+    } @47
+}

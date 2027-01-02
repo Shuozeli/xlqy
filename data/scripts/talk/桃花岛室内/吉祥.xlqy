@@ -1,0 +1,73 @@
+// Migrated from talk\桃花岛室内\吉祥.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/桃花岛室内/吉祥.txt", sha256 = "a31c170062b04260ac7bcfe003e24b2ca7f4f80b4131d5c1388606db155890c5", bytes = 2282, encoding = "utf-8-sig")]
+on_talk npc("桃花岛室内/吉祥") id "talk\\桃花岛室内\\吉祥.txt" vpath "\\Talk\\桃花岛室内\\吉祥.txt" {
+    @1 proc Main {
+        @2 if ($发喜糖 == 0) {
+            @3 if ($结婚礼服 < 2) {
+                @4 say("吉祥", "发请柬之前要订做结婚礼服！", portrait = "\\Head\\天宫\\039.img", id = "cead4b098fb854337cb60bb7")
+                @5 return
+            } @6
+            @7 if ($同心同锁 < 2) {
+                @8 say("吉祥", "发请柬之前要拿到同心锁哦！", portrait = "\\Head\\天宫\\039.img", id = "4af0910a09010813ae55cbd5")
+                @9 return
+            } @10
+            @11 if ($结婚戒指 < 1) {
+                @12 say("吉祥", "发请柬之前要订做结婚戒指！", portrait = "\\Head\\天宫\\039.img", id = "3bf76435422d3e219b1bc4ea")
+                @13 return
+            } @14
+            @15 say("吉祥", "请稍等，正在检测你的同伴是否已经符合条件……", portrait = "\\Head\\天宫\\039.img", id = "35201d063a1f3c887d826691")
+            @16 run_task("\\Task\\结婚\\判断礼服.txt", target = "task\\结婚\\判断礼服.txt", resolution = "resolved")
+            @17 return
+        } @18
+        @20 if ($发喜糖 == 1) {
+            @21 if ($结婚礼服 < 2) {
+                @22 say("吉祥", "发喜糖之前要先订做好结婚礼服！", portrait = "\\Head\\天宫\\039.img", id = "7374abd302625975f2364771")
+                @23 return
+            } @24
+            @25 if ($同心同锁 < 2) {
+                @26 say("吉祥", "发喜糖之前要先拿到同心锁哦", portrait = "\\Head\\天宫\\039.img", id = "844ac8b393bec65591bee578")
+                @27 return
+            } @28
+            @29 if ($结婚戒指 < 1) {
+                @30 say("吉祥", "发喜糖之前要先订做结婚戒指！", portrait = "\\Head\\天宫\\039.img", id = "c3383927dfba02e28bf0ba65")
+                @31 return
+            } @32
+            @34 say("吉祥", "婚礼的时候，送宾客一些喜糖和喜球是再合适不过的了！喜糖是可以服用的，是行走江湖的必备药品。喜球使用后，会随机掉落一些礼品。", portrait = "\\Head\\天宫\\039.img", id = "14163d57ff144b59c2e5bc2b")
+            @35 say("吉祥", "喜糖,喜球的发放费用是每位宾客30仙侣币，一次发1颗喜糖或1个喜球。", portrait = "\\Head\\天宫\\039.img", id = "29c8884d92879cb6722de858")
+            @36 say("吉祥", "你现在想发喜糖或喜球吗？", portrait = "\\Head\\天宫\\039.img", id = "6cc4ada1df8203243ca4487e")
+            @37 prompt_choice(speaker = "主角", portrait = "主角", id = "6cdf3e798bd4d666fb05bb41", [1 => ("93b91f5dc416644eeadc0774", "1）我想给宾客发喜糖。"), 2 => ("d703eb5f4c8fa984ba6d40ca", "2）我想给宾客发喜球。"), 3 => ("ea81daa2dac4d0cf10ef9f6e", "3）我现在还不想发")])
+            @38 read_choice($Sel)
+            @40 GetTeamNum($Num)
+            @41 GetTeamPartner($Valen)
+            @42 GetFavor($Favor)
+            @43 GetGold($Gold)
+            @45 if ($Num != 2) {
+                @46 say("吉祥", "你要和爱人一起来，我才会帮你们发哦。", portrait = "\\Head\\天宫\\039.img", id = "1312e007ba7ea1ff3806f102")
+                @47 return
+            } @48
+            @49 if ($Valen != 1) {
+                @50 say("吉祥", "你怎么能随便找个人就来了呢？", portrait = "\\Head\\天宫\\039.img", id = "0fc801711f89193aa95df326")
+                @51 return
+            } @52
+            @53 if ($Favor < 30000) {
+                @54 say("吉祥", "你的好感还没到三万啊。", portrait = "\\Head\\天宫\\039.img", id = "657af86590452196f4e821dd")
+                @55 return
+            } @56
+            @58 if ($Gold < 3000) {
+                @59 say("吉祥", "带足了钱再来找我吧！", portrait = "\\Head\\天宫\\039.img", id = "1a6fac492bc4adbe10cc4c03")
+                @60 return
+            } @61
+            @63 if ($Sel == 3) {
+                @64 return
+            } @65
+            @67 if ($Sel == 1) {
+                @68 run_task("\\Task\\结婚\\发喜糖.txt", target = "task\\结婚\\发喜糖.txt", resolution = "resolved")
+                @69 return
+            } @70
+            @72 if ($Sel == 2) {
+                @73 run_task("\\Task\\结婚\\发喜球.txt", target = "task\\结婚\\发喜球.txt", resolution = "resolved")
+                @74 return
+            } @75
+        } @76
+    } @77
+}

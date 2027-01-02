@@ -1,0 +1,65 @@
+// Migrated from talk\杭州城\小胖.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\小胖.txt", sha256 = "bef88f77cd7ada036b5db3a2c2b931020458576d330132ab7818e0d3c47997d2", bytes = 2510, encoding = "gb18030")]
+on_talk npc("杭州城/小胖") id "talk\\杭州城\\小胖.txt" vpath "\\Talk\\杭州城\\小胖.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("寒食祭祖", $tmp)
+        @5 if ($tmp == 11) {
+            @6 say("小胖", "呜呜呜……", portrait = "\\head\\城镇\\小孩\\007.Img", id = "a9db1bf6857dcd2113f2e4d3")
+            @7 say("主角", "胖小子，怎么了？谁欺负你了？我帮你揍他。", portrait = "主角", id = "4ff1e9480783cf02d8990bc3")
+            @8 say("小胖", "他们……他们都欺负我……你帮我打他们……呜呜呜", portrait = "\\head\\城镇\\小孩\\007.Img", id = "cd84ee5fabdd721f68ccd017")
+            @9 prompt_choice(speaker = "主角", portrait = "主角", id = "86515bc3febe0df2007258b6", [1 => ("31d8fef7af97afb5f6b3f1e0", "好吧，我给你报仇"), 2 => ("96a221b75f5c6334aee6ed3a", "小孩真麻烦，快回家吧")], args = ["主角", "主角", "好吧，我给你报仇", "小孩真麻烦，快回家吧", ""])
+            @10 read_choice($s)
+            @11 if ($s == 2) {
+                @12 return
+            } @13
+            @14 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @15 run_task("\\task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @16 return
+        } @17
+        @18 if ($tmp == 12) {
+            @20 if ($山鸡 < 5) {
+                @21 say("小胖", "你骗人！你也打不过山鸡！就在杭州城外呢，你快去啊！", portrait = "\\head\\城镇\\小孩\\007.Img", id = "6e6ea7c092dec3a88fb75e3b")
+                @22 return
+            } @23
+            @24 say("主角", "已经教训完了，你快回家吧，你妈妈找不到你该着急了。", portrait = "主角", id = "2a1720327268c5b8164471a7")
+            @25 say("小胖", "我爷爷病了，爹娘都去照顾爷爷了。慌慌张张的走了，连爷爷让带的东西都忘了带了。要不你帮他们送过去吧，不然爷爷会不高兴的。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "a06a9dfea5b1693fe55cf46e")
+            @26 say("主角", "好吧，不过你得乖乖的回家。", portrait = "主角", id = "a48b0ca928df360d7261b189")
+            @27 run_task("\\task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @28 return
+        } @29
+        @30 if ($tmp == 13) {
+            @31 if ($蜜蜂 < 5) {
+                @32 say("小胖", "你也被蛰了吧？还说给我出气呢！", portrait = "\\head\\城镇\\小孩\\007.Img", id = "45e1bd48f56035b61bfda275")
+                @33 return
+            } @34
+            @35 say("主角", "已经教训完了，你快回家吧，你妈妈找不到你该着急了。", portrait = "主角", id = "adba0bdcb5afe9a44f419b96")
+            @36 say("小胖", "我爷爷病了，爹娘都去照顾爷爷了。慌慌张张的走了，连爷爷让带的东西都忘了带了。要不你帮他们送过去吧，不然爷爷会不高兴的。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "5dadace0faa815e45d996980")
+            @37 say("主角", "好吧，不过你得乖乖的回家。", portrait = "主角", id = "63ba96eeffbe49cc76732af1")
+            @38 run_task("\\task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @39 return
+        } @40
+        @41 if ($tmp == 14) {
+            @42 if ($野狗 < 5) {
+                @43 say("小胖", "仙霞岭的野狗还那么厉害吗？", portrait = "\\head\\城镇\\小孩\\007.Img", id = "e9a73aaa65352d2ad7d14030")
+                @44 return
+            } @45
+            @46 say("主角", "已经教训完了，你快回家吧，你妈妈找不到你该着急了。", portrait = "主角", id = "f45f56dcece0fb819935322d")
+            @47 say("小胖", "我爷爷病了，爹娘都去照顾爷爷了。慌慌张张的走了，连爷爷让带的东西都忘了带了。要不你帮他们送过去吧，不然爷爷会不高兴的。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "a9972ce11a7638cdc2cfec9f")
+            @48 say("主角", "好吧，不过你得乖乖的回家。", portrait = "主角", id = "04fa7d33ea4365f6cbe62a0c")
+            @49 run_task("\\task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @50 return
+        } @51
+        @52 if ($tmp == 15) {
+            @53 if ($白蚂蚁 < 5) {
+                @54 say("小胖", "你不是没找到吧？就是天目山的白蚂蚁。快点，我等着呢。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "5926c2330c4aad7763e06714")
+                @55 return
+            } @56
+            @57 say("主角", "已经教训完了，你快回家吧，你妈妈找不到你该着急了。", portrait = "主角", id = "baacf1440e4993c4d2b104bb")
+            @58 say("小胖", "我爷爷病了，爹娘都去照顾爷爷了。慌慌张张的走了，连爷爷让带的东西都忘了带了。要不你帮他们送过去吧，不然爷爷会不高兴的。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "d0f2e27add4f74fc6e5360c5")
+            @59 say("主角", "好吧，不过你得乖乖的回家。", portrait = "主角", id = "8e06ff2d96fb90428d7585cb")
+            @60 say("小胖", "好的", portrait = "\\head\\城镇\\小孩\\007.Img", id = "db723bf537612fcdeae79cfa")
+            @61 run_task("\\task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @62 return
+        } @63
+    } @64
+}

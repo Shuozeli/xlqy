@@ -1,0 +1,24 @@
+// Migrated from task\杭州城\千里还魂香任务奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/千里还魂香任务奖励.txt", sha256 = "64a9ffa5dc5713d5857a0ce547336773ffb47bbcaee121aa9439c25099ef8cc6", bytes = 354, encoding = "utf-8-sig")]
+script server "task\\杭州城\\千里还魂香任务奖励.txt" vpath "\\Task\\杭州城\\千里还魂香任务奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 28) {
+            @4 return
+        } @5
+        @6 GetTaskLog($千里还魂香)
+        @7 if ($千里还魂香 == 0) {
+            @8 GetItem("千里香", 1, $qlx)
+            @9 if ($qlx < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("千里香", 1)
+            @13 AddExp(9500)
+            @14 AddFame(1)
+            @15 SetTaskLog($千里还魂香, 1)
+            @16 SetTaskVar($千里还魂香, 1)
+            @18 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @19 return
+        } @20
+    } @22
+}

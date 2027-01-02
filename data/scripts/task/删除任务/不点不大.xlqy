@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\不点不大.txt
+#[source(path = "Usr/GameServer/Task/删除任务/不点不大.txt", sha256 = "6c01faa2952d75197fced2401bbe1661928dcb06054bc079eafd8ef2153af441", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\不点不大.txt" vpath "\\Task\\删除任务\\不点不大.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($不点不大)
+        @3 if ($不点不大 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($不点不大)
+        @8 SetTaskVar($不点不大, 0)
+        @9 SendMsgToSpc("不点不大已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

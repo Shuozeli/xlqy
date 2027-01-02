@@ -1,0 +1,41 @@
+// Migrated from talk\杭州城\酒店小二.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\酒店小二.txt", sha256 = "32906ff35dcaabc13d16f0cd541e2da29781854a43f5b0595df747b063e30d6e", bytes = 1293, encoding = "gb18030")]
+on_talk npc("杭州城/酒店小二") id "talk\\杭州城\\酒店小二.txt" vpath "\\Talk\\杭州城\\酒店小二.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("天道酬勤", $tmp)
+        @3 if ($tmp == 1) {
+            @4 say("酒店小二", "哎。。。。。。", portrait = "\\head\\城镇\\伙计\\008.Img", id = "964922125af7e9e4c31007a5")
+            @5 say("主角", "现在在过节，你怎么唉声叹气的。", portrait = "主角", id = "be389ae2d4471df3de18eb78")
+            @6 say("酒店小二", "看着别人过节，我却更加忙碌，腿都快要跑断了。", portrait = "\\head\\城镇\\伙计\\008.Img", id = "2d639f9967e9d8c0dfd286ef")
+            @7 say("主角", "呵呵，假日生意好的过，要不你休息休息我来帮帮你吧", portrait = "主角", id = "8fc4e912e8fa6af0ec7b59ea")
+            @8 say("酒店小二", "那感情好了，太谢谢你了。", portrait = "\\head\\城镇\\伙计\\008.Img", id = "5231af91e7399fc753e7354c")
+            @9 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @10 return
+        } @11
+        @12 if ($tmp == 3) {
+            @13 say("主角", "已经送到这是要回来的外卖酒水钱", portrait = "主角", id = "d91e5c4f68dc7d9245cf6e97")
+            @14 say("酒店小二", "谢谢了，剩下的就交给我了。", portrait = "\\head\\城镇\\伙计\\008.Img", id = "4e27735fc37cd6cb0fe93f06")
+            @15 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @16 return
+        } @17
+        @19 if ($tmp == 5) {
+            @20 say("主角", "已经送到这是要回来的外卖饭菜钱", portrait = "主角", id = "e733ea24373f0998cb55933f")
+            @21 say("酒店小二", "谢谢了，剩下的就交给我了。", portrait = "\\head\\城镇\\伙计\\008.Img", id = "cfa1c3a1bf931b75d87a0a4f")
+            @22 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @23 return
+        } @24
+        @26 if ($tmp == 8) {
+            @27 say("主角", "已经打扫完了，这是打扫工具", portrait = "主角", id = "27a68f3d232c4b537dba2ed9")
+            @28 say("酒店小二", "辛苦你了！", portrait = "\\head\\城镇\\伙计\\008.Img", id = "516a7285fe7a8e647a0c8a20")
+            @29 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @30 return
+        } @31
+        @33 if ($tmp == 11) {
+            @34 say("主角", "已经打扫完了，这是打扫工具", portrait = "主角", id = "59208743412b67c4ad27e851")
+            @35 say("酒店小二", "辛苦你了！", portrait = "\\head\\城镇\\伙计\\008.Img", id = "814e44258418d0913d73f446")
+            @36 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @37 return
+        } @38
+        @39 say("酒店小二", "哎。。。。。。。", portrait = "\\head\\城镇\\伙计\\008.Img", id = "a297610f970d47430eeed26d")
+    } @40
+}

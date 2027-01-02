@@ -1,0 +1,16 @@
+// Migrated from talk\花雨洞\魔云上师.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/花雨洞/魔云上师.txt", sha256 = "63b5cae2c5cd421ce2886209bfd4a9c48558afa57919f02d36cd8024b73468f6", bytes = 525, encoding = "utf-8-sig")]
+on_talk npc("花雨洞/魔云上师") id "talk\\花雨洞\\魔云上师.txt" vpath "\\Talk\\花雨洞\\魔云上师.txt" {
+    @1 proc Main {
+        @2 if ($秋风鸿雁 == 12) {
+            @3 say("主角", "请问你是魔云上师吗？", portrait = "主角", id = "a79a67e7b7168ae2e5522af6")
+            @4 say("魔云上师", "正是在下。请问有什么事吗？", portrait = "\\head\\城镇\\小姐\\014.Img", id = "068b345f0eaee1f3925876c0")
+            @5 say("主角", "这是慧明方丈要我交给你的信。", portrait = "主角", id = "f14737c1d8cdf065752029a4")
+            @6 say("魔云上师", "哦，谢谢你啊。", portrait = "\\head\\城镇\\小姐\\014.Img", id = "3e91d386307b0814062f45d3")
+            @7 run_task("\\Task\\主线任务\\魔云上师的奖励.txt", target = "task\\主线任务\\魔云上师的奖励.txt", resolution = "resolved")
+            @8 Sleep(3)
+            @9 return
+        } @10
+        @11 say("魔云上师", "花雨洞是捕捉动物的好地方。", portrait = "\\head\\城镇\\小姐\\014.Img", id = "cb69779913ea9a8f20095541")
+    } @12
+}

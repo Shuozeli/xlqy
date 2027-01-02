@@ -26,6 +26,7 @@ fn action(actor: &str) -> ActionOutcome {
         direction: 0,
         target_life: 50,
         target_life_max: 100,
+        critical: false,
         reason: String::new(),
     }
 }

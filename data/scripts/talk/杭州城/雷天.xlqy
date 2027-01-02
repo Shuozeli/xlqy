@@ -1,0 +1,63 @@
+// Migrated from talk\杭州城\雷天.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/雷天.txt", sha256 = "afcf79902a4f7cd080307d39122df678cc4dc80afdf4ec5da0bb59e55e432fc3", bytes = 2371, encoding = "utf-8-sig")]
+on_talk npc("杭州城/雷天") id "talk\\杭州城\\雷天.txt" vpath "\\Talk\\杭州城\\雷天.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("雷盟法杖", $tmp)
+        @3 if ($tmp >= 4) {
+            @4 say("雷天", "啊！我看到了什么？父亲的法杖终于修好了，太高兴了……", portrait = "\\Head\\城镇\\公子\\005.Img", id = "587d7c2e286ac8a19dd5f28c")
+            @5 return
+        } @6
+        @7 GetLevel($l)
+        @8 if ($l < 16) {
+            @9 say("雷天", "今天天气真不错！", portrait = "\\Head\\城镇\\公子\\005.Img", id = "b17268ced18168efcc7035f1")
+            @10 return
+        } @11
+        @12 if ($雷盟法杖 == 0) {
+            @13 say("雷天", "我的祖父曾经是一位大将军，他曾有一把很神奇的法杖，当这把杖打到敌人身上的时候会同时落下一道闪电。不过后来这把法杖被弄毁了！不过我最近听说这些碎片在<color=255,128,0>雁荡山</color>出现过，碎片可能就在山上其中一个怪物身上！找到这些碎片后能找到一位非常好的铸杖师，我想应该可以将它还原出来！少侠可否帮我去找这些碎片呢？", portrait = "\\Head\\城镇\\公子\\005.Img", id = "44e587976a102fd0dda17da1")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "47438728a5097490b8bb1054", [1 => ("4e53998fd0b3d3e41300ee7a", "愿意"), 2 => ("44081883dd4610f1928299cd", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @15 read_choice($Sel)
+            @16 if ($Sel == 1) {
+                @17 say("主角", "放心吧，此事就交给我去办吧。", portrait = "主角", id = "73388755bdf9b2ab0279d747")
+                @18 AddTaskLog("雷盟法杖")
+                @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @20 SetTaskVar($雷盟法杖, 1)
+                @21 return
+            } @22
+            @23 if ($Sel == 2) {
+                @24 say("主角", "哎呀，我现在还有些其它的事，以后再说吧！", portrait = "主角", id = "4a98eb31b19d9971eaf87549")
+                @25 return
+            } @26
+            @27 return
+        } @28
+        @29 if ($雷盟法杖 == 1) {
+            @30 GetItem("法杖的碎片", 5, $fzsp)
+            @31 if ($fzsp < 5) {
+                @32 say("雷天", "法杖的碎片还不够！", portrait = "\\Head\\城镇\\公子\\005.Img", id = "a066df2d38c66af25fb0e86b")
+                @33 return
+            } @34
+            @35 say("雷天", "拿着这些碎片去找铸杖师，看看能不能恢复原来的样子！", portrait = "\\Head\\城镇\\公子\\005.Img", id = "22b4efe8c9b2950c364304ee")
+            @37 run_task("\\Task\\杭州城\\雷盟的奖励.txt", target = "task\\杭州城\\雷盟的奖励.txt", resolution = "resolved")
+            @38 return
+        } @39
+        @40 if ($雷盟法杖 == 2) {
+            @41 say("雷天", "找到铸杖师了吗?", portrait = "\\Head\\城镇\\公子\\005.Img", id = "f7d850ea483cfb566855005d")
+            @42 return
+        } @43
+        @44 if ($雷盟法杖 == 3) {
+            @45 say("雷天", "法杖还没有修好吗?", portrait = "\\Head\\城镇\\公子\\005.Img", id = "9136330c6e5449996e3287e4")
+            @46 return
+        } @47
+        @49 if ($雷盟法杖 == 4) {
+            @50 GetItem("雷盟的法杖", 1, $fz)
+            @51 if ($fz < 1) {
+                @52 say("雷天", "法杖还没有修好吗？", portrait = "\\Head\\城镇\\公子\\005.Img", id = "29ddf3cabe1aa4309f8c34b9")
+                @53 return
+            } @54
+            @55 say("雷天", "啊！我看到了什么？父亲的法杖终于修好了，太高兴了……", portrait = "\\Head\\城镇\\公子\\005.Img", id = "40f0d455af6035e32ed00fb0")
+            @56 say("雷天", "嗯，我怎么感谢你才好呢？不如把这个送给你吧！", portrait = "\\Head\\城镇\\公子\\005.Img", id = "02506cb7e517e144a129f05a")
+            @58 run_task("\\Task\\杭州城\\雷盟的奖励.txt", target = "task\\杭州城\\雷盟的奖励.txt", resolution = "resolved")
+            @59 return
+        } @60
+        @61 say("雷天", "多谢少侠!", portrait = "\\Head\\城镇\\公子\\005.Img", id = "c3e3360eef7ca01c925770e0")
+    } @62
+}

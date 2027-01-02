@@ -1,0 +1,61 @@
+// Migrated from talk\杭州城\董瓜.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/董瓜.txt", sha256 = "e7898ac0657a3dd46121f9009f214246449a4f1688904ecf41298cbc9862243a", bytes = 2973, encoding = "utf-8-sig")]
+on_talk npc("杭州城/董瓜") id "talk\\杭州城\\董瓜.txt" vpath "\\Talk\\杭州城\\董瓜.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 22) {
+            @4 say("董瓜", "这么热的天,您来一个西瓜吧,保证清凉解渴.", portrait = "\\head\\城镇\\路人\\016.Img", id = "c42d9fda39bd92cddcf4b604")
+            @5 return
+        } @6
+        @7 GetTaskLog("灭门血案", $tmp)
+        @8 if ($tmp >= 2) {
+            @9 say("董瓜", "谢谢少侠帮我报仇雪恨。", portrait = "\\head\\城镇\\路人\\016.Img", id = "ba491a67f9830c34e41e951a")
+            @10 return
+        } @11
+        @12 if ($灭门血案 == 0) {
+            @13 say("董瓜", "可恨我只是个买卖人,大仇报不了啊!", portrait = "\\head\\城镇\\路人\\016.Img", id = "5e916da53b3b9393b444ee30")
+            @14 say("主角", "究竟发生了什么事?", portrait = "主角", id = "2e7930e3b076c550be49f4ba")
+            @15 say("董瓜", "我在杭州城卖瓜已有多年,几天前一伙客商来到我的瓜摊,吃饱了瓜却不肯给钱.我娘子和他们理论,却被为首的一个独眼客商一巴掌抡倒了.之后他们就扬长而去.", portrait = "\\head\\城镇\\路人\\016.Img", id = "5f1064aff0f761fc83117720")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "d61008405fd7528889c7088d", [1 => ("ce2a45ff0e4d3809405f8e17", "岂有此理!简直没有王法了!"), 2 => ("e368ee84fb71461132469c33", "对不起,你找别人去说吧,我不想多管闲事.")], args = ["主角", "主角", "岂有此理!简直没有王法了!", "对不起,你找别人去说吧,我不想多管闲事.", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("主角", "岂有此理!简直没有王法了!", portrait = "主角", id = "37843bc9a4d1250216878181")
+                @20 say("董瓜", "事情才刚刚开始.那天晚上我去瓜田守夜,没有回家住.谁知早上回来时才发现一家老小都被杀了.", portrait = "\\head\\城镇\\路人\\016.Img", id = "97e940b446614adc8d79cc6a")
+                @21 say("主角", "什么!这等大事,你没有报官吗?", portrait = "主角", id = "221f69c07d883744fa22e72a")
+                @22 say("董瓜", "邻居们都说是那伙客商干的,他们是仙霞岭密道的大王.我没有钱打点官府,官府根本不愿意为我这个草民做主.", portrait = "\\head\\城镇\\路人\\016.Img", id = "5d1cda24feef97ffb61fd4c7")
+                @23 say("主角", "我不会放过他们的,这些强盗有何特征?", portrait = "主角", id = "63e2a3dbf01170522bbe1900")
+                @24 say("董瓜", "总共二十三人,二十个佩戴着<color=255,128,0>金钥匙</color>,三个是<color=255,128,0>独眼</color>.请大侠为小人全家报仇!", portrait = "\\head\\城镇\\路人\\016.Img", id = "7121bc9e929ecb4e26975794")
+                @25 ResetKillNum($金匙盗贼)
+                @26 ResetKillNum($独眼盗贼)
+                @27 run_task("\\Task\\杭州城\\董瓜的奖励.txt", target = "task\\杭州城\\董瓜的奖励.txt", resolution = "resolved")
+                @28 AddTaskLog("灭门血案")
+                @29 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @30 return
+            } @31
+            @32 if ($Sel == 2) {
+                @33 say("主角", "对不起,你找别人去说吧,我不想多管闲事.", portrait = "主角", id = "94df8a385e3e8bd04a6c80cf")
+                @34 say("董瓜", "不为民做主,枉为持刀人.", portrait = "\\head\\城镇\\路人\\016.Img", id = "5fb6a6c7dd03ddb70c328d97")
+                @35 return
+            } @36
+        } @37
+        @39 if ($灭门血案 == 1) {
+            @40 if ($金匙盗贼 < 20) {
+                @41 say("董瓜", "仙霞岭密道的那些强盗人多势众,大侠千万留神!", portrait = "\\head\\城镇\\路人\\016.Img", id = "c4d63f1c019c2143cc7396d1")
+                @42 return
+            } @43
+            @44 if ($独眼盗贼 < 3) {
+                @45 say("董瓜", "仙霞岭密道的那些强盗人多势众,大侠千万留神!", portrait = "\\head\\城镇\\路人\\016.Img", id = "33d6b38b096f50e27e3cfa49")
+                @46 return
+            } @47
+            @48 say("董瓜", "谢谢大侠,小人的全家终于可以瞑目了.可惜小人家已破败,实在没有可以酬谢大侠的,来生定当为大侠做牛做马.", portrait = "\\head\\城镇\\路人\\016.Img", id = "8ae9c1e9ea80a858540e6e8a")
+            @49 say("主角", "言重了,路见不平拔刀相助,我不是贪图你的回报.安葬了家人,好生过日子吧!", portrait = "主角", id = "b28aaea20a7700c2ee5e13d0")
+            @50 say("董瓜", "谢大侠大恩!", portrait = "\\head\\城镇\\路人\\016.Img", id = "479344d9eca66798db6b6d0f")
+            @51 run_task("\\Task\\杭州城\\董瓜的奖励.txt", target = "task\\杭州城\\董瓜的奖励.txt", resolution = "resolved")
+            @52 return
+        } @53
+        @54 if ($灭门血案 > 1) {
+            @55 say("董瓜", "大侠若要吃瓜,尽管来找小人!", portrait = "\\head\\城镇\\路人\\016.Img", id = "61c3b2b339648de3942f883e")
+            @56 return
+        } @57
+    } @58
+}

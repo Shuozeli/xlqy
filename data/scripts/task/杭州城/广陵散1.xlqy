@@ -1,0 +1,16 @@
+// Migrated from task\杭州城\广陵散1.txt
+#[source(path = "Usr/GameServer/Task/杭州城/广陵散1.txt", sha256 = "736e2ca285d5fc87f27986fd352e4b80adad92f65c30ea1d3e923d0ed7a59a67", bytes = 189, encoding = "utf-8-sig")]
+script server "task\\杭州城\\广陵散1.txt" vpath "\\Task\\杭州城\\广陵散1.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 14) {
+            @4 return
+        } @5
+        @7 GetTaskLog($寻找乐谱)
+        @8 if ($寻找乐谱 == 0) {
+            @9 SetTaskLog($寻找乐谱, 1)
+            @10 SetTaskVar($寻找乐谱, 2)
+            @11 return
+        } @12
+    } @14
+}

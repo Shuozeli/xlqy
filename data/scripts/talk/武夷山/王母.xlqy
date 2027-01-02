@@ -1,0 +1,49 @@
+// Migrated from talk\武夷山\王母.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\武夷山\\王母.txt", sha256 = "871efb4cbc87a67b4ed44366849424dff3a820e812666a213a8c0c75e25d7c36", bytes = 1554, encoding = "gb18030")]
+on_talk npc("武夷山/王母") id "talk\\武夷山\\王母.txt" vpath "\\Talk\\武夷山\\王母.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("千年之恋", $tmp)
+        @3 if ($tmp == 25) {
+            @4 say("王母", "你可是来为白素贞讲情？", portrait = "\\Head\\天宫\\060.img", id = "6c2a34656e94b6fd3407c6f3")
+            @5 say("主角", "娘娘圣明，正是如此，想那白素贞乃是因为丈夫命在旦夕，一时情急，不是故意冒犯娘娘，还望娘娘恕罪。", portrait = "主角", id = "7857ae1e7675b1c8ba2b90cb")
+            @6 say("王母", "白素贞毁我仙草园，我把她收在我的九凤镯内受受苦，你如能救活这仙草，我便饶她一命。", portrait = "\\Head\\天宫\\060.img", id = "ee1bafe4046c445f7639522f")
+            @7 prompt_choice(speaker = "主角", portrait = "主角", id = "ab03514a72b25b1821d216f2", [1 => ("e3293b14ca502e0809d16fe5", "娘娘仁慈，理应如此"), 2 => ("295b1f4457fb9cb14006f61e", "此乃强人所难")], args = ["主角", "主角", "娘娘仁慈，理应如此", "此乃强人所难", ""])
+            @8 read_choice($s)
+            @9 if ($s == 2) {
+                @10 return
+            } @11
+            @12 say("王母", "看你态度不错，我便指点你一条明路。观音大士的净瓶水有起死回生之功效，你可去找她帮忙。", portrait = "\\Head\\天宫\\060.img", id = "8f01160eb0bea82e4875f319")
+            @13 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @17 if ($tmp == 26) {
+            @18 say("王母", "借不来观音大士的净瓶水休想替白素贞开脱.", portrait = "\\Head\\天宫\\060.img", id = "153ed87241164d461c293d71")
+            @19 return
+        } @20
+        @22 if ($tmp == 27) {
+            @23 say("王母", "借不来观音大士的净瓶水休想替白素贞开脱.", portrait = "\\Head\\天宫\\060.img", id = "9893a51fca821f7de2d33d5c")
+            @24 return
+        } @25
+        @27 if ($tmp == 28) {
+            @28 GetItem("净瓶水", 1, $yjp)
+            @29 if ($yjp < 1) {
+                @30 say("王母", "借不来观音大士的净瓶水休想替白素贞开脱.", portrait = "\\Head\\天宫\\060.img", id = "c98f31f27a01c74b3312767a")
+                @31 return
+            } @32
+            @33 say("王母", "想不到你真把净瓶水拿来了，白素贞就在此九凤镯内，你可拿去放她出来。镯内有天将守护，必须打败他才能开启九凤镯。", portrait = "\\Head\\天宫\\060.img", id = "c0bc1d6d269c1877009f3dfb")
+            @34 say("主角", "多谢娘娘。", portrait = "主角", id = "c211ad4eb62e81bd55c890b8")
+            @35 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @36 return
+        } @37
+        @39 if ($tmp == 29) {
+            @40 if ($九凤守将 < 1) {
+                @41 say("王母", "不能打败九凤镯的守将就无法救出白素贞.", portrait = "\\Head\\天宫\\060.img", id = "e5b97043a2b4373054f7d3b5")
+                @42 return
+            } @43
+            @44 say("王母", "念在白素贞一番苦心，我就赐你仙草，你可去将仙草交给白素贞。", portrait = "\\Head\\天宫\\060.img", id = "5fa45fa25933099fb41dcd17")
+            @45 say("主角", "娘娘慈悲.", portrait = "主角", id = "31984308f7bef027b299da4f")
+            @46 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @47 return
+        } @48
+    } @49
+}

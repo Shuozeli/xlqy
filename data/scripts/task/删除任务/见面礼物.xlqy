@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\见面礼物.txt
+#[source(path = "Usr/GameServer/Task/删除任务/见面礼物.txt", sha256 = "c1555d94a63471328e162c4f736905936c8935a3c85cfc0818118bb3bf01f84d", bytes = 264, encoding = "utf-8-sig")]
+script server "task\\删除任务\\见面礼物.txt" vpath "\\Task\\删除任务\\见面礼物.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($见面礼物)
+        @3 if ($见面礼物 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($见面礼物)
+        @8 SetTaskVar($见面礼物, 0)
+        @10 SendMsgToSpc("见面礼物已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @12
+}

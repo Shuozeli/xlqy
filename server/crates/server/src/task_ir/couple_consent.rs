@@ -9,27 +9,29 @@
 //! Whatever both have agreed to clears it when it is done, so the next time both are asked
 //! anew.
 
-use super::eight_immortals::{call, find, is_call, place, stop, when};
-use super::event_rewards::replace;
 use super::{
     masters, source_server_team_member, IrArgument, IrInstruction, PlayerTaskHost, SourceVarList,
-    TaskIrCatalogue, TaskWorldAction,
+    TaskWorldAction,
 };
-use anyhow::{anyhow, ensure, Context, Result};
+use anyhow::{Context, Result};
 use std::time::{Duration, Instant};
 use xlqy3_shared::models::{CoupleConsent, CouplePurpose, Gender};
 use xlqy3_shared::tr;
 
+#[cfg(test)]
 pub(super) const COUPLE_FAIRY: &str = tr!(r"talk\杭州城\结缘仙子.txt");
 /// Who asks both, and for what.
+#[cfg(test)]
 pub(super) const ASKERS: [(&str, CouplePurpose); 3] = [
     (COUPLE_FAIRY, CouplePurpose::Couple),
     (tr!(r"talk\情缘岛室内\情缘仙子.txt"), CouplePurpose::Wedding),
     (tr!(r"talk\桃花岛室内\情缘仙子.txt"), CouplePurpose::Wedding),
 ];
 /// The fireworks of the last step of a wedding.
+#[cfg(test)]
 pub(super) const LAST_FIREWORKS: &str = tr!(r"talk\情缘岛\礼成.txt");
 /// The script that makes a couple of the two.
+#[cfg(test)]
 pub(super) const BECOME_COUPLE: &str = tr!(r"task\结婚\结为情侣.txt");
 
 /// Looks for both answers, and prepares the question.
@@ -61,16 +63,6 @@ pub(super) fn spoken(text: &str, variables: &SourceVarList) -> String {
     filled.map_or_else(|| text.to_owned(), Clone::clone)
 }
 
-pub(super) fn host(name: &str, purpose: CouplePurpose, line: u32) -> Result<IrInstruction> {
-    let mut asked = call(name, line)?;
-    asked.arguments = vec![IrArgument {
-        kind: "string".into(),
-        value: written(purpose).into(),
-        ..IrArgument::default()
-    }];
-    Ok(asked)
-}
-
 const fn written(purpose: CouplePurpose) -> &'static str {
     match purpose {
         CouplePurpose::Couple => "couple",
@@ -78,14 +70,6 @@ const fn written(purpose: CouplePurpose) -> &'static str {
         CouplePurpose::Apprentice => "apprentice",
         CouplePurpose::Release => "release",
     }
-}
-
-/// Before the line of a server script that does what both have agreed to:
-/// between the last answer and this script the team can be another one.
-pub(super) fn stop_without_both(purpose: CouplePurpose, line: u32) -> Result<Vec<IrInstruction>> {
-    let mut ours = vec![host(BOTH_AGREE, purpose, line)?];
-    ours.extend(when(AGREED, 0, line, vec![stop(line)?])?);
-    Ok(ours)
 }
 
 fn purpose(instruction: &IrInstruction) -> Result<CouplePurpose> {
@@ -119,64 +103,6 @@ pub(super) fn count(mine: Option<Instant>, theirs: Option<Instant>, now: Instant
     let waits =
         |at: Option<Instant>| at.is_some_and(|at| now.saturating_duration_since(at) <= WAITS);
     (waits(mine), waits(theirs))
-}
-
-impl TaskIrCatalogue {
-    pub(super) fn ask_both_of_a_couple(&mut self) -> Result<()> {
-        for (id, purpose) in ASKERS {
-            let script = find(&mut self.client_scripts, id)?;
-            // From the last place to the first, so that none moves.
-            let agrees = place(script, |line| line.op == "let" && line.target.name == MINE)?;
-            let line = script.instructions[agrees].source_line;
-            ensure!(
-                (script.instructions.get(agrees + 1))
-                    .is_some_and(|line| is_call(line, "SetTeamVar")),
-                "{id} agrees in another way now"
-            );
-            replace(script, agrees..agrees + 2, vec![host(GIVE, purpose, line)?])?;
-
-            let asks = place(script, |line| line.op == "if" && line.left.name == MINE)?;
-            let choice = (script.instructions[asks..].iter())
-                .position(|line| line.op == "choice_prompt")
-                .map(|lines| asks + lines)
-                .ok_or_else(|| anyhow!("{id} asks nobody"))?;
-            let questions = script.instructions[asks..choice]
-                .iter_mut()
-                .filter(|line| line.op == "dialogue");
-            let mut asked = 0;
-            for line in questions {
-                line.text = format!("${QUESTION}");
-                asked += 1;
-            }
-            // One question for all, or one for him and one for her.
-            let wanted = match purpose {
-                CouplePurpose::Wedding => 2,
-                _ => 1,
-            };
-            ensure!(asked == wanted, "{id} asks {asked} questions");
-            let line = script.instructions[asks].source_line;
-            replace(script, asks..asks, vec![host(ASK, purpose, line)?])?;
-        }
-
-        let script = find(&mut self.server_scripts, BECOME_COUPLE)?;
-        let at = place(script, |line| is_call(line, "TakeItem"))?;
-        let line = script.instructions[at].source_line;
-        let ours = stop_without_both(CouplePurpose::Couple, line)?;
-        replace(script, at..at, ours)?;
-        self.end_the_ceremony_before_the_fireworks()
-    }
-
-    /// The last step counted once its fireworks were over. Whoever spoke to
-    /// somebody before that ended them, and could not be married any more.
-    fn end_the_ceremony_before_the_fireworks(&mut self) -> Result<()> {
-        let script = find(&mut self.client_scripts, LAST_FIREWORKS)?;
-        let at = place(script, |line| {
-            line.op == "let" && line.target.name == CEREMONY
-        })?;
-        let done = script.instructions[at].clone();
-        replace(script, at..at + 1, Vec::new())?;
-        replace(script, 1..1, vec![done])
-    }
 }
 
 impl PlayerTaskHost<'_> {

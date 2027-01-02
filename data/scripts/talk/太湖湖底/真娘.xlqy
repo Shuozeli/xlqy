@@ -1,0 +1,71 @@
+// Migrated from talk\太湖湖底\真娘.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖湖底/真娘.txt", sha256 = "5ff3376e6768bb12b6462648047c68e74e80531304d82291a0e301df2c1c651b", bytes = 3824, encoding = "utf-8-sig")]
+on_talk npc("太湖湖底/真娘") id "talk\\太湖湖底\\真娘.txt" vpath "\\Talk\\太湖湖底\\真娘.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 say("真娘", "裴公子,天涯海角我都会跟随你!", portrait = "\\Head\\天宫\\038.Img", id = "4813ee41d4f81a71787d5048")
+            @5 say("裴松", "龙儿,让你受苦了,我愿生生世世陪在你的身边照顾你.", portrait = "\\Head\\城镇\\公子\\005.Img", id = "9f309978f82a6714e2c39ca1")
+            @6 return
+        } @7
+        @8 if ($龙女奇缘 == 0) {
+            @9 say("真娘", "天荒地老,至死不渝.", portrait = "\\Head\\天宫\\038.Img", id = "16819b2be4f90ae744f9b041")
+            @10 say("裴松", "海枯石烂,永不变心.", portrait = "\\Head\\城镇\\公子\\005.Img", id = "b1105f5ab97c77adee7549d0")
+            @11 return
+        } @12
+        @14 if ($龙女奇缘 == 1) {
+            @15 say("真娘", "是我的父王让你来追杀我们的?为什么他执意要破坏女儿的终身幸福?现在裴公子已经死了,他还不肯放过我们?", portrait = "\\Head\\天宫\\038.Img", id = "10c857393f20f1734ffbf42f")
+            @16 say("裴松", "虽然我只是个穷秀才,现在连人都不算,仅仅是个鬼魂,但我真心的喜欢真娘,我愿意和真娘永生厮守.求你了,放过我们吧.", portrait = "\\Head\\城镇\\公子\\005.Img", id = "5dd6ca97f0b284aca84b85fd")
+            @17 say("主角", "天荒地老,至死不渝,唉……裴公子为爱而死,死后此情不渝,这份真爱势必感动上苍.我虽然能力微薄,也愿意帮助你们.请问龙王的脾气性格如何?怎样才能让他成全你们?", portrait = "主角", id = "3b4a7b02268840815d3efc93")
+            @18 say("真娘", "我父王只爱名家字画,一般的珠宝珊瑚龙宫里多的是,他不会稀罕的.", portrait = "\\Head\\天宫\\038.Img", id = "4ff7ffeac768026488d3f1f4")
+            @19 say("裴松", "杭州城的范宽先生新近完成了一幅<color=10,250,200>溪山行旅图</color>,是至今山水画的巅峰之作,龙王欲求一见尚不可得.如能求得此画相赠,小生与真娘的婚事有望矣!", portrait = "\\Head\\城镇\\公子\\005.Img", id = "fdfe726624e47c8a5a2b2108")
+            @20 say("主角", "既是如此,我这就去造访范宽先生.", portrait = "主角", id = "cb092758f4ddd29250b4c41b")
+            @21 say("真娘", "范先生如果索要龙珠,你尽管从我的肉身上取,无须避讳.", portrait = "\\Head\\天宫\\038.Img", id = "499e799e47b0350d0e72365f")
+            @22 run_task("\\Task\\杭州城\\真娘的奖励.txt", target = "task\\杭州城\\真娘的奖励.txt", resolution = "resolved")
+            @23 return
+        } @24
+        @26 if ($龙女奇缘 == 2) {
+            @27 say("真娘", "裴公子,不用担心,就是死我也会和你死在一起.", portrait = "\\Head\\天宫\\038.Img", id = "4b429f64a7c25c1fa6d1be07")
+            @28 say("裴松", "龙儿,只要能求来<color=10,250,200>溪山行旅图</color>,我们的婚事便有希望了!", portrait = "\\Head\\城镇\\公子\\005.Img", id = "13b92876c7b1ee4923a5f5d8")
+            @29 return
+        } @30
+        @32 if ($龙女奇缘 == 3) {
+            @33 say("真娘", "龙珠可以从我的肉身上取来,无须避讳.", portrait = "\\Head\\天宫\\038.Img", id = "49c6c0c847cc2ddbca0e9bac")
+            @34 say("裴松", "多加小心!", portrait = "\\Head\\城镇\\公子\\005.Img", id = "4006af59fa1a5dd19c79ab0e")
+            @35 return
+        } @36
+        @38 if ($龙女奇缘 == 4) {
+            @39 GetItem("溪山行旅图", 1, $xsxl)
+            @40 if ($xsxl < 1) {
+                @41 say("真娘", "龙珠可以从我的肉身上取来,无须避讳.", portrait = "\\Head\\天宫\\038.Img", id = "cfdbd2ed5b79187e9cd94c9a")
+                @42 say("裴松", "多加小心!", portrait = "\\Head\\城镇\\公子\\005.Img", id = "c39ef48e8e038c5d6e95e121")
+                @43 return
+            } @44
+            @45 say("裴松", "你真的求来<color=10,250,200>溪山行旅图</color>了!恩公,你真是小生的再生父母!", portrait = "\\Head\\城镇\\公子\\005.Img", id = "cc0506d481773c6a50995f5d")
+            @46 say("真娘", "请恩公把这幅<color=10,250,200>溪山行旅图</color>带给我父王,想必我父王会应允这门婚事.", portrait = "\\Head\\天宫\\038.Img", id = "999ffd03fdc448be8f8065c3")
+            @47 run_task("\\Task\\杭州城\\真娘的奖励.txt", target = "task\\杭州城\\真娘的奖励.txt", resolution = "resolved")
+            @48 return
+        } @49
+        @51 if ($龙女奇缘 == 5) {
+            @52 say("真娘", "恩公,我们在这儿静候佳音.", portrait = "\\Head\\天宫\\038.Img", id = "9053a2c7f2c0050b36fcf85d")
+            @53 say("裴松", "多谢恩公成全!", portrait = "\\Head\\城镇\\公子\\005.Img", id = "3f67dfbbccbd8ad684639b68")
+            @54 return
+        } @55
+        @57 if ($龙女奇缘 == 6) {
+            @58 say("真娘", "恩公,我们在这儿静候佳音.", portrait = "\\Head\\天宫\\038.Img", id = "6c98c50e93ee42313ff94892")
+            @59 say("裴松", "多谢恩公成全!", portrait = "\\Head\\城镇\\公子\\005.Img", id = "d37342208b07c0734f146a03")
+            @60 return
+        } @61
+        @63 if ($龙女奇缘 == 7) {
+            @64 say("真娘", "恩公大德,小女子无以为报,这件衣服是小女子亲手缝制,聊为恩公御寒吧.", portrait = "\\Head\\天宫\\038.Img", id = "d563e13ffa99df6c92e2297e")
+            @65 say("裴松", "小生粉身碎骨也难以报答恩公,这顶帽子和这些珠宝首饰聊作恩公的盘缠吧.", portrait = "\\Head\\城镇\\公子\\005.Img", id = "ba20d6aa9b5955b4c4c321e7")
+            @66 run_task("\\Task\\杭州城\\真娘的奖励.txt", target = "task\\杭州城\\真娘的奖励.txt", resolution = "resolved")
+            @67 return
+        } @68
+        @70 if ($龙女奇缘 > 7) {
+            @71 say("真娘", "十里平湖霜满天,寸寸青丝愁华年.", portrait = "\\Head\\天宫\\038.Img", id = "be464bba4dae86da46464b7d")
+            @72 say("裴松", "对月形单望相护，只羡鸳鸯不羡仙!", portrait = "\\Head\\城镇\\公子\\005.Img", id = "3f333bec31511c96fef4cb5b")
+            @73 return
+        } @74
+    } @75
+}

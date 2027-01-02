@@ -1,0 +1,34 @@
+// Migrated from talk\杭州城\守阵一族--地星.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/守阵一族--地星.txt", sha256 = "6a8387ae7ac3c77b17220397446a209a1c060e62fd48eac188a2983e280e45d2", bytes = 1720, encoding = "utf-8-sig")]
+on_talk npc("杭州城/守阵一族--地星") id "talk\\杭州城\\守阵一族--地星.txt" vpath "\\Talk\\杭州城\\守阵一族--地星.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @4 if ($L < 40) {
+            @5 return
+        } @6
+        @8 if ($邪魔龙神现世 == 0) {
+            @9 say("守阵一族--地星", "我乃是八卦秘阵门下弟子.祖师爷封印的邪魔龙神已经有一千年了.", portrait = "head\\天宫\\063.Img", id = "1f7c50ebe59f82128e1ac6c7")
+            @10 say("守阵一族--地星", "可是就在正好封印满一千年的时候,封印被邪魔龙神挣脱了.因为有八卦秘阵的存在邪魔龙神暂时还无法挣脱八卦秘阵逃到人间界来.", portrait = "head\\天宫\\063.Img", id = "cfb1569b62e091538bf0e710")
+            @11 say("守阵一族--地星", "但八秘卦阵现在也是大乱,估计邪魔龙神要闯出来也只不过是时间问题了.", portrait = "head\\天宫\\063.Img", id = "16357db8023074b9ad07ac37")
+            @12 say("守阵一族--地星", "看少侠非平常人士,不知少侠能否帮助我们守阵一族.一起封印邪魔龙神.", portrait = "head\\天宫\\063.Img", id = "502b775ce25b8dd49ee695d7")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "6e5d8aecfea2cd8b813e6bbc", [1 => ("6d910c97c880932fcc033a94", "哦，居然有这样的事？好啊，我就帮你!"), 2 => ("899795b3df1816064d268a6d", "恐怕我的能力还不够!")], args = ["主角", "主角", "哦，居然有这样的事？好啊，我就帮你!\"，\"恐怕我的能力还不够!", ""])
+            @16 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("守阵一族--地星", "少侠事不宜迟,赶快前往<color=255,128,0>七星洞</color>.我师姐<color=255,128,0>守阵一族--天星</color>在八卦秘阵入口处,你前去找她就可以了.", portrait = "head\\天宫\\063.Img", id = "c5f0d5d80143d1fd0994ebe4")
+                @20 AddTaskLog("邪魔龙神现世")
+                @21 SetTaskVar($邪魔龙神现世, 1)
+                @22 return
+            } @23
+            @25 if ($Sel == 2) {
+                @26 say("守阵一族--地星", "少侠难道就不想帮助天下苍生度过此劫吗?哎,我真是看错人了!", portrait = "head\\天宫\\063.Img", id = "15154fb2aee348199dbaaf84")
+                @27 return
+            } @28
+            @30 return
+        } @31
+        @33 if ($邪魔龙神现世 == 1) {
+            @34 say("守阵一族--地星", "赶快前往<color=255,128,0>七星洞</color>找<color=255,128,0>守阵一族--天星</color>", portrait = "head\\天宫\\063.Img", id = "2cc05a4b495f68719cdf70ac")
+            @35 return
+        } @36
+        @38 say("守阵一族--地星", "少侠八卦秘阵可不是什么好玩的地方.", portrait = "head\\天宫\\063.Img", id = "505e72cee42ce3ace9bb8909")
+    } @40
+}

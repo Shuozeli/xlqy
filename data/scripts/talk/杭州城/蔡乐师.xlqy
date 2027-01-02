@@ -1,0 +1,63 @@
+// Migrated from talk\杭州城\蔡乐师.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/蔡乐师.txt", sha256 = "051437868189527229417a3033cca0113c142f67f25896d12da6f1309256512a", bytes = 2687, encoding = "utf-8-sig")]
+on_talk npc("杭州城/蔡乐师") id "talk\\杭州城\\蔡乐师.txt" vpath "\\Talk\\杭州城\\蔡乐师.txt" {
+    @1 proc Main {
+        @2 if ($L < 14) {
+            @3 say("蔡乐师", "说奇怪也，道古怪也！荒山野地有人来哎~~~~!......", portrait = "\\Head\\城镇\\老人\\004.Img", id = "e3e39f71422d4e0f5e9c4454")
+            @4 say("主角", "老人家好有兴致啊！", portrait = "主角", id = "4d250859f0913262bf24d64b", args = ["主角", "主角\"，\"老人家好有兴致啊！"])
+            @5 say("蔡乐师", "唱唱山歌！打发时间，没什么，没什么！", portrait = "\\Head\\城镇\\老人\\004.Img", id = "b94a998368b0de69d9910dc7")
+            @6 return
+        } @7
+        @9 if ($寻找乐谱 < 1) {
+            @10 say("蔡乐师", "说奇怪也，道古怪也！荒山野地有人来哎~~~~!......", portrait = "\\Head\\城镇\\老人\\004.Img", id = "0f39792ad8ef396531a5a699")
+            @11 say("主角", "老人家好有兴致啊！", portrait = "主角", id = "2306f4c1903efdf5872de8fc", args = ["主角", "主角\"，\"老人家好有兴致啊！"])
+            @12 say("蔡乐师", "唱唱山歌！打发时间，没什么，没什么！", portrait = "\\Head\\城镇\\老人\\004.Img", id = "ee87d7368c446305d470c847")
+            @13 return
+        } @14
+        @16 if ($寻找乐谱 == 1) {
+            @17 say("蔡乐师", "想要广陵散，在下可以奉上，但有个条件，我家传的古琴'焦尾'最近损坏了，不知少侠是否愿意帮我搜集修复古琴的材料呢。", portrait = "\\Head\\城镇\\老人\\004.Img", id = "09a4929d3db8303c6c7a039b")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "fe2eaddd28285f647ffa0430", [1 => ("bb5fd0e369cc606a34dd129a", "愿意"), 2 => ("5d40083d785c9a7033f8a074", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 say("主角", "没问题，我去帮你找！", portrait = "主角", id = "4a1ab1e2d2f94f9c2ad64bb1", args = ["主角", "主角\"，\"没问题，我去帮你找！"])
+                @22 say("蔡乐师", "如此真是多谢少侠了！好，少侠，我需要10个<color=255,128,0>桐木</color>，10个<color=255,128,0>杉木</color>！找齐后交给我就成了！", portrait = "\\Head\\城镇\\老人\\004.Img", id = "e24535ec85458909f8a2653e")
+                @23 run_task("\\Task\\杭州城\\广陵散1.txt", target = "task\\杭州城\\广陵散1.txt", resolution = "resolved")
+                @24 return
+            } @25
+            @27 if ($Sel == 2) {
+                @28 say("主角", "我办不到！", portrait = "主角", id = "0bd2cd6e63fc25650c9c4b10", args = ["主角", "主角\"，\"我办不到！"])
+                @29 say("蔡乐师", "哼，这点事儿都办不到，还想要我的广陵散，你还是回去吧！", portrait = "\\Head\\城镇\\老人\\004.Img", id = "14a6c20639eba0b16821aa3c")
+                @30 return
+            } @31
+            @32 return
+        } @33
+        @35 if ($寻找乐谱 == 2) {
+            @36 GetItem("桐木", 10, $桐木)
+            @37 GetItem("杉木", 10, $杉木)
+            @38 if ($桐木 < 10) {
+                @39 say("蔡乐师", "你还没凑够桐木!快去找吧!", portrait = "\\Head\\城镇\\老人\\004.Img", id = "855ffe3d79175dcf05534cf8", args = ["\\Head\\城镇\\老人\\004.Img", "蔡乐师\"，\"你还没凑够桐木!快去找吧!"])
+                @40 return
+            } @41
+            @42 if ($杉木 < 10) {
+                @43 say("蔡乐师", "你还没凑够杉木!快去找吧!", portrait = "\\Head\\城镇\\老人\\004.Img", id = "00e5b0356e8d9f6a43471150", args = ["\\Head\\城镇\\老人\\004.Img", "蔡乐师\"，\"你还没凑够杉木!快去找吧!"])
+                @44 return
+            } @45
+            @46 say("蔡乐师", "多谢少侠,我也履行我的诺言，给你广陵散。", portrait = "\\Head\\城镇\\老人\\004.Img", id = "e532f97fd34882312afd09f8")
+            @47 run_task("\\Task\\杭州城\\广陵散2.txt", target = "task\\杭州城\\广陵散2.txt", resolution = "resolved")
+            @48 return
+        } @49
+        @51 if ($寻找乐谱 == 3) {
+            @52 GetItem("广陵散曲谱", 0, $tmp)
+            @53 if ($tmp > 0) {
+                @54 say("蔡乐师", "多谢少侠，我家古琴已经修复了！", portrait = "\\Head\\城镇\\老人\\004.Img", id = "b942ad54b8f4a04494e71a5b")
+                @55 return
+            } @56
+            @58 say("蔡乐师", "请收好它！", portrait = "\\Head\\城镇\\老人\\004.Img", id = "f2f38b244ed7db6bb019ba43")
+            @59 run_task("\\Task\\杭州城\\补广陵散.txt", target = "task\\杭州城\\补广陵散.txt", resolution = "resolved")
+            @60 return
+        } @61
+        @62 say("蔡乐师", "说奇怪也，道古怪也！荒山野地有人来哎~~~~!......", portrait = "\\Head\\城镇\\老人\\004.Img", id = "51f524c5d5d90249594ebbf4")
+        @63 say("主角", "老人家好有兴致啊！", portrait = "主角", id = "2202d2f8006dad05cfd1df83", args = ["主角", "主角\"，\"老人家好有兴致啊！"])
+        @64 say("蔡乐师", "唱唱山歌！打发时间，没什么，没什么！", portrait = "\\Head\\城镇\\老人\\004.Img", id = "87683c45e32950f16954ae88")
+    } @65
+}

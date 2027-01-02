@@ -1,0 +1,12 @@
+// Migrated from task\杭州城\找尚书大人.txt
+#[source(path = "Usr/GameServer/Task/杭州城/找尚书大人.txt", sha256 = "efc7146d1fd26266c4ba188ecc7ddea89f381ae2b5ed28709029f64dfdf211b1", bytes = 196, encoding = "utf-8-sig")]
+script server "task\\杭州城\\找尚书大人.txt" vpath "\\Task\\杭州城\\找尚书大人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【八仙】尚书大人)
+        @4 if ($【八仙】尚书大人 == 0) {
+            @5 SetTaskLog($【八仙】尚书大人, 1)
+            @6 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @7 return
+        } @8
+    } @10
+}

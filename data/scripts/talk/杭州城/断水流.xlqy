@@ -1,0 +1,69 @@
+// Migrated from talk\杭州城\断水流.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/断水流.txt", sha256 = "3fe32031935b88b199f1b43238fde889c6f6961b820c025aea3ef744e9fb8ea5", bytes = 2544, encoding = "utf-8-sig")]
+on_talk npc("杭州城/断水流") id "talk\\杭州城\\断水流.txt" vpath "\\Talk\\杭州城\\断水流.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 36) {
+            @4 say("断水流", "抽刀断水水更流...", portrait = "\\Head\\城镇\\老人\\007.img", id = "0109b5c403e6c7846245402d")
+            @5 return
+        } @6
+        @8 if ($钟离后人 < 3) {
+            @9 say("断水流", "秋水更流......", portrait = "\\Head\\城镇\\老人\\007.img", id = "e19aca4ed50bed08b15f9162")
+            @10 return
+        } @11
+        @13 if ($钟离后人 == 3) {
+            @14 say("断水流", "你想要汉钟离的元神？", portrait = "\\Head\\城镇\\老人\\007.img", id = "49c44cb8db8f5cbe001d753e")
+            @15 say("主角", "对，听说你卖了!可不可以卖给我!", portrait = "主角", id = "b255471517cd2ff32c87b3c7")
+            @16 say("断水流", "不卖!", portrait = "\\Head\\城镇\\老人\\007.img", id = "576d28bf28fafbb15828308e")
+            @17 say("主角", "你要怎么样才肯卖？", portrait = "主角", id = "7369e4cff5c48e8cb91e61d3")
+            @18 say("断水流", "<color=255,128,0>云锦、杜木、秦墨、红烛</color>每样10个，找齐后再来找我。", portrait = "\\Head\\城镇\\老人\\007.img", id = "f3b6c10dc976b0cb62b13708")
+            @20 run_task("\\Task\\杭州城\\断水流的奖励.txt", target = "task\\杭州城\\断水流的奖励.txt", resolution = "resolved")
+            @22 return
+        } @23
+        @25 if ($钟离后人 == 4) {
+            @26 GetItem("云锦", 10, $云)
+            @27 GetItem("杜木", 10, $杜)
+            @28 GetItem("秦墨", 10, $秦)
+            @29 GetItem("红烛", 10, $红)
+            @30 if ($云 < 10) {
+                @31 say("断水流", "你还没有找够<color=255,128,0>云锦</color>啊，再加把劲吧！", portrait = "\\Head\\城镇\\老人\\007.img", id = "9897bf561456f027ce4c2ea7")
+                @32 return
+            } @33
+            @34 if ($杜 < 10) {
+                @35 say("断水流", "你还没有找够<color=255,128,0>杜木</color>啊，再加把劲吧！", portrait = "\\Head\\城镇\\老人\\007.img", id = "54917124c7177f8f7fd7cdfe")
+                @36 return
+            } @37
+            @38 if ($秦 < 10) {
+                @39 say("断水流", "你还没有找够<color=255,128,0>秦墨</color>啊，再加把劲吧！", portrait = "\\Head\\城镇\\老人\\007.img", id = "9ec0f22b818597da521a0fff")
+                @40 return
+            } @41
+            @42 if ($红 < 10) {
+                @43 say("断水流", "你还没有找够<color=255,128,0>红烛</color>啊，再加把劲吧！", portrait = "\\Head\\城镇\\老人\\007.img", id = "a9c0e946b7f4e45fb853f18e")
+                @44 return
+            } @45
+            @46 say("断水流", "嗯，不错!都打够了，还差一把<color=255,128,0>火剑</color>!去找吧，找到后我就将元神给你!", portrait = "\\Head\\城镇\\老人\\007.img", id = "b2d20c49b4af4b0d5324091d")
+            @48 run_task("\\Task\\杭州城\\断水流的奖励.txt", target = "task\\杭州城\\断水流的奖励.txt", resolution = "resolved")
+            @50 return
+        } @51
+        @53 if ($钟离后人 == 5) {
+            @54 GetItem("火剑", 1, $火)
+            @55 if ($火 < 1) {
+                @56 say("断水流", "还没找到<color=255,128,0>火剑</color>么？", portrait = "\\Head\\城镇\\老人\\007.img", id = "c29f2621e8c36d02de2c34bc")
+                @57 return
+            } @58
+            @59 say("断水流", "嗯，不错!我要的东西都找齐了，我就将元神给你吧!", portrait = "\\Head\\城镇\\老人\\007.img", id = "5902ae535472f3affba7ecf3")
+            @61 run_task("\\Task\\杭州城\\断水流的奖励.txt", target = "task\\杭州城\\断水流的奖励.txt", resolution = "resolved")
+            @63 return
+        } @64
+        @66 if ($钟离后人 >= 6) {
+            @67 GetItem("汉钟离元神", 1, $tmp)
+            @68 if ($tmp < 1) {
+                @69 run_task("\\Task\\杭州城\\补汉钟离元神.txt", target = "task\\杭州城\\补汉钟离元神.txt", resolution = "resolved")
+                @70 say("断水流", "切记，收好它！", portrait = "\\Head\\城镇\\老人\\007.img", id = "9b0ca98b23be85d43e1b9918")
+                @71 return
+            } @72
+            @73 say("断水流", "都已经给你了，你还想要什么？", portrait = "\\Head\\城镇\\老人\\007.img", id = "f40f06d9970780045457f526")
+            @74 return
+        } @75
+    } @76
+}

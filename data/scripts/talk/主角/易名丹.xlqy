@@ -1,0 +1,24 @@
+// Migrated from talk\主角\易名丹.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\易名丹.txt", sha256 = "20a8f64fd7aabfa37d415fcbffbde3201f549c81a72a4307e375edcb36d94c3a", bytes = 403, encoding = "gb18030")]
+on_talk npc("主角/易名丹") id "talk\\主角\\易名丹.txt" vpath "\\Talk\\主角\\易名丹.txt" {
+    @1 proc Main {
+        @2 GetPartner($d)
+        @3 if ($d == 1) {
+            @4 say("", "请确认和情侣在一起时使用易名丹,或离婚解除情侣后在使用。", id = "423bebb1eec697e797ea1b4a")
+        } @5
+        @6 say("", "你确认要使用易名丹么?", id = "1e61ab17f98c45fdaa647300")
+        @7 prompt_choice(speaker = "", portrait = "", id = "1f5c2c0fa8fb44774d30071a", [1 => ("562f2450e9a0960195f021c6", "确认"), 2 => ("0d8553302b161b8fc7b40350", "放弃")], args = ["", "", "确认", "放弃", ""])
+        @8 read_choice($s)
+        @9 if ($s == 2) {
+            @10 return
+        } @11
+        @12 InputValue("输入新名称", 14)
+        @13 GetInput($Name)
+        @14 CompString($Name, "", $null)
+        @15 if ($null == 0) {
+            @16 return
+        } @17
+        @18 SetTaskStr($Name)
+        @19 run_task("\\Task\\特殊道具\\易名丹.txt", target = "task\\特殊道具\\易名丹.txt", resolution = "resolved")
+    } @20
+}

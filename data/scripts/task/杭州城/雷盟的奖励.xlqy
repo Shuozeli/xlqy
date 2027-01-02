@@ -1,0 +1,35 @@
+// Migrated from task\杭州城\雷盟的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/雷盟的奖励.txt", sha256 = "db04014737ed7c736cefa18b2401df82159a65c78885bb33e0c29f54bd69784d", bytes = 569, encoding = "utf-8-sig")]
+script server "task\\杭州城\\雷盟的奖励.txt" vpath "\\Task\\杭州城\\雷盟的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 16) {
+            @4 return
+        } @5
+        @6 GetTaskLog($雷盟法杖)
+        @7 if ($雷盟法杖 == 0) {
+            @8 GetItem("法杖的碎片", 1, $fzsp)
+            @9 if ($fzsp < 5) {
+                @10 return
+            } @11
+            @12 SetTaskLog($雷盟法杖, 1)
+            @13 SetTaskVar($雷盟法杖, 2)
+            @14 return
+        } @15
+        @16 if ($雷盟法杖 == 3) {
+            @17 GetItem("雷盟的法杖", 1, $lmfz)
+            @18 if ($lmfz < 1) {
+                @19 return
+            } @20
+            @21 TakeItem("雷盟的法杖", 1)
+            @22 GiveItem("蜜露酒", 6)
+            @23 AddExp(3500)
+            @24 AddFame(1)
+            @25 SetTaskLog($雷盟法杖, 4)
+            @26 SetTaskVar($雷盟法杖, 5)
+            @27 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @28 DelTaskVar("雷盟法杖")
+            @29 return
+        } @30
+    } @31
+}

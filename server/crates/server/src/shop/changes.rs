@@ -154,6 +154,7 @@ impl ShopChanges {
         Ok(changes)
     }
 
+    #[cfg(test)]
     pub(super) fn removed_pages(&self) -> impl Iterator<Item = &str> {
         self.removed_pages
             .iter()

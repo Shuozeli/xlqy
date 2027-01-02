@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\连理难依.txt
+#[source(path = "Usr/GameServer/Task/删除任务/连理难依.txt", sha256 = "bd14673e75dbc724d4dd0d2ddc8a08045c90036d455c2dfcf292ef452438a2d0", bytes = 228, encoding = "utf-8-sig")]
+script server "task\\删除任务\\连理难依.txt" vpath "\\Task\\删除任务\\连理难依.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($连理难依)
+        @3 if ($连理难依 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($连理难依)
+        @8 SetTaskVar($连理难依, 0)
+        @9 SendMsgToSpc("连理难依已删除")
+    } @10
+}

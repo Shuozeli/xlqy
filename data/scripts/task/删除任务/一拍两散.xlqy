@@ -1,0 +1,26 @@
+// Migrated from task\删除任务\一拍两散.txt
+#[source(path = "Usr/GameServer/Task/删除任务/一拍两散.txt", sha256 = "480cb7fdd52be6ead488a76391c883cf52e933cd81c9acf5deb9e9d1a6c72421", bytes = 582, encoding = "utf-8-sig")]
+script server "task\\删除任务\\一拍两散.txt" vpath "\\Task\\删除任务\\一拍两散.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($一拍两散)
+        @3 if ($一拍两散 >= 12) {
+            @4 SendMsgToSpc("任务【魔界四将－魔】已完成")
+            @5 return
+        } @6
+        @7 SetTaskVar($魔海螳螂, 0)
+        @8 SetTaskVar($引蛇出洞, 0)
+        @9 SetTaskVar($同室操戈, 0)
+        @10 SetTaskVar($快意恩仇, 0)
+        @11 SetTaskVar($一拍两散, 0)
+        @12 DeleTaskLog($魔海螳螂)
+        @13 DeleTaskLog($引蛇出洞)
+        @14 DeleTaskLog($同室操戈)
+        @15 DeleTaskLog($快意恩仇)
+        @16 DeleTaskLog($一拍两散)
+        @17 DelKillNpc("斧牛魔")
+        @18 DelKillNpc("锤象魔")
+        @19 DelKillNpc("赤魔侯")
+        @20 DelKillNpc("青须寒鬼")
+        @21 SendMsgToSpc("任务【一拍两散】已删除")
+    } @22
+}

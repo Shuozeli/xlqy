@@ -1,0 +1,56 @@
+// Migrated from talk\洞庭湖\厉妄魔君.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\洞庭湖\\厉妄魔君.txt", sha256 = "50a6783760549eeb1abb5da232d7a286a36001f0c8d1fed91e13f67b39f6d93a", bytes = 2184, encoding = "gb18030")]
+on_talk npc("洞庭湖/厉妄魔君") id "talk\\洞庭湖\\厉妄魔君.txt" vpath "\\Talk\\洞庭湖\\厉妄魔君.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 120) {
+            @4 say("厉妄魔君", "千秋碧落无情恨，万世枯荣自在根。", portrait = "\\head\\邪派\\掌门\\006.img", id = "2cf7ed01742e87c17d6d6756")
+            @5 return
+        } @6
+        @7 GetTaskLog("鬼海魔劫", $tmp)
+        @8 if ($tmp == 0) {
+            @9 say("厉妄魔君", "千秋碧落无情恨，万世枯荣自在根。", portrait = "\\head\\邪派\\掌门\\006.img", id = "67200c4ba53d063f154e9b87")
+            @10 say("厉妄魔君", "小子，道行不错嘛！", portrait = "\\head\\邪派\\掌门\\006.img", id = "2a8c513cc3fd5ff7cc4800f5")
+            @11 say("主角", "见过厉妄魔君，在下这点道行在魔君面前不值一提。", portrait = "主角", id = "00fd8fc42302c60ec920c42c")
+            @12 say("厉妄魔君", "我魔道中人不用这套俗礼！你年纪轻轻有这种造诣实属难得，我观你修为已到瓶颈，本座就指点一二，能不能做到看你的本事了。", portrait = "\\head\\邪派\\掌门\\006.img", id = "7c5ff666124110687a225952")
+            @13 say("主角", "嘿嘿，那就请魔君大人指教了。", portrait = "主角", id = "317a4dfd597f5404a75a167e")
+            @14 say("厉妄魔君", "混沌初开，阴阳即成，仙家修行主阳，我魔家修炼主阴，阴阳之阴，太阴之阴。人性本恶，属阴，故而我魔家修行比仙家为快。但修到高深之处修魔者需要打败更高阶的魔物才能提升自己的能力。", portrait = "\\head\\邪派\\掌门\\006.img", id = "8c207a0c59e5987ebcb45d99")
+            @15 say("主角", "何谓“斩自身”？", portrait = "主角", id = "aae40a735c682e566c0aa226")
+            @16 say("主角", "打败强大的魔物？我还是第一次听说。", portrait = "主角", id = "540852846b681cd1b57dc337")
+            @17 say("厉妄魔君", "废话不多说了，你若想提升你的修为就听我的！你决定好了没有？", portrait = "\\head\\邪派\\掌门\\006.img", id = "d67f57a4d0d34c45f5df6a83")
+            @18 say("主角", "恭听魔君教诲。", portrait = "主角", id = "c323eadf6684fbcc056c81c5")
+            @19 say("厉妄魔君", "前段时间我已发现此处隐秘有一魔蛟，需用癸水魔符将其引来，这魔符的材料当然要着落在你的身上了！快去吧！", portrait = "\\head\\邪派\\掌门\\006.img", id = "5a1cf3dbf9f7f25ffffdac9a")
+            @20 say("主角", "谢魔君指点。", portrait = "主角", id = "65ee932156318a9655d20e62")
+            @21 run_task("\\task\\飞升\\鬼海魔劫.txt", target = "task\\飞升\\鬼海魔劫.txt", resolution = "resolved")
+            @22 return
+        } @23
+        @24 if ($tmp == 1) {
+            @25 GetItem("天癸水", 1, $jy)
+            @26 if ($jy < 1) {
+                @27 say("厉妄魔君", "您还缺少天癸水", portrait = "\\head\\邪派\\掌门\\006.img", id = "173bc5d967e3867dc53e155b")
+                @28 return
+            } @29
+            @30 GetItem("水结晶", 1, $jy)
+            @31 if ($jy < 100) {
+                @32 say("厉妄魔君", "您还缺少水结晶", portrait = "\\head\\邪派\\掌门\\006.img", id = "f45707dcef70d7cf4d85d212")
+                @33 return
+            } @34
+            @35 GetItem("土结晶", 1, $jy)
+            @36 if ($jy < 100) {
+                @37 say("厉妄魔君", "您还缺少土结晶", portrait = "\\head\\邪派\\掌门\\006.img", id = "83ac49883afc94ba2a33bcda")
+                @38 return
+            } @39
+            @40 say("厉妄魔君", "不错！果然是可造之材！（咒语）天魔归元大法！疾！", portrait = "\\head\\邪派\\掌门\\006.img", id = "697c5e1ee5de6e5b9550c8c8")
+            @41 say("厉妄魔君", "成了，拿去吧。还看着我干什么？该干嘛干嘛去！", portrait = "\\head\\邪派\\掌门\\006.img", id = "20aea4e549e23a2483c2e4d3")
+            @42 say("主角", "多谢魔君。", portrait = "主角", id = "2f3b86144aaa766ae5c94a28")
+            @43 run_task("\\task\\飞升\\鬼海魔劫.txt", target = "task\\飞升\\鬼海魔劫.txt", resolution = "resolved")
+            @44 return
+        } @45
+        @47 if ($tmp == 2) {
+            @48 say("厉妄魔君", "看来你已经通过了考验，经过试炼才能进军无上魔道，道无止境，你以后好自为之吧。", portrait = "\\head\\邪派\\掌门\\006.img", id = "844d97501df032fb4f84e610")
+            @49 say("主角", "受教了。", portrait = "主角", id = "2d1f04367790d601024569c7")
+            @50 run_task("\\task\\飞升\\鬼海魔劫.txt", target = "task\\飞升\\鬼海魔劫.txt", resolution = "resolved")
+            @51 return
+        } @52
+    } @53
+}

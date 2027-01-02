@@ -1,0 +1,14 @@
+// Migrated from talk\杭州城\小虎.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小虎.txt", sha256 = "f9c8bc6cf27249480ff0fdac40c130114471026b9e6bd8aebe9fe1d40f7ff00a", bytes = 683, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小虎") id "talk\\杭州城\\小虎.txt" vpath "\\Talk\\杭州城\\小虎.txt" {
+    @1 proc Main {
+        @2 say("小虎", "呜呜呜呜呜呜.", portrait = "\\head\\城镇\\小孩\\007.Img", id = "b5e2557a512e36aaa7d9ce86")
+        @3 say("主角", "小弟弟.为什么哭啊!", portrait = "主角", id = "2efc65535ca5da8d7ea2a693")
+        @4 say("小虎", "呜呜……我家小强不见了……呜呜呜.", portrait = "\\head\\城镇\\小孩\\007.Img", id = "0f3155b45d757cc6ac903364")
+        @5 say("主角", "小强是你弟弟么?", portrait = "主角", id = "c6e3e1ef357ea42c8927e864")
+        @6 say("小虎", "呜呜……不是.是我养的宠物……", portrait = "\\head\\城镇\\小孩\\007.Img", id = "fe8ff9c6ae3867710cdc5c80")
+        @7 say("主角", "小弟弟,不要哭了!告诉我你家小强在哪丢的,我帮你找好不好?", portrait = "主角", id = "1f8d76f0b583a653d175478d")
+        @8 say("小虎", "呜呜……我妈做饭的时候它在锅台边上玩来着,后来就不见了……", portrait = "\\head\\城镇\\小孩\\007.Img", id = "a64faee0f4ca1286746d157c")
+        @9 say("主角", "………………", portrait = "主角", id = "8b53ecc4c4add9437dbe7083")
+    } @10
+}

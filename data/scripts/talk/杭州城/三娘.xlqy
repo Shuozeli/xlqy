@@ -1,0 +1,55 @@
+// Migrated from talk\杭州城\三娘.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/三娘.txt", sha256 = "8eaee50918a809e755bbf82df8a81745d7492bc6e81cbefaf42966a51c749877", bytes = 1891, encoding = "utf-8-sig")]
+on_talk npc("杭州城/三娘") id "talk\\杭州城\\三娘.txt" vpath "\\Talk\\杭州城\\三娘.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("三娘教子", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("三娘", "真是多谢少侠了！", portrait = "\\Head\\城镇\\小姐\\021.Img", id = "bf7222073d98d2586821ea00")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 17) {
+            @9 say("三娘", "我家倚哥在学堂里被其它的小孩子欺负!刚才回到家里告诉我说他不去上学了!现在不知道跑到哪儿去了!", portrait = "\\Head\\城镇\\小姐\\021.Img", id = "84904e14ce35f9aa4a4a23d6")
+            @10 return
+        } @11
+        @12 if ($三娘教子 < 1) {
+            @13 say("三娘", "我家<color=255,128,0>倚哥</color>在学堂里被其它的小孩子欺负!刚才回到家里告诉我说他不去上学了!现在不知道跑到哪儿去了!真是让人担心，少侠，帮我去找找我家倚哥吧！", portrait = "\\Head\\城镇\\小姐\\021.Img", id = "9e99518dc2766458d75ce138")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "cbe585b3586f341ed4f4cf3a", [1 => ("0853731e845cca4e68d45de5", "接受"), 2 => ("844567165a0b52f2545cc345", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @15 read_choice($Sel)
+            @16 if ($Sel == 1) {
+                @17 say("主角", "好的，我这就去帮你找一找！", portrait = "主角", id = "ee6855bedb188d818a9a65a2")
+                @18 SetTaskVar($三娘教子, 1)
+                @19 AddTaskLog("三娘教子")
+                @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @21 return
+            } @22
+            @23 if ($Sel == 2) {
+                @24 say("主角", "我还有事，不能帮你了！", portrait = "主角", id = "feabf242c8200354f0658aea")
+                @25 say("三娘", "真不知道他跑到哪里去了！", portrait = "\\Head\\城镇\\小姐\\021.Img", id = "e129929068bddb17a65bbaa9")
+                @26 return
+            } @27
+            @28 return
+        } @29
+        @30 if ($三娘教子 == 1) {
+            @31 say("三娘", "真不知道他跑到哪里去了！", portrait = "\\Head\\城镇\\小姐\\021.Img", id = "53640309c292800d580d737c")
+            @32 return
+        } @33
+        @34 if ($三娘教子 == 2) {
+            @35 say("三娘", "辛苦少侠了！", portrait = "\\Head\\城镇\\小姐\\021.Img", id = "086a5b821effc529f39248d7")
+            @36 return
+        } @37
+        @38 if ($三娘教子 == 3) {
+            @39 if ($帮助倚哥 != 2) {
+                @40 say("三娘", "真不知道这孩子跑到哪里去了！", portrait = "\\Head\\城镇\\小姐\\021.Img", id = "7bf60d143fc46a764a2e7058")
+                @41 return
+            } @42
+            @43 say("三娘", "真是多谢少侠了！我没有什么可以感谢少侠的，这个戒指就送给少侠吧！", portrait = "\\Head\\城镇\\小姐\\021.Img", id = "e1aac434cef946d8352e0f26")
+            @45 run_task("\\Task\\杭州城\\三娘教子奖励.txt", target = "task\\杭州城\\三娘教子奖励.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @48 if ($三娘教子 >= 4) {
+            @49 say("三娘", "真是多谢少侠了！", portrait = "\\Head\\城镇\\小姐\\021.Img", id = "945792ff912739bae6597e95")
+            @50 return
+        } @51
+    } @52
+}

@@ -1,0 +1,56 @@
+// Migrated from talk\江陵府\魔刀将.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\魔刀将.txt", sha256 = "01bc18f761c69e75eb978fb2692c7dd6ef5dc109853d3682b301939311a4a37a", bytes = 1772, encoding = "gb18030")]
+on_talk npc("江陵府/魔刀将") id "talk\\江陵府\\魔刀将.txt" vpath "\\Talk\\江陵府\\魔刀将.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("殊途同归之飞魔", $tmp)
+        @3 GetClassLevel($cl)
+        @4 if ($cl != 3) {
+            @5 return
+        } @6
+        @7 GetClassType($ct)
+        @8 if ($ct != 2) {
+            @9 say("魔刀将", "非魔勿扰！", portrait = "\\Head\\邪派\\掌门\\003.img", id = "cce3e7757437dfa13c01d599")
+            @10 return
+        } @11
+        @12 GetLevel($l)
+        @13 if ($l < 90) {
+            @14 say("魔刀将", "您的修为还不够呢。", portrait = "\\Head\\邪派\\掌门\\003.img", id = "5255d3603629ffd887f43848")
+            @15 return
+        } @16
+        @17 GetFame($f)
+        @18 if ($f < 500) {
+            @19 say("魔刀将", "您的声望不够500", portrait = "\\Head\\邪派\\掌门\\003.img", id = "00dc6562b12df52844781e6b")
+            @20 return
+        } @21
+        @22 GetNumen($原神)
+        @23 if ($原神 < 150000) {
+            @24 say("魔刀将", "您的元神不足150000", portrait = "\\Head\\邪派\\掌门\\003.img", id = "74ca4e3689148782f4680982")
+            @25 return
+        } @26
+        @27 if ($tmp == 1) {
+            @28 say("主角", "这位将军，这是上头交付的粮草请验收。", portrait = "主角", id = "e7c0e9a9c1fdea0c33055f28")
+            @29 say("魔刀将", "嗯，不错，你就是新来的先锋吧，我军刚好攻占了这座城市，随我去屠掠这里的刁民吧。哈哈哈", portrait = "\\Head\\邪派\\掌门\\003.img", id = "6fc5173b90bc9edada01c42f")
+            @30 say("主角", "慢，不是命令你去攻打仙界吗，为何残杀无辜的百姓呢。别忘了你也是自人间修道而来的。", portrait = "主角", id = "c63b465d54ebff3c9956052b")
+            @31 say("魔刀将", "我乃魔界纯种血统，岂能与人间界的这等贱民相提并论。", portrait = "\\Head\\邪派\\掌门\\003.img", id = "d0fa5fb193511beb941f3eaf")
+            @32 say("主角", "修道之人，屠杀凡人与灭之蝼蚁何异。", portrait = "主角", id = "47201f807b35907610c30d94")
+            @33 say("魔刀将", "此乃魔皇的命令，人间怨气越大，我方声势越强，到时候对抗仙兵我魔军必大获全胜。哈哈", portrait = "\\Head\\邪派\\掌门\\003.img", id = "870f4ab767deca1069673a58")
+            @34 say("主角", "今日有我在，你就休想屠城。", portrait = "主角", id = "561ef254cec4a65fdc92e530")
+            @35 run_task("\\task\\飞升\\四飞飞魔.txt", target = "task\\飞升\\四飞飞魔.txt", resolution = "resolved")
+            @36 return
+        } @37
+        @39 if ($tmp == 2) {
+            @40 if ($魔界刀将 < 2) {
+                @41 say("魔刀将", "给我杀！", portrait = "\\Head\\邪派\\掌门\\003.img", id = "6b974628998ed55036356c4a")
+                @42 say("主角", "你休想得逞", portrait = "主角", id = "875f30e837fd10145cd95180")
+                @43 run_task("\\task\\飞升\\四飞飞魔.txt", target = "task\\飞升\\四飞飞魔.txt", resolution = "resolved")
+                @44 return
+            } @45
+            @46 say("魔刀将", "你。。。你敢杀我。。。", portrait = "\\Head\\邪派\\掌门\\003.img", id = "fe1c43c4896641c4c95a3fe5")
+            @47 say("主角", "事已至此，留你不得！", portrait = "主角", id = "38c21e6d02a4b713e353ce63")
+            @48 say("魔刀将", "啊。。。。", portrait = "\\Head\\邪派\\掌门\\003.img", id = "a295a765281501b3c32595f7")
+            @49 say("主角", "人间祸乱将至，难道这世间就没有能解救苍生之人吗？以前常听魔说巫山上有位神君居住，此人玄法通神，也许可以去他那寻求一下阻止这场人间灾难的策略！", portrait = "主角", id = "af4292f34f6d952b9d27f989")
+            @50 run_task("\\task\\飞升\\四飞飞魔.txt", target = "task\\飞升\\四飞飞魔.txt", resolution = "resolved")
+            @51 return
+        } @52
+    } @54
+}

@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\羽化飞升.txt
+#[source(path = "Usr/GameServer/Task/删除任务/羽化飞升.txt", sha256 = "6c1ed78752af6c7106b52dcfa5d3713e5ecdd78b8bf73113585ad2581896ebe6", bytes = 234, encoding = "utf-8-sig")]
+script server "task\\删除任务\\羽化飞升.txt" vpath "\\Task\\删除任务\\羽化飞升.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($羽化飞升)
+        @3 if ($羽化飞升 >= 6) {
+            @4 SendMsgToSpc("完成任务『羽化飞升』")
+            @5 return
+        } @6
+        @7 DeleTaskLog($羽化飞升)
+        @8 SetTaskVar($羽化飞升, 0)
+        @9 SendMsgToSpc("已经删除『羽化飞升』")
+    } @10
+}

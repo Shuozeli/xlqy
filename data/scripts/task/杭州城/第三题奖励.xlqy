@@ -1,0 +1,28 @@
+// Migrated from task\杭州城\第三题奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/第三题奖励.txt", sha256 = "e6731b9914bdbac9c98e09530b1b30e862ba78de755f4bb1f24e98a4e01ed74f", bytes = 518, encoding = "utf-8-sig")]
+script server "task\\杭州城\\第三题奖励.txt" vpath "\\Task\\杭州城\\第三题奖励.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2006-02-10 10:00", $tmp)
+        @3 if ($tmp < 0) {
+            @4 SendMsgToSpc("非活动时间。")
+            @5 return
+        } @6
+        @7 CompDateTime("2006-02-13 09:00", $tmp)
+        @8 if ($tmp > 0) {
+            @9 SendMsgToSpc("非活动时间。")
+            @10 return
+        } @11
+        @13 GetItem("普通题", 1, $tmp)
+        @14 if ($tmp < 1) {
+            @15 SendMsgToSpc("缺少物品")
+            @16 return
+        } @17
+        @18 TakeItem("普通题", 1)
+        @19 GiveItem("桂花狗肉", 10)
+        @20 GiveItem("桂花蜜露酒", 10)
+        @21 GiveItem("小还丹", 10)
+        @22 GiveItem("龙凤汤圆", 3)
+        @23 GiveItem("八宝汤圆", 3)
+        @24 GiveItem("思念汤圆", 3)
+    } @25
+}

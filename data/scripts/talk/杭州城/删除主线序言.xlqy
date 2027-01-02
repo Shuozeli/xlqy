@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\删除主线序言.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/删除主线序言.txt", sha256 = "730c29d3f4ba9c7890f18e0096fe70e11207435c7b6a27bd8a62fa821bcf4e71", bytes = 61, encoding = "utf-8-sig")]
+on_talk npc("杭州城/删除主线序言") id "talk\\杭州城\\删除主线序言.txt" vpath "\\Talk\\杭州城\\删除主线序言.txt" {
+    @1 proc Main {
+        @2 run_task("\\Task\\删除任务\\序言.txt", target = "task\\删除任务\\序言.txt", resolution = "resolved")
+    } @3
+}

@@ -1,0 +1,9 @@
+// Migrated from talk\杭州城\贾小姐.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/贾小姐.txt", sha256 = "50a83d8a928329dfd20e1ebdca952f107f745a9a32773cb4ff2f9cd203b71818", bytes = 241, encoding = "utf-8-sig")]
+on_talk npc("杭州城/贾小姐") id "talk\\杭州城\\贾小姐.txt" vpath "\\Talk\\杭州城\\贾小姐.txt" {
+    @1 proc Main {
+        @2 say("贾小姐", "大家都说苏杭出美女,你瞧我算不算是美女啊?", portrait = "\\head\\城镇\\小姐\\033.Img", id = "ff6aa407b54334cb724c35b1")
+        @3 say("主角", "这个嘛……", portrait = "主角", id = "e9ed9b25cefe966506c6b6f9")
+        @4 say("贾小姐", "没品位!!", portrait = "\\head\\城镇\\小姐\\033.Img", id = "c1a1aa54375493bace0e6a72")
+    } @5
+}

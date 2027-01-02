@@ -1,0 +1,36 @@
+// Migrated from task\旅行任务\爱意绵绵的奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/爱意绵绵的奖励.txt", sha256 = "6b6d47df3df7f8c26512d82d2edf94727415c80bb9d8fbbdd6fde58c23e787e7", bytes = 702, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\爱意绵绵的奖励.txt" vpath "\\Task\\旅行任务\\爱意绵绵的奖励.txt" {
+    @1 proc Main {
+        @2 GetTeamNum($人数)
+        @3 if ($人数 != 2) {
+            @4 return
+        } @5
+        @7 GetTaskLog($爱意绵绵)
+        @9 if ($爱意绵绵 == 0) {
+            @10 AddTeamLog($爱意绵绵)
+            @11 SetTeamVar($爱意绵绵, 1)
+            @12 GiveItem("玫瑰花束", 1)
+            @13 SetTeamLog($爱意绵绵, 1)
+            @14 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @15 return
+        } @16
+        @17 GetTaskVar($爱意绵绵)
+        @19 if ($爱意绵绵 == 1) {
+            @20 GetItem("玫瑰花束", 1, $tmp)
+            @21 if ($tmp < 1) {
+                @22 return
+            } @23
+            @24 TakeItem("玫瑰花束", 1)
+            @25 SetTeamVar($爱意绵绵, 2)
+        } @26
+        @28 if ($爱意绵绵 == 2) {
+            @29 AddFavor(100)
+            @30 SetTaskVar($爱意绵绵, 3)
+            @31 SetTaskLog($爱意绵绵, 2)
+            @32 run_script("\\Talk\\测试\\旅行任务\\佳偶天成\\晚娘.txt", target = "talk\\测试\\旅行任务\\佳偶天成\\晚娘.txt", resolution = "missing")
+            @33 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @34 return
+        } @35
+    } @37
+}

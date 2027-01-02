@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\帮助图先.txt
+#[source(path = "Usr/GameServer/Task/删除任务/帮助图先.txt", sha256 = "5001302eede24c53045f7a0de8157812f3d80aa1c03497eb233c5f704fcaa7ce", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\帮助图先.txt" vpath "\\Task\\删除任务\\帮助图先.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($帮助图先)
+        @3 if ($帮助图先 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($帮助图先)
+        @8 SetTaskVar($帮助图先, 0)
+        @9 SendMsgToSpc("帮助图先已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

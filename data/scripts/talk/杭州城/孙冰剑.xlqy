@@ -1,0 +1,62 @@
+// Migrated from talk\杭州城\孙冰剑.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/孙冰剑.txt", sha256 = "ae9e43425707cf95af1cb2782ca109e9a11f07df825cb1420d3f011468bf14a5", bytes = 2063, encoding = "utf-8-sig")]
+on_talk npc("杭州城/孙冰剑") id "talk\\杭州城\\孙冰剑.txt" vpath "\\Talk\\杭州城\\孙冰剑.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 call Intro
+            @5 return
+        } @6
+        @8 GetTeamNum($人数)
+        @9 GetPartner($情侣)
+        @10 GetTeamPartner($队友情侣)
+        @11 if ($人数 != 2) {
+            @12 TellTwoPersonQuest("talk\\杭州城\\孙冰剑.txt")
+            @12 call Intro
+            @13 return
+        } @14
+        @16 if ($情侣 != 1) {
+            @17 call Intro
+            @18 return
+        } @19
+        @21 if ($队友情侣 != 1) {
+            @22 TellTwoPersonQuest("talk\\杭州城\\孙冰剑.txt")
+            @22 call Intro
+            @23 return
+        } @24
+        @26 if ($兄妹反目 == 0) {
+            @27 call Intro
+            @28 prompt_choice(speaker = "主角", portrait = "主角", id = "4d29b55a1ac4305fed01975a", [1 => ("803b4775be364d9cec4a27ce", "好吧，如果巧遇，定将书信转达"), 2 => ("79a385e3c9d01b26417f06da", "抱歉，我们还有事在身。")], args = ["主角", "主角", "好吧，如果巧遇，定将书信转达", "抱歉，我们还有事在身。", ""])
+            @29 read_choice($Sel)
+            @31 if ($Sel == 1) {
+                @32 say("孙冰剑", "劳烦二位了!", portrait = "\\head\\城镇\\公子\\020.Img", id = "b3651fd1c56af13add122c2c")
+                @33 say("主角", "不客气!", portrait = "主角", id = "dfd477da7a4d00e0621e9cc6")
+                @34 AddTaskLog("兄妹反目")
+                @35 run_task("\\Task\\情侣任务\\兄妹反目奖励.txt", target = "task\\情侣任务\\兄妹反目奖励.txt", resolution = "resolved")
+                @36 return
+            } @37
+            @39 if ($Sel == 2) {
+                @40 say("孙冰剑", "气死我了，让我抓到，有他们好看的!", portrait = "\\head\\城镇\\公子\\020.Img", id = "7b8d7025ee0b8377f40012bb")
+                @41 return
+            } @42
+            @43 say("孙冰剑", "我这个妹妹真是不争气!", portrait = "\\head\\城镇\\公子\\020.Img", id = "9448203117477148f4d62910")
+            @44 return
+        } @45
+        @47 if ($兄妹反目 < 2) {
+            @48 GetItem("冰雪家书", 1, $tmp)
+            @49 if ($tmp < 1) {
+                @50 run_task("\\Task\\情侣任务\\补冰雪家书.txt", target = "task\\情侣任务\\补冰雪家书.txt", resolution = "resolved")
+                @51 return
+            } @52
+            @53 return
+        } @54
+        @56 say("孙冰剑", "我这个妹妹真是不争气!", portrait = "\\head\\城镇\\公子\\020.Img", id = "768dc16f88dde2ffe13f1093")
+    } @57
+    @60 proc Intro {
+        @61 say("孙冰剑", "气死我了，我这个妹妹实在太不争气了", portrait = "\\head\\城镇\\公子\\020.Img", id = "929e8c4b5d83a3fb372bbd2d")
+        @62 say("主角", "这位兄台，你在找人吗？", portrait = "主角", id = "19da0c18d59db4e6f59e3c20")
+        @63 say("孙冰剑", "是啊，你有看到一对男女吗，女的长得很漂亮，一身长裙，男的长得很对不起世人，一张猪腰脸、半截黄瓜眉、一个塌沟鼻，一张血盆口，怎么看怎么想揍他!如果你看到的话，麻烦你告诉我他们到哪儿去了。", portrait = "\\head\\城镇\\公子\\020.Img", id = "bf52e7e9c42b6c22f1008fdb")
+        @64 say("主角", "（晕，哪有这么形容人的）哦，你说的人我没见过，不过我可以帮你留意一下。", portrait = "主角", id = "d34d5c7c18c7ea21cdacd60d")
+        @65 say("孙冰剑", "我妹妹叫<color=255,128,0>孙冰雪</color>，跟她在一起的人就是刚才我说的那个混蛋了。如果你能见到我妹妹，麻烦你们将这封信转交给她，我再给她最后一次机会。", portrait = "\\head\\城镇\\公子\\020.Img", id = "306f969367da47b1cd7078df")
+    } @66
+}

@@ -1,0 +1,50 @@
+// Migrated from task\杭州城\蛛患无穷奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/蛛患无穷奖励.txt", sha256 = "4ee1da97b081d043383be49d832a2c7aea79efcdc7d979062e55264359a90c83", bytes = 887, encoding = "utf-8-sig")]
+script server "task\\杭州城\\蛛患无穷奖励.txt" vpath "\\Task\\杭州城\\蛛患无穷奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 30) {
+            @4 return
+        } @5
+        @7 GetTaskLog($蛛患无穷)
+        @8 if ($蛛患无穷 == 0) {
+            @9 SetKillNum($黑寡妇, 0)
+            @10 SetKillNum($多目狼蛛, 0)
+            @11 SetKillNum($水蓝妖蛛, 0)
+            @12 SetKillNum($金甲魔蛛, 0)
+            @13 SetTaskLog($蛛患无穷, 1)
+            @14 SetTaskVar($蛛患无穷, 1)
+            @15 return
+        } @16
+        @18 GetKillNum($黑寡妇)
+        @19 GetKillNum($多目狼蛛)
+        @20 GetKillNum($水蓝妖蛛)
+        @21 GetKillNum($金甲魔蛛)
+        @22 if ($蛛患无穷 == 1) {
+            @23 if ($黑寡妇 < 20) {
+                @24 return
+            } @25
+            @26 if ($多目狼蛛 < 20) {
+                @27 return
+            } @28
+            @29 if ($水蓝妖蛛 < 20) {
+                @30 return
+            } @31
+            @32 if ($金甲魔蛛 < 20) {
+                @33 return
+            } @34
+            @35 GiveGold(200)
+            @36 AddFame(1)
+            @37 AddExp(15500)
+            @38 SetTaskLog($蛛患无穷, 2)
+            @39 SetTaskVar($蛛患无穷, 2)
+            @40 DelTaskVar("蛛患无穷")
+            @41 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @42 DelKillNpc("黑寡妇")
+            @43 DelKillNpc("多目狼蛛")
+            @44 DelKillNpc("水蓝妖蛛")
+            @45 DelKillNpc("金甲魔蛛")
+            @46 return
+        } @47
+    } @48
+}

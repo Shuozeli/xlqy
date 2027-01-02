@@ -1,0 +1,23 @@
+// Migrated from talk\杭州城\杭州城居民.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\杭州城居民.txt", sha256 = "1cba0fd6039d920f144f8525613b4228327355f1ef48fbc53233e4fb735ccfa7", bytes = 660, encoding = "gb18030")]
+on_talk npc("杭州城/杭州城居民") id "talk\\杭州城\\杭州城居民.txt" vpath "\\Talk\\杭州城\\杭州城居民.txt" {
+    @1 proc Main {
+        @2 Random($R, 3)
+        @3 if ($R == 1) {
+            @4 say("杭州城居民", "圣诞节就要来了，也不知道会不会有礼物能得到呢", portrait = "\\Head\\城镇\\公子\\010.img", id = "5003b2f970bfab491796337a")
+        } @5
+        @6 if ($R == 2) {
+            @7 say("杭州城居民", "据说把袜子挂床头可以获得圣诞礼物，不知道是不是真的，看来得把两个月没洗的袜子洗一下了！", portrait = "\\Head\\城镇\\公子\\010.img", id = "a5b2e5f43a8dc9c7b78bd889")
+        } @8
+        @9 if ($R == 3) {
+            @10 say("杭州城居民", "杭州城新来那穿红衣服的老头说是要给人送礼物呢，真的有这好事情吗？", portrait = "\\Head\\城镇\\公子\\010.img", id = "97c707a8627d4d81b2cb6ad8")
+        } @11
+        @12 GetItem("圣诞节礼盒", 1, $tmp)
+        @13 if ($tmp < 1) {
+            @14 return
+        } @15
+        @16 say("主角", "圣诞节到了，这是给你的礼物", portrait = "主角", id = "a5f5f142a3fb07980ad107b9")
+        @17 say("杭州城居民", "哇，还有圣诞礼物真是不错啊", portrait = "\\Head\\城镇\\公子\\010.img", id = "facdb3e68df2e70d733c83dc")
+        @18 run_task("\\Task\\活动\\圣诞送礼奖励脚本.txt", target = "task\\活动\\圣诞送礼奖励脚本.txt", resolution = "resolved")
+    } @19
+}

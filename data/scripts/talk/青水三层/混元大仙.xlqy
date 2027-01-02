@@ -1,0 +1,24 @@
+// Migrated from talk\青水三层\混元大仙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\青水三层\\混元大仙.txt", sha256 = "96500bd36a54fc214b9430ce55390b5aed336c609dca1508a7f5d0c97fae62cd", bytes = 611, encoding = "gb18030")]
+on_talk npc("青水三层/混元大仙") id "talk\\青水三层\\混元大仙.txt" vpath "\\Talk\\青水三层\\混元大仙.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("混沌五行", $tmp)
+        @5 if ($tmp == 212) {
+            @6 say("混元大仙", "此洞机关诡秘，需要五行灵石。你去寻来。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "51bca86e7404347aa3cb1a2f")
+            @7 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @8 return
+        } @9
+        @11 if ($tmp == 213) {
+            @12 GetItem("五行灵石", 15, $lf)
+            @14 if ($lf < 15) {
+                @15 say("混元大仙", "快去寻五行灵石来。本地就有。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "58d15a8f2fbb2cbfd362fb86")
+                @16 return
+            } @17
+            @18 say("混元大仙", "稍等。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "5b4320c8b65483297b3387fa")
+            @19 say("混元大仙", "可以通过了。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "e6a77d3ef2a3e2b33807d15a")
+            @20 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @21 return
+        } @22
+        @24 say("混元大仙", "学道之人理当除魔卫道！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "13867de5284738d2e1670b2c")
+    } @26
+}

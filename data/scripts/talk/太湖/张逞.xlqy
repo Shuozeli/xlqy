@@ -1,0 +1,80 @@
+// Migrated from talk\太湖\张逞.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖/张逞.txt", sha256 = "a8a12382f601a56ed0709cdc5e20f861e205a274f3fe8a59f6e4433769fa5a02", bytes = 3726, encoding = "utf-8-sig")]
+on_talk npc("太湖/张逞") id "talk\\太湖\\张逞.txt" vpath "\\Talk\\太湖\\张逞.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 say("张逞", "嘿嘿,真是个好机会!", portrait = "\\Head\\城镇\\路人\\031.Img", id = "37b665c326738669370e49c2")
+            @5 return
+        } @6
+        @7 if ($市井无赖 == 0) {
+            @8 say("张逞", "大侠,帮小人一个小忙吧?", portrait = "\\Head\\城镇\\路人\\031.Img", id = "d28e86899b9d79b5c7f8c604")
+            @9 prompt_choice(speaker = "主角", portrait = "主角", id = "f1d1e6f6a77c32dd7630258b", [1 => ("303f94fda96ed7504cf6eb25", "你这么诚恳的看着我,我就帮你一次吧."), 2 => ("2b49b83d5ba228bb9daa7816", "对不起,给我个帮你的理由先.")], args = ["主角", "主角", "你这么诚恳的看着我,我就帮你一次吧.", "对不起,给我个帮你的理由先.", ""])
+            @10 read_choice($Sel)
+            @11 if ($Sel == 1) {
+                @12 say("主角", "什么小忙?说来听听.", portrait = "主角", id = "8c396a272ea0302a7bc3eabc")
+                @13 say("张逞", "我在湖里放养了许多螃蟹龙虾,昨天下暴雨,把护网冲开了.现在我养的虾蟹和湖底的野生虾蟹混在了一起.你帮我分开如何?", portrait = "\\Head\\城镇\\路人\\031.Img", id = "6e81ecfb146d8b17b79037e9")
+                @14 say("主角", "开什么玩笑?太湖那么大,我怎么可能分辨出虾蟹是你养的还是野生的?", portrait = "主角", id = "8e35fdf921eaf392ab75bc5d")
+                @15 say("张逞", "很简单,个大的都是我养的.你只要下去湖底看见螃蟹和龙虾就拣个大的打死,我在岸上自然能捡到.", portrait = "\\Head\\城镇\\路人\\031.Img", id = "26351bff8638531392d2297e")
+                @16 say("主角", "你这分明是从中取利,拿我消遣.", portrait = "主角", id = "1bc7662ce3391947cb8d2b72")
+                @17 say("张逞", "你是大侠,不会计较这些小事的.帮小人打死<color=255,128,0>螃蟹十五只,龙虾十只</color>,小人会给大侠好处的.", portrait = "\\Head\\城镇\\路人\\031.Img", id = "ec705e6584bba38d84ba13b6")
+                @18 ResetKillNum($螃蟹)
+                @19 ResetKillNum($龙虾)
+                @20 AddTaskLog("市井无赖")
+                @21 run_task("\\Task\\杭州城\\张逞的奖励.txt", target = "task\\杭州城\\张逞的奖励.txt", resolution = "resolved")
+                @22 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @23 return
+            } @24
+            @25 if ($Sel == 2) {
+                @26 say("张逞", "呸!看你这副熊样,也配当大侠!", portrait = "\\Head\\城镇\\路人\\031.Img", id = "f0a836e72b20b3153249cb82")
+                @27 return
+            } @28
+        } @29
+        @30 if ($市井无赖 == 1) {
+            @31 if ($螃蟹 < 15) {
+                @32 say("张逞", "你也太慢了!<color=255,128,0>15只螃蟹</color>到现在都搞定不了,怎么在江湖上混?", portrait = "\\Head\\城镇\\路人\\031.Img", id = "344aa3b954b1f65520ef6587")
+                @33 return
+            } @34
+            @35 if ($龙虾 < 10) {
+                @36 say("张逞", "你也太慢了!<color=255,128,0>10只龙虾</color>到现在都搞定不了,怎么在江湖上混?", portrait = "\\Head\\城镇\\路人\\031.Img", id = "34ffecb113e673f5a60138f4")
+                @37 return
+            } @38
+            @39 say("张逞", "呸,什么大侠,滥杀太湖水族,龙王爷早晚收拾你.还有脸找我要好处,不要惹怒了大爷讨打!", portrait = "\\Head\\城镇\\路人\\031.Img", id = "339d1f23cc1a20786964f7bc")
+            @40 say("主角", "算我晦气,不和你这小人计较.你别栽到我手里,有你的好看!", portrait = "主角", id = "e402897c129d2e7486b8f83f")
+            @41 say("张逞", "呸!呸!呸!有种你来杀了我啊!", portrait = "\\Head\\城镇\\路人\\031.Img", id = "10d908749d24d9a3e0b2caf0")
+            @42 run_task("\\Task\\杭州城\\张逞的奖励.txt", target = "task\\杭州城\\张逞的奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+        @45 if ($市井无赖 > 1) {
+            @46 if ($除恶逞凶 < 1) {
+                @47 say("张逞", "嘿嘿,这回发财了!", portrait = "\\Head\\城镇\\路人\\031.Img", id = "7d67a1d3d989ecd2c8b28f86")
+                @48 return
+            } @49
+            @50 if ($除恶逞凶 == 1) {
+                @51 say("主角", "上次你告诉我是你在太湖里放养的螃蟹龙虾,其实是陶寡妇家的,那个护网也是你给剪坏的吧?", portrait = "主角", id = "98f26593c177d21d12e4084f")
+                @52 say("张逞", "就是我干的,怎么着吧?你还敢在光天化日下打死我不成?我还就不信了.呸!", portrait = "\\Head\\城镇\\路人\\031.Img", id = "dc3f32f9dd198bd865287f8f")
+                @53 say("主角", "今天打不死你也要你一辈子躺着!", portrait = "主角", id = "b7443a3245406e739de18d8c")
+                @54 run_task("\\Task\\杭州城\\张逞的奖励2.txt", target = "task\\杭州城\\张逞的奖励2.txt", resolution = "resolved")
+                @55 ResetKillNum($张逞)
+                @56 NpcAttack("张逞")
+                @57 return
+            } @58
+            @59 if ($除恶逞凶 == 2) {
+                @60 if ($张逞 < 1) {
+                    @61 say("张逞", "来呀,来打我呀!你打得着吗?呸!", portrait = "\\Head\\城镇\\路人\\031.Img", id = "c2fe7006e2058f5ae55342ef")
+                    @62 NpcAttack("张逞")
+                    @63 return
+                } @64
+                @65 say("张逞", "大爷饶命!大人不记小人过,饶了小人的狗命吧!我愿痛改前非,我这就给陶寡妇家修护网,赔她的全部损失.", portrait = "\\Head\\城镇\\路人\\031.Img", id = "99f32197c664a2d0403f7cea")
+                @66 say("主角", "真是不见棺材不落泪!限你今天修好,明天离开,再让我在太湖看见你,见你一次打你一次!", portrait = "主角", id = "9230e95a33b63228c099c333")
+                @67 say("张逞", "是,是.小人照办,小人照办.", portrait = "\\Head\\城镇\\路人\\031.Img", id = "399b886930a1e5d740e01a4d")
+                @68 run_task("\\Task\\杭州城\\张逞的奖励2.txt", target = "task\\杭州城\\张逞的奖励2.txt", resolution = "resolved")
+                @69 return
+            } @70
+            @71 if ($除恶逞凶 > 2) {
+                @72 say("张逞", "小人这就离开太湖.", portrait = "\\Head\\城镇\\路人\\031.Img", id = "62d2cf9214a59fb23e97a0c1")
+                @73 return
+            } @74
+        } @75
+    } @76
+}

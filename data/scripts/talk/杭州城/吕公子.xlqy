@@ -1,0 +1,11 @@
+// Migrated from talk\杭州城\吕公子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/吕公子.txt", sha256 = "fce234bcf490ce688740e0c29ca1450b822c10c7c2f349babb7dc1d0fd097884", bytes = 481, encoding = "utf-8-sig")]
+on_talk npc("杭州城/吕公子") id "talk\\杭州城\\吕公子.txt" vpath "\\Talk\\杭州城\\吕公子.txt" {
+    @1 proc Main {
+        @2 say("吕公子", "我到底该怎么办?", portrait = "\\head\\城镇\\公子\\024.Img", id = "6dfd1f8a4eefaadc99a52e6d")
+        @3 say("主角", "有什么要帮忙的吗?", portrait = "主角", id = "db187695cf9943d0496ca653")
+        @4 say("吕公子", "每一个我带回家的姑娘,家母都非常不喜欢.", portrait = "\\head\\城镇\\公子\\024.Img", id = "8dfcd42a52844aead7697222")
+        @5 say("主角", "这个好办,你只要找一个各方面都很像你娘亲的姑娘就可以了.", portrait = "主角", id = "b9b8e79dbd00857b66430e38")
+        @6 say("吕公子", "我试过,家母倒是很喜欢,但是,家父又不喜欢.", portrait = "\\head\\城镇\\公子\\024.Img", id = "2a8e4a69daff33abf279a65b")
+    } @7
+}

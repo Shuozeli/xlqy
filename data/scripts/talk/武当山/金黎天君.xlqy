@@ -1,0 +1,55 @@
+// Migrated from talk\武当山\金黎天君.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\武当山\\金黎天君.txt", sha256 = "f3f2510156abf3bbab29cbf59bb65c495cb547285b206de3373bae4d22e99ee5", bytes = 2033, encoding = "gb18030")]
+on_talk npc("武当山/金黎天君") id "talk\\武当山\\金黎天君.txt" vpath "\\Talk\\武当山\\金黎天君.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 120) {
+            @4 say("金黎天君", "闻道云龙飞白雪，落落灵台坦荡心。", portrait = "\\head\\天宫\\046.img", id = "08e635544334c7f9d313e57f")
+            @5 return
+        } @6
+        @7 GetTaskLog("仙道降龙", $tmp)
+        @8 if ($tmp == 0) {
+            @9 say("金黎天君", "闻道云龙飞白雪，落落灵台坦荡心。", portrait = "\\head\\天宫\\046.img", id = "7cc8aa7d13b3c69cf0efcdb8")
+            @10 say("金黎天君", "小友如此年轻修为已入化境，难得难得。", portrait = "\\head\\天宫\\046.img", id = "c75971e7619dfb61793ba8b7")
+            @11 say("主角", "天君谬赞了，最近我遇到了瓶颈，还请天君指点迷津。", portrait = "主角", id = "a09bdfecc8bd8becf47c06de")
+            @12 say("金黎天君", "嗯，不骄不躁，你的心性修为着实不错。你所遇到的瓶颈应该在力量运用上，你需要一场巩固能力的试炼，直白点说，一个足够强大的对手！", portrait = "\\head\\天宫\\046.img", id = "36a758d47914a9993112148e")
+            @13 say("主角", "多谢天君赐教，我明白了！", portrait = "主角", id = "195c742bff000928b29bf00e")
+            @14 say("金黎天君", "孺子可教也！炎龙，其龙炎可熔金化铁，降伏它你就能在修为上更进一步。", portrait = "\\head\\天宫\\046.img", id = "4e6e2430d9cb4162d257e7d5")
+            @15 say("主角", "事不宜迟，我这就动身。", portrait = "主角", id = "94f2c647d7921ff3da55fab7")
+            @16 say("金黎天君", "且慢！炎龙虚无缥缈，来无影去无踪，需用定风罩将其罩住方能显形！", portrait = "\\head\\天宫\\046.img", id = "9be480c5606b2dc4e9efd7a0")
+            @17 say("主角", "还请天君授我此物。", portrait = "主角", id = "819c6c6bbec78848f77826e7")
+            @18 say("金黎天君", "如果你能找来这几样东西，我可以帮你炼制此物。1株九阳草，100份火结晶，100份金结晶。", portrait = "\\head\\天宫\\046.img", id = "8689e790745c9f64ad9adea7")
+            @19 run_task("\\task\\飞升\\仙道降龙.txt", target = "task\\飞升\\仙道降龙.txt", resolution = "resolved")
+            @20 return
+        } @21
+        @22 if ($tmp == 1) {
+            @23 GetItem("九阳草", 1, $jy)
+            @24 if ($jy < 1) {
+                @25 say("金黎天君", "您还缺少九阳草", portrait = "\\head\\天宫\\046.img", id = "c21543ae2822263c7b5e1271")
+                @26 return
+            } @27
+            @28 GetItem("火结晶", 1, $jy)
+            @29 if ($jy < 100) {
+                @30 say("金黎天君", "您还缺少火结晶", portrait = "\\head\\天宫\\046.img", id = "3b3113295a23a2142aa7d66b")
+                @31 return
+            } @32
+            @33 GetItem("金结晶", 1, $jy)
+            @34 if ($jy < 100) {
+                @35 say("金黎天君", "您还缺少金结晶", portrait = "\\head\\天宫\\046.img", id = "8c140104db837e3ca091e75d")
+                @36 return
+            } @37
+            @38 say("金黎天君", "材料已经齐备，我这就炼制定风罩。", portrait = "\\head\\天宫\\046.img", id = "376610aa6277c69f48269be3")
+            @39 say("金黎天君", "定风罩已经炼制好了，祝小友早日得竟全功！", portrait = "\\head\\天宫\\046.img", id = "3ce42f09ed62a8c4e75ee196")
+            @40 say("主角", "谢天君吉言！", portrait = "主角", id = "cf86548f901b959c3b2b393b")
+            @41 run_task("\\task\\飞升\\仙道降龙.txt", target = "task\\飞升\\仙道降龙.txt", resolution = "resolved")
+            @42 return
+        } @43
+        @45 if ($tmp == 2) {
+            @46 say("主角", "天君久违了，与炎龙一战我受益良多，多亏天君指点！", portrait = "主角", id = "87c722727aba016e79b995af")
+            @47 say("金黎天君", "小友不必客气，我等修道之人本应相互帮助。小友经此试炼，已经突破瓶颈，道无止境，望小友再接再厉，万不可松懈了修炼。", portrait = "\\head\\天宫\\046.img", id = "68df7acd48adfca1477f59bf")
+            @48 say("主角", "晚辈受教了。", portrait = "主角", id = "8d662fc14bb4ca5b16b36350")
+            @49 run_task("\\task\\飞升\\仙道降龙.txt", target = "task\\飞升\\仙道降龙.txt", resolution = "resolved")
+            @50 return
+        } @51
+    } @52
+}

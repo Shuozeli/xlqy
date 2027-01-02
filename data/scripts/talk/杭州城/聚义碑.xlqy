@@ -1,0 +1,32 @@
+// Migrated from talk\杭州城\聚义碑.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/聚义碑.txt", sha256 = "8d51ed1c657c890c45aa2866ff8e91130531f0f48123ab285d184f89d7c3f449", bytes = 1463, encoding = "utf-8-sig")]
+#[keep_raw]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/聚义碑") id "talk\\杭州城\\聚义碑.txt" vpath "\\Talk\\杭州城\\聚义碑.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @12 say("聚义碑", "天尊地卑，乾坤定矣。卑高以陈，贵贱位矣.", id = "ef4751065cfadc64af53841e") @raw("Talk(\"\",\"聚义碑\",\"天尊地卑，乾坤定矣。卑高以陈，贵贱位矣.\");")
+        @13 say("聚义碑", "命，数数皆已定。奉天，持令者，帝王星现.", id = "0dcef9cb1b27b4942283a03a") @raw("Talk(\"\",\"聚义碑\",\"命，数数皆已定。奉天，持令者，帝王星现.\");")
+        @14 say("聚义碑", "………………………………", id = "2b12f3539671eb2342ccf197") @raw("Talk(\"\",\"聚义碑\",\"………………………………\");")
+        @15 say("聚义碑", "相传，在人间，每千年便会出现一位杰出的帝王。此人豪气盖天，智慧过人；能领导群雄决战沙场，能广施恩惠普渡苍生.", id = "403c9a457e6d9a65f2708a6c") @raw("Talk(\"\",\"聚义碑\",\"相传，在人间，每千年便会出现一位杰出的帝王。此人豪气盖天，智慧过人；能领导群雄决战沙场，能广施恩惠普渡苍生.\");")
+        @17 prompt_choice(speaker = "主角", portrait = "主角", id = "54c15524b9bb2ec4b43b4d44", [1 => ("13fe2965622c5091a5e2244e", "接受"), 2 => ("f95c8b3784d2a01107090e89", "不接受")], args = ["主角", "主角", "接受", "不接受", ""]) @raw("Select(\"主角\",\"主角\",\"接受\",\"不接受\",\"\")")
+        @18 read_choice($Sel) @raw("GetSelection($Sel)")
+        @19 if ($Sel == 1) @raw("If($Sel == 1)") {
+            @22 GetMenpai("", $mp) @raw("GetMenpai(\"\",$mp)")
+            @23 if ($mp == 0) @raw("If($mp == 0)") {
+                @24 say("聚义碑", "身在派中,无法自立门派.", id = "96d94655495b6b464ab0e857") @raw("Talk(\"\",\"聚义碑\",\"身在派中,无法自立门派.\");")
+                @25 return @raw("Return")
+            } @26 @raw("EndIf")
+            @35 InputValue("输入帮派名称：", 10) @raw("InputValue(\"输入帮派名称：\",10);")
+            @36 GetInput($帮派) @raw("GetInput($帮派)")
+            @37 CompString($帮派, "", $结果) @raw("CompString($帮派,\"\",$结果)")
+            @38 if ($结果 == 0) @raw("If ($结果 == 0)") {
+                @39 return @raw("Return")
+            } @40 @raw("EndIf")
+            @41 SetGroupName($帮派) @raw("SetGroupName($帮派)")
+            @42 run_task("\\Task\\杭州城\\创建帮派.txt", target = "task\\杭州城\\创建帮派.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\杭州城\\创建帮派.txt\")")
+            @43 return @raw("Return")
+        } @44 @raw("EndIf")
+        @45 return @raw("Return")
+        @46 end_if @raw("EndIf")
+    } @47 @raw("EndProc")
+}

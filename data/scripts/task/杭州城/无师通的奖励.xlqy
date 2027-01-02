@@ -1,0 +1,32 @@
+// Migrated from task\杭州城\无师通的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/无师通的奖励.txt", sha256 = "aabf4a5ad77f83596e151d866ba1bee5d634d30aed2d82bb48a74ce10589deb3", bytes = 540, encoding = "utf-8-sig")]
+script server "task\\杭州城\\无师通的奖励.txt" vpath "\\Task\\杭州城\\无师通的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 35) {
+            @4 return
+        } @5
+        @8 GetTaskLog($【八仙】无师自通)
+        @10 if ($【八仙】无师自通 == 0) {
+            @11 GetItem("玉莲钗", 1, $tmp)
+            @12 if ($tmp < 1) {
+                @13 return
+            } @14
+            @15 GetItem("天蚕丝", 10, $tmp)
+            @16 if ($tmp < 10) {
+                @17 return
+            } @18
+            @19 GetItem("铁仙护腕", 1, $tmp)
+            @20 if ($tmp < 1) {
+                @21 return
+            } @22
+            @23 TakeItem("玉莲钗", 1)
+            @24 TakeItem("天蚕丝", 10)
+            @25 TakeItem("铁仙护腕", 1)
+            @26 SetTaskLog($【八仙】无师自通, 1)
+            @27 SetTaskVar($无师自通, 2)
+            @28 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @29 return
+        } @30
+    } @32
+}

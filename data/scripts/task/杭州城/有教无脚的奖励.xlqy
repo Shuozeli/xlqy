@@ -1,0 +1,34 @@
+// Migrated from task\杭州城\有教无脚的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/有教无脚的奖励.txt", sha256 = "66c97bf52b195570d848ba684362c5dbb9d86c63a0653df507491a22223bc939", bytes = 548, encoding = "utf-8-sig")]
+script server "task\\杭州城\\有教无脚的奖励.txt" vpath "\\Task\\杭州城\\有教无脚的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 23) {
+            @4 return
+        } @5
+        @6 if ($有教无脚 != 0) {
+            @7 return
+        } @8
+        @9 GetItem("风归迷叶", 1, $风归迷叶)
+        @10 if ($风归迷叶 < 1) {
+            @11 return
+        } @12
+        @13 GetItem("野猪毛", 1, $野猪毛)
+        @14 if ($野猪毛 < 1) {
+            @15 return
+        } @16
+        @17 GetItem("猴子皮", 1, $猴子皮)
+        @18 if ($猴子皮 < 1) {
+            @19 return
+        } @20
+        @21 TakeItem("风归迷叶", 1)
+        @22 TakeItem("野猪毛", 1)
+        @23 TakeItem("猴子皮", 1)
+        @24 GiveGold(125)
+        @25 AddExp(6950)
+        @26 AddFame(1)
+        @27 SetTaskLog($有教无脚, 1)
+        @28 SetTaskVar($有教无脚, 2)
+        @29 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @30
+}

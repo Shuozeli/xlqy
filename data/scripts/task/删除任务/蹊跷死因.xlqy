@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\蹊跷死因.txt
+#[source(path = "Usr/GameServer/Task/删除任务/蹊跷死因.txt", sha256 = "b1ddbba69b0df0cc00aa0d0321f68abb6b26a82abfeb50b1e77ce05d256dbbc3", bytes = 226, encoding = "utf-8-sig")]
+script server "task\\删除任务\\蹊跷死因.txt" vpath "\\Task\\删除任务\\蹊跷死因.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($蹊跷死因)
+        @3 if ($蹊跷死因 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($蹊跷死因)
+        @8 SetTaskVar($蹊跷死因, 0)
+        @9 SendMsgToSpc("蹊跷死因已删除")
+    } @10
+}

@@ -1,0 +1,12 @@
+// Migrated from task\删除任务\渔民之苦.txt
+#[source(path = "Usr/GameServer/Task/删除任务/渔民之苦.txt", sha256 = "28fb90f12d92c3ee88b6fd07d58d5f89a36f658673e5327df96a49dd78bd0ba7", bytes = 184, encoding = "utf-8-sig")]
+script server "task\\删除任务\\渔民之苦.txt" vpath "\\Task\\删除任务\\渔民之苦.txt" {
+    @1 proc Main {
+        @2 if ($渔民之苦 >= 0) {
+            @3 DeleTaskLog($渔民之苦)
+            @4 SetTaskVar($渔民之苦, 0)
+            @5 SendMsgToSpc("[渔民之苦]已删除")
+            @6 return
+        } @7
+    } @8
+}

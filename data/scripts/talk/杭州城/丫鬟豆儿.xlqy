@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\丫鬟豆儿.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/丫鬟豆儿.txt", sha256 = "92440b4c2a239cfe6c8540956c0b41c60999acec0500c96d676882c7f15d1adc", bytes = 288, encoding = "utf-8-sig")]
+on_talk npc("杭州城/丫鬟豆儿") id "talk\\杭州城\\丫鬟豆儿.txt" vpath "\\Talk\\杭州城\\丫鬟豆儿.txt" {
+    @1 proc Main {
+        @2 say("豆儿", "我们家公子文采好,整天诗不离口,我虽然听不懂,不过书馆的先生都说我们公子的诗是七窍通了六窍.", portrait = "head\\主角\\女主角\\000.Img", id = "15a37ee5f09e3ca72dd7a725")
+        @3 say("主角", "哈哈,七窍通了六窍?那就是说一窍不通了!!", portrait = "主角", id = "2fceb053e2b0a3013668c4d9")
+    } @4
+}

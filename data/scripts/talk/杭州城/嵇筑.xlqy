@@ -1,0 +1,54 @@
+// Migrated from talk\杭州城\嵇筑.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/嵇筑.txt", sha256 = "dd74b5c385439fdaaf1c1e71893da0e250eec0b86f035edc155f56f140cb1ef5", bytes = 1856, encoding = "utf-8-sig")]
+on_talk npc("杭州城/嵇筑") id "talk\\杭州城\\嵇筑.txt" vpath "\\Talk\\杭州城\\嵇筑.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("寻找乐谱", $tmp)
+        @3 if ($tmp >= 3) {
+            @4 say("嵇筑", "真是太好了，我终于找到广陵散了。", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "998957d578527d17f1ceccde")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 14) {
+            @9 say("嵇筑", "我自幼酷爱音律。", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "04a7282a3193dfe82ccc6611")
+            @10 return
+        } @11
+        @13 if ($寻找乐谱 == 0) {
+            @14 say("嵇筑", "我自幼酷爱音律，传闻古代流传下来的神秘曲谱<<color=255,128,0>广陵散</color>>重现人间，您是否能帮我找到，在下必有重谢！", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "3dd7dcfbb4bf76f36f58f476")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "db9fa8089a97f3154cd24858", [1 => ("b23a5ac7cf1f29e798d80598", "愿意"), 2 => ("439b3313b037645f7f6d6f0e", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("嵇筑", "如此真是多谢少侠了！", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "669dadbf54dda0baf565098e")
+                @19 say("嵇筑", "听说在城东的野外有一位<color=255,128,0>姓蔡的乐师</color>拥有广陵散，不知道是真是假！", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "ea736ca4053daad26803939a")
+                @20 say("主角", "好了，我去帮你问问！", portrait = "主角", id = "5681af099ab41c5a2f0599a9")
+                @21 SetTaskVar($寻找乐谱, 1)
+                @22 AddTaskLog("寻找乐谱")
+                @23 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @24 return
+            } @25
+            @27 if ($Sel == 2) {
+                @28 say("嵇筑", "唉，如果是真的就好了！", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "a2cc23db916b92239a1bb1ad")
+                @29 return
+            } @30
+            @31 return
+        } @32
+        @34 if ($寻找乐谱 <= 2) {
+            @35 say("嵇筑", "请少侠尽快帮我找一找吧!", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "24eef3dbe0a9169e3c637918")
+            @36 return
+        } @37
+        @39 if ($寻找乐谱 == 3) {
+            @40 GetItem("广陵散曲谱", 1, $amp)
+            @41 if ($amp < 1) {
+                @42 say("嵇筑", "怎么样，有消息了吗？", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "93d1196539e595cef6558b4b")
+                @43 return
+            } @44
+            @46 say("嵇筑", "真是太好了，果然是它啊!真不知如何谢你!", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "5dca8f994070a9a671eef8cc")
+            @47 say("主角", "不用谢了，你收好它吧!", portrait = "主角", id = "798f4692a643ca6a7d509d94")
+            @48 run_task("\\Task\\杭州城\\广陵散3.txt", target = "task\\杭州城\\广陵散3.txt", resolution = "resolved")
+            @50 return
+        } @51
+        @53 if ($寻找乐谱 > 3) {
+            @54 say("嵇筑", "真是太好了，我终于找到广陵散了。", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "a8827fc457ca0b53ecee7075")
+            @55 return
+        } @56
+    } @58
+}

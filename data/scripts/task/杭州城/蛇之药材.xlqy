@@ -1,0 +1,32 @@
+// Migrated from task\杭州城\蛇之药材.txt
+#[source(path = "Usr/GameServer/Task/杭州城/蛇之药材.txt", sha256 = "9474a915fcbf58865be84608d9b9597b1a09e8c3c5cbacaa58e22ddca57962e9", bytes = 608, encoding = "utf-8-sig")]
+script server "task\\杭州城\\蛇之药材.txt" vpath "\\Task\\杭州城\\蛇之药材.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 46) {
+            @4 return
+        } @5
+        @6 GetTaskLog($蛇之药材)
+        @7 if ($蛇之药材 == 0) {
+            @8 GetItem("蝮蛇牙", 5, $蝮蛇牙)
+            @9 GetItem("竹叶青的胆", 10, $竹叶青的胆)
+            @10 if ($蝮蛇牙 < 5) {
+                @11 return
+            } @12
+            @13 if ($竹叶青的胆 < 10) {
+                @14 return
+            } @15
+            @16 TakeItem("蝮蛇牙", 5)
+            @17 TakeItem("竹叶青的胆", 10)
+            @18 AddExp(20000)
+            @19 GiveGold(260)
+            @20 AddFame(1)
+            @21 SetTaskVar($蛇之药材, 2)
+            @22 SetTaskLog($蛇之药材, 1)
+            @23 DelTaskVar("蛇之药材")
+            @24 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        } @25
+        @26 return
+        @27 DelTaskVar("蛇之药材")
+    } @28
+}

@@ -1,0 +1,37 @@
+// Migrated from task\杭州城\刑部尚书的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/刑部尚书的奖励.txt", sha256 = "44acbb632c605188756ac75b4c9c7e80be0c6323627a7eef8c9484d4a5d93711", bytes = 664, encoding = "utf-8-sig")]
+script server "task\\杭州城\\刑部尚书的奖励.txt" vpath "\\Task\\杭州城\\刑部尚书的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 35) {
+            @4 return
+        } @5
+        @7 GetTaskLog($【八仙】缉捕凶徒)
+        @9 if ($【八仙】缉捕凶徒 == 0) {
+            @11 GetItem("大凶徒头颅", 1, $tmp)
+            @12 if ($tmp < 1) {
+                @13 return
+            } @14
+            @16 GetItem("二凶徒头颅", 1, $tmp)
+            @17 if ($tmp < 1) {
+                @18 return
+            } @19
+            @21 GetItem("三凶徒头颅", 1, $tmp)
+            @22 if ($tmp < 1) {
+                @23 return
+            } @24
+            @26 GetItem("四凶徒头颅", 1, $tmp)
+            @27 if ($tmp < 1) {
+                @28 return
+            } @29
+            @31 TakeItem("大凶徒头颅", 1)
+            @32 TakeItem("二凶徒头颅", 1)
+            @33 TakeItem("三凶徒头颅", 1)
+            @34 TakeItem("四凶徒头颅", 1)
+            @35 SetTaskLog($【八仙】缉捕凶徒, 1)
+            @36 SetTaskVar($刑部尚书, 2)
+            @37 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @38 return
+        } @39
+    } @41
+}

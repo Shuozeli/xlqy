@@ -1,0 +1,21 @@
+// Migrated from task\江陵府\杨玉欢奖励1.txt
+#[source(path = "Usr/GameServer/Task/江陵府/杨玉欢奖励1.txt", sha256 = "6a8e898a559ab6ebff9b9b2c85ed30f195d5bc2e79999bf5fd9b5633f98d19a9", bytes = 283, encoding = "utf-8-sig")]
+script server "task\\江陵府\\杨玉欢奖励1.txt" vpath "\\Task\\江陵府\\杨玉欢奖励1.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 59) {
+            @4 return
+        } @5
+        @6 GetTaskLog($无人私语)
+        @7 if ($无人私语 == 0) {
+            @8 SetTaskLog($无人私语, 1)
+            @9 SetTaskVar($无人私语, 2)
+            @10 return
+        } @11
+        @12 if ($无人私语 == 1) {
+            @13 SetTaskLog($无人私语, 2)
+            @14 SetTaskVar($无人私语, 3)
+            @15 return
+        } @16
+    } @17
+}

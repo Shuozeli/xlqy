@@ -1,0 +1,46 @@
+// Migrated from talk\杭州城\财神.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/财神.txt", sha256 = "c57ab468f708bbc3168f3a7653c532584033cc8e873df3891a7109be3cebd337", bytes = 1700, encoding = "utf-8-sig")]
+on_talk npc("杭州城/财神") id "talk\\杭州城\\财神.txt" vpath "\\Talk\\杭州城\\财神.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2006-01-27 10:00", $temp)
+        @3 if ($temp < 0) {
+            @4 say("财神", "非活动时间，让我老人家休息一下吧。", portrait = "\\Head\\天宫\\078.Img", id = "53b915b7a164261b5c1d9af2")
+            @5 return
+        } @6
+        @7 CompDateTime("2006-02-02 09:00", $temp)
+        @8 if ($temp > 0) {
+            @9 say("财神", "非活动时间，让我老人家休息一下吧。", portrait = "\\Head\\天宫\\078.Img", id = "093d458846da3a19dfde0ade")
+            @10 return
+        } @11
+        @12 say("财神", "辞旧迎新贺狗年，仙侣奇缘喜相联。礼包去找福神要，我只负责发红包。", portrait = "\\head\\天宫\\078.Img", id = "0ebeb9cbb12cb0837fd0aa24")
+        @13 say("财神", "只要你在线一个小时，就可以获得新年奖券，一个奖券带一片树叶，你就有机会获得红包。你是来兑换奖券的吗？", portrait = "\\head\\天宫\\078.Img", id = "1f176ccb63128da0e86c1847")
+        @14 prompt_choice(speaker = "主角", portrait = "主角", id = "22a260c8a936ec2be15938b5", [1 => ("d471c201240ce43b284f979b", "1、是的，我是来兑换奖券的。"), 2 => ("76e1c8f018e0b50713be8731", "2、我是来兑换红包的。"), 3 => ("04717ae25538d3c98ed1427e", "3、不，我只是来看看你的。")])
+        @15 read_choice($S)
+        @16 if ($S == 1) {
+            @17 GetLevel($L)
+            @18 if ($L < 10) {
+                @19 say("财神", "你的等级不够10级，等你到了10级再来吧。", portrait = "\\Head\\天宫\\078.Img", id = "dad10bb4ab259516854ca7aa")
+                @20 return
+            } @21
+            @22 say("财神", "祝你好运，记得在活动前把奖券兑换了，过期可就作废了。", portrait = "\\Head\\天宫\\078.Img", id = "733e480bae787a1b4379b03a")
+            @23 run_task("\\Task\\杭州城\\给奖券.txt", target = "task\\杭州城\\给奖券.txt", resolution = "resolved")
+            @24 return
+        } @25
+        @26 if ($S == 2) {
+            @27 GetItem("新年奖券", 1, $新年奖券)
+            @28 if ($新年奖券 < 1) {
+                @29 say("财神", "你身上没有新年奖券。", portrait = "\\head\\天宫\\078.Img", id = "8433faa21281f188b51aec88")
+                @30 return
+            } @31
+            @32 GetItem("树叶", 1, $树叶)
+            @33 if ($树叶 < 1) {
+                @34 say("财神", "你身上还少树叶一片。", portrait = "\\head\\天宫\\078.Img", id = "85aba9e649692ea1750e4f8b")
+                @35 return
+            } @36
+            @37 say("财神", "拿好了红包，别丢了啊。祝你好运，春节快乐。", portrait = "\\head\\天宫\\078.Img", id = "b155db26d14df7ddce069248")
+            @38 run_task("\\Task\\杭州城\\给红包.txt", target = "task\\杭州城\\给红包.txt", resolution = "resolved")
+            @39 return
+        } @40
+        @41 say("财神", "祝你春节快乐。", portrait = "\\head\\天宫\\078.Img", id = "6726fe32ff6cc26b79171c7d")
+    } @42
+}

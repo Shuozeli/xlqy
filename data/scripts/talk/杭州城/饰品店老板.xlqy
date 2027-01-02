@@ -1,0 +1,9 @@
+// Migrated from talk\杭州城\饰品店老板.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/饰品店老板.txt", sha256 = "57336a07a95305959d8899e8f6136972ca62880298e23d8f84309badd27b0dbd", bytes = 216, encoding = "utf-8-sig")]
+on_talk npc("杭州城/饰品店老板") id "talk\\杭州城\\饰品店老板.txt" vpath "\\Talk\\杭州城\\饰品店老板.txt" {
+    @1 proc Main {
+        @2 say("饰品店老板", "小店饰品种类繁多，样式新颖，欢迎光顾！", portrait = "head\\城镇\\老板娘\\002.Img", id = "c0403ac467ae695e74e9321c")
+        @3 say("主角", "我挑一挑吧.", portrait = "主角", id = "87f56617f9f40d131dddb445")
+        @4 Shop("\\shop\\杭州城\\佩戴.txt")
+    } @5
+}

@@ -1,0 +1,41 @@
+// Migrated from task\旅行任务\璇玑碎片奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/璇玑碎片奖励.txt", sha256 = "89258c915bf6edf5ea39e2c91d576ea23a8b27dc899814dc2149db50b919479d", bytes = 794, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\璇玑碎片奖励.txt" vpath "\\Task\\旅行任务\\璇玑碎片奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($璇玑碎片)
+        @6 if ($L < 10) {
+            @7 return
+        } @8
+        @10 if ($人数 != 2) {
+            @11 return
+        } @12
+        @14 if ($璇玑碎片 == 0) {
+            @16 AddTeamLog($璇玑碎片)
+            @17 SetTeamVar($璇玑碎片, 1)
+            @18 SetTeamLog($璇玑碎片, 1)
+            @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @20 return
+        } @21
+        @23 GetTaskVar($璇玑碎片)
+        @24 if ($璇玑碎片 == 1) {
+            @25 GetItem("璇玑图碎片", 10, $tmp)
+            @26 if ($tmp < 1) {
+                @27 return
+            } @28
+            @29 TakeItem("璇玑图碎片", 10)
+            @30 SetTeamVar($璇玑碎片, 2)
+        } @31
+        @33 if ($璇玑碎片 == 2) {
+            @34 GiveItem("比翼双飞符", 2)
+            @35 GiveItem("白玫瑰", 5)
+            @36 GiveGold(20)
+            @37 SetTaskVar($璇玑碎片, 3)
+            @38 SetTaskLog($璇玑碎片, 2)
+            @39 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @40 run_script("\\Talk\\测试\\旅行任务\\璇玑图（武夷山）\\若兰.txt", target = "talk\\测试\\旅行任务\\璇玑图（武夷山）\\若兰.txt", resolution = "missing")
+            @41 return
+        } @42
+    } @44
+}

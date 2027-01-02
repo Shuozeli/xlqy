@@ -1,0 +1,68 @@
+// Migrated from talk\武夷山\小五子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山/小五子.txt", sha256 = "8c1ccac89a986834672c2043ed8c1f1ecbda45c1e171d2922ba874e7e12ae6f7", bytes = 3317, encoding = "utf-8-sig")]
+on_talk npc("武夷山/小五子") id "talk\\武夷山\\小五子.txt" vpath "\\Talk\\武夷山\\小五子.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("手到病除", $tmp)
+        @3 if ($tmp >= 3) {
+            @4 say("小五子", "非常感谢少侠相助。", portrait = "\\head\\城镇\\路人\\013.Img", id = "97e178d867ee467dac219250")
+            @5 return
+        } @6
+        @7 GetLevel($l)
+        @8 if ($l < 45) {
+            @9 say("小五子", "父亲偶感伤寒，至今未见好转。郎中说，要蛇肉。这蛇可如何去抓，武夷山的毒蛇也太毒了些。", portrait = "\\head\\城镇\\路人\\013.Img", id = "013159313809cf5bc1b06c7c")
+            @10 return
+        } @11
+        @12 if ($手到病除 == 0) {
+            @13 say("小五子", "前几天，父亲偶感伤寒，至今未见好转。郎中说，要蛇肉。这蛇可如何去抓，武夷山的毒蛇也太毒了些。", portrait = "\\head\\城镇\\路人\\013.Img", id = "ac5d351a44883730945265ef")
+            @14 say("主角", "你一个人在嘀咕什么呢？", portrait = "主角", id = "33c49af6aae996e84e41c6f0")
+            @15 say("小五子", "啊，大侠帮帮我吧，我从小怕蛇，我老父亲生病在床，这可让我如何是好啊~!!!", portrait = "\\head\\城镇\\路人\\013.Img", id = "ef9ca0be28a657cd1edcef28")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "01f3fc070f6661dc26271345", [1 => ("8fcd1285cd3a9c9ff49a0674", "1、看你如此孝敬老人的份上，我就帮你的忙好了。"), 2 => ("e85116bd829ce913e9aee093", "2、你还另请他人吧。我无暇顾及此事。")], args = ["主角", "主角", "1、看你如此孝敬老人的份上，我就帮你的忙好了。", "2、你还另请他人吧。我无暇顾及此事。", ""])
+            @17 read_choice($S)
+            @18 if ($S == 1) {
+                @19 say("小五子", "谢谢大侠你啊，我这需要<color=255,128,0>10个眼镜蛇的肉</color>。", portrait = "\\head\\城镇\\路人\\013.Img", id = "69a4d1b99b4e0ec3f43781ae")
+                @20 say("主角", "那你就在此等我好了。", portrait = "主角", id = "ee8247430d8e2f4b1f11c4ed")
+                @21 SetTaskVar($手到病除, 1)
+                @22 AddTaskLog("手到病除")
+                @23 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @24 return
+            } @25
+            @26 say("小五子", "这可让我如何是好啊。", portrait = "\\head\\城镇\\路人\\013.Img", id = "5cb131441cfccdf9df46df23")
+            @27 return
+        } @28
+        @29 if ($手到病除 == 1) {
+            @30 GetItem("眼镜蛇肉", 10, $眼镜蛇肉)
+            @31 if ($眼镜蛇肉 < 10) {
+                @32 say("小五子", "大侠，你的<color=255,128,0>眼镜蛇肉</color>的数量不够啊。", portrait = "\\head\\城镇\\路人\\013.Img", id = "b70c0cfcfeff250a79867cb5")
+                @33 return
+            } @34
+            @35 say("小五子", "啊，10个眼镜蛇肉终于有了啊。谢谢少侠，谢谢少侠啊。少侠，我看你可以腾云驾雾，驭剑飞行，应可以很快的去杭州城。是否能将这些蛇肉交给杭州城内的薛神医。他会帮我的。你将此药方带上便可。", portrait = "\\head\\城镇\\路人\\013.Img", id = "a644453c6ef623e2ac6c89c1")
+            @36 prompt_choice(speaker = "主角", portrait = "主角", id = "8106f6c4b4395080c654a25c", [1 => ("a41433bf0fb62b980ea251b8", "1、好的，我就再帮你一次。"), 2 => ("f12f5e33914a4ff62a9578bf", "2、对不起，我还有其它事情，你找别人吧。")], args = ["主角", "主角", "1、好的，我就再帮你一次。", "2、对不起，我还有其它事情，你找别人吧。", ""])
+            @37 read_choice($S)
+            @38 if ($S == 1) {
+                @39 say("小五子", "谢谢，谢谢少侠，这封信笺你带上。一定要找到杭州城的薛神医。", portrait = "\\head\\城镇\\路人\\013.Img", id = "3f9eb491093e1b8e7f62c8c7")
+                @40 say("主角", "好的，有我在你就放心吧。", portrait = "主角", id = "29a1bb6363821707960a4123")
+                @41 run_task("\\task\\杭州城\\手到病除.txt", target = "task\\杭州城\\手到病除.txt", resolution = "resolved")
+                @42 return
+            } @43
+            @44 say("小五子", "那我就再请别人好了。", portrait = "\\head\\城镇\\路人\\013.Img", id = "606bf1ab5ad3be17b76eaf55")
+            @45 return
+        } @46
+        @47 if ($手到病除 == 2) {
+            @48 say("小五子", "大侠赶紧去杭州城找薛神医吧。", portrait = "\\head\\城镇\\路人\\013.Img", id = "6ed0d155932eee35871b9f62")
+            @49 return
+        } @50
+        @51 if ($手到病除 == 3) {
+            @52 GetItem("蛇汤", 1, $蛇汤)
+            @53 if ($蛇汤 < 1) {
+                @54 say("小五子", "大侠蛇汤到底带来了没有啊？", portrait = "\\head\\城镇\\路人\\013.Img", id = "688db1625b3c7f0a8cb614d6")
+                @55 return
+            } @56
+            @57 say("小五子", "大侠蛇汤到底带来了没有啊？", portrait = "\\head\\城镇\\路人\\013.Img", id = "8f8e892c2098ac7559be2f89")
+            @58 say("主角", "你来看这是什么。我还有带不回来的时候。", portrait = "主角", id = "aa5ccdaef9ca5fafaf1b7a75")
+            @59 say("小五子", "谢谢大侠，这些就做为我送你的谢礼吧。", portrait = "\\head\\城镇\\路人\\013.Img", id = "387c7f0a865f529a4ca8a065")
+            @60 run_task("\\task\\杭州城\\手到病除.txt", target = "task\\杭州城\\手到病除.txt", resolution = "resolved")
+            @61 return
+        } @62
+        @63 say("小五子", "谢谢少侠啊。", portrait = "\\head\\城镇\\路人\\013.Img", id = "aa4be573c4bdf387696f0f17")
+    } @64
+}

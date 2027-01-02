@@ -1,0 +1,43 @@
+// Migrated from task\杭州城\雪耻奇石洞的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/雪耻奇石洞的奖励.txt", sha256 = "c3c57fbcbc61473e2e980402c4c92caea20b3cb83e284da41a543e68007cd4fa", bytes = 705, encoding = "utf-8-sig")]
+script server "task\\杭州城\\雪耻奇石洞的奖励.txt" vpath "\\Task\\杭州城\\雪耻奇石洞的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 35) {
+            @4 return
+        } @5
+        @6 GetTaskLog($雪耻奇石洞)
+        @7 if ($雪耻奇石洞 == 0) {
+            @8 SetKillNum($石藤怪, 0)
+            @9 SetKillNum($山妖, 0)
+            @10 SetKillNum($岩魔, 0)
+            @11 SetTaskVar($雪耻奇石洞, 1)
+            @12 SetTaskLog($雪耻奇石洞, 1)
+            @13 return
+        } @14
+        @15 if ($雪耻奇石洞 == 1) {
+            @16 GetKillNum($石藤怪)
+            @17 if ($石藤怪 < 20) {
+                @18 return
+            } @19
+            @20 GetKillNum($山妖)
+            @21 if ($山妖 < 20) {
+                @22 return
+            } @23
+            @24 GetKillNum($岩魔)
+            @25 if ($岩魔 < 20) {
+                @26 return
+            } @27
+            @29 GiveGold(150)
+            @30 AddExp(16430)
+            @31 AddFame(1)
+            @32 SetTaskLog($雪耻奇石洞, 2)
+            @33 SetTaskVar($雪耻奇石洞, 2)
+            @34 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @35 DelKillNpc("石藤怪")
+            @36 DelKillNpc("山妖")
+            @37 DelKillNpc("岩魔")
+            @38 return
+        } @39
+    } @40
+}

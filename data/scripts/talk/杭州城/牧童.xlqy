@@ -1,0 +1,56 @@
+// Migrated from talk\杭州城\牧童.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/牧童.txt", sha256 = "4ebd59fbced3ee214e8db6b880b412591609b4d0eb78cfcb73c1828594a26d1e", bytes = 2266, encoding = "utf-8-sig")]
+on_talk npc("杭州城/牧童") id "talk\\杭州城\\牧童.txt" vpath "\\Talk\\杭州城\\牧童.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("人小鬼大", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("牧童", "哈哈,我又赢了!", portrait = "\\Head\\城镇\\小孩\\007.img", id = "357f294a4bbdd97c1c7a369c")
+            @5 return
+        } @6
+        @7 GetLevel($等级)
+        @8 if ($等级 < 18) {
+            @9 say("牧童", "我们家牛牛很凶的,不要惹它,小心伤到你.", portrait = "\\Head\\城镇\\小孩\\007.img", id = "71a8ff1432dafbc247a324b5")
+            @10 return
+        } @11
+        @12 if ($人小鬼大 == 0) {
+            @13 say("牧童", "唉,恐怕我一生都要放牛了.", portrait = "\\Head\\城镇\\小孩\\007.img", id = "19ee6b3667ac816ab65b5381")
+            @14 say("主角", "小小年纪怎么说出这么没志气的话?", portrait = "主角", id = "36ef73a68dba435e43275a38")
+            @15 say("牧童", "我爹病了,家里还欠了张财主很多钱,我得给他家放牛放一辈子,再也没有机会读书了.", portrait = "\\Head\\城镇\\小孩\\007.img", id = "1a9908dc4aabc4ba7cf37be2")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "ebbb0ef1365f6486f21c3a6b", [1 => ("636c4eae6c9035b4e350f647", "再苦不能苦孩子,我就帮帮你吧!"), 2 => ("c88840e57ac1361a806e8b16", "行行出状元,放牛有出息的多了!")], args = ["主角", "主角", "再苦不能苦孩子,我就帮帮你吧!", "行行出状元,放牛有出息的多了!", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("主角", "再苦不能苦孩子,我就帮帮你吧!", portrait = "主角", id = "d5ff100b6f99f2c136c568f3")
+                @20 say("牧童", "你要真的有心帮我,就送给我<color=255,128,0>十根驯鹿茸</color>吧!雁荡山有很多驯鹿,驯鹿茸不难找.", portrait = "\\Head\\城镇\\小孩\\007.img", id = "d8b11e0983cba44234b0a4d7")
+                @21 say("主角", "什么?你家欠了那么多钱!十根驯鹿茸价值好几千呢!", portrait = "主角", id = "bfa028ccb27ee659d2e3ca55")
+                @22 say("牧童", "你不肯帮我就算了,就让我给人家作一辈子放牛娃吧!哇哇哇!", portrait = "\\Head\\城镇\\小孩\\007.img", id = "1095e2102426694b2b7208d4")
+                @23 say("主角", "我帮你就是了.唉!", portrait = "主角", id = "e5265dbf33af399f7383b8c1")
+                @24 SetTaskVar($人小鬼大, 1)
+                @25 AddTaskLog("人小鬼大")
+                @26 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @27 return
+            } @28
+            @29 if ($Sel == 2) {
+                @30 say("主角", "行行出状元,放牛有出息的多了!", portrait = "主角", id = "4cfe3581954fb8a0018d6fb5")
+                @31 say("牧童", "哼!我就放给你看!", portrait = "\\Head\\城镇\\小孩\\007.img", id = "08ace2753ea214ab95f15d50")
+                @32 return
+            } @33
+        } @34
+        @35 if ($人小鬼大 == 1) {
+            @36 GetItem("驯鹿茸", 10, $lr)
+            @37 if ($lr < 10) {
+                @38 say("牧童", "只要有<color=255,128,0>十根驯鹿茸</color>,我就能翻身了.", portrait = "\\Head\\城镇\\小孩\\007.img", id = "c49617e6e078d08e985d1d4f")
+                @39 return
+            } @40
+            @41 say("主角", "这就是十根驯鹿茸,送给你,好好读书吧!", portrait = "主角", id = "1e2604350a851bb688fa20e9")
+            @42 say("牧童", "谢谢你.哈哈,这回有钱和小旺赌蟋蟀了!", portrait = "\\Head\\城镇\\小孩\\007.img", id = "36d2eae70852a3f974c83ae0")
+            @43 say("主角", "……", portrait = "主角", id = "7f69d24fcc6c792b2f6b18e2")
+            @44 run_task("\\Task\\杭州城\\牧童的奖励.txt", target = "task\\杭州城\\牧童的奖励.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @48 if ($人小鬼大 > 1) {
+            @49 say("牧童", "哈哈,我又赢了!", portrait = "\\Head\\城镇\\小孩\\007.img", id = "a4118687294dad1f5b5a4afd")
+            @50 say("主角", "少壮不努力,唉……", portrait = "主角", id = "8a89fc9b927fc41e97e37efe")
+            @51 return
+        } @52
+    } @53
+}

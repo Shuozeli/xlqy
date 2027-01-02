@@ -1,0 +1,498 @@
+// Migrated from task\特殊物品\答题纸.txt
+#[source(path = "Usr/GameServer/Task/特殊物品/答题纸.txt", sha256 = "92b61329b1c92219b2faa8e6f14cd242a6d13243a517991b355bf72ced39e28b", bytes = 11119, encoding = "utf-8-sig")]
+script server "task\\特殊物品\\答题纸.txt" vpath "\\Task\\特殊物品\\答题纸.txt" {
+    @1 proc Main {
+        @3 GetTaskVar($daan)
+        @4 GetItem("答题纸", 1, $tmp)
+        @5 if ($tmp < 1) {
+            @6 SendMsgToSpc("您身上没有答题纸！")
+            @7 return
+        } @8
+        @9 if ($元宵灯谜 == 0) {
+            @10 SendMsgToSpc("活动尚未开始或已经结束！")
+            @11 return
+        } @12
+        @13 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @14 TakeItem("答题纸", 1)
+        @16 if ($元宵灯谜 == 1) {
+            @17 CompString($daan, "2", $empty)
+            @18 if ($empty == 0) {
+                @19 call dmcs
+                @20 return
+            } @21
+            @22 SendMsgToSpc("您的答案错误！")
+            @23 return
+        } @24
+        @25 if ($元宵灯谜 == 2) {
+            @26 CompString($daan, "1", $empty)
+            @27 if ($empty == 0) {
+                @28 call dmcs
+                @29 return
+            } @30
+            @31 SendMsgToSpc("您的答案错误！")
+            @32 return
+        } @33
+        @34 if ($元宵灯谜 == 3) {
+            @35 CompString($daan, "3", $empty)
+            @36 if ($empty == 0) {
+                @37 call dmcs
+                @38 return
+            } @39
+            @40 SendMsgToSpc("您的答案错误！")
+            @41 return
+        } @42
+        @43 if ($元宵灯谜 == 4) {
+            @44 CompString($daan, "3", $empty)
+            @45 if ($empty == 0) {
+                @46 call dmcs
+                @47 return
+            } @48
+            @49 SendMsgToSpc("您的答案错误！")
+            @50 return
+        } @51
+        @52 if ($元宵灯谜 == 5) {
+            @53 CompString($daan, "2", $empty)
+            @54 if ($empty == 0) {
+                @55 call dmcs
+                @56 return
+            } @57
+            @58 SendMsgToSpc("您的答案错误！")
+            @59 return
+        } @60
+        @62 if ($元宵灯谜 == 6) {
+            @63 CompString($daan, "3", $empty)
+            @64 if ($empty == 0) {
+                @65 call dmcs
+                @66 return
+            } @67
+            @68 SendMsgToSpc("您的答案错误！")
+            @69 return
+        } @70
+        @71 if ($元宵灯谜 == 7) {
+            @72 CompString($daan, "2", $empty)
+            @73 if ($empty == 0) {
+                @74 call dmcs
+                @75 return
+            } @76
+            @77 SendMsgToSpc("您的答案错误！")
+            @78 return
+        } @79
+        @80 if ($元宵灯谜 == 8) {
+            @81 CompString($daan, "1", $empty)
+            @82 if ($empty == 0) {
+                @83 call dmcs
+                @84 return
+            } @85
+            @86 SendMsgToSpc("您的答案错误！")
+            @87 return
+        } @88
+        @89 if ($元宵灯谜 == 9) {
+            @90 CompString($daan, "1", $empty)
+            @91 if ($empty == 0) {
+                @92 call dmcs
+                @93 return
+            } @94
+            @95 SendMsgToSpc("您的答案错误！")
+            @96 return
+        } @97
+        @98 if ($元宵灯谜 == 10) {
+            @99 CompString($daan, "2", $empty)
+            @100 if ($empty == 0) {
+                @101 call dmcs
+                @102 return
+            } @103
+            @104 SendMsgToSpc("您的答案错误！")
+            @105 return
+        } @106
+        @107 if ($元宵灯谜 == 11) {
+            @108 CompString($daan, "1", $empty)
+            @109 if ($empty == 0) {
+                @110 call dmcs
+                @111 return
+            } @112
+            @113 SendMsgToSpc("您的答案错误！")
+            @114 return
+        } @115
+        @116 if ($元宵灯谜 == 12) {
+            @117 CompString($daan, "3", $empty)
+            @118 if ($empty == 0) {
+                @119 call dmcs
+                @120 return
+            } @121
+            @122 SendMsgToSpc("您的答案错误！")
+            @123 return
+        } @124
+        @125 if ($元宵灯谜 == 13) {
+            @126 CompString($daan, "2", $empty)
+            @127 if ($empty == 0) {
+                @128 call dmcs
+                @129 return
+            } @130
+            @131 SendMsgToSpc("您的答案错误！")
+            @132 return
+        } @133
+        @134 if ($元宵灯谜 == 14) {
+            @135 CompString($daan, "2", $empty)
+            @136 if ($empty == 0) {
+                @137 call dmcs
+                @138 return
+            } @139
+            @140 SendMsgToSpc("您的答案错误！")
+            @141 return
+        } @142
+        @143 if ($元宵灯谜 == 15) {
+            @144 CompString($daan, "1", $empty)
+            @145 if ($empty == 0) {
+                @146 call dmcs
+                @147 return
+            } @148
+            @149 SendMsgToSpc("您的答案错误！")
+            @150 return
+        } @151
+        @152 if ($元宵灯谜 == 16) {
+            @153 CompString($daan, "3", $empty)
+            @154 if ($empty == 0) {
+                @155 call dmcs
+                @156 return
+            } @157
+            @158 SendMsgToSpc("您的答案错误！")
+            @159 return
+        } @160
+        @161 if ($元宵灯谜 == 17) {
+            @162 CompString($daan, "1", $empty)
+            @163 if ($empty == 0) {
+                @164 call dmcs
+                @165 return
+            } @166
+            @167 SendMsgToSpc("您的答案错误！")
+            @168 return
+        } @169
+        @170 if ($元宵灯谜 == 18) {
+            @171 CompString($daan, "1", $empty)
+            @172 if ($empty == 0) {
+                @173 call dmcs
+                @174 return
+            } @175
+            @176 SendMsgToSpc("您的答案错误！")
+            @177 return
+        } @178
+        @179 if ($元宵灯谜 == 19) {
+            @180 CompString($daan, "3", $empty)
+            @181 if ($empty == 0) {
+                @182 call dmcs
+                @183 return
+            } @184
+            @185 SendMsgToSpc("您的答案错误！")
+            @186 return
+        } @187
+        @188 if ($元宵灯谜 == 20) {
+            @189 CompString($daan, "2", $empty)
+            @190 if ($empty == 0) {
+                @191 call dmcs
+                @192 return
+            } @193
+            @194 SendMsgToSpc("您的答案错误！")
+            @195 return
+        } @196
+        @197 if ($元宵灯谜 == 21) {
+            @198 CompString($daan, "1", $empty)
+            @199 if ($empty == 0) {
+                @200 call dmcs
+                @201 return
+            } @202
+            @203 SendMsgToSpc("您的答案错误！")
+            @204 return
+        } @205
+        @206 if ($元宵灯谜 == 22) {
+            @207 CompString($daan, "1", $empty)
+            @208 if ($empty == 0) {
+                @209 call dmcs
+                @210 return
+            } @211
+            @212 SendMsgToSpc("您的答案错误！")
+            @213 return
+        } @214
+        @215 if ($元宵灯谜 == 23) {
+            @216 CompString($daan, "2", $empty)
+            @217 if ($empty == 0) {
+                @218 call dmcs
+                @219 return
+            } @220
+            @221 SendMsgToSpc("您的答案错误！")
+            @222 return
+        } @223
+        @224 if ($元宵灯谜 == 24) {
+            @225 CompString($daan, "1", $empty)
+            @226 if ($empty == 0) {
+                @227 call dmcs
+                @228 return
+            } @229
+            @230 SendMsgToSpc("您的答案错误！")
+            @231 return
+        } @232
+        @233 if ($元宵灯谜 == 30) {
+            @234 SendMsgToSpc("很抱歉，您不是前五名做答，不能领取奖励。")
+            @235 return
+        } @236
+        @238 SendMsgToSpc("您的答案错误或不是前五名回答！")
+    } @239
+    @242 proc dmcs {
+        @244 if ($灯谜次数 == 0) {
+            @245 let $灯谜次数 = 1
+            @246 call yxjl
+            @247 return
+        } @248
+        @249 if ($灯谜次数 == 1) {
+            @250 let $灯谜次数 = 2
+            @251 call yxjl
+            @252 return
+        } @253
+        @254 if ($灯谜次数 == 2) {
+            @255 let $灯谜次数 = 3
+            @256 call yxjl
+            @257 return
+        } @258
+        @259 if ($灯谜次数 == 3) {
+            @260 let $灯谜次数 = 4
+            @261 call yxjl
+            @262 return
+        } @263
+        @264 if ($灯谜次数 == 4) {
+            @265 let $灯谜次数 = 5
+            @266 call yxjl
+            @267 return
+        } @268
+        @269 if ($灯谜次数 == 5) {
+            @270 let $元宵灯谜 = 30
+            @271 SendMsgToSpc("您不是前五名做答，不能领取奖励。")
+            @272 return
+        } @273
+    } @274
+    @277 proc yxjl {
+        @278 DelTaskLog($答题纸)
+        @279 AddQuestPoint(30)
+        @281 Random($R, 60)
+        @282 if ($R == 1) {
+            @283 GiveItem("70级神器碎片", 1)
+            @284 SendMsgToWorld("恭喜『%s』答对谜题获得70级神器碎片")
+            @285 MsgLog("元宵灯谜", "70级神器碎片")
+            @286 return
+        } @287
+        @289 if ($R == 2) {
+            @290 GiveItem("70级仙器碎片", 1)
+            @291 SendMsgToWorld("恭喜『%s』答对谜题获得70级仙器碎片")
+            @292 MsgLog("元宵灯谜", "70级仙器碎片")
+            @293 return
+        } @294
+        @296 if ($R == 3) {
+            @297 GiveItem("神器碎片", 1)
+            @298 SendMsgToWorld("恭喜『%s』答对谜题获得60级神器碎片")
+            @299 MsgLog("元宵灯谜", "神器碎片")
+            @300 return
+        } @301
+        @303 if ($R == 4) {
+            @304 GiveGold(100000)
+            @305 SendMsgToWorld("恭喜『%s』答对谜题获得10万仙币")
+            @306 MsgLog("元宵灯谜", "10万仙币")
+            @307 return
+        } @308
+        @310 if ($R == 5) {
+            @311 SendMsgToWorld("恭喜『%s』答对谜题获得精致升级宝石")
+            @312 GiveItem("精致升级宝石", 1, 1)
+            @313 MsgLog("元宵灯谜", "精致升级宝石")
+            @314 return
+        } @315
+        @317 if ($R == 6) {
+            @318 GiveItem("强化宝石", 1)
+            @319 SendMsgToWorld("恭喜『%s』答对谜题获得强化宝石")
+            @320 MsgLog("元宵灯谜", "强化宝石")
+            @321 return
+        } @322
+        @324 if ($R == 7) {
+            @325 GiveItem("天书残卷", 1)
+            @326 SendMsgToWorld("恭喜『%s』答对谜题获得天书残卷")
+            @327 MsgLog("元宵灯谜", "天书残卷")
+            @328 return
+        } @329
+        @331 if ($R == 8) {
+            @332 GiveItem("强化灵符", 1)
+            @333 SendMsgToWorld("恭喜『%s』答对谜题获得强化灵符")
+            @334 MsgLog("元宵灯谜", "强化灵符")
+            @335 return
+        } @336
+        @338 if ($R == 9) {
+            @339 GiveItem("循环任务符纸", 1)
+            @340 SendMsgToWorld("恭喜『%s』答对谜题获得循环任务符纸")
+            @341 MsgLog("元宵灯谜", "循环任务符纸")
+            @342 return
+        } @343
+        @345 if ($R == 10) {
+            @346 AddFame(3)
+            @347 SendMsgToWorld("恭喜『%s』答对谜题获得3点声望")
+            @348 return
+        } @349
+        @351 if ($R == 11) {
+            @352 GiveGold(50000)
+            @353 SendMsgToWorld("恭喜『%s』答对谜题获得5万仙币")
+            @354 MsgLog("元宵灯谜", "5万仙币")
+            @355 return
+        } @356
+        @358 if ($R == 12) {
+            @359 GiveItem("试炼石", 5)
+            @360 SendMsgToWorld("恭喜『%s』答对谜题获得5块试炼石")
+            @361 MsgLog("元宵灯谜", "试炼石")
+            @362 return
+        } @363
+        @365 if ($R == 13) {
+            @366 GiveItem("七星符", 1)
+            @367 SendMsgToWorld("恭喜『%s』答对谜题获得1个七星符")
+            @368 MsgLog("元宵灯谜", "七星符")
+            @369 return
+        } @370
+        @372 if ($R == 14) {
+            @373 GiveItem("七宝神仙图", 3)
+            @374 SendMsgToWorld("恭喜『%s』答对谜题获得3个七宝神仙图")
+            @375 MsgLog("元宵灯谜", "七宝神仙图")
+            @376 return
+        } @377
+        @379 if ($R == 15) {
+            @380 AddQuestPoint(100)
+            @381 SendMsgToWorld("恭喜『%s』答对谜题获得100文采")
+            @382 MsgLog("元宵灯谜", "100文采")
+            @383 return
+        } @384
+        @386 if ($R == 16) {
+            @387 GiveItem("宠物经验丹", 3)
+            @388 SendMsgToWorld("恭喜『%s』答对谜题获得3个宠物经验丹")
+            @389 MsgLog("元宵灯谜", "宠物经验丹")
+            @390 return
+        } @391
+        @393 if ($R == 17) {
+            @394 GiveItem("五行驯化符", 3)
+            @395 SendMsgToWorld("恭喜『%s』答对谜题获得3个五行驯化符")
+            @396 MsgLog("元宵灯谜", "五行驯化符")
+            @397 return
+        } @398
+        @400 if ($R == 18) {
+            @401 GiveItem("金宝箱钥匙", 1, 1)
+            @402 SendMsgToWorld("恭喜『%s』答对谜题获得1个金宝箱钥匙")
+            @403 MsgLog("元宵灯谜", "金宝箱钥匙")
+            @404 return
+        } @405
+        @407 if ($R == 19) {
+            @408 GiveItem("木宝箱钥匙", 1, 1)
+            @409 SendMsgToWorld("恭喜『%s』答对谜题获得1个木宝箱钥匙")
+            @410 MsgLog("元宵灯谜", "木宝箱钥匙")
+            @411 return
+        } @412
+        @414 if ($R == 20) {
+            @415 GiveItem("水宝箱钥匙", 1, 1)
+            @416 SendMsgToWorld("恭喜『%s』答对谜题获得1个水宝箱钥匙")
+            @417 MsgLog("元宵灯谜", "水宝箱钥匙")
+            @418 return
+        } @419
+        @421 if ($R == 21) {
+            @422 GiveItem("火宝箱钥匙", 1, 1)
+            @423 SendMsgToWorld("恭喜『%s』答对谜题获得1个火宝箱钥匙")
+            @424 MsgLog("元宵灯谜", "火宝箱钥匙")
+            @425 return
+        } @426
+        @428 if ($R == 22) {
+            @429 GiveItem("土宝箱钥匙", 1, 1)
+            @430 SendMsgToWorld("恭喜『%s』答对谜题获得1个土宝箱钥匙")
+            @431 MsgLog("元宵灯谜", "土宝箱钥匙")
+            @432 return
+        } @433
+        @435 if ($R == 23) {
+            @436 GiveItem("魔魄", 10)
+            @437 SendMsgToWorld("恭喜『%s』答对谜题获得10个魔魄")
+            @439 return
+        } @440
+        @442 if ($R == 24) {
+            @443 GiveItem("凝心丹", 3)
+            @444 SendMsgToWorld("恭喜『%s』答对谜题获得3个凝心丹")
+            @446 return
+        } @447
+        @449 if ($R == 25) {
+            @450 GiveItem("凝神丹", 2)
+            @451 SendMsgToWorld("恭喜『%s』答对谜题获得2个凝神丹")
+            @453 return
+        } @454
+        @456 if ($R == 26) {
+            @457 GiveItem("神农丹", 2)
+            @458 SendMsgToWorld("恭喜『%s』答对谜题获得2个神农丹")
+            @460 return
+        } @461
+        @463 if ($R == 27) {
+            @464 GiveItem("炼兽丹", 2)
+            @465 SendMsgToWorld("恭喜『%s』答对谜题获得2个炼兽丹")
+            @467 return
+        } @468
+        @470 if ($R == 28) {
+            @471 GiveItem("土地神符", 5)
+            @472 SendMsgToWorld("恭喜『%s』答对谜题获得5个土地神符")
+            @474 return
+        } @475
+        @477 if ($R == 29) {
+            @478 GiveItem("奇门遁甲符", 3)
+            @479 SendMsgToWorld("恭喜『%s』答对谜题获得3个奇门遁甲符")
+            @481 return
+        } @482
+        @484 if ($R == 30) {
+            @485 GiveItem("通灵传送符", 3)
+            @486 SendMsgToWorld("恭喜『%s』答对谜题获得3个通灵传送符")
+            @488 return
+        } @489
+        @491 if ($R == 31) {
+            @492 SendMsgToWorld("恭喜『%s』答对谜题获得100万经验")
+            @493 AddExp(1000000)
+            @494 MsgLog("元宵灯谜", "100万经验")
+            @495 return
+        } @496
+        @498 if ($R == 32) {
+            @499 SendMsgToWorld("恭喜『%s』答对谜题获得50万经验")
+            @500 AddExp(500000)
+            @501 MsgLog("元宵灯谜", "50万经验")
+            @502 return
+        } @503
+        @505 if ($R == 33) {
+            @506 SendMsgToWorld("恭喜『%s』答对谜题获得20万经验")
+            @507 AddExp(200000)
+            @508 MsgLog("元宵灯谜", "20万经验")
+            @509 return
+        } @510
+        @512 if ($R == 34) {
+            @513 SendMsgToWorld("恭喜『%s』答对谜题获得10万经验")
+            @514 AddExp(100000)
+            @515 MsgLog("元宵灯谜", "10万经验")
+            @516 return
+        } @517
+        @519 if ($R == 35) {
+            @520 SendMsgToWorld("恭喜『%s』答对谜题获得10万元神")
+            @521 AddNumen(100000)
+            @522 MsgLog("元宵灯谜", "10万元神")
+            @523 return
+        } @524
+        @526 if ($R == 36) {
+            @527 SendMsgToWorld("恭喜『%s』答对谜题获得5万元神")
+            @528 AddNumen(50000)
+            @529 MsgLog("元宵灯谜", "5万元神")
+            @530 return
+        } @531
+        @533 if ($R == 37) {
+            @534 SendMsgToWorld("恭喜『%s』答对谜题获得2万元神")
+            @535 AddNumen(20000)
+            @536 MsgLog("元宵灯谜", "2万元神")
+            @537 return
+        } @538
+        @540 if ($R == 38) {
+            @541 SendMsgToWorld("恭喜『%s』答对谜题获得1万元神")
+            @542 AddNumen(10000)
+            @543 MsgLog("元宵灯谜", "1万元神")
+            @544 return
+        } @545
+        @547 GiveGold(5000)
+        @548 AddNumen(5000)
+        @549 AddExp(50000)
+    } @551
+}

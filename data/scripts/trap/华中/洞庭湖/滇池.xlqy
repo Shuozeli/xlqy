@@ -1,0 +1,18 @@
+// Migrated from trap\华中\洞庭湖\滇池.txt
+#[source(path = "Usr/GameServer/Trap/华中/洞庭湖/滇池.txt", sha256 = "c751ce6d9d1a38663c5ac53c2956d5112251e1dfd447da1d18214830e3890dd4", bytes = 269, encoding = "utf-8-sig")]
+script server "trap\\华中\\洞庭湖\\滇池.txt" vpath "\\Trap\\华中\\洞庭湖\\滇池.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl < 5) {
+            @4 SendMsgToSpc("您还没有完成等级上限开放任务，无法到达该地图")
+            @5 return
+        } @6
+        @7 GetNpcNum("滇池船夫", $tmp)
+        @8 if ($tmp < 1) {
+            @9 return
+        } @10
+        @12 LoadMap("\\map\\西南\\滇池.map")
+        @13 Stand(17762, 878, 5)
+        @14 FadeIn()
+    } @16
+}

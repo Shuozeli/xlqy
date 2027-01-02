@@ -1,0 +1,32 @@
+// Migrated from task\杭州城\朱老汉的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/朱老汉的奖励.txt", sha256 = "33ffb8c8fad388d03310ea6e6eeb6566f41dba05e154f58722f5d61ef1d9d996", bytes = 511, encoding = "utf-8-sig")]
+script server "task\\杭州城\\朱老汉的奖励.txt" vpath "\\Task\\杭州城\\朱老汉的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @6 GetTaskLog($故事老人)
+        @7 GetKillNum($剧毒蜂)
+        @8 if ($故事老人 == 0) {
+            @9 SetKillNum($剧毒蜂, 0)
+            @10 SetTaskLog($故事老人, 1)
+            @11 SetTaskVar($故事老人, 1)
+            @12 return
+        } @13
+        @15 if ($故事老人 == 1) {
+            @16 if ($剧毒蜂 < 20) {
+                @17 return
+            } @18
+            @19 GiveGold(120)
+            @20 AddExp(900)
+            @21 AddFame(1)
+            @22 SetTaskVar($故事老人, 2)
+            @23 SetTaskLog($故事老人, 2)
+            @24 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @25 DelKillNpc("剧毒蜂")
+            @26 DelTaskVar("故事老人")
+            @27 return
+        } @28
+    } @30
+}

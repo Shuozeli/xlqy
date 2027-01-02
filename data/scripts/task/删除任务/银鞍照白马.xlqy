@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\银鞍照白马.txt
+#[source(path = "Usr/GameServer/Task/删除任务/银鞍照白马.txt", sha256 = "4bd01a0a3452551765ddc523e787a47a14c9ef557fed1afae17f737e35210fbf", bytes = 191, encoding = "utf-8-sig")]
+script server "task\\删除任务\\银鞍照白马.txt" vpath "\\Task\\删除任务\\银鞍照白马.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($银鞍照白马)
+        @3 if ($银鞍照白马 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($银鞍照白马)
+        @8 SetTaskVar($银鞍照白马, 0)
+    } @9
+}

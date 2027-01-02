@@ -1,0 +1,26 @@
+// Migrated from talk\杭州城\恶煞.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/恶煞.txt", sha256 = "1a1cce61c58aab838fef247e426041de2c39fcc68c96299568ddf52e75f449df", bytes = 1065, encoding = "utf-8-sig")]
+on_talk npc("杭州城/恶煞") id "talk\\杭州城\\恶煞.txt" vpath "\\Talk\\杭州城\\恶煞.txt" {
+    @1 proc Main {
+        @2 GetBodyChange($kind, $file)
+        @3 if ($kind != 2) {
+            @4 say("恶煞", "￥％&@#！", id = "2282b0485c094910b6eea235")
+            @5 return
+        } @6
+        @7 if ($file != 1 @raw("001")) {
+            @8 say("恶煞", "￥％&@#！", id = "59cfd66f9e02a13e2165071e")
+            @9 return
+        } @10
+        @11 GetItem("画魂符卷", 1, $画魂符卷)
+        @12 if ($画魂符卷 < 1) {
+            @13 say("恶煞", "啊！拿命来啊！哦，救命啊！救命啊！谁有画魂符卷啊，帮帮我吧！", id = "0f5200aef2059492a9200954")
+            @14 return
+        } @15
+        @16 say("恶煞", "啊！拿命来啊！哦，救命啊！救命啊！谁有画魂符卷啊，帮帮我吧！", id = "e5874c85edd222fe9c04d0ec")
+        @17 say("主角", "啊，你怎么了？一会要杀人，一会喊救命的？", portrait = "主角", id = "3b8fbdad6e19ba9bb14ad844")
+        @18 say("恶煞", "哎，不提也罢。我因好打好杀，整天不务正业，到了阴间也旧习难改，无法再次转世，我是后悔莫及啊。听说用画魂符卷，可洗清以前罪恶，你是否有这东西，能否给我用下啊？", id = "819e6674eca7d4a581d79841")
+        @19 say("主角", "嘿嘿，我们有什么你知道的还挺清楚啊。送你吧，祝你早日投胎。", portrait = "主角", id = "d8147ee55a8cc1ce58f4cdfc")
+        @20 say("恶煞", "谢谢你啊。这东西就当是礼物送给你吧。", id = "a5e0fc4417ff1910b2df04f1")
+        @21 run_task("\\task\\活动\\恶煞奖励.txt", target = "task\\活动\\恶煞奖励.txt", resolution = "missing")
+    } @22
+}

@@ -1,0 +1,18 @@
+// Migrated from trap\五行山\五行山关卡\土5-上.txt
+#[source(path = "Usr/GameServer/Trap/五行山/五行山关卡/土5-上.txt", sha256 = "b68bf455f8f317a38b61c24f0b2db15d26cd255121929fac205c38b8062f29da", bytes = 252, encoding = "utf-8-sig")]
+script server "trap\\五行山\\五行山关卡\\土5-上.txt" vpath "\\Trap\\五行山\\五行山关卡\\土5-上.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($混沌五行)
+        @4 if ($混沌五行 == 150) {
+            @5 SpcInTrap($In)
+            @6 if ($In == 0) {
+                @7 return
+            } @8
+            @10 LoadMap("\\Map\\五行山\\耀金一层.map")
+            @11 Stand(11451, 8773, 5)
+            @12 FadeIn()
+            @13 return
+        } @14
+        @18 SendMsgToSpc("机关未开启，不可传送！")
+    } @19
+}

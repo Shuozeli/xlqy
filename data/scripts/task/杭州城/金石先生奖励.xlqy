@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\金石先生奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/金石先生奖励.txt", sha256 = "776b4573419f2aa72071e281e9edb89f8dcafaca8605da14589e3276fa621250", bytes = 379, encoding = "utf-8-sig")]
+script server "task\\杭州城\\金石先生奖励.txt" vpath "\\Task\\杭州城\\金石先生奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 24) {
+            @4 return
+        } @5
+        @6 GetTaskLog($金石先生)
+        @7 if ($金石先生 == 0) {
+            @8 GetItem("明目草", 5, $tmp)
+            @9 if ($tmp < 5) {
+                @10 return
+            } @11
+            @12 TakeItem("明目草", 5)
+            @13 GiveGold(120)
+            @14 AddExp(8500)
+            @15 AddFame(1)
+            @16 GiveItem("翠松石", 1)
+            @17 SetTaskLog($金石先生, 1)
+            @18 SetTaskVar($金石先生, 2)
+            @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @20 return
+        } @21
+    } @22
+}

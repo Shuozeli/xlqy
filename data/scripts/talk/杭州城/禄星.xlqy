@@ -1,0 +1,18 @@
+// Migrated from talk\杭州城\禄星.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/禄星.txt", sha256 = "73f2da86ecd6e1d02be0f6bb37d6018b5aeb67611cbf504c461c467d20a97d7c", bytes = 963, encoding = "utf-8-sig")]
+on_talk npc("杭州城/禄星") id "talk\\杭州城\\禄星.txt" vpath "\\Talk\\杭州城\\禄星.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 say("禄星", "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣迎公测，共赴人间贺仙缘。我也特地为各位新手玩家准备了礼物，只需将等级达到10级就可以获得奖励,并且过5级，还可以再来我这里领取奖励，过了级别段可就领不了奖励了，切记，切记。", portrait = "\\Head\\天宫\\078.Img", id = "b558d6e1cb4dfd4552dcad43")
+        @4 say("主角", "谢谢你的提醒。", portrait = "主角", id = "98b30dadbad7d6120e554f5b")
+        @5 say("禄星", "你是准备来领取奖励的吗？", portrait = "\\Head\\天宫\\078.Img", id = "9861cbb519ca26693035b5f0")
+        @6 prompt_choice(speaker = "主角", portrait = "主角", id = "eac03635d468e7d1e74a4467", [1 => ("7021cd681a02a7022677e312", "1、嗯，我是来领取奖励的。"), 2 => ("5b1cb0406f2c2bda20d0ea5f", "2、不，我暂时还不领取奖励。")], args = ["主角", "主角", "1、嗯，我是来领取奖励的。", "2、不，我暂时还不领取奖励。", ""])
+        @7 read_choice($S)
+        @8 if ($S == 1) {
+            @9 say("禄星", "嗯，祝你在《仙侣II》中玩得开心快乐～！！", portrait = "\\Head\\天宫\\078.Img", id = "68db86cfbb4721a1c2998f10")
+            @10 run_task("\\task\\活动\\禄星的奖励.txt", target = "task\\活动\\禄星的奖励.txt", resolution = "resolved")
+            @11 return
+        } @12
+        @13 say("禄星", "<color=255,128,0>记得从10级开始，每5个级别段再来领取奖励</color>啊！！", portrait = "\\Head\\天宫\\078.Img", id = "94f00ad14421b7b5a083be17")
+    } @14
+}

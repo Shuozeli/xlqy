@@ -1,0 +1,23 @@
+// Migrated from talk\杭州城\徒弟奖励.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/徒弟奖励.txt", sha256 = "48afe4e6873ff756baf7ab5f499255272b6ddfbc3fdd0ddd1c12823a4de48a7d", bytes = 568, encoding = "utf-8-sig")]
+on_talk npc("杭州城/徒弟奖励") id "talk\\杭州城\\徒弟奖励.txt" vpath "\\Talk\\杭州城\\徒弟奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 30) {
+            @4 say("儒圣", "你还不到三十级，不能出师！", portrait = "\\head\\城镇\\老板\\026.Img", id = "b55492bdbabd8db2577ceb9b")
+            @5 return
+        } @6
+        @7 say("儒圣", "你现在是要出师吗？", portrait = "\\head\\城镇\\老板\\026.Img", id = "fea2798c84ca90a354610ab9")
+        @8 prompt_choice(speaker = "主角", portrait = "主角", id = "f4da8343384f4cf307e97ac8", [1 => ("5c4dcbfa90e2564f27e47488", "是的我想马上出师"), 2 => ("7185d0318709cbffc376dfea", "我还要考虑考虑")], args = ["主角", "主角", "是的我想马上出师", "我还要考虑考虑", ""])
+        @9 read_choice($s)
+        @10 if ($s == 1) {
+            @11 say("儒圣", "那好吧我愿意给你们做见证！", portrait = "\\head\\城镇\\老板\\026.Img", id = "7ec8f88b9b38ab216e048b91")
+            @12 SetTeamVar($出师, 1)
+            @13 return
+        } @14
+        @15 if ($s == 2) {
+            @16 say("儒圣", "那你再考虑考虑吧！", portrait = "\\head\\城镇\\老板\\026.Img", id = "73c21c61cbf4ccf38d9bc8b1")
+            @17 return
+        } @18
+    } @20
+}

@@ -1,0 +1,17 @@
+// Migrated from task\删除任务\兄妹反目.txt
+#[source(path = "Usr/GameServer/Task/删除任务/兄妹反目.txt", sha256 = "a53c1b2300ac03ac48c1dace6023a06b9e7a69bead8324ae6129f7bd9b311e8f", bytes = 356, encoding = "utf-8-sig")]
+script server "task\\删除任务\\兄妹反目.txt" vpath "\\Task\\删除任务\\兄妹反目.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($双宿双栖)
+        @3 if ($双宿双栖 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($兄妹反目)
+        @8 SetTaskVar($兄妹反目, 0)
+        @9 DeleTaskLog($双宿双栖)
+        @10 SetTaskVar($双宿双栖, 0)
+        @11 SendMsgToSpc("此篇已删除，请找孙冰剑重新领取该篇任务.")
+        @12 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @13
+}

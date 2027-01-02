@@ -1,0 +1,58 @@
+// Migrated from talk\杭州城\文清.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/文清.txt", sha256 = "71b91e60bd92420d17cbffd26776566d588dfeb50880b58a49287a21e3e8dc81", bytes = 2278, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/文清") id "talk\\杭州城\\文清.txt" vpath "\\Talk\\杭州城\\文清.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 if ($L < 25) {
+        @4 return
+    } @5
+    @7 GetTeamNum($人数)
+    @8 if ($人数 != 2) {
+        @9 TellTwoPersonQuest("talk\\杭州城\\文清.txt")
+        @9 return
+    } @10
+    @12 GetSex($性别)
+    @13 GetTeamSex($队友性别)
+    @15 if ($性别 != 1) {
+        @16 if ($队友性别 != 1) {
+            @17 say("文清", "你的异性同伴呢？", portrait = "\\head\\天宫\\008.Img", id = "66bc54785bc086c5e7763867")
+            @18 return
+        } @19
+        @20 TellWhoOfTheTwo("talk\\杭州城\\文清.txt")
+        @20 return
+    } @21
+    @23 if_open ($性别 != 0)
+    @24 if ($队友性别 != 0) {
+        @25 say("文清", "你的异性同伴呢？", portrait = "\\head\\天宫\\008.Img", id = "3c8250e0d572e9928a0bbeff")
+        @26 return
+    } @27
+    @29 if ($太公垂钓 == 2) {
+        @30 if ($青炔火玉 == 0) {
+            @32 say("文清", "呜~~~~~~~呜", portrait = "\\head\\天宫\\008.Img", id = "796603b53f0fab13cd7ca437")
+            @33 say("主角", "这是怎么了？为什么哭啊？", portrait = "主角", id = "3bb5346624a41be24cb718e5")
+            @34 say("文清", "我又和他吵架了!我不想的啊？呜呜，我还打了孩子!", portrait = "\\head\\天宫\\008.Img", id = "1aed750e0b272cd455493e0a")
+            @35 say("主角", "你先不要哭了，告诉我是怎么回事好吗，让我帮助你。", portrait = "主角", id = "c873c67bab04b1ed39d1cf81")
+            @36 say("文清", "我也不知道是怎么回事，以前我自己并不是动不动就生气的啊，这几个月不知道为什么只要看见不顺心的事就非发火不可，自己都控制不了，虽然自己知道这是不对的。", portrait = "\\head\\天宫\\008.Img", id = "fbae86da0a065b90d0b997f9")
+            @37 say("主角", "那你想想最近几个月，你发生过什么事没有呢？", portrait = "主角", id = "5279187123b93185e14caf75")
+            @38 say("文清", "最近几个月吗?.......啊，对了，因为我和阿佑结婚已经两年了，可是膝下只有一个孩子，阿佑想再要个女儿，三个月前庙会的时候，我去求了块玉佩，好像从那之后我的脾气就非常不好了。不知道是不是和这个有关系？", portrait = "\\head\\天宫\\008.Img", id = "99e60f0f473d0817db9948ae")
+            @39 say("主角", "把玉佩给我看看可以吗？", portrait = "主角", id = "402f2fc0c10481aaeb946a53")
+            @40 say("文清", "好!", portrait = "\\head\\天宫\\008.Img", id = "70e50b0aab465bd5ca3be6a7")
+            @41 ResetKillNum($火精)
+            @42 run_task("\\Task\\主线任务\\文清奖励.txt", target = "task\\主线任务\\文清奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+        @47 if ($青炔火玉 == 1) {
+            @48 if ($火精 < 1) {
+                @49 return
+            } @50
+            @52 say("主角", "好了，原来这只玉佩里有一只小火精，它会牵动你身上的阳火，所以让你动不动就生气，现在我已经将这只小火精给除掉了，你不用担心了。", portrait = "主角", id = "262aff884b7f48f198b4acd0")
+            @53 say("文清", "是啊，现在我感觉好很多了 。真是太谢谢你了。你能再帮我一下吗，我现在不敢去见阿佑，你能帮我去道个歉吗？", portrait = "\\head\\天宫\\008.Img", id = "e8d2f6d04e4f2eeb491b41c7")
+            @54 say("主角", "好吧，没问题!", portrait = "主角", id = "688c9104f756481243273f5e")
+            @55 run_task("\\Task\\主线任务\\文清奖励.txt", target = "task\\主线任务\\文清奖励.txt", resolution = "resolved")
+            @56 return
+        } @57
+        @58 return
+    } @59
+    @60 end_proc
+}

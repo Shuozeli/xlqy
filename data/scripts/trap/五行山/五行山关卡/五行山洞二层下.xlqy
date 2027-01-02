@@ -1,0 +1,13 @@
+// Migrated from trap\五行山\五行山关卡\五行山洞二层下.txt
+#[source(path = "Usr/GameServer/Trap/五行山/五行山关卡/五行山洞二层下.txt", sha256 = "bb7e7b8cfee2683e59a9a3515f7524d4dc59cc4b0a8248a4bd0e22a47b1d480d", bytes = 139, encoding = "utf-8-sig")]
+script server "trap\\五行山\\五行山关卡\\五行山洞二层下.txt" vpath "\\Trap\\五行山\\五行山关卡\\五行山洞二层下.txt" {
+    @1 proc Main {
+        @3 SpcInTrap($In)
+        @4 if ($In == 0) {
+            @5 return
+        } @6
+        @8 LoadMap("\\Map\\五行山\\五行山山洞一.map")
+        @9 Stand(1131, 695, 5)
+        @10 FadeIn()
+    } @12
+}

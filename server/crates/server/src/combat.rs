@@ -518,6 +518,7 @@ fn resolve_owned_summon_npc_hit(
     owner: &PlayerState,
     summon: &NpcInstance,
     target: &NpcInstance,
+    critical_bonus: i32,
     rng: &mut impl Rng,
 ) -> HitResult {
     let mut hit = resolve_damage(
@@ -541,6 +542,7 @@ fn resolve_owned_summon_npc_hit(
                 attack_immunity: target.effects.timers[effects::TIMER_IMMUNITY] > 0,
                 wu_immunity: target.effects.timers[effects::TIMER_IMMUNITY_WU] > 0,
                 shield: target.effects.values[effects::VALUE_SUCK],
+                critical_bonus,
                 attack_wu_bonus: summon.effects.values[effects::VALUE_ATTACK_WU],
                 defend_wu_bonus: target.effects.values[effects::VALUE_DEFEND_WU],
                 ..DamageModifiers::default()
@@ -588,7 +590,9 @@ fn resolve_owned_summon_player_hit(
         },
         rng,
     );
-    hit.damage = crate::source_flags::player_damage(owner, hit.damage);
+    hit.damage = target
+        .perks
+        .reduce(crate::source_flags::player_damage(owner, hit.damage));
     hit
 }
 
@@ -1615,6 +1619,7 @@ pub fn process_summon_target_attack_in(
         killed: target_life == 0,
         leveled_up: false,
         new_level: player.level,
+        by_pet: false,
         action_result,
         direct_events: Vec::new(),
         publication: Some(AttackPublication {
@@ -1692,9 +1697,10 @@ enum FixedHit {
 /// Above every critical roll.
 const SURE_CRITICAL: i32 = 1_000;
 
-/// A world boss or the boss of a 通天塔 floor.
+/// A world boss, classic map boss (`source_class >= 2`), or the boss of a 通天塔 floor.
 fn is_ranked_boss(npc: &NpcInstance) -> bool {
-    npc.id.starts_with("v3_boss_")
+    npc.template.source_class >= 2
+        || npc.id.starts_with("v3_boss_")
         || (npc.spawn_id.starts_with("dungeon/")
             && npc.spawn_id.contains("/floor-")
             && npc.spawn_id.ends_with("/boss"))
@@ -1743,6 +1749,14 @@ pub(crate) async fn splash(
         near
     })
     .await;
+    let is_flame_cleave = crate::pets::pet_out(player)
+        .and_then(|name| crate::v3_config::current().pets_gacha.mythic_passives.get(name))
+        .is_some_and(|passive| passive.wuxing_atk_pct > 0);
+    let ability = if is_flame_cleave {
+        xlqy3_shared::tr!("烈焰溅射")
+    } else {
+        xlqy3_shared::tr!("冰刃溅射")
+    };
     let mut results = Vec::new();
     for (_, id) in near {
         let splash = process_player_npc_damage(
@@ -1750,7 +1764,7 @@ pub(crate) async fn splash(
             player,
             world,
             ActionKind::Skill,
-            xlqy3_shared::tr!("冰刃溅射"),
+            ability,
             Some(FixedHit::Splash(share)),
             None,
         );
@@ -1797,6 +1811,7 @@ async fn process_player_npc_damage(
         weapon_wear,
         kill_snapshot,
         healed,
+        is_pet_hit,
     ) = {
         // A world job (stage 3a, `session::world_job`).
         let job_result = crate::session::world_job::run(world, player, |job_world, job_player| {
@@ -1937,7 +1952,25 @@ async fn process_player_npc_damage(
                     let mut healed = false;
 
                     let hit = if let Some(summon) = &summon {
-                        resolve_owned_summon_npc_hit(player, summon, npc, &mut rng)
+                        let is_pet = summon.entity_kind == EntityKind::Pet;
+                        let sure_crit =
+                            is_pet && player.perk_state.next_pet_is_sure_crit(&player.perks);
+                        let mut hit = resolve_owned_summon_npc_hit(
+                            player,
+                            summon,
+                            npc,
+                            if sure_crit { SURE_CRITICAL } else { 0 },
+                            &mut rng,
+                        );
+                        if is_pet && !hit.is_miss {
+                            if !sure_crit || hit.is_crit {
+                                player.perk_state.pet_hit_landed(sure_crit);
+                            }
+                            if is_ranked_boss(npc) {
+                                hit.damage = player.perks.against_boss(hit.damage);
+                            }
+                        }
+                        hit
                     } else if let Some(FixedHit::Rebound(damage) | FixedHit::Splash(damage)) = fixed {
                         HitResult {
                             damage: damage.max(0),
@@ -1951,10 +1984,16 @@ async fn process_player_npc_damage(
                         .as_ref()
                         .is_some_and(|(template, _)| template.func == "6")
                     {
+                        let base = skill_effect
+                            .as_ref()
+                            .map_or(0, |(_, level)| level.stat_bonus.bonus_life.max(0));
+                        let damage = if is_ranked_boss(npc) {
+                            player.perks.against_boss(base)
+                        } else {
+                            base
+                        };
                         HitResult {
-                            damage: skill_effect
-                                .as_ref()
-                                .map_or(0, |(_, level)| level.stat_bonus.bonus_life.max(0)),
+                            damage,
                             is_miss: false,
                             is_crit: false,
                             element: attacker.attack_element,
@@ -1975,7 +2014,9 @@ async fn process_player_npc_damage(
                             &mut rng,
                         );
                         if !hit.is_miss {
-                            player.perk_state.hit_landed(sure_crit);
+                            if !sure_crit || hit.is_crit {
+                                player.perk_state.hit_landed(sure_crit);
+                            }
                             if is_ranked_boss(npc) {
                                 hit.damage = player.perks.against_boss(hit.damage);
                             }
@@ -2000,10 +2041,13 @@ async fn process_player_npc_damage(
                     // value inside `NpcBeAttackBySpc`; pet/summon hits do not wear it.
                     let weapon_wear_life = player_owned_hit.then_some(calculated);
 
+                    let is_pet_hit = summon
+                        .as_ref()
+                        .is_some_and(|s| s.entity_kind == EntityKind::Pet);
                     if !hit.is_miss {
                         npc.hp -= damage;
                     }
-                    if player_owned_hit && fixed.is_none() {
+                    if (player_owned_hit || is_pet_hit) && fixed.is_none() {
                         healed = drain_life(player, damage, attacker.life_max);
                     }
                     // `AddToSpcList` runs for every accepted hit, including zero damage.
@@ -2102,6 +2146,7 @@ async fn process_player_npc_damage(
                             weapon_wear,
                             kill_snapshot,
                             healed,
+                            is_pet_hit,
                         )
                     })
                 },
@@ -2181,6 +2226,7 @@ async fn process_player_npc_damage(
             killed: false,
             leveled_up: false,
             new_level: player.level,
+            by_pet: is_pet_hit,
             action_result,
             direct_events: wear_events,
             publication: Some(AttackPublication {
@@ -2829,6 +2875,7 @@ async fn process_player_npc_damage(
         killed: true,
         leveled_up,
         new_level,
+        by_pet: is_pet_hit,
         action_result,
         direct_events,
         publication: Some(AttackPublication {
@@ -2889,6 +2936,7 @@ pub struct AttackResult {
     pub killed: bool,
     pub leveled_up: bool,
     pub new_level: u8,
+    pub(crate) by_pet: bool,
     pub action_result: S2cMsg,
     pub direct_events: Vec<S2cMsg>,
     pub(crate) publication: Option<AttackPublication>,

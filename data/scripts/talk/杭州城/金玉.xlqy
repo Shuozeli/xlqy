@@ -1,0 +1,23 @@
+// Migrated from talk\杭州城\金玉.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\金玉.txt", sha256 = "8386559b94c851c29c9ad83db9d4ad198971ee643812c4f9645d9ac4362de1ea", bytes = 874, encoding = "gb18030")]
+on_talk npc("杭州城/金玉") id "talk\\杭州城\\金玉.txt" vpath "\\Talk\\杭州城\\金玉.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("缘助有情人", $tmp)
+        @4 GetSex($性别)
+        @5 GetTeamSex($队友性别)
+        @6 GetTeamPartner($dyql)
+        @7 if ($dyql == 0) {
+            @8 say("金玉", "真想找对情侣说说心里话。", portrait = "\\Head\\主角\\女主角\\009.img", id = "d3ed65f9e084eb2430e25773")
+            @9 return
+        } @10
+        @11 if ($tmp == 4) {
+            @12 say("主角", "金玉姑娘，这是良公子托我给你送来的，他说只要一息尚存，谁也阻止不了你们。", portrait = "主角", id = "61df22e4d407932ed222c8a0")
+            @13 say("金玉", "真的吗？呜……呜……呜，我知道这都不是你的意思，你还是喜欢我的……", portrait = "\\Head\\主角\\女主角\\009.img", id = "cd78788c44c41897b775f4b5")
+            @14 say("主角", "姑娘不要伤心，既然你们情比金坚，一定能有情人终成眷属的。现在只是良母从中作梗，得想想办法让她松口才行。", portrait = "主角", id = "6374764d87e65ec5b0cfb138")
+            @15 say("金玉", "其实良母对我挺好的，哪天不知道为什么就把我赶出来了，我到现在都不知道为什么。", portrait = "\\Head\\主角\\女主角\\009.img", id = "7fce0755dc7806016fc904e7")
+            @16 say("主角", "解铃还需系铃人，看来还得从良母那里入手。姑娘莫急，我们这就去找良母，看看有什么办法可想。", portrait = "主角", id = "a630f96aebf14e848073a8e3")
+            @17 run_task("\\Task\\活动\\缘助有情人.txt", target = "task\\活动\\缘助有情人.txt", resolution = "missing")
+            @18 return
+        } @19
+    } @21
+}

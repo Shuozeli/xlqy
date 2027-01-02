@@ -8,7 +8,7 @@ script server "task\\杭州城\\补韩湘子元神.txt" vpath "\\Task\\杭州城
             @5 if ($【八仙】杀死猪精 == 1) {
                 @6 GetItem("韩湘子元神", 1, $韩湘子元神)
                 @7 if ($韩湘子元神 < 1) {
-                    @8 GiveItem("韩湘子元神", 1)
+                    @8 ReplaceEightImmortalsSpirit("韩湘子元神", 1)
                     @9 return
                 } @10
                 @11 return

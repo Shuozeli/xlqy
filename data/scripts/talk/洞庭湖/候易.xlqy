@@ -1,0 +1,29 @@
+// Migrated from talk\洞庭湖\候易.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/洞庭湖/候易.txt", sha256 = "98be473edafd5c25143d555aa6d81a7a60671f0d676cf0b63a1e8bc639203445", bytes = 1141, encoding = "utf-8-sig")]
+on_talk npc("洞庭湖/候易") id "talk\\洞庭湖\\候易.txt" vpath "\\Talk\\洞庭湖\\候易.txt" {
+    @1 proc Main {
+        @4 if ($道姑的请求 < 3) {
+            @5 say("候易", "你有什么事情么？", portrait = "\\Head\\城镇\\船夫\\001.Img", id = "c75052e41259c2efc386067a")
+            @6 return
+        } @7
+        @9 if ($道姑的请求 == 3) {
+            @10 GetItem("益寿延年的灵药", 1, $益寿延年的灵药)
+            @11 if ($益寿延年的灵药 < 1) {
+                @12 say("候易", "你有什么事情么？", portrait = "\\Head\\城镇\\船夫\\001.Img", id = "4498dcb93597d840f99468a2")
+                @13 return
+            } @14
+            @15 say("主角", "你是候易吗？你的妻子常娥托我把这益寿延年的灵药交给你.", portrait = "主角", id = "a1988db6552a5886a472912a")
+            @16 say("候易", "我一直都在想念常娥，日夜都希望她能回到我身边……", portrait = "\\Head\\城镇\\船夫\\001.Img", id = "83931dca7c1bd5d9675ec9b4")
+            @17 say("主角", "我是在武当山遇到常娥的，你服用这益寿延年的灵药后就去找她吧", portrait = "主角", id = "0f4528edd3f81ebad4ecb84b")
+            @18 say("候易", "多谢少侠了，这枚戒指是我前些天打鱼时偶然得到的，应该是个宝物，就送给少侠吧！", portrait = "\\Head\\城镇\\船夫\\001.Img", id = "86fbf623b7e627dfb03b3403")
+            @19 run_task("\\Task\\江陵府\\道姑请求奖励.txt", target = "task\\江陵府\\道姑请求奖励.txt", resolution = "resolved")
+            @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @21 SetTaskVar($道姑的请求, 4)
+            @22 return
+        } @23
+        @25 if ($道姑的请求 >= 4) {
+            @26 say("候易", "多谢少侠让我们夫妻能重新团聚!", portrait = "\\Head\\城镇\\船夫\\001.Img", id = "5f8b056e99d2690476b77375")
+            @27 return
+        } @28
+    } @29
+}

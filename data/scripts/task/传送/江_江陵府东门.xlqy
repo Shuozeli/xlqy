@@ -1,0 +1,12 @@
+// Migrated from task\传送\江_江陵府东门.txt
+#[source(path = "Usr/GameServer/Task/传送/江_江陵府东门.txt", sha256 = "96cfe942569ebd117614a8830c751b63a7298fb63f991c55d18ade5bb8846ffa", bytes = 132, encoding = "utf-8-sig")]
+script server "task\\传送\\江_江陵府东门.txt" vpath "\\Task\\传送\\江_江陵府东门.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 1) {
+            @4 return
+        } @5
+        @6 TakeGold(1)
+        @7 run_task("\\trap\\华中\\江陵府\\江陵府东门.txt", target = "trap\\华中\\江陵府\\江陵府东门.txt", resolution = "resolved")
+    } @8
+}

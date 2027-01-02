@@ -1,0 +1,256 @@
+// Migrated from talk\天台山\太上老君.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\天台山\\太上老君.txt", sha256 = "7cbae841b03a7a0c61f7f7e9de01a27ddcf1113430b8afc24efe9617bf9968ca", bytes = 9008, encoding = "gb18030")]
+on_talk npc("天台山/太上老君") id "talk\\天台山\\太上老君.txt" vpath "\\Talk\\天台山\\太上老君.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("孝感动天", $tmp)
+        @3 if ($tmp == 22) {
+            @4 say("主角", "太上老君？", portrait = "主角", id = "9855de6c79273da28747d162")
+            @5 say("太上老君", "这样都被认出来了，想清静都不行。", portrait = "\\Head\\天宫\\003.img", id = "aaf8bcf2baefee40bde660a4")
+            @6 say("主角", "您是来凡间找美酒吧？", portrait = "主角", id = "1943b3eeda76e6cd4dd7c7c6")
+            @7 say("太上老君", "呵呵，好个聪明的年轻人。去帮我找点美酒来，什么事我都会答应你。", portrait = "\\Head\\天宫\\003.img", id = "21980897ed65095146cf22ed")
+            @8 say("主角", "那您等着，我这就去（糊弄你还不简单？）", portrait = "主角", id = "75ecc228c5fe359ada514033")
+            @9 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @10 return
+        } @11
+        @14 if ($tmp == 23) {
+            @15 GetItem("二锅头", 10, $egt)
+            @16 if ($egt < 10) {
+                @17 say("太上老君", "还没有找到美酒吗？", portrait = "\\Head\\天宫\\003.img", id = "9f2d82340920cb7c78c8c3b2")
+                @18 return
+            } @19
+            @20 say("太上老君", "你就拿这个来糊弄我老头子啊？这也叫美酒？去！重新给我找！", portrait = "\\Head\\天宫\\003.img", id = "d5b34a430e1bfa186e7b6417")
+            @21 say("主角", "美酒不好找，我是怕您闲着无聊先给您拿来打牙祭的。", portrait = "主角", id = "13bdf4a30fa672c552f015ce")
+            @22 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @23 return
+        } @24
+        @26 if ($tmp == 24) {
+            @27 GetItem("黄酒", 10, $hj)
+            @28 if ($hj < 10) {
+                @29 say("太上老君", "还没有找到美酒吗？", portrait = "\\Head\\天宫\\003.img", id = "6267bce7a7177fe1d6241731")
+                @30 return
+            } @31
+            @32 say("太上老君", "你就拿这个来糊弄我老头子啊？这也叫美酒？去！重新给我找！", portrait = "\\Head\\天宫\\003.img", id = "7d33e7d026ec0e5d980d6257")
+            @33 say("主角", "美酒不好找，我是怕您闲着无聊先给您拿来打牙祭的。", portrait = "主角", id = "b595887b6b3571a2d8e87297")
+            @34 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @35 return
+        } @36
+        @38 if ($tmp == 25) {
+            @39 GetItem("清酒", 10, $qj)
+            @40 if ($qj < 10) {
+                @41 say("太上老君", "还没有找到美酒吗？", portrait = "\\Head\\天宫\\003.img", id = "5524e416b9ef523b94ddf524")
+                @42 return
+            } @43
+            @44 say("太上老君", "你就拿这个来糊弄我老头子啊？这也叫美酒？去！重新给我找！", portrait = "\\Head\\天宫\\003.img", id = "dcd4457ad810ff57660d733a")
+            @45 say("主角", "美酒不好找，我是怕您闲着无聊先给您拿来打牙祭的。", portrait = "主角", id = "2195fa81d42ea6e88d9eb91f")
+            @46 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @47 return
+        } @48
+        @50 if ($tmp == 26) {
+            @51 GetItem("红花酒", 10, $hhj)
+            @52 if ($hhj < 10) {
+                @53 say("太上老君", "还没有找到美酒吗？", portrait = "\\Head\\天宫\\003.img", id = "5782525bb08b9d96db0b6ef6")
+                @54 return
+            } @55
+            @56 say("太上老君", "你就拿这个来糊弄我老头子啊？这也叫美酒？去！重新给我找！", portrait = "\\Head\\天宫\\003.img", id = "7195fa40d26e5f9daed27847")
+            @57 say("主角", "美酒不好找，我是怕您闲着无聊先给您拿来打牙祭的。", portrait = "主角", id = "f627ae358f6dbbb98bbf1739")
+            @58 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @59 return
+        } @60
+        @63 if ($tmp == 27) {
+            @64 GetItem("桂花酒", 10, $ghj)
+            @65 if ($ghj < 10) {
+                @66 say("太上老君", "不要再找一些上不了台面的酒来糊弄我了啊，快去找吧。", portrait = "\\Head\\天宫\\003.img", id = "a802dc1a3e584ef363253020")
+                @67 return
+            } @68
+            @69 say("太上老君", "这还差不多，说吧，你什么事啊？", portrait = "\\Head\\天宫\\003.img", id = "a624e54b5de840faa9ce6f52")
+            @70 say("主角", "我想要一颗仙丹我想要一颗仙丹", portrait = "主角", id = "b573af23846e88bbac292ee4")
+            @71 say("太上老君", "你要仙丹干什么？", portrait = "\\Head\\天宫\\003.img", id = "c19ba90ca4557eec5dbbcac1")
+            @72 say("主角", "沉香要斗二郎神，现在法力尚浅，我想要颗仙丹帮他增加法力。", portrait = "主角", id = "a6bb67d391e9a17c891a9ca9")
+            @73 say("太上老君", "这可万万使不得。二郎神要是知道是我给了沉香仙丹，还不把我生吞活剥了！不行不行", portrait = "\\Head\\天宫\\003.img", id = "1225ec3376dfca5bbc8a6724")
+            @74 say("主角", "那您再多喝点，我去别的地方看看（趁太上老君转身拿酒之际，偷了一颗仙丹）", portrait = "主角", id = "2e114d10519e2b2854a19dae")
+            @75 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @76 return
+        } @77
+        @79 if ($tmp == 28) {
+            @80 GetItem("桂花蜜露酒", 10, $ghmj)
+            @81 if ($ghmj < 10) {
+                @82 say("太上老君", "不要再找一些上不了台面的酒来糊弄我了啊，快去找吧。", portrait = "\\Head\\天宫\\003.img", id = "a4854adcd5056252fc78163f")
+                @83 return
+            } @84
+            @85 say("太上老君", "这还差不多，说吧，你什么事啊？", portrait = "\\Head\\天宫\\003.img", id = "87d75e091b18179760c14f3c")
+            @86 say("主角", "我想要一颗仙丹我想要一颗仙丹", portrait = "主角", id = "c5ca364f12c7fa56a206aea6")
+            @87 say("太上老君", "你要仙丹干什么？", portrait = "\\Head\\天宫\\003.img", id = "f3a90c0b9925d5d715106ced")
+            @88 say("主角", "沉香要斗二郎神，现在法力尚浅，我想要颗仙丹帮他增加法力。", portrait = "主角", id = "601a8fa952ad759fe7e01acf")
+            @89 say("太上老君", "这可万万使不得。二郎神要是知道是我给了沉香仙丹，还不把我生吞活剥了！不行不行", portrait = "\\Head\\天宫\\003.img", id = "2e6cfb05f8a62347c4c50f55")
+            @90 say("主角", "那您再多喝点，我去别的地方看看（趁太上老君转身拿酒之际，偷了一颗仙丹）", portrait = "主角", id = "bb7ba4d3979ef4e4211e8f14")
+            @91 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @92 return
+        } @93
+        @95 if ($tmp == 29) {
+            @96 GetItem("红花蜜露酒", 10, $hhmj)
+            @97 if ($hhmj < 10) {
+                @98 say("太上老君", "不要再找一些上不了台面的酒来糊弄我了啊，快去找吧。", portrait = "\\Head\\天宫\\003.img", id = "165ef6a56044435cb2477edf")
+                @99 return
+            } @100
+            @101 say("太上老君", "这还差不多，说吧，你什么事啊？", portrait = "\\Head\\天宫\\003.img", id = "1ec42ecf6758dabde140b843")
+            @102 say("主角", "我想要一颗仙丹我想要一颗仙丹", portrait = "主角", id = "de69a9b396c1d6e4aefe98cc")
+            @103 say("太上老君", "你要仙丹干什么？", portrait = "\\Head\\天宫\\003.img", id = "2b7603bc5fb483455ff4b8c2")
+            @104 say("主角", "沉香要斗二郎神，现在法力尚浅，我想要颗仙丹帮他增加法力。", portrait = "主角", id = "2b1f8d6ed48662da491e5750")
+            @105 say("太上老君", "这可万万使不得。二郎神要是知道是我给了沉香仙丹，还不把我生吞活剥了！不行不行", portrait = "\\Head\\天宫\\003.img", id = "7d9d5c1f81206de8ff9e45f0")
+            @106 say("主角", "那您再多喝点，我去别的地方看看（趁太上老君转身拿酒之际，偷了一颗仙丹）", portrait = "主角", id = "a4fdfa052263c11ddedd052b")
+            @107 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @108 return
+        } @109
+        @112 if ($tmp == 38) {
+            @113 say("主角", "太上老君？", portrait = "主角", id = "dce4bbe70e62286a69a64f10")
+            @114 say("太上老君", "这样都被认出来了，想清静都不行。", portrait = "\\Head\\天宫\\003.img", id = "bc599bf091410464c682e6c6")
+            @115 say("主角", "你来凡间找炼丹材料吗？", portrait = "主角", id = "0dcbdd9e33388984dce01ff2")
+            @116 say("太上老君", "是找炼丹材料没错，不过你，找我何事？", portrait = "\\Head\\天宫\\003.img", id = "93c8006bf63ac260e8a5f058")
+            @117 say("主角", "我想跟老君要一颗还魄丹，不知……", portrait = "主角", id = "fb48d212f35a66a930ad12ea")
+            @118 say("太上老君", "那倒不是什么好东西，不过你得帮我把剩下的材料找齐才行。", portrait = "\\Head\\天宫\\003.img", id = "dc7c493b61219944fb54a8c2")
+            @119 say("主角", "好吧，我帮你去找", portrait = "主角", id = "f436c1e4afa418e5448a3f34")
+            @120 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @121 return
+        } @122
+        @123 if ($tmp == 39) {
+            @124 GetItem("雄黄", 10, $xh)
+            @125 if ($xh < 10) {
+                @126 say("太上老君", "雄黄数量不够啊。", portrait = "\\Head\\天宫\\003.img", id = "a11c14d123ecb8cdcd29a7de")
+                @127 return
+            } @128
+            @129 say("太上老君", "好吧，这就是还魄丹，你拿去吧。", portrait = "\\Head\\天宫\\003.img", id = "17a604a1da7b008c838085ef")
+            @130 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @131 return
+        } @132
+        @133 if ($tmp == 40) {
+            @134 GetItem("盐石", 10, $ys)
+            @135 if ($ys < 10) {
+                @136 say("太上老君", "盐石数量不够啊。", portrait = "\\Head\\天宫\\003.img", id = "40991798dbd92ff289e040f9")
+                @137 return
+            } @138
+            @139 say("太上老君", "好吧，这就是还魄丹，你拿去吧。", portrait = "\\Head\\天宫\\003.img", id = "39f7371f1f0bf6261fd8cd7b")
+            @140 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @141 return
+        } @142
+        @143 if ($tmp == 41) {
+            @144 GetItem("炭石", 10, $ts)
+            @145 if ($ts < 10) {
+                @146 say("太上老君", "炭石数量不够啊。", portrait = "\\Head\\天宫\\003.img", id = "873ae07be967e8095765707a")
+                @147 return
+            } @148
+            @149 say("太上老君", "好吧，这就是还魄丹，你拿去吧。", portrait = "\\Head\\天宫\\003.img", id = "08cd3dd415293a16aaa4455a")
+            @150 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @151 return
+        } @152
+        @153 if ($tmp == 42) {
+            @154 GetItem("木灵石", 10, $mls)
+            @155 if ($mls < 10) {
+                @156 say("太上老君", "木灵石数量不够啊。", portrait = "\\Head\\天宫\\003.img", id = "3469f8070d8737843c6628c7")
+                @157 return
+            } @158
+            @159 say("太上老君", "好吧，这就是还魄丹，你拿去吧。", portrait = "\\Head\\天宫\\003.img", id = "80330d200a36945638634862")
+            @160 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @161 return
+        } @162
+        @163 if ($tmp < 45) {
+            @164 say("太上老君", "你又来做什么？", portrait = "\\Head\\天宫\\003.img", id = "4f89bd7319787a6b8255d620")
+            @165 return
+        } @166
+        @167 if ($tmp == 45) {
+            @168 say("太上老君", "你又来做什么？", portrait = "\\Head\\天宫\\003.img", id = "dabf835fd23e5b1c64355baf")
+            @169 say("主角", "没什么，想跟老君讨一把常用的利器", portrait = "主角", id = "cc0d8ec41b0d36c3a8c0971c")
+            @170 say("太上老君", "利器我这没有，砍柴的斧子却有一把，你需要的话尽可拿走", portrait = "\\Head\\天宫\\003.img", id = "0fc41003678e910b7bd08861")
+            @171 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @172 return
+        } @173
+        @177 if ($tmp == 58) {
+            @178 say("主角", "太上老君？", portrait = "主角", id = "7ccebe7951c7db40ee4c4c1f")
+            @179 say("太上老君", "这样都被认出来了，想清静清静都不行。", portrait = "\\Head\\天宫\\003.img", id = "e3e189f013485ce2ac9363d8")
+            @180 say("主角", "您是来凡间找美酒吧？", portrait = "主角", id = "45882cd4b80134b0c9cd3bc8")
+            @181 say("太上老君", "呵呵，好个聪明的年轻人。去帮我找点美酒来，什么事我都会答应你。", portrait = "\\Head\\天宫\\003.img", id = "ccb61c2dd03f33d4ab5f4f46")
+            @182 say("主角", "那您等着，我这就去（糊弄糊弄你还不简单？）", portrait = "主角", id = "d6bc8b08327f10014af7d33c")
+            @183 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @184 return
+        } @185
+        @187 if ($tmp == 59) {
+            @188 GetItem("二锅头", 10, $egt)
+            @189 if ($egt < 10) {
+                @190 say("太上老君", "还没有找到美酒吗？", portrait = "\\Head\\天宫\\003.img", id = "cab376bc8f5c8c87719ef032")
+                @191 return
+            } @192
+            @193 say("太上老君", "你就拿这个来糊弄我老头子啊？这也叫美酒？去！重新给我找！", portrait = "\\Head\\天宫\\003.img", id = "00da432d79e2a237702e2053")
+            @194 say("主角", "美酒不好找，我是怕您闲着无聊先给您拿来打牙祭的。", portrait = "主角", id = "cb35ecc49cb9d33b70ad0893")
+            @195 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @196 return
+        } @197
+        @199 if ($tmp == 60) {
+            @200 GetItem("黄酒", 10, $hj)
+            @201 if ($hj < 10) {
+                @202 say("太上老君", "还没有找到美酒吗？", portrait = "\\Head\\天宫\\003.img", id = "298873fed5c3eb123da197fe")
+                @203 return
+            } @204
+            @205 say("太上老君", "你就拿这个来糊弄我老头子啊？这也叫美酒？去！重新给我找！", portrait = "\\Head\\天宫\\003.img", id = "2cc65d0917a44ce42c1d0432")
+            @206 say("主角", "美酒不好找，我是怕您闲着无聊先给您拿来打牙祭的。", portrait = "主角", id = "a08e951a5102ef00a56463f2")
+            @207 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @208 return
+        } @209
+        @211 if ($tmp == 61) {
+            @212 GetItem("清酒", 10, $qj)
+            @213 if ($qj < 10) {
+                @214 say("太上老君", "还没有找到美酒吗？", portrait = "\\Head\\天宫\\003.img", id = "8fe176f364e9474cf9560520")
+                @215 return
+            } @216
+            @217 say("太上老君", "你就拿这个来糊弄我老头子啊？这也叫美酒？去！重新给我找！", portrait = "\\Head\\天宫\\003.img", id = "04001a7ef29f9e73473b6351")
+            @218 say("主角", "美酒不好找，我是怕您闲着无聊先给您拿来打牙祭的。", portrait = "主角", id = "5df016300f67a4a7b0276cdf")
+            @219 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @220 return
+        } @221
+        @223 if ($tmp == 62) {
+            @224 GetItem("红花酒", 10, $hhj)
+            @225 if ($hhj < 10) {
+                @226 say("太上老君", "还没有找到美酒吗？", portrait = "\\Head\\天宫\\003.img", id = "83a4d2d32136968149f21a14")
+                @227 return
+            } @228
+            @229 say("太上老君", "你就拿这个来糊弄我老头子啊？这也叫美酒？去！重新给我找！", portrait = "\\Head\\天宫\\003.img", id = "fef603fb72043ac900d0afa7")
+            @230 say("主角", "美酒不好找，我是怕您闲着无聊先给您拿来打牙祭的。", portrait = "主角", id = "14bfe311480facd860c0d1b3")
+            @231 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @232 return
+        } @233
+        @235 if ($tmp == 63) {
+            @236 GetItem("桂花酒", 10, $ghj)
+            @237 if ($ghj < 10) {
+                @238 say("太上老君", "不要再找一些上不了台面的酒来糊弄我了啊，快去找吧。", portrait = "\\Head\\天宫\\003.img", id = "05a12760592851065ca830f5")
+                @239 return
+            } @240
+            @241 say("太上老君", "这还差不多，说吧，你什么事啊？", portrait = "\\Head\\天宫\\003.img", id = "a386fb095e7bd70299010f48")
+            @242 say("主角", "我想要一颗仙丹", portrait = "主角", id = "ca80860120510350ecdf495d")
+            @243 say("太上老君", "好吧，看在沉香一片孝心上，就送予你一颗吧", portrait = "\\Head\\天宫\\003.img", id = "234d5add9cb1fdf456c557da")
+            @244 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @245 return
+        } @246
+        @248 if ($tmp == 64) {
+            @249 GetItem("桂花蜜露酒", 10, $ghmj)
+            @250 if ($ghmj < 10) {
+                @251 say("太上老君", "不要再找一些上不了台面的酒来糊弄我了啊，快去找吧。", portrait = "\\Head\\天宫\\003.img", id = "c2ba235803963d266f486929")
+                @252 return
+            } @253
+            @254 say("太上老君", "这还差不多，说吧，你什么事啊？", portrait = "\\Head\\天宫\\003.img", id = "b92131b0c0e4425056a9085d")
+            @255 say("主角", "我想要一颗仙丹", portrait = "主角", id = "ec3bd54cf4a0d0a5d9d1bfc1")
+            @256 say("太上老君", "好吧，看在沉香一片孝心上，就送予你一颗吧", portrait = "\\Head\\天宫\\003.img", id = "d30e70dba045e3f84e6dc1a0")
+            @257 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @258 return
+        } @259
+        @261 if ($tmp == 65) {
+            @262 GetItem("红花蜜露酒", 10, $hhmj)
+            @263 if ($hhmj < 10) {
+                @264 say("太上老君", "不要再找一些上不了台面的酒来糊弄我了啊，快去找吧。", portrait = "\\Head\\天宫\\003.img", id = "8f52a4a175de7a69732a066c")
+                @265 return
+            } @266
+            @267 say("太上老君", "这还差不多，说吧，你什么事啊？", portrait = "\\Head\\天宫\\003.img", id = "2e9b65423fb84eb4c3bc6d2d")
+            @268 say("主角", "我想要一颗仙丹", portrait = "主角", id = "fd675d930c53fd76bb8d92a8")
+            @269 say("太上老君", "好吧，看在沉香一片孝心上，就送予你一颗吧", portrait = "\\Head\\天宫\\003.img", id = "dab4c1125474767944a1ba70")
+            @270 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @271 return
+        } @272
+    } @274
+}

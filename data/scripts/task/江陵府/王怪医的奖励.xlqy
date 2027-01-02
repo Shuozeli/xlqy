@@ -1,0 +1,26 @@
+// Migrated from task\江陵府\王怪医的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/王怪医的奖励.txt", sha256 = "1406d894416406c06671ff8c689bc70e334968b1fad2620effe8638b04a7fd47", bytes = 400, encoding = "utf-8-sig")]
+script server "task\\江陵府\\王怪医的奖励.txt" vpath "\\Task\\江陵府\\王怪医的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 58) {
+            @4 return
+        } @5
+        @7 GetTaskLog($白熊的研究)
+        @8 if ($白熊的研究 == 0) {
+            @9 GetItem("白熊掌", 18, $xz)
+            @10 if ($xz < 18) {
+                @11 return
+            } @12
+            @13 TakeItem("白熊掌", 18)
+            @14 GiveGold(800)
+            @15 AddExp(59500)
+            @16 AddFame(1)
+            @17 SetTaskLog($白熊的研究, 1)
+            @18 SetTaskVar($白熊的研究, 2)
+            @19 DelTaskVar("白熊的研究")
+            @20 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @21 return
+        } @22
+    } @23
+}

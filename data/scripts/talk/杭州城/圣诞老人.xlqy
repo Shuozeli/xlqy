@@ -1,0 +1,70 @@
+// Migrated from talk\杭州城\圣诞老人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\圣诞老人.txt", sha256 = "b5c6ba78f65b1c23e1abd2ae12dbfef29e4d81b71cbb520de98bc927d817b7bf", bytes = 1872, encoding = "gb18030")]
+on_talk npc("杭州城/圣诞老人") id "talk\\杭州城\\圣诞老人.txt" vpath "\\Talk\\杭州城\\圣诞老人.txt" {
+    @1 proc Main {
+        @2 say("圣诞老人", "圣诞快乐！有事吗？", portrait = "\\Head\\活动\\圣诞老人.img", id = "027ee382349e4f893ca21707")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "84fc3a974a3c467af5cec989", [1 => ("0cb14b4ad58ceb09721fe089", "我可以帮你送礼物。"), 2 => ("d01689997ac2ed522567e0b9", "没事，看看你胡子是不是假的")], args = ["主角", "主角", "我可以帮你送礼物。", "没事，看看你胡子是不是假的", ""])
+        @4 read_choice($Sel)
+        @5 if ($Sel == 1) {
+            @6 say("圣诞老人", "那可是真感谢你了", portrait = "\\Head\\活动\\圣诞老人.img", id = "77c6af51b9f825d8a40bb4b6")
+            @7 run_task("\\Task\\活动\\圣诞送礼物活动.txt", target = "task\\活动\\圣诞送礼物活动.txt", resolution = "missing")
+            @8 return
+        } @9
+        @10 if ($Sel == 2) {
+            @11 return
+        } @12
+    } @14
+    @16 proc A {
+        @17 say("圣诞老人", "圣诞果子换礼物咯！大家可以去城外的圣诞树上摘果子，拿到我这里换礼物。你要换礼物吗？", portrait = "\\Head\\活动\\圣诞老人.img", id = "21d41b4d0c91a6d21496548a")
+        @18 prompt_choice(speaker = "主角", portrait = "主角", id = "4b08c1fb0162a7bcb0c09173", [1 => ("a8debf71388d2063242610f0", "我来换礼物的"), 2 => ("ac8b5ec449857da1f176b18e", "我还没有果子")], args = ["主角", "主角", "我来换礼物的", "我还没有果子", ""])
+        @19 read_choice($Sel)
+        @21 if ($Sel == 2) {
+            @22 say("圣诞老人", "城外圣诞树上就有果子，去摘吧。", portrait = "\\Head\\活动\\圣诞老人.img", id = "bf447127fc906d5898cc6441")
+            @23 return
+        } @24
+        @26 if ($Sel == 1) {
+            @27 call guozi
+            @28 return
+        } @29
+    } @31
+    @33 proc guozi {
+        @35 say("圣诞老人", "1个果子换一件礼物！你想要什么礼物？", portrait = "\\Head\\活动\\圣诞老人.img", id = "49da1ccc5e415dd20b727a10")
+        @36 ChoiceTitle("圣诞老人") @raw("ChoiceTitle(\"圣诞老人\");")
+        @37 AddChoice(" 奖励类型", "   需求", "") @raw("AddChoice(\" 奖励类型\",\"   需求\",\"\")")
+        @38 AddChoice("1.经验奖励", "1个经验果", "") @raw("AddChoice(\"1.经验奖励\",\"1个经验果\",\"\")")
+        @39 AddChoice("2.元神奖励", "1个元神果", "") @raw("AddChoice(\"2.元神奖励\",\"1个元神果\",\"\")")
+        @40 AddChoice("3.随机奖励", "1个圣诞果", "") @raw("AddChoice(\"3.随机奖励\",\"1个圣诞果\",\"\")")
+        @41 ShowChoice()
+        @42 GetChoice($Sl)
+        @43 if ($Sl == 2) {
+            @44 GetItem("经验果", 1, $lf)
+            @45 if ($lf < 1) {
+                @46 say("圣诞老人", "城外圣诞树上就有果子，去摘吧。", portrait = "\\Head\\活动\\圣诞老人.img", id = "8277c38b747385fc2390a05b")
+                @47 return
+            } @48
+            @49 say("圣诞老人", "给你礼物！圣诞快乐！", portrait = "\\Head\\活动\\圣诞老人.img", id = "82e376e0d657cb9d082f8f5a")
+            @50 run_task("\\task\\活动\\经验果奖励.txt", target = "task\\活动\\经验果奖励.txt", resolution = "missing")
+            @51 return
+        } @52
+        @53 if ($Sl == 3) {
+            @54 GetItem("元神果", 1, $ys)
+            @55 if ($ys < 1) {
+                @56 say("圣诞老人", "城外圣诞树上就有果子，去摘吧。", portrait = "\\Head\\活动\\圣诞老人.img", id = "84acbecb67fd644ea17f20c6")
+                @57 return
+            } @58
+            @59 say("圣诞老人", "给你礼物！圣诞快乐！", portrait = "\\Head\\活动\\圣诞老人.img", id = "348fb5f3c90ae05449aeaadf")
+            @60 run_task("\\task\\活动\\元神果奖励.txt", target = "task\\活动\\元神果奖励.txt", resolution = "missing")
+            @61 return
+        } @62
+        @63 if ($Sl == 4) {
+            @64 GetItem("圣诞果", 1, $sd)
+            @65 if ($sd < 1) {
+                @66 say("圣诞老人", "城外圣诞树上就有果子，去摘吧。", portrait = "\\Head\\活动\\圣诞老人.img", id = "1e7c8c4f2ded4d84ff0df78b")
+                @67 return
+            } @68
+            @69 say("圣诞老人", "给你礼物！圣诞快乐！", portrait = "\\Head\\活动\\圣诞老人.img", id = "504320529df20c8552c0e27a")
+            @70 run_task("\\task\\活动\\圣诞果奖励.txt", target = "task\\活动\\圣诞果奖励.txt", resolution = "missing")
+            @71 return
+        } @72
+    } @74
+}

@@ -120,6 +120,14 @@ pub(super) fn dispatch_action(outcome: xlqy_wire::ActionOutcome) {
         crate::enqueue_resource_or_item_prep(&outcome, u32::from(*delay));
     }
 
+    if outcome.critical {
+        let local_name = crate::FBS_WORLD
+            .lock()
+            .unwrap()
+            .as_ref()
+            .map(|w| w.char.name.clone());
+        crate::runtime::inbox::record_critical_outcome(&outcome, local_name.as_deref());
+    }
     crate::assistant_messages::sync_world();
     apply_world(&xlqy_wire::S2cKind::ActionResult(outcome));
     if let Some((Some(anim), _)) = local_anim {

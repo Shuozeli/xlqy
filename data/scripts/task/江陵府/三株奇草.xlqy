@@ -1,0 +1,35 @@
+// Migrated from task\江陵府\三株奇草.txt
+#[source(path = "Usr/GameServer/Task/江陵府/三株奇草.txt", sha256 = "55297b4497826d42941e6592ff048a194421eca96d5d9500187b9f54a16956a8", bytes = 535, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\江陵府\\三株奇草.txt" vpath "\\Task\\江陵府\\三株奇草.txt" {
+    @1 proc_open Main
+    @2 GetLevel($l)
+    @3 if ($l < 54) {
+        @4 return
+    } @5
+    @6 GetTaskLog($三株奇草)
+    @7 if_open ($三株奇草 == 0)
+    @8 GetItem("忘魂草", 3, $tmp)
+    @9 GetItem("忘心菊", 3, $amp)
+    @10 GetItem("忘情兰", 3, $wmp)
+    @12 if ($tmp < 3) {
+        @13 return
+    } @14
+    @15 if ($amp < 3) {
+        @16 return
+    } @17
+    @18 if ($wmp < 3) {
+        @19 return
+    } @20
+    @21 TakeItem("忘魂草", 3)
+    @22 TakeItem("忘心菊", 3)
+    @23 TakeItem("忘情兰", 3)
+    @24 GiveItem("幻清散", 1)
+    @25 GiveGold(700)
+    @26 AddExp(51000)
+    @27 AddFame(1)
+    @28 SetTaskLog($三株奇草, 1)
+    @29 SetTaskVar($三株奇草, 2)
+    @30 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    @31 end_proc
+}

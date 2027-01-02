@@ -1,0 +1,48 @@
+// Migrated from task\杭州城\帮助凤仙的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/帮助凤仙的奖励.txt", sha256 = "9f920f21b92d3475f54b94318c667a36ddad46764e645c0d120187913e0af71e", bytes = 846, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\杭州城\\帮助凤仙的奖励.txt" vpath "\\Task\\杭州城\\帮助凤仙的奖励.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 if ($L < 14) {
+        @4 return
+    } @5
+    @6 GetTaskLog($帮助凤仙)
+    @7 if ($帮助凤仙 == 0) {
+        @8 SetTaskLog($帮助凤仙, 1)
+        @9 return
+    } @10
+    @11 GetTaskLog(raw("$帮助凤仙 == 1"))
+    @12 GetItem("麝香虎骨膏", 1, $hgg)
+    @13 if ($hgg < 1) {
+        @14 return
+    } @15
+    @16 if ($L < 10) {
+        @17 return
+    } @18
+    @19 if_open ($帮助凤仙 == 2)
+    @20 GetSex($sex)
+    @21 if ($sex != 0) {
+        @22 TakeItem("麝香虎骨膏", 1)
+        @23 GiveItem("辣子鸡丁", 3)
+        @24 GiveGold(45)
+        @25 AddExp(2000)
+        @26 AddFame(1)
+        @27 SetTaskLog($帮助凤仙, 3)
+        @28 SetTaskVar($帮助凤仙, 6)
+        @29 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @30 return
+    } @31
+    @32 TakeItem("麝香虎骨膏", 1)
+    @33 GiveItem("辣子鸡丁", 3)
+    @34 GiveGold(45)
+    @35 AddExp(2000)
+    @36 AddFame(1)
+    @37 SetTaskLog($帮助凤仙, 3)
+    @38 SetTaskVar($帮助凤仙, 6)
+    @40 DelTaskVar("帮助凤仙")
+    @41 DelTaskVar("寻找虎骨")
+    @42 DelTaskVar("行商艰难")
+    @43 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    @44 end_proc
+}

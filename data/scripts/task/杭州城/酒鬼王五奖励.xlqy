@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\酒鬼王五奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/酒鬼王五奖励.txt", sha256 = "467932097d907f4c39f45c6eb1c40954c800ec4133329d9ea6b0088e1a916714", bytes = 389, encoding = "utf-8-sig")]
+script server "task\\杭州城\\酒鬼王五奖励.txt" vpath "\\Task\\杭州城\\酒鬼王五奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 15) {
+            @4 return
+        } @5
+        @7 GetTaskLog($酒鬼王五)
+        @8 if ($酒鬼王五 == 0) {
+            @9 GetItem("猴儿酒", 1, $数量)
+            @10 if ($数量 < 10) {
+                @11 return
+            } @12
+            @13 TakeItem("猴儿酒", 10)
+            @14 GiveGold(220)
+            @15 AddExp(2300)
+            @16 AddFame(1)
+            @17 GiveItem("坤灵丹", 10)
+            @18 SetTaskLog($酒鬼王五, 1)
+            @19 SetTaskVar($酒鬼王五, 2)
+            @20 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @21 return
+        } @22
+    } @23
+}

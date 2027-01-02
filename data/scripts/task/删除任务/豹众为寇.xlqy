@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\豹众为寇.txt
+#[source(path = "Usr/GameServer/Task/删除任务/豹众为寇.txt", sha256 = "6951adaf494933885091bcbbf96aa5dcda28fc5f5f6da197af1323cdb2af6013", bytes = 214, encoding = "utf-8-sig")]
+script server "task\\删除任务\\豹众为寇.txt" vpath "\\Task\\删除任务\\豹众为寇.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($豹众为寇)
+        @3 if ($豹众为寇 >= 0) {
+            @4 DeleTaskLog($豹众为寇)
+            @5 SetTaskVar($豹众为寇, 0)
+            @6 SendMsgToSpc("[豹众为寇]已删除")
+            @7 return
+        } @8
+    } @9
+}

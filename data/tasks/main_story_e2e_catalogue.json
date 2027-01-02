@@ -2,8 +2,8 @@
   "schema_version": 1,
   "contract": "review-only complete main-story E2E catalogue; never served as game data",
   "sources": {
-    "task_ir": "data/tasks/task_ir.json",
-    "task_ir_sha256": "98372fcfd3a5efde12581dfc331a80456f833386102faa6c7a005e28e862c9e1",
+    "task_ir": "data/tasks/scripts.fbs",
+    "task_ir_sha256": "77361f0e3a13347300e34ca06627dbadead9524ba6b67d93399566d081696740",
     "task_objectives": "data/tasks/task_objectives.json",
     "task_objectives_sha256": "823d53cd4c702856de415c2c7dc6c6153ac0ff86a048a701c5bd8fad3450afc5"
   },
@@ -194,7 +194,7 @@
       "lane": "shared",
       "arc": "第一章",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 155,
+      "source_catalogue_ordinal": 153,
       "source_path": "originalxlqy2/extracted_big/task/Task/序言.txt",
       "steps": [
         {
@@ -265,7 +265,7 @@
       "lane": "shared",
       "arc": "【序篇】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 62,
+      "source_catalogue_ordinal": 60,
       "source_path": "originalxlqy2/extracted_big/task/Task/仙侣起程.txt",
       "steps": [
         {
@@ -530,7 +530,7 @@
       "lane": "shared",
       "arc": "【序篇】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 64,
+      "source_catalogue_ordinal": 62,
       "source_path": "originalxlqy2/extracted_big/task/Task/仙霞接人.txt",
       "steps": [
         {
@@ -760,7 +760,7 @@
       "lane": "shared",
       "arc": "【序篇】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 158,
+      "source_catalogue_ordinal": 156,
       "source_path": "originalxlqy2/extracted_big/task/Task/弦真之虑.txt",
       "steps": [
         {
@@ -1121,7 +1121,7 @@
       "lane": "shared",
       "arc": "【序篇】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 185,
+      "source_catalogue_ordinal": 183,
       "source_path": "originalxlqy2/extracted_big/task/Task/捕捉山鸡.txt",
       "steps": [
         {
@@ -1375,7 +1375,7 @@
       "lane": "shared",
       "arc": "【序篇】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 189,
+      "source_catalogue_ordinal": 187,
       "source_path": "originalxlqy2/extracted_big/task/Task/收服花魔.txt",
       "steps": [
         {
@@ -1997,7 +1997,7 @@
       "lane": "shared",
       "arc": "【序篇】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 203,
+      "source_catalogue_ordinal": 201,
       "source_path": "originalxlqy2/extracted_big/task/Task/月光宝盒.txt",
       "steps": [
         {
@@ -2605,7 +2605,7 @@
       "lane": "shared",
       "arc": "【序篇】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 207,
+      "source_catalogue_ordinal": 205,
       "source_path": "originalxlqy2/extracted_big/task/Task/朱妮被劫.txt",
       "steps": [
         {
@@ -2815,7 +2815,7 @@
       "lane": "shared",
       "arc": "【序篇】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 233,
+      "source_catalogue_ordinal": 231,
       "source_path": "originalxlqy2/extracted_big/task/Task/河东母狮.txt",
       "steps": [
         {
@@ -2910,7 +2910,7 @@
       "lane": "shared",
       "arc": "【序篇】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 234,
+      "source_catalogue_ordinal": 232,
       "source_path": "originalxlqy2/extracted_big/task/Task/治伤白药.txt",
       "steps": [
         {
@@ -3261,7 +3261,7 @@
       "lane": "shared",
       "arc": "【牛刀小试】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 212,
+      "source_catalogue_ordinal": 210,
       "source_path": "originalxlqy2/extracted_big/task/Task/杭州画舫.txt",
       "steps": [
         {
@@ -3795,7 +3795,7 @@
       "lane": "shared",
       "arc": "【牛刀小试】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 213,
+      "source_catalogue_ordinal": 211,
       "source_path": "originalxlqy2/extracted_big/task/Task/柳家大院.txt",
       "steps": [
         {
@@ -4305,7 +4305,7 @@
       "lane": "shared",
       "arc": "【牛刀小试】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 236,
+      "source_catalogue_ordinal": 234,
       "source_path": "originalxlqy2/extracted_big/task/Task/洗心先贤.txt",
       "steps": [
         {
@@ -6462,7 +6462,7 @@
       "lane": "shared",
       "arc": "【牛刀小试】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 256,
+      "source_catalogue_ordinal": 254,
       "source_path": "originalxlqy2/extracted_big/task/Task/灵隐妖僧.txt",
       "steps": [
         {
@@ -7013,7 +7013,7 @@
       "lane": "shared",
       "arc": "【十步一杀】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 58,
+      "source_catalogue_ordinal": 56,
       "source_path": "originalxlqy2/extracted_big/task/Task/仁心之祸.txt",
       "steps": [
         {
@@ -7176,7 +7176,7 @@
             {
               "script": "\\Task\\主线任务\\元元师太奖励.txt",
               "source_line": 46,
-              "raw": "\tSetTaskLog($仁心之祸,1)"
+              "raw": "SetTaskLog($仁心之祸,1)"
             }
           ]
         },
@@ -7230,7 +7230,7 @@
       "lane": "shared",
       "arc": "【十步一杀】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 70,
+      "source_catalogue_ordinal": 68,
       "source_path": "originalxlqy2/extracted_big/task/Task/元元师太.txt",
       "steps": [
         {
@@ -7377,19 +7377,19 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\元元师太奖励.txt",
                   "source_line": 14,
-                  "raw": "\tSetTaskVar($元元师太,1)"
+                  "raw": "SetTaskVar($元元师太,1)"
                 },
                 {
                   "value": 2,
                   "script": "\\Task\\主线任务\\元元师太奖励.txt",
                   "source_line": 29,
-                  "raw": "\tSetTaskVar($元元师太,2)"
+                  "raw": "SetTaskVar($元元师太,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\元元师太奖励.txt",
                   "source_line": 45,
-                  "raw": "\tSetTaskVar($元元师太,3)"
+                  "raw": "SetTaskVar($元元师太,3)"
                 }
               ],
               "task_guards": [],
@@ -7408,19 +7408,19 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\元元师太奖励.txt",
                   "source_line": 14,
-                  "raw": "\tSetTaskVar($元元师太,1)"
+                  "raw": "SetTaskVar($元元师太,1)"
                 },
                 {
                   "value": 2,
                   "script": "\\Task\\主线任务\\元元师太奖励.txt",
                   "source_line": 29,
-                  "raw": "\tSetTaskVar($元元师太,2)"
+                  "raw": "SetTaskVar($元元师太,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\元元师太奖励.txt",
                   "source_line": 45,
-                  "raw": "\tSetTaskVar($元元师太,3)"
+                  "raw": "SetTaskVar($元元师太,3)"
                 }
               ],
               "task_guards": [],
@@ -7439,19 +7439,19 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\元元师太奖励.txt",
                   "source_line": 14,
-                  "raw": "\tSetTaskVar($元元师太,1)"
+                  "raw": "SetTaskVar($元元师太,1)"
                 },
                 {
                   "value": 2,
                   "script": "\\Task\\主线任务\\元元师太奖励.txt",
                   "source_line": 29,
-                  "raw": "\tSetTaskVar($元元师太,2)"
+                  "raw": "SetTaskVar($元元师太,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\元元师太奖励.txt",
                   "source_line": 45,
-                  "raw": "\tSetTaskVar($元元师太,3)"
+                  "raw": "SetTaskVar($元元师太,3)"
                 }
               ],
               "task_guards": [
@@ -7523,7 +7523,7 @@
       "lane": "shared",
       "arc": "【十步一杀】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 123,
+      "source_catalogue_ordinal": 121,
       "source_path": "originalxlqy2/extracted_big/task/Task/奇人丑丑.txt",
       "steps": [
         {
@@ -7784,7 +7784,7 @@
       "lane": "shared",
       "arc": "【十步一杀】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 179,
+      "source_catalogue_ordinal": 177,
       "source_path": "originalxlqy2/extracted_big/task/Task/慈航普渡.txt",
       "steps": [
         {
@@ -7850,13 +7850,13 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                       "source_line": 4,
-                      "raw": "\t\tSetTaskVar($慈航普渡,2)"
+                      "raw": "SetTaskVar($慈航普渡,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                       "source_line": 30,
-                      "raw": "\t\tSetTaskVar($慈航普渡,3)"
+                      "raw": "SetTaskVar($慈航普渡,3)"
                     }
                   ],
                   "task_guards": [],
@@ -7875,13 +7875,13 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                       "source_line": 4,
-                      "raw": "\t\tSetTaskVar($慈航普渡,2)"
+                      "raw": "SetTaskVar($慈航普渡,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                       "source_line": 30,
-                      "raw": "\t\tSetTaskVar($慈航普渡,3)"
+                      "raw": "SetTaskVar($慈航普渡,3)"
                     }
                   ],
                   "task_guards": [
@@ -7978,13 +7978,13 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                       "source_line": 4,
-                      "raw": "\t\tSetTaskVar($慈航普渡,2)"
+                      "raw": "SetTaskVar($慈航普渡,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                       "source_line": 30,
-                      "raw": "\t\tSetTaskVar($慈航普渡,3)"
+                      "raw": "SetTaskVar($慈航普渡,3)"
                     }
                   ],
                   "task_guards": [],
@@ -8003,13 +8003,13 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                       "source_line": 4,
-                      "raw": "\t\tSetTaskVar($慈航普渡,2)"
+                      "raw": "SetTaskVar($慈航普渡,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                       "source_line": 30,
-                      "raw": "\t\tSetTaskVar($慈航普渡,3)"
+                      "raw": "SetTaskVar($慈航普渡,3)"
                     }
                   ],
                   "task_guards": [
@@ -8120,13 +8120,13 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                   "source_line": 4,
-                  "raw": "\t\tSetTaskVar($慈航普渡,2)"
+                  "raw": "SetTaskVar($慈航普渡,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                   "source_line": 30,
-                  "raw": "\t\tSetTaskVar($慈航普渡,3)"
+                  "raw": "SetTaskVar($慈航普渡,3)"
                 }
               ],
               "task_guards": [],
@@ -8145,13 +8145,13 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                   "source_line": 4,
-                  "raw": "\t\tSetTaskVar($慈航普渡,2)"
+                  "raw": "SetTaskVar($慈航普渡,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                   "source_line": 30,
-                  "raw": "\t\tSetTaskVar($慈航普渡,3)"
+                  "raw": "SetTaskVar($慈航普渡,3)"
                 }
               ],
               "task_guards": [
@@ -8267,7 +8267,7 @@
       "lane": "shared",
       "arc": "【十步一杀】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 182,
+      "source_catalogue_ordinal": 180,
       "source_path": "originalxlqy2/extracted_big/task/Task/捉万年草精.txt",
       "steps": [
         {
@@ -8319,7 +8319,7 @@
       "lane": "shared",
       "arc": "【十步一杀】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 183,
+      "source_catalogue_ordinal": 181,
       "source_path": "originalxlqy2/extracted_big/task/Task/捉娃娃鱼.txt",
       "steps": [
         {
@@ -8371,7 +8371,7 @@
       "lane": "shared",
       "arc": "【十步一杀】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 186,
+      "source_catalogue_ordinal": 184,
       "source_path": "originalxlqy2/extracted_big/task/Task/捕捉草精.txt",
       "steps": [
         {
@@ -8444,7 +8444,7 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\捕捉草精奖励.txt",
                       "source_line": 7,
-                      "raw": "\t\t\tSetTaskVar($捕捉草精,2)"
+                      "raw": "SetTaskVar($捕捉草精,2)"
                     }
                   ],
                   "task_guards": [
@@ -8565,7 +8565,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\捕捉草精奖励.txt",
                   "source_line": 7,
-                  "raw": "\t\t\tSetTaskVar($捕捉草精,2)"
+                  "raw": "SetTaskVar($捕捉草精,2)"
                 }
               ],
               "task_guards": [
@@ -8635,7 +8635,7 @@
       "lane": "shared",
       "arc": "【十步一杀】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 275,
+      "source_catalogue_ordinal": 273,
       "source_path": "originalxlqy2/extracted_big/task/Task/病失三魂.txt",
       "steps": [
         {
@@ -8751,7 +8751,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                   "source_line": 32,
-                  "raw": "\t\tSetTaskVar($病失三魂,2)"
+                  "raw": "SetTaskVar($病失三魂,2)"
                 }
               ],
               "task_guards": [],
@@ -8770,7 +8770,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
                   "source_line": 32,
-                  "raw": "\t\tSetTaskVar($病失三魂,2)"
+                  "raw": "SetTaskVar($病失三魂,2)"
                 }
               ],
               "task_guards": [],
@@ -8844,7 +8844,7 @@
             {
               "script": "\\Task\\主线任务\\捕捉草精奖励.txt",
               "source_line": 11,
-              "raw": "\t\t\tSetTaskLog($病失三魂,1)"
+              "raw": "SetTaskLog($病失三魂,1)"
             }
           ]
         },
@@ -8855,7 +8855,7 @@
             {
               "script": "\\Task\\主线任务\\慈航普渡奖励.txt",
               "source_line": 31,
-              "raw": "\t\tSetTaskLog($病失三魂,2)"
+              "raw": "SetTaskLog($病失三魂,2)"
             }
           ]
         }
@@ -8887,7 +8887,7 @@
       "lane": "shared",
       "arc": "【十步一杀】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 292,
+      "source_catalogue_ordinal": 290,
       "source_path": "originalxlqy2/extracted_big/task/Task/红叶剑客.txt",
       "steps": [
         {
@@ -9314,7 +9314,7 @@
       "lane": "shared",
       "arc": "【纵横天下】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 118,
+      "source_catalogue_ordinal": 116,
       "source_path": "originalxlqy2/extracted_big/task/Task/太湖妖怪.txt",
       "steps": [
         {
@@ -9452,7 +9452,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\太湖怪物.txt",
                   "source_line": 24,
-                  "raw": "\t\tSetTaskVar($太湖妖怪,2)"
+                  "raw": "SetTaskVar($太湖妖怪,2)"
                 }
               ],
               "task_guards": [],
@@ -9512,7 +9512,7 @@
       "lane": "shared",
       "arc": "【纵横天下】",
       "completion_steps": 14,
-      "source_catalogue_ordinal": 289,
+      "source_catalogue_ordinal": 287,
       "source_path": "originalxlqy2/extracted_big/task/Task/秋风鸿雁.txt",
       "steps": [
         {
@@ -10802,7 +10802,7 @@
                   "value": 12,
                   "script": "\\Task\\主线任务\\浪翻云的奖励.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($秋风鸿雁,12)"
+                  "raw": "SetTaskVar($秋风鸿雁,12)"
                 }
               ],
               "task_guards": [],
@@ -10835,7 +10835,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\文龙的奖励.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($秋风鸿雁,2)"
+                  "raw": "SetTaskVar($秋风鸿雁,2)"
                 }
               ],
               "task_guards": [],
@@ -10868,7 +10868,7 @@
                   "value": 5,
                   "script": "\\Task\\主线任务\\巧姑的奖励.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($秋风鸿雁,5)"
+                  "raw": "SetTaskVar($秋风鸿雁,5)"
                 }
               ],
               "task_guards": [],
@@ -10901,7 +10901,7 @@
                   "value": 3,
                   "script": "\\Task\\主线任务\\妙善的奖励.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($秋风鸿雁,3)"
+                  "raw": "SetTaskVar($秋风鸿雁,3)"
                 }
               ],
               "task_guards": [],
@@ -10934,7 +10934,7 @@
                   "value": 4,
                   "script": "\\Task\\主线任务\\天涯的奖励.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($秋风鸿雁,4)"
+                  "raw": "SetTaskVar($秋风鸿雁,4)"
                 }
               ],
               "task_guards": [],
@@ -10982,7 +10982,7 @@
                   "value": 10,
                   "script": "\\Task\\主线任务\\元元师太的奖励.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($秋风鸿雁,10)"
+                  "raw": "SetTaskVar($秋风鸿雁,10)"
                 }
               ],
               "task_guards": [
@@ -11021,7 +11021,7 @@
                   "value": 7,
                   "script": "\\Task\\主线任务\\王维的奖励.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($秋风鸿雁,7)"
+                  "raw": "SetTaskVar($秋风鸿雁,7)"
                 }
               ],
               "task_guards": [],
@@ -11054,7 +11054,7 @@
                   "value": 9,
                   "script": "\\Task\\主线任务\\赵大侠的奖励.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($秋风鸿雁,9)"
+                  "raw": "SetTaskVar($秋风鸿雁,9)"
                 }
               ],
               "task_guards": [],
@@ -11095,13 +11095,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\秋风鸿雁.txt",
                   "source_line": 4,
-                  "raw": "\t\tSetTaskVar($秋风鸿雁,1)"
+                  "raw": "SetTaskVar($秋风鸿雁,1)"
                 },
                 {
                   "value": 14,
                   "script": "\\Task\\主线任务\\秋风鸿雁.txt",
                   "source_line": 11,
-                  "raw": "\t\tSetTaskVar($秋风鸿雁,14)"
+                  "raw": "SetTaskVar($秋风鸿雁,14)"
                 }
               ],
               "task_guards": [],
@@ -11120,13 +11120,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\秋风鸿雁.txt",
                   "source_line": 4,
-                  "raw": "\t\tSetTaskVar($秋风鸿雁,1)"
+                  "raw": "SetTaskVar($秋风鸿雁,1)"
                 },
                 {
                   "value": 14,
                   "script": "\\Task\\主线任务\\秋风鸿雁.txt",
                   "source_line": 11,
-                  "raw": "\t\tSetTaskVar($秋风鸿雁,14)"
+                  "raw": "SetTaskVar($秋风鸿雁,14)"
                 }
               ],
               "task_guards": [],
@@ -11188,7 +11188,7 @@
                   "value": 8,
                   "script": "\\Task\\主线任务\\红叶居士的奖励.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($秋风鸿雁,8)"
+                  "raw": "SetTaskVar($秋风鸿雁,8)"
                 }
               ],
               "task_guards": [
@@ -11227,7 +11227,7 @@
                   "value": 11,
                   "script": "\\Task\\主线任务\\文丑丑的奖励.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($秋风鸿雁,11)"
+                  "raw": "SetTaskVar($秋风鸿雁,11)"
                 }
               ],
               "task_guards": [],
@@ -11260,7 +11260,7 @@
                   "value": 13,
                   "script": "\\Task\\主线任务\\魔云上师的奖励.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($秋风鸿雁,13)"
+                  "raw": "SetTaskVar($秋风鸿雁,13)"
                 }
               ],
               "task_guards": [],
@@ -11293,7 +11293,7 @@
                   "value": 6,
                   "script": "\\Task\\主线任务\\方竹的奖励.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($秋风鸿雁,6)"
+                  "raw": "SetTaskVar($秋风鸿雁,6)"
                 }
               ],
               "task_guards": [],
@@ -11333,7 +11333,7 @@
       "lane": "shared",
       "arc": "【纵横天下】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 321,
+      "source_catalogue_ordinal": 319,
       "source_path": "originalxlqy2/extracted_big/task/Task/血图天月.txt",
       "steps": [
         {
@@ -11456,7 +11456,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\血图天月1.txt",
                   "source_line": 4,
-                  "raw": "\tSetTaskVar($血图天月,2)\t"
+                  "raw": "SetTaskVar($血图天月,2)"
                 }
               ],
               "task_guards": [],
@@ -11475,7 +11475,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\血图天月.txt",
                   "source_line": 15,
-                  "raw": "        SetTaskVar($血图天月,2)"
+                  "raw": "SetTaskVar($血图天月,2)"
                 }
               ],
               "task_guards": [],
@@ -11534,7 +11534,7 @@
       "lane": "shared",
       "arc": "【纵横天下】",
       "completion_steps": 4,
-      "source_catalogue_ordinal": 382,
+      "source_catalogue_ordinal": 380,
       "source_path": "originalxlqy2/extracted_big/task/Task/黄金玲珑.txt",
       "steps": [
         {
@@ -11885,13 +11885,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\黄金玲珑.txt",
                   "source_line": 4,
-                  "raw": "\t\tSetTaskVar($黄金玲珑,1)"
+                  "raw": "SetTaskVar($黄金玲珑,1)"
                 },
                 {
                   "value": 4,
                   "script": "\\Task\\主线任务\\黄金玲珑.txt",
                   "source_line": 14,
-                  "raw": "\t\tSetTaskVar($黄金玲珑,4)"
+                  "raw": "SetTaskVar($黄金玲珑,4)"
                 }
               ],
               "task_guards": [],
@@ -11946,13 +11946,13 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\玲珑宝盒之怪.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($黄金玲珑,2)"
+                  "raw": "SetTaskVar($黄金玲珑,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\玲珑宝盒之怪.txt",
                   "source_line": 24,
-                  "raw": "\tSetTaskVar($黄金玲珑,3)"
+                  "raw": "SetTaskVar($黄金玲珑,3)"
                 }
               ],
               "task_guards": [
@@ -11977,13 +11977,13 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\玲珑宝盒之怪.txt",
                   "source_line": 11,
-                  "raw": "\tSetTaskVar($黄金玲珑,2)"
+                  "raw": "SetTaskVar($黄金玲珑,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\玲珑宝盒之怪.txt",
                   "source_line": 24,
-                  "raw": "\tSetTaskVar($黄金玲珑,3)"
+                  "raw": "SetTaskVar($黄金玲珑,3)"
                 }
               ],
               "task_guards": [],
@@ -12016,13 +12016,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\黄金玲珑.txt",
                   "source_line": 4,
-                  "raw": "\t\tSetTaskVar($黄金玲珑,1)"
+                  "raw": "SetTaskVar($黄金玲珑,1)"
                 },
                 {
                   "value": 4,
                   "script": "\\Task\\主线任务\\黄金玲珑.txt",
                   "source_line": 14,
-                  "raw": "\t\tSetTaskVar($黄金玲珑,4)"
+                  "raw": "SetTaskVar($黄金玲珑,4)"
                 }
               ],
               "task_guards": [],
@@ -12053,7 +12053,7 @@
             {
               "script": "\\Task\\主线任务\\血图天月.txt",
               "source_line": 16,
-              "raw": "\tSetTaskLog($黄金玲珑,5)"
+              "raw": "SetTaskLog($黄金玲珑,5)"
             }
           ]
         }
@@ -12083,7 +12083,7 @@
       "lane": "shared",
       "arc": "【跃马江湖】",
       "completion_steps": 4,
-      "source_catalogue_ordinal": 90,
+      "source_catalogue_ordinal": 88,
       "source_path": "originalxlqy2/extracted_big/task/Task/南湘之戒.txt",
       "steps": [
         {
@@ -13066,7 +13066,7 @@
       "lane": "shared",
       "arc": "【跃马江湖】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 266,
+      "source_catalogue_ordinal": 264,
       "source_path": "originalxlqy2/extracted_big/task/Task/玉剑青桐.txt",
       "steps": [
         {
@@ -13323,7 +13323,7 @@
       "lane": "shared",
       "arc": "【跃马江湖】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 364,
+      "source_catalogue_ordinal": 362,
       "source_path": "originalxlqy2/extracted_big/task/Task/风波无定.txt",
       "steps": [
         {
@@ -13538,7 +13538,7 @@
       "lane": "shared",
       "arc": "【跃马江湖】",
       "completion_steps": 5,
-      "source_catalogue_ordinal": 372,
+      "source_catalogue_ordinal": 370,
       "source_path": "originalxlqy2/extracted_big/task/Task/魔种初踪.txt",
       "steps": [
         {
@@ -15460,7 +15460,7 @@
       "lane": "shared",
       "arc": "【月落西陲】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 117,
+      "source_catalogue_ordinal": 115,
       "source_path": "originalxlqy2/extracted_big/task/Task/太公垂钓.txt",
       "steps": [
         {
@@ -16141,11 +16141,9 @@
         "inventory",
         "navigation",
         "objective_progress",
-        "persona_branch",
         "team"
       ],
       "related_server_scripts": [
-        "\\Task\\主线任务\\太公佑.txt",
         "\\Task\\主线任务\\太公垂钓奖励.txt",
         "\\Task\\主线任务\\月色五香奖励.txt",
         "\\Task\\主线任务\\杜十娘奖励2.txt",
@@ -16161,7 +16159,7 @@
       "lane": "shared",
       "arc": "【月落西陲】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 204,
+      "source_catalogue_ordinal": 202,
       "source_path": "originalxlqy2/extracted_big/task/Task/月色五香.txt",
       "steps": [
         {
@@ -16888,7 +16886,6 @@
       ],
       "related_server_scripts": [
         "\\Task\\主线任务\\月色五香奖励.txt",
-        "\\Task\\主线任务\\杜十娘.txt",
         "\\Task\\主线任务\\杜十娘奖励.txt",
         "\\Task\\主线任务\\杜十娘奖励1.txt",
         "\\Task\\主线任务\\杜十娘奖励2.txt",
@@ -16904,7 +16901,7 @@
       "lane": "shared",
       "arc": "【月落西陲】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 362,
+      "source_catalogue_ordinal": 360,
       "source_path": "originalxlqy2/extracted_big/task/Task/青炔火玉 .txt",
       "steps": [
         {
@@ -18099,7 +18096,6 @@
         "team"
       ],
       "related_server_scripts": [
-        "\\Task\\主线任务\\太公佑.txt",
         "\\Task\\主线任务\\太公佑奖励.txt",
         "\\Task\\主线任务\\文清奖励.txt",
         "\\Task\\删除任务\\太公垂钓.txt",
@@ -18116,7 +18112,7 @@
       "lane": "shared",
       "arc": "【月落西陲】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 365,
+      "source_catalogue_ordinal": 363,
       "source_path": "originalxlqy2/extracted_big/task/Task/风花雪月.txt",
       "steps": [
         {
@@ -18454,7 +18450,7 @@
       "lane": "shared",
       "arc": "【仙河饮马】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 84,
+      "source_catalogue_ordinal": 82,
       "source_path": "originalxlqy2/extracted_big/task/Task/十方之墓.txt",
       "steps": [
         {
@@ -18557,7 +18553,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\十方之墓.txt",
                   "source_line": 7,
-                  "raw": "\tSetTaskVar($十方之墓,2)"
+                  "raw": "SetTaskVar($十方之墓,2)"
                 }
               ],
               "task_guards": [],
@@ -18640,7 +18636,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\十方之墓.txt",
                   "source_line": 7,
-                  "raw": "\tSetTaskVar($十方之墓,2)"
+                  "raw": "SetTaskVar($十方之墓,2)"
                 }
               ],
               "task_guards": [
@@ -18711,7 +18707,7 @@
             {
               "script": "\\Task\\主线任务\\十方之墓.txt",
               "source_line": 17,
-              "raw": "\tIf($天香毛囊 != 1)"
+              "raw": "If($天香毛囊 != 1)"
             }
           ]
         },
@@ -18722,7 +18718,7 @@
             {
               "script": "\\Task\\主线任务\\十方之墓.txt",
               "source_line": 20,
-              "raw": "\tIf($断龙之石 != 2)"
+              "raw": "If($断龙之石 != 2)"
             }
           ]
         },
@@ -18733,7 +18729,7 @@
             {
               "script": "\\Task\\主线任务\\十方之墓.txt",
               "source_line": 23,
-              "raw": "\tIf($采集仙芝 != 2)"
+              "raw": "If($采集仙芝 != 2)"
             }
           ]
         }
@@ -18761,7 +18757,7 @@
       "lane": "shared",
       "arc": "【仙河饮马】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 116,
+      "source_catalogue_ordinal": 114,
       "source_path": "originalxlqy2/extracted_big/task/Task/天香毛囊.txt",
       "steps": [
         {
@@ -18919,7 +18915,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\天香毛囊.txt",
                   "source_line": 18,
-                  "raw": "\tSetTaskVar($天香毛囊,2)"
+                  "raw": "SetTaskVar($天香毛囊,2)"
                 }
               ],
               "task_guards": [],
@@ -18965,7 +18961,7 @@
             {
               "script": "\\Task\\主线任务\\天香毛囊.txt",
               "source_line": 19,
-              "raw": "\tSetTaskLog($天香毛囊,1)"
+              "raw": "SetTaskLog($天香毛囊,1)"
             }
           ]
         }
@@ -18994,7 +18990,7 @@
       "lane": "shared",
       "arc": "【仙河饮马】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 195,
+      "source_catalogue_ordinal": 193,
       "source_path": "originalxlqy2/extracted_big/task/Task/断龙之石.txt",
       "steps": [
         {
@@ -19151,13 +19147,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\断龙之石.txt",
                   "source_line": 14,
-                  "raw": "\tSetTaskVar($断龙之石,1)"
+                  "raw": "SetTaskVar($断龙之石,1)"
                 },
                 {
                   "value": 2,
                   "script": "\\Task\\主线任务\\断龙之石.txt",
                   "source_line": 24,
-                  "raw": "\tSetTaskVar($断龙之石,2)"
+                  "raw": "SetTaskVar($断龙之石,2)"
                 }
               ],
               "task_guards": [],
@@ -19176,13 +19172,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\断龙之石.txt",
                   "source_line": 14,
-                  "raw": "\tSetTaskVar($断龙之石,1)"
+                  "raw": "SetTaskVar($断龙之石,1)"
                 },
                 {
                   "value": 2,
                   "script": "\\Task\\主线任务\\断龙之石.txt",
                   "source_line": 24,
-                  "raw": "\tSetTaskVar($断龙之石,2)"
+                  "raw": "SetTaskVar($断龙之石,2)"
                 }
               ],
               "task_guards": [
@@ -19207,13 +19203,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\断龙之石.txt",
                   "source_line": 14,
-                  "raw": "\tSetTaskVar($断龙之石,1)"
+                  "raw": "SetTaskVar($断龙之石,1)"
                 },
                 {
                   "value": 2,
                   "script": "\\Task\\主线任务\\断龙之石.txt",
                   "source_line": 24,
-                  "raw": "\tSetTaskVar($断龙之石,2)"
+                  "raw": "SetTaskVar($断龙之石,2)"
                 }
               ],
               "task_guards": [],
@@ -19259,7 +19255,7 @@
             {
               "script": "\\Task\\主线任务\\断龙之石.txt",
               "source_line": 13,
-              "raw": "\tSetTaskLog($断龙之石,1)"
+              "raw": "SetTaskLog($断龙之石,1)"
             }
           ]
         },
@@ -19270,7 +19266,7 @@
             {
               "script": "\\Task\\主线任务\\断龙之石.txt",
               "source_line": 23,
-              "raw": "\tSetTaskLog($断龙之石,2)"
+              "raw": "SetTaskLog($断龙之石,2)"
             }
           ]
         }
@@ -19299,7 +19295,7 @@
       "lane": "shared",
       "arc": "【仙河饮马】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 348,
+      "source_catalogue_ordinal": 346,
       "source_path": "originalxlqy2/extracted_big/task/Task/采集仙芝.txt",
       "steps": [
         {
@@ -19456,13 +19452,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\采集仙芝.txt",
                   "source_line": 9,
-                  "raw": "\tSetTaskVar($采集仙芝,1)"
+                  "raw": "SetTaskVar($采集仙芝,1)"
                 },
                 {
                   "value": 2,
                   "script": "\\Task\\主线任务\\采集仙芝.txt",
                   "source_line": 18,
-                  "raw": "\tSetTaskVar($采集仙芝,2)"
+                  "raw": "SetTaskVar($采集仙芝,2)"
                 }
               ],
               "task_guards": [],
@@ -19481,13 +19477,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\采集仙芝.txt",
                   "source_line": 9,
-                  "raw": "\tSetTaskVar($采集仙芝,1)"
+                  "raw": "SetTaskVar($采集仙芝,1)"
                 },
                 {
                   "value": 2,
                   "script": "\\Task\\主线任务\\采集仙芝.txt",
                   "source_line": 18,
-                  "raw": "\tSetTaskVar($采集仙芝,2)"
+                  "raw": "SetTaskVar($采集仙芝,2)"
                 }
               ],
               "task_guards": [],
@@ -19506,13 +19502,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\采集仙芝.txt",
                   "source_line": 9,
-                  "raw": "\tSetTaskVar($采集仙芝,1)"
+                  "raw": "SetTaskVar($采集仙芝,1)"
                 },
                 {
                   "value": 2,
                   "script": "\\Task\\主线任务\\采集仙芝.txt",
                   "source_line": 18,
-                  "raw": "\tSetTaskVar($采集仙芝,2)"
+                  "raw": "SetTaskVar($采集仙芝,2)"
                 }
               ],
               "task_guards": [],
@@ -19558,7 +19554,7 @@
             {
               "script": "\\Task\\主线任务\\采集仙芝.txt",
               "source_line": 8,
-              "raw": "\tSetTaskLog($采集仙芝,1)"
+              "raw": "SetTaskLog($采集仙芝,1)"
             }
           ]
         },
@@ -19569,7 +19565,7 @@
             {
               "script": "\\Task\\主线任务\\采集仙芝.txt",
               "source_line": 19,
-              "raw": "\tSetTaskLog($采集仙芝,2)"
+              "raw": "SetTaskLog($采集仙芝,2)"
             }
           ]
         }
@@ -19598,7 +19594,7 @@
       "lane": "shared",
       "arc": "第二章",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 156,
+      "source_catalogue_ordinal": 154,
       "source_path": "originalxlqy2/extracted_big/task/Task/序言二.txt",
       "steps": [
         {
@@ -19692,7 +19688,7 @@
       "lane": "immortal",
       "arc": "【错落江湖－仙】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 86,
+      "source_catalogue_ordinal": 84,
       "source_path": "originalxlqy2/extracted_big/task/Task/千里江陵.txt",
       "steps": [
         {
@@ -19921,13 +19917,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\千里江陵.txt",
                   "source_line": 10,
-                  "raw": "    SetTaskVar($千里江陵,1)"
+                  "raw": "SetTaskVar($千里江陵,1)"
                 },
                 {
                   "value": 1,
                   "script": "\\Task\\主线任务\\千里江陵.txt",
                   "source_line": 16,
-                  "raw": "    SetTaskVar($千里江陵,1)"
+                  "raw": "SetTaskVar($千里江陵,1)"
                 },
                 {
                   "value": 2,
@@ -19988,13 +19984,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\千里江陵.txt",
                   "source_line": 10,
-                  "raw": "    SetTaskVar($千里江陵,1)"
+                  "raw": "SetTaskVar($千里江陵,1)"
                 },
                 {
                   "value": 1,
                   "script": "\\Task\\主线任务\\千里江陵.txt",
                   "source_line": 16,
-                  "raw": "    SetTaskVar($千里江陵,1)"
+                  "raw": "SetTaskVar($千里江陵,1)"
                 },
                 {
                   "value": 2,
@@ -20041,13 +20037,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\千里江陵.txt",
                   "source_line": 10,
-                  "raw": "    SetTaskVar($千里江陵,1)"
+                  "raw": "SetTaskVar($千里江陵,1)"
                 },
                 {
                   "value": 1,
                   "script": "\\Task\\主线任务\\千里江陵.txt",
                   "source_line": 16,
-                  "raw": "    SetTaskVar($千里江陵,1)"
+                  "raw": "SetTaskVar($千里江陵,1)"
                 },
                 {
                   "value": 2,
@@ -20088,7 +20084,7 @@
       "lane": "immortal",
       "arc": "【错落江湖－仙】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 143,
+      "source_catalogue_ordinal": 141,
       "source_path": "originalxlqy2/extracted_big/task/Task/尽释前嫌.txt",
       "steps": [
         {
@@ -20716,7 +20712,7 @@
       "lane": "immortal",
       "arc": "【错落江湖－仙】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 172,
+      "source_catalogue_ordinal": 170,
       "source_path": "originalxlqy2/extracted_big/task/Task/悬壶济世.txt",
       "steps": [
         {
@@ -21073,7 +21069,7 @@
       "lane": "immortal",
       "arc": "【错落江湖－仙】",
       "completion_steps": 4,
-      "source_catalogue_ordinal": 297,
+      "source_catalogue_ordinal": 295,
       "source_path": "originalxlqy2/extracted_big/task/Task/绿野仙踪.txt",
       "steps": [
         {
@@ -21979,7 +21975,7 @@
       "lane": "immortal",
       "arc": "【错落江湖－仙】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 308,
+      "source_catalogue_ordinal": 306,
       "source_path": "originalxlqy2/extracted_big/task/Task/荒原护法.txt",
       "steps": [
         {
@@ -22163,7 +22159,7 @@
       "lane": "immortal",
       "arc": "【飞飞仙女－仙】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 60,
+      "source_catalogue_ordinal": 58,
       "source_path": "originalxlqy2/extracted_big/task/Task/他乡故知.txt",
       "steps": [
         {
@@ -22408,7 +22404,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\他乡故知.txt",
                   "source_line": 31,
-                  "raw": "SetTaskVar($他乡故知,2)s"
+                  "raw": "SetTaskVar($他乡故知,2)"
                 },
                 {
                   "value": 3,
@@ -22451,7 +22447,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\他乡故知.txt",
                   "source_line": 31,
-                  "raw": "SetTaskVar($他乡故知,2)s"
+                  "raw": "SetTaskVar($他乡故知,2)"
                 },
                 {
                   "value": 3,
@@ -22512,7 +22508,7 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\他乡故知.txt",
                   "source_line": 31,
-                  "raw": "SetTaskVar($他乡故知,2)s"
+                  "raw": "SetTaskVar($他乡故知,2)"
                 },
                 {
                   "value": 3,
@@ -22568,7 +22564,7 @@
       "lane": "immortal",
       "arc": "【飞飞仙女－仙】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 79,
+      "source_catalogue_ordinal": 77,
       "source_path": "originalxlqy2/extracted_big/task/Task/凡尘仙女.txt",
       "steps": [
         {
@@ -22779,7 +22775,7 @@
       "lane": "immortal",
       "arc": "【飞飞仙女－仙】",
       "completion_steps": 5,
-      "source_catalogue_ordinal": 161,
+      "source_catalogue_ordinal": 159,
       "source_path": "originalxlqy2/extracted_big/task/Task/往日重现.txt",
       "steps": [
         {
@@ -23500,7 +23496,7 @@
       "lane": "immortal",
       "arc": "【飞飞仙女－仙】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 286,
+      "source_catalogue_ordinal": 284,
       "source_path": "originalxlqy2/extracted_big/task/Task/神归仙界.txt",
       "steps": [
         {
@@ -23819,7 +23815,7 @@
       "lane": "immortal",
       "arc": "【飞飞仙女－仙】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 313,
+      "source_catalogue_ordinal": 311,
       "source_path": "originalxlqy2/extracted_big/task/Task/虎煞淫威.txt",
       "steps": [
         {
@@ -24115,7 +24111,7 @@
       "lane": "immortal",
       "arc": "【天外飞仙－仙】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 74,
+      "source_catalogue_ordinal": 72,
       "source_path": "originalxlqy2/extracted_big/task/Task/其人之道.txt",
       "steps": [
         {
@@ -24980,7 +24976,7 @@
       "lane": "immortal",
       "arc": "【天外飞仙－仙】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 107,
+      "source_catalogue_ordinal": 105,
       "source_path": "originalxlqy2/extracted_big/task/Task/坐地取利.txt",
       "steps": [
         {
@@ -25441,7 +25437,7 @@
       "lane": "immortal",
       "arc": "【天外飞仙－仙】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 187,
+      "source_catalogue_ordinal": 185,
       "source_path": "originalxlqy2/extracted_big/task/Task/捕风捉影.txt",
       "steps": [
         {
@@ -25757,7 +25753,7 @@
       "lane": "immortal",
       "arc": "【天外飞仙－仙】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 361,
+      "source_catalogue_ordinal": 359,
       "source_path": "originalxlqy2/extracted_big/task/Task/霹雳黄雷.txt",
       "steps": [
         {
@@ -25951,7 +25947,7 @@
       "lane": "immortal",
       "arc": "【天外飞仙－仙】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 380,
+      "source_catalogue_ordinal": 378,
       "source_path": "originalxlqy2/extracted_big/task/Task/鹤发顽童.txt",
       "steps": [
         {
@@ -26248,7 +26244,7 @@
       "lane": "demon",
       "arc": "【错落江湖－魔】",
       "completion_steps": 6,
-      "source_catalogue_ordinal": 73,
+      "source_catalogue_ordinal": 71,
       "source_path": "originalxlqy2/extracted_big/task/Task/兴风作浪.txt",
       "steps": [
         {
@@ -26314,37 +26310,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -26369,37 +26365,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -26424,37 +26420,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -26479,37 +26475,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [],
@@ -26592,37 +26588,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -26647,37 +26643,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -26702,37 +26698,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -26757,37 +26753,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [],
@@ -26870,37 +26866,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -26925,37 +26921,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -26980,37 +26976,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -27035,37 +27031,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [],
@@ -27163,37 +27159,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -27218,37 +27214,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -27273,37 +27269,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -27328,37 +27324,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [],
@@ -27420,7 +27416,7 @@
                       "value": 1,
                       "script": "\\Task\\主线任务\\清理门户.txt",
                       "source_line": 53,
-                      "raw": "    SetTaskVar($兴风作浪,1)"
+                      "raw": "SetTaskVar($兴风作浪,1)"
                     }
                   ],
                   "task_guards": [],
@@ -27489,37 +27485,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -27544,37 +27540,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -27599,37 +27595,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [
@@ -27654,37 +27650,37 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 14,
-                      "raw": "  SetTaskVar($兴风作浪,2)"
+                      "raw": "SetTaskVar($兴风作浪,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($兴风作浪,3)"
+                      "raw": "SetTaskVar($兴风作浪,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($兴风作浪,4)"
+                      "raw": "SetTaskVar($兴风作浪,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 59,
-                      "raw": "    SetTaskVar($兴风作浪,5)"
+                      "raw": "SetTaskVar($兴风作浪,5)"
                     },
                     {
                       "value": 6,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 81,
-                      "raw": "    SetTaskVar($兴风作浪,6)"
+                      "raw": "SetTaskVar($兴风作浪,6)"
                     },
                     {
                       "value": 7,
                       "script": "\\Task\\主线任务\\兴风作浪.txt",
                       "source_line": 100,
-                      "raw": "  SetTaskVar($兴风作浪,7)"
+                      "raw": "SetTaskVar($兴风作浪,7)"
                     }
                   ],
                   "task_guards": [],
@@ -27723,7 +27719,7 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\清理门户.txt",
                   "source_line": 53,
-                  "raw": "    SetTaskVar($兴风作浪,1)"
+                  "raw": "SetTaskVar($兴风作浪,1)"
                 }
               ],
               "task_guards": [],
@@ -27792,37 +27788,37 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 14,
-                  "raw": "  SetTaskVar($兴风作浪,2)"
+                  "raw": "SetTaskVar($兴风作浪,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 22,
-                  "raw": "    SetTaskVar($兴风作浪,3)"
+                  "raw": "SetTaskVar($兴风作浪,3)"
                 },
                 {
                   "value": 4,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 35,
-                  "raw": "    SetTaskVar($兴风作浪,4)"
+                  "raw": "SetTaskVar($兴风作浪,4)"
                 },
                 {
                   "value": 5,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 59,
-                  "raw": "    SetTaskVar($兴风作浪,5)"
+                  "raw": "SetTaskVar($兴风作浪,5)"
                 },
                 {
                   "value": 6,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 81,
-                  "raw": "    SetTaskVar($兴风作浪,6)"
+                  "raw": "SetTaskVar($兴风作浪,6)"
                 },
                 {
                   "value": 7,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 100,
-                  "raw": "  SetTaskVar($兴风作浪,7)"
+                  "raw": "SetTaskVar($兴风作浪,7)"
                 }
               ],
               "task_guards": [
@@ -27847,37 +27843,37 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 14,
-                  "raw": "  SetTaskVar($兴风作浪,2)"
+                  "raw": "SetTaskVar($兴风作浪,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 22,
-                  "raw": "    SetTaskVar($兴风作浪,3)"
+                  "raw": "SetTaskVar($兴风作浪,3)"
                 },
                 {
                   "value": 4,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 35,
-                  "raw": "    SetTaskVar($兴风作浪,4)"
+                  "raw": "SetTaskVar($兴风作浪,4)"
                 },
                 {
                   "value": 5,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 59,
-                  "raw": "    SetTaskVar($兴风作浪,5)"
+                  "raw": "SetTaskVar($兴风作浪,5)"
                 },
                 {
                   "value": 6,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 81,
-                  "raw": "    SetTaskVar($兴风作浪,6)"
+                  "raw": "SetTaskVar($兴风作浪,6)"
                 },
                 {
                   "value": 7,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 100,
-                  "raw": "  SetTaskVar($兴风作浪,7)"
+                  "raw": "SetTaskVar($兴风作浪,7)"
                 }
               ],
               "task_guards": [
@@ -27902,37 +27898,37 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 14,
-                  "raw": "  SetTaskVar($兴风作浪,2)"
+                  "raw": "SetTaskVar($兴风作浪,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 22,
-                  "raw": "    SetTaskVar($兴风作浪,3)"
+                  "raw": "SetTaskVar($兴风作浪,3)"
                 },
                 {
                   "value": 4,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 35,
-                  "raw": "    SetTaskVar($兴风作浪,4)"
+                  "raw": "SetTaskVar($兴风作浪,4)"
                 },
                 {
                   "value": 5,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 59,
-                  "raw": "    SetTaskVar($兴风作浪,5)"
+                  "raw": "SetTaskVar($兴风作浪,5)"
                 },
                 {
                   "value": 6,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 81,
-                  "raw": "    SetTaskVar($兴风作浪,6)"
+                  "raw": "SetTaskVar($兴风作浪,6)"
                 },
                 {
                   "value": 7,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 100,
-                  "raw": "  SetTaskVar($兴风作浪,7)"
+                  "raw": "SetTaskVar($兴风作浪,7)"
                 }
               ],
               "task_guards": [
@@ -27957,37 +27953,37 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 14,
-                  "raw": "  SetTaskVar($兴风作浪,2)"
+                  "raw": "SetTaskVar($兴风作浪,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 22,
-                  "raw": "    SetTaskVar($兴风作浪,3)"
+                  "raw": "SetTaskVar($兴风作浪,3)"
                 },
                 {
                   "value": 4,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 35,
-                  "raw": "    SetTaskVar($兴风作浪,4)"
+                  "raw": "SetTaskVar($兴风作浪,4)"
                 },
                 {
                   "value": 5,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 59,
-                  "raw": "    SetTaskVar($兴风作浪,5)"
+                  "raw": "SetTaskVar($兴风作浪,5)"
                 },
                 {
                   "value": 6,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 81,
-                  "raw": "    SetTaskVar($兴风作浪,6)"
+                  "raw": "SetTaskVar($兴风作浪,6)"
                 },
                 {
                   "value": 7,
                   "script": "\\Task\\主线任务\\兴风作浪.txt",
                   "source_line": 100,
-                  "raw": "  SetTaskVar($兴风作浪,7)"
+                  "raw": "SetTaskVar($兴风作浪,7)"
                 }
               ],
               "task_guards": [],
@@ -28006,7 +28002,7 @@
             {
               "script": "\\Task\\主线任务\\兴风作浪.txt",
               "source_line": 15,
-              "raw": "  SetTaskLog($兴风作浪,1)"
+              "raw": "SetTaskLog($兴风作浪,1)"
             }
           ]
         },
@@ -28017,7 +28013,7 @@
             {
               "script": "\\Task\\主线任务\\兴风作浪.txt",
               "source_line": 23,
-              "raw": "    SetTaskLog($兴风作浪,2)"
+              "raw": "SetTaskLog($兴风作浪,2)"
             }
           ]
         },
@@ -28028,7 +28024,7 @@
             {
               "script": "\\Task\\主线任务\\兴风作浪.txt",
               "source_line": 36,
-              "raw": "    SetTaskLog($兴风作浪,3)"
+              "raw": "SetTaskLog($兴风作浪,3)"
             }
           ]
         },
@@ -28039,7 +28035,7 @@
             {
               "script": "\\Task\\主线任务\\兴风作浪.txt",
               "source_line": 60,
-              "raw": "    SetTaskLog($兴风作浪,4)"
+              "raw": "SetTaskLog($兴风作浪,4)"
             }
           ]
         },
@@ -28050,7 +28046,7 @@
             {
               "script": "\\Task\\主线任务\\兴风作浪.txt",
               "source_line": 82,
-              "raw": "    SetTaskLog($兴风作浪,5)"
+              "raw": "SetTaskLog($兴风作浪,5)"
             }
           ]
         },
@@ -28061,7 +28057,7 @@
             {
               "script": "\\Task\\主线任务\\兴风作浪.txt",
               "source_line": 101,
-              "raw": "  SetTaskLog($兴风作浪,6)"
+              "raw": "SetTaskLog($兴风作浪,6)"
             }
           ]
         }
@@ -28092,7 +28088,7 @@
       "lane": "demon",
       "arc": "【错落江湖－魔】",
       "completion_steps": 2,
-      "source_catalogue_ordinal": 202,
+      "source_catalogue_ordinal": 200,
       "source_path": "originalxlqy2/extracted_big/task/Task/曲径通幽.txt",
       "steps": [
         {
@@ -28219,13 +28215,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\曲径通幽.txt",
                   "source_line": 15,
-                  "raw": "    SetTaskVar($曲径通幽,1)"
+                  "raw": "SetTaskVar($曲径通幽,1)"
                 },
                 {
                   "value": 1,
                   "script": "\\Task\\主线任务\\曲径通幽.txt",
                   "source_line": 22,
-                  "raw": "    SetTaskVar($曲径通幽,1)"
+                  "raw": "SetTaskVar($曲径通幽,1)"
                 }
               ],
               "task_guards": [],
@@ -28357,7 +28353,7 @@
       "lane": "demon",
       "arc": "【错落江湖－魔】",
       "completion_steps": 4,
-      "source_catalogue_ordinal": 245,
+      "source_catalogue_ordinal": 243,
       "source_path": "originalxlqy2/extracted_big/task/Task/清理门户.txt",
       "steps": [
         {
@@ -28415,25 +28411,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\清理门户.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($清理门户,2)"
+                      "raw": "SetTaskVar($清理门户,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\清理门户.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($清理门户,3)"
+                      "raw": "SetTaskVar($清理门户,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\清理门户.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($清理门户,4)"
+                      "raw": "SetTaskVar($清理门户,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\清理门户.txt",
                       "source_line": 51,
-                      "raw": "    SetTaskVar($清理门户,5)"
+                      "raw": "SetTaskVar($清理门户,5)"
                     }
                   ],
                   "task_guards": [],
@@ -28495,25 +28491,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\清理门户.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($清理门户,2)"
+                      "raw": "SetTaskVar($清理门户,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\清理门户.txt",
                       "source_line": 22,
-                      "raw": "    SetTaskVar($清理门户,3)"
+                      "raw": "SetTaskVar($清理门户,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\清理门户.txt",
                       "source_line": 35,
-                      "raw": "    SetTaskVar($清理门户,4)"
+                      "raw": "SetTaskVar($清理门户,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\清理门户.txt",
                       "source_line": 51,
-                      "raw": "    SetTaskVar($清理门户,5)"
+                      "raw": "SetTaskVar($清理门户,5)"
                     }
                   ],
                   "task_guards": [],
@@ -28558,7 +28554,7 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 56,
-                  "raw": "  SetTaskVar($清理门户,1)"
+                  "raw": "SetTaskVar($清理门户,1)"
                 }
               ],
               "task_guards": [],
@@ -28577,7 +28573,7 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 56,
-                  "raw": "  SetTaskVar($清理门户,1)"
+                  "raw": "SetTaskVar($清理门户,1)"
                 }
               ],
               "task_guards": [],
@@ -28610,7 +28606,7 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 56,
-                  "raw": "  SetTaskVar($清理门户,1)"
+                  "raw": "SetTaskVar($清理门户,1)"
                 }
               ],
               "task_guards": [],
@@ -28629,7 +28625,7 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 56,
-                  "raw": "  SetTaskVar($清理门户,1)"
+                  "raw": "SetTaskVar($清理门户,1)"
                 }
               ],
               "task_guards": [],
@@ -28677,25 +28673,25 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\清理门户.txt",
                   "source_line": 12,
-                  "raw": "  SetTaskVar($清理门户,2)"
+                  "raw": "SetTaskVar($清理门户,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\清理门户.txt",
                   "source_line": 22,
-                  "raw": "    SetTaskVar($清理门户,3)"
+                  "raw": "SetTaskVar($清理门户,3)"
                 },
                 {
                   "value": 4,
                   "script": "\\Task\\主线任务\\清理门户.txt",
                   "source_line": 35,
-                  "raw": "    SetTaskVar($清理门户,4)"
+                  "raw": "SetTaskVar($清理门户,4)"
                 },
                 {
                   "value": 5,
                   "script": "\\Task\\主线任务\\清理门户.txt",
                   "source_line": 51,
-                  "raw": "    SetTaskVar($清理门户,5)"
+                  "raw": "SetTaskVar($清理门户,5)"
                 }
               ],
               "task_guards": [],
@@ -28714,7 +28710,7 @@
             {
               "script": "\\Task\\主线任务\\清理门户.txt",
               "source_line": 13,
-              "raw": "  SetTaskLog($清理门户,1)"
+              "raw": "SetTaskLog($清理门户,1)"
             }
           ]
         },
@@ -28725,7 +28721,7 @@
             {
               "script": "\\Task\\主线任务\\清理门户.txt",
               "source_line": 23,
-              "raw": "    SetTaskLog($清理门户,2)"
+              "raw": "SetTaskLog($清理门户,2)"
             }
           ]
         },
@@ -28736,7 +28732,7 @@
             {
               "script": "\\Task\\主线任务\\清理门户.txt",
               "source_line": 36,
-              "raw": "    SetTaskLog($清理门户,3)"
+              "raw": "SetTaskLog($清理门户,3)"
             }
           ]
         },
@@ -28747,7 +28743,7 @@
             {
               "script": "\\Task\\主线任务\\清理门户.txt",
               "source_line": 52,
-              "raw": "    SetTaskLog($清理门户,4)"
+              "raw": "SetTaskLog($清理门户,4)"
             }
           ]
         }
@@ -28779,7 +28775,7 @@
       "lane": "demon",
       "arc": "【错落江湖－魔】",
       "completion_steps": 7,
-      "source_catalogue_ordinal": 261,
+      "source_catalogue_ordinal": 259,
       "source_path": "originalxlqy2/extracted_big/task/Task/爱财如命.txt",
       "steps": [
         {
@@ -32089,13 +32085,13 @@
                   "value": 1,
                   "script": "\\Task\\主线任务\\曲径通幽.txt",
                   "source_line": 16,
-                  "raw": "    SetTaskVar($爱财如命,1)"
+                  "raw": "SetTaskVar($爱财如命,1)"
                 },
                 {
                   "value": 1,
                   "script": "\\Task\\主线任务\\曲径通幽.txt",
                   "source_line": 23,
-                  "raw": "    SetTaskVar($爱财如命,1)"
+                  "raw": "SetTaskVar($爱财如命,1)"
                 }
               ],
               "task_guards": [],
@@ -33842,7 +33838,7 @@
       "lane": "demon",
       "arc": "【错落江湖－魔】",
       "completion_steps": 4,
-      "source_catalogue_ordinal": 375,
+      "source_catalogue_ordinal": 373,
       "source_path": "originalxlqy2/extracted_big/task/Task/魔途献艺.txt",
       "steps": [
         {
@@ -33894,25 +33890,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($魔途献艺,2)"
+                      "raw": "SetTaskVar($魔途献艺,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 25,
-                      "raw": "  SetTaskVar($魔途献艺,3)"
+                      "raw": "SetTaskVar($魔途献艺,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 40,
-                      "raw": "  SetTaskVar($魔途献艺,4)"
+                      "raw": "SetTaskVar($魔途献艺,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 54,
-                      "raw": "  SetTaskVar($魔途献艺,5)"
+                      "raw": "SetTaskVar($魔途献艺,5)"
                     }
                   ],
                   "task_guards": [],
@@ -33961,25 +33957,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($魔途献艺,2)"
+                      "raw": "SetTaskVar($魔途献艺,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 25,
-                      "raw": "  SetTaskVar($魔途献艺,3)"
+                      "raw": "SetTaskVar($魔途献艺,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 40,
-                      "raw": "  SetTaskVar($魔途献艺,4)"
+                      "raw": "SetTaskVar($魔途献艺,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 54,
-                      "raw": "  SetTaskVar($魔途献艺,5)"
+                      "raw": "SetTaskVar($魔途献艺,5)"
                     }
                   ],
                   "task_guards": [],
@@ -34034,25 +34030,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($魔途献艺,2)"
+                      "raw": "SetTaskVar($魔途献艺,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 25,
-                      "raw": "  SetTaskVar($魔途献艺,3)"
+                      "raw": "SetTaskVar($魔途献艺,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 40,
-                      "raw": "  SetTaskVar($魔途献艺,4)"
+                      "raw": "SetTaskVar($魔途献艺,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 54,
-                      "raw": "  SetTaskVar($魔途献艺,5)"
+                      "raw": "SetTaskVar($魔途献艺,5)"
                     }
                   ],
                   "task_guards": [],
@@ -34101,25 +34097,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($魔途献艺,2)"
+                      "raw": "SetTaskVar($魔途献艺,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 25,
-                      "raw": "  SetTaskVar($魔途献艺,3)"
+                      "raw": "SetTaskVar($魔途献艺,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 40,
-                      "raw": "  SetTaskVar($魔途献艺,4)"
+                      "raw": "SetTaskVar($魔途献艺,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 54,
-                      "raw": "  SetTaskVar($魔途献艺,5)"
+                      "raw": "SetTaskVar($魔途献艺,5)"
                     }
                   ],
                   "task_guards": [],
@@ -34182,25 +34178,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($魔途献艺,2)"
+                      "raw": "SetTaskVar($魔途献艺,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 25,
-                      "raw": "  SetTaskVar($魔途献艺,3)"
+                      "raw": "SetTaskVar($魔途献艺,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 40,
-                      "raw": "  SetTaskVar($魔途献艺,4)"
+                      "raw": "SetTaskVar($魔途献艺,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 54,
-                      "raw": "  SetTaskVar($魔途献艺,5)"
+                      "raw": "SetTaskVar($魔途献艺,5)"
                     }
                   ],
                   "task_guards": [],
@@ -34249,25 +34245,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($魔途献艺,2)"
+                      "raw": "SetTaskVar($魔途献艺,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 25,
-                      "raw": "  SetTaskVar($魔途献艺,3)"
+                      "raw": "SetTaskVar($魔途献艺,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 40,
-                      "raw": "  SetTaskVar($魔途献艺,4)"
+                      "raw": "SetTaskVar($魔途献艺,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 54,
-                      "raw": "  SetTaskVar($魔途献艺,5)"
+                      "raw": "SetTaskVar($魔途献艺,5)"
                     }
                   ],
                   "task_guards": [],
@@ -34322,25 +34318,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($魔途献艺,2)"
+                      "raw": "SetTaskVar($魔途献艺,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 25,
-                      "raw": "  SetTaskVar($魔途献艺,3)"
+                      "raw": "SetTaskVar($魔途献艺,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 40,
-                      "raw": "  SetTaskVar($魔途献艺,4)"
+                      "raw": "SetTaskVar($魔途献艺,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 54,
-                      "raw": "  SetTaskVar($魔途献艺,5)"
+                      "raw": "SetTaskVar($魔途献艺,5)"
                     }
                   ],
                   "task_guards": [],
@@ -34389,25 +34385,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($魔途献艺,2)"
+                      "raw": "SetTaskVar($魔途献艺,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 25,
-                      "raw": "  SetTaskVar($魔途献艺,3)"
+                      "raw": "SetTaskVar($魔途献艺,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 40,
-                      "raw": "  SetTaskVar($魔途献艺,4)"
+                      "raw": "SetTaskVar($魔途献艺,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 54,
-                      "raw": "  SetTaskVar($魔途献艺,5)"
+                      "raw": "SetTaskVar($魔途献艺,5)"
                     }
                   ],
                   "task_guards": [],
@@ -34481,25 +34477,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($魔途献艺,2)"
+                      "raw": "SetTaskVar($魔途献艺,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 25,
-                      "raw": "  SetTaskVar($魔途献艺,3)"
+                      "raw": "SetTaskVar($魔途献艺,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 40,
-                      "raw": "  SetTaskVar($魔途献艺,4)"
+                      "raw": "SetTaskVar($魔途献艺,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 54,
-                      "raw": "  SetTaskVar($魔途献艺,5)"
+                      "raw": "SetTaskVar($魔途献艺,5)"
                     }
                   ],
                   "task_guards": [],
@@ -34548,25 +34544,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($魔途献艺,2)"
+                      "raw": "SetTaskVar($魔途献艺,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 25,
-                      "raw": "  SetTaskVar($魔途献艺,3)"
+                      "raw": "SetTaskVar($魔途献艺,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 40,
-                      "raw": "  SetTaskVar($魔途献艺,4)"
+                      "raw": "SetTaskVar($魔途献艺,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 54,
-                      "raw": "  SetTaskVar($魔途献艺,5)"
+                      "raw": "SetTaskVar($魔途献艺,5)"
                     }
                   ],
                   "task_guards": [],
@@ -34621,25 +34617,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($魔途献艺,2)"
+                      "raw": "SetTaskVar($魔途献艺,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 25,
-                      "raw": "  SetTaskVar($魔途献艺,3)"
+                      "raw": "SetTaskVar($魔途献艺,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 40,
-                      "raw": "  SetTaskVar($魔途献艺,4)"
+                      "raw": "SetTaskVar($魔途献艺,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 54,
-                      "raw": "  SetTaskVar($魔途献艺,5)"
+                      "raw": "SetTaskVar($魔途献艺,5)"
                     }
                   ],
                   "task_guards": [],
@@ -34688,25 +34684,25 @@
                       "value": 2,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 12,
-                      "raw": "  SetTaskVar($魔途献艺,2)"
+                      "raw": "SetTaskVar($魔途献艺,2)"
                     },
                     {
                       "value": 3,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 25,
-                      "raw": "  SetTaskVar($魔途献艺,3)"
+                      "raw": "SetTaskVar($魔途献艺,3)"
                     },
                     {
                       "value": 4,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 40,
-                      "raw": "  SetTaskVar($魔途献艺,4)"
+                      "raw": "SetTaskVar($魔途献艺,4)"
                     },
                     {
                       "value": 5,
                       "script": "\\Task\\主线任务\\魔途献艺.txt",
                       "source_line": 54,
-                      "raw": "  SetTaskVar($魔途献艺,5)"
+                      "raw": "SetTaskVar($魔途献艺,5)"
                     }
                   ],
                   "task_guards": [],
@@ -34773,25 +34769,25 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 12,
-                  "raw": "  SetTaskVar($魔途献艺,2)"
+                  "raw": "SetTaskVar($魔途献艺,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 25,
-                  "raw": "  SetTaskVar($魔途献艺,3)"
+                  "raw": "SetTaskVar($魔途献艺,3)"
                 },
                 {
                   "value": 4,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 40,
-                  "raw": "  SetTaskVar($魔途献艺,4)"
+                  "raw": "SetTaskVar($魔途献艺,4)"
                 },
                 {
                   "value": 5,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 54,
-                  "raw": "  SetTaskVar($魔途献艺,5)"
+                  "raw": "SetTaskVar($魔途献艺,5)"
                 }
               ],
               "task_guards": [],
@@ -34840,25 +34836,25 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 12,
-                  "raw": "  SetTaskVar($魔途献艺,2)"
+                  "raw": "SetTaskVar($魔途献艺,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 25,
-                  "raw": "  SetTaskVar($魔途献艺,3)"
+                  "raw": "SetTaskVar($魔途献艺,3)"
                 },
                 {
                   "value": 4,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 40,
-                  "raw": "  SetTaskVar($魔途献艺,4)"
+                  "raw": "SetTaskVar($魔途献艺,4)"
                 },
                 {
                   "value": 5,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 54,
-                  "raw": "  SetTaskVar($魔途献艺,5)"
+                  "raw": "SetTaskVar($魔途献艺,5)"
                 }
               ],
               "task_guards": [],
@@ -34913,25 +34909,25 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 12,
-                  "raw": "  SetTaskVar($魔途献艺,2)"
+                  "raw": "SetTaskVar($魔途献艺,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 25,
-                  "raw": "  SetTaskVar($魔途献艺,3)"
+                  "raw": "SetTaskVar($魔途献艺,3)"
                 },
                 {
                   "value": 4,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 40,
-                  "raw": "  SetTaskVar($魔途献艺,4)"
+                  "raw": "SetTaskVar($魔途献艺,4)"
                 },
                 {
                   "value": 5,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 54,
-                  "raw": "  SetTaskVar($魔途献艺,5)"
+                  "raw": "SetTaskVar($魔途献艺,5)"
                 }
               ],
               "task_guards": [],
@@ -34980,25 +34976,25 @@
                   "value": 2,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 12,
-                  "raw": "  SetTaskVar($魔途献艺,2)"
+                  "raw": "SetTaskVar($魔途献艺,2)"
                 },
                 {
                   "value": 3,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 25,
-                  "raw": "  SetTaskVar($魔途献艺,3)"
+                  "raw": "SetTaskVar($魔途献艺,3)"
                 },
                 {
                   "value": 4,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 40,
-                  "raw": "  SetTaskVar($魔途献艺,4)"
+                  "raw": "SetTaskVar($魔途献艺,4)"
                 },
                 {
                   "value": 5,
                   "script": "\\Task\\主线任务\\魔途献艺.txt",
                   "source_line": 54,
-                  "raw": "  SetTaskVar($魔途献艺,5)"
+                  "raw": "SetTaskVar($魔途献艺,5)"
                 }
               ],
               "task_guards": [],
@@ -35669,7 +35665,7 @@
             {
               "script": "\\Task\\主线任务\\魔途献艺.txt",
               "source_line": 13,
-              "raw": "  SetTaskLog($魔途献艺,1)"
+              "raw": "SetTaskLog($魔途献艺,1)"
             }
           ]
         },
@@ -35680,7 +35676,7 @@
             {
               "script": "\\Task\\主线任务\\魔途献艺.txt",
               "source_line": 26,
-              "raw": "  SetTaskLog($魔途献艺,2)"
+              "raw": "SetTaskLog($魔途献艺,2)"
             }
           ]
         },
@@ -35691,7 +35687,7 @@
             {
               "script": "\\Task\\主线任务\\魔途献艺.txt",
               "source_line": 41,
-              "raw": "  SetTaskLog($魔途献艺,3) "
+              "raw": "SetTaskLog($魔途献艺,3)"
             }
           ]
         },
@@ -35702,7 +35698,7 @@
             {
               "script": "\\Task\\主线任务\\魔途献艺.txt",
               "source_line": 55,
-              "raw": "  SetTaskLog($魔途献艺,4)"
+              "raw": "SetTaskLog($魔途献艺,4)"
             }
           ]
         }
@@ -35735,7 +35731,7 @@
       "lane": "demon",
       "arc": "【魔界四将－魔】",
       "completion_steps": 12,
-      "source_catalogue_ordinal": 36,
+      "source_catalogue_ordinal": 34,
       "source_path": "originalxlqy2/extracted_big/task/Task/一拍两散.txt",
       "steps": [
         {
@@ -44788,7 +44784,7 @@
       "lane": "demon",
       "arc": "【魔界四将－魔】",
       "completion_steps": 7,
-      "source_catalogue_ordinal": 97,
+      "source_catalogue_ordinal": 95,
       "source_path": "originalxlqy2/extracted_big/task/Task/同室操戈.txt",
       "steps": [
         {
@@ -47103,7 +47099,7 @@
       "lane": "demon",
       "arc": "【魔界四将－魔】",
       "completion_steps": 4,
-      "source_catalogue_ordinal": 157,
+      "source_catalogue_ordinal": 155,
       "source_path": "originalxlqy2/extracted_big/task/Task/引蛇出洞.txt",
       "steps": [
         {
@@ -47522,7 +47518,7 @@
       "lane": "demon",
       "arc": "【魔界四将－魔】",
       "completion_steps": 6,
-      "source_catalogue_ordinal": 167,
+      "source_catalogue_ordinal": 165,
       "source_path": "originalxlqy2/extracted_big/task/Task/快意恩仇.txt",
       "steps": [
         {
@@ -49015,7 +49011,7 @@
       "lane": "demon",
       "arc": "【魔界四将－魔】",
       "completion_steps": 4,
-      "source_catalogue_ordinal": 371,
+      "source_catalogue_ordinal": 369,
       "source_path": "originalxlqy2/extracted_big/task/Task/魔海螳螂.txt",
       "steps": [
         {
@@ -49503,7 +49499,7 @@
       "lane": "demon",
       "arc": "【潇湘五丑－魔】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 205,
+      "source_catalogue_ordinal": 203,
       "source_path": "originalxlqy2/extracted_big/task/Task/有怨必报.txt",
       "steps": [
         {
@@ -49764,7 +49760,7 @@
       "lane": "demon",
       "arc": "【潇湘五丑－魔】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 224,
+      "source_catalogue_ordinal": 222,
       "source_path": "originalxlqy2/extracted_big/task/Task/死债生讨.txt",
       "steps": [
         {
@@ -50366,7 +50362,7 @@
       "lane": "demon",
       "arc": "【潇湘五丑－魔】",
       "completion_steps": 1,
-      "source_catalogue_ordinal": 306,
+      "source_catalogue_ordinal": 304,
       "source_path": "originalxlqy2/extracted_big/task/Task/花露凝心.txt",
       "steps": [
         {
@@ -50676,7 +50672,7 @@
       "lane": "demon",
       "arc": "【潇湘五丑－魔】",
       "completion_steps": 4,
-      "source_catalogue_ordinal": 356,
+      "source_catalogue_ordinal": 354,
       "source_path": "originalxlqy2/extracted_big/task/Task/长舌八卦.txt",
       "steps": [
         {
@@ -51877,7 +51873,7 @@
       "lane": "demon",
       "arc": "【潇湘五丑－魔】",
       "completion_steps": 3,
-      "source_catalogue_ordinal": 383,
+      "source_catalogue_ordinal": 381,
       "source_path": "originalxlqy2/extracted_big/task/Task/黄雷入魔.txt",
       "steps": [
         {

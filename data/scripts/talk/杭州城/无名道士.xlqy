@@ -1,0 +1,27 @@
+// Migrated from talk\杭州城\无名道士.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/无名道士.txt", sha256 = "b77d00db05b93efa23d8d617fc98aaf3d0a0fd61e5074c5631e539d749b684f6", bytes = 985, encoding = "utf-8-sig")]
+on_talk npc("杭州城/无名道士") id "talk\\杭州城\\无名道士.txt" vpath "\\Talk\\杭州城\\无名道士.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 36) {
+            @4 say("无名道士", "道无名...", portrait = "\\Head\\正派\\掌门\\002.img", id = "4164dbab9bab5b90e819e045")
+            @5 return
+        } @6
+        @7 if ($采和归元 < 1) {
+            @8 say("无名道士", "凡亦仙来，仙亦凡...", portrait = "\\Head\\正派\\掌门\\002.img", id = "dd580868037a0ff848223250")
+            @9 return
+        } @10
+        @12 if ($采和归元 == 1) {
+            @13 say("无名道士", "你想将金仆一身体里的元神取出来啊？", portrait = "\\Head\\正派\\掌门\\002.img", id = "15345650380794330f863e5e")
+            @14 say("主角", "是啊，道长，有没有办法？!", portrait = "主角", id = "dcb6dadb72b6c6a16e97fa01")
+            @15 say("无名道士", "嗯，有办法的，你现在去找<color=255,128,64>10张灵符，10个鸡蛋，10个雄黄</color>!将鸡煮熟去壳，在上面撒上雄黄，用符纸包好!放在他身体元神所在的地方，就可以取出元神了!", portrait = "\\Head\\正派\\掌门\\002.img", id = "806cd1bda710d2211030ae93")
+            @16 say("主角", "谢谢!", portrait = "主角", id = "29ccb65a547abaa88500e0d5")
+            @18 run_task("\\Task\\杭州城\\金仆一的奖励.txt", target = "task\\杭州城\\金仆一的奖励.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @22 if ($采和归元 >= 2) {
+            @23 say("无名道士", "凡亦仙来，仙亦凡...", portrait = "\\Head\\正派\\掌门\\002.img", id = "12e37aa70897aca64f657f66")
+            @24 return
+        } @25
+    } @27
+}

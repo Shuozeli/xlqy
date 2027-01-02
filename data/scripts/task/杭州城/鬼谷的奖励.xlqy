@@ -1,0 +1,68 @@
+// Migrated from task\杭州城\鬼谷的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/鬼谷的奖励.txt", sha256 = "784f217036b4ffcacca837e980cd439a2c571b7859d0dd9ec4a01fec745cae10", bytes = 1122, encoding = "utf-8-sig")]
+script server "task\\杭州城\\鬼谷的奖励.txt" vpath "\\Task\\杭州城\\鬼谷的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @6 GetTaskLog($天地之书)
+        @7 if ($天地之书 == 0) {
+            @8 GetItem("天书卷甲", 1, $ts1)
+            @9 GetItem("天书卷乙", 1, $ts2)
+            @10 GetItem("天书卷丙", 1, $ts3)
+            @11 GetItem("天书卷丁", 1, $ts4)
+            @12 GetItem("天书卷戊", 1, $ts5)
+            @13 GetItem("天书卷己", 1, $ts6)
+            @14 GetItem("天书卷庚", 1, $ts7)
+            @15 GetItem("天书卷辛", 1, $ts8)
+            @16 GetItem("天书卷壬", 1, $ts9)
+            @17 GetItem("天书卷癸", 1, $ts10)
+            @18 if ($ts1 < 1) {
+                @19 return
+            } @20
+            @21 if ($ts2 < 1) {
+                @22 return
+            } @23
+            @24 if ($ts3 < 1) {
+                @25 return
+            } @26
+            @27 if ($ts4 < 1) {
+                @28 return
+            } @29
+            @30 if ($ts5 < 1) {
+                @31 return
+            } @32
+            @33 if ($ts6 < 1) {
+                @34 return
+            } @35
+            @36 if ($ts7 < 1) {
+                @37 return
+            } @38
+            @39 if ($ts8 < 1) {
+                @40 return
+            } @41
+            @42 if ($ts9 < 1) {
+                @43 return
+            } @44
+            @45 if ($ts10 < 1) {
+                @46 return
+            } @47
+            @49 TakeItem("天书卷甲", 1)
+            @50 TakeItem("天书卷乙", 1)
+            @51 TakeItem("天书卷丙", 1)
+            @52 TakeItem("天书卷丁", 1)
+            @53 TakeItem("天书卷戊", 1)
+            @54 TakeItem("天书卷己", 1)
+            @55 TakeItem("天书卷庚", 1)
+            @56 TakeItem("天书卷辛", 1)
+            @57 TakeItem("天书卷壬", 1)
+            @58 TakeItem("天书卷癸", 1)
+            @60 GiveGold(70)
+            @61 AddExp(6100)
+            @63 SetTaskLog($天地之书, 1)
+            @64 SetTaskVar($天地之书, 2)
+            @66 return
+        } @67
+    } @68
+}

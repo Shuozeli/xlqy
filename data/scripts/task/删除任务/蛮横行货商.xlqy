@@ -1,0 +1,18 @@
+// Migrated from task\删除任务\蛮横行货商.txt
+#[source(path = "Usr/GameServer/Task/删除任务/蛮横行货商.txt", sha256 = "614ff6fdc536dd6785ea75e8be443eaf8cfd852351ed37dd80e8de8eb5d5e1b9", bytes = 365, encoding = "utf-8-sig")]
+script server "task\\删除任务\\蛮横行货商.txt" vpath "\\Task\\删除任务\\蛮横行货商.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($商人的烦恼)
+        @3 if ($商人的烦恼 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($商人的烦恼)
+        @9 DeleTaskLog($贩夫的要求)
+        @10 DeleTaskLog($蛮横行货商)
+        @11 SetTaskVar($商人的烦恼, 0)
+        @12 SetTaskVar($贩夫的要求, 0)
+        @13 SetTaskVar($蛮横行货商, 0)
+        @15 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @16
+}

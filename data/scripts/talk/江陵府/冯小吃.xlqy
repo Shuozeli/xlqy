@@ -1,0 +1,9 @@
+// Migrated from talk\江陵府\冯小吃.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/冯小吃.txt", sha256 = "c8fa7ee2abd67ebc6a202e7e7f20bdecc39f7f41fe14a1d80d9408542d88b7fb", bytes = 318, encoding = "utf-8-sig")]
+on_talk npc("江陵府/冯小吃") id "talk\\江陵府\\冯小吃.txt" vpath "\\Talk\\江陵府\\冯小吃.txt" {
+    @1 proc Main {
+        @2 say("冯小吃", "江陵府风味小吃，大家快来尝一尝啊！", portrait = "\\head\\城镇\\路人\\011.img", id = "ad3e0ecd2114a06847e6f208")
+        @3 say("主角", "现在风好大，为什么不撑个棚子挡挡风呢？", portrait = "主角", id = "2763c6e8b7a83a885492dc94")
+        @4 say("冯小吃", "不用啊，我们这里卖的就是“风”味小吃啊。", portrait = "\\head\\城镇\\路人\\011.img", id = "01e7d0b0a892fb826dfe0c95")
+    } @5
+}

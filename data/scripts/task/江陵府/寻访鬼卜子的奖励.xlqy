@@ -1,0 +1,40 @@
+// Migrated from task\江陵府\寻访鬼卜子的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/寻访鬼卜子的奖励.txt", sha256 = "aa37eab7cff7b87a92940103263613c70bfe638ed1a81fd34fa3dcbf9636a6f5", bytes = 618, encoding = "utf-8-sig")]
+script server "task\\江陵府\\寻访鬼卜子的奖励.txt" vpath "\\Task\\江陵府\\寻访鬼卜子的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 60) {
+            @4 return
+        } @5
+        @7 GetTaskLog($寻访鬼卜子)
+        @8 if ($寻访鬼卜子 == 0) {
+            @9 SetTaskLog($寻访鬼卜子, 1)
+            @10 return
+        } @11
+        @13 if ($寻访鬼卜子 == 1) {
+            @14 GiveItem("《冥冥定数》", 1)
+            @15 SetTaskLog($寻访鬼卜子, 2)
+            @16 return
+        } @17
+        @20 if ($寻访鬼卜子 == 2) {
+            @21 TakeItem("《冥冥定数》", 1)
+            @22 GiveGold(300)
+            @23 GiveItem("鹤顶丹", 5)
+            @24 SetTaskLog($寻访鬼卜子, 3)
+            @25 GetProfession($P)
+            @26 if ($P == 2) {
+                @27 GiveItem("知世酒", 10)
+                @28 return
+            } @29
+            @30 if ($P == 1) {
+                @31 GiveItem("灵峰酒", 10)
+                @32 return
+            } @33
+            @34 if ($P == 0) {
+                @35 GiveItem("清田鸡腿", 10)
+                @36 return
+            } @37
+            @39 return
+        } @40
+    } @43
+}

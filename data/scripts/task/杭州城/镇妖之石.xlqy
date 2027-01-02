@@ -1,0 +1,30 @@
+// Migrated from task\杭州城\镇妖之石.txt
+#[source(path = "Usr/GameServer/Task/杭州城/镇妖之石.txt", sha256 = "d6ba9eb03885c26c03cda2adcff27df13f9acd55325df6a20db7d0fcb87039c9", bytes = 478, encoding = "utf-8-sig")]
+script server "task\\杭州城\\镇妖之石.txt" vpath "\\Task\\杭州城\\镇妖之石.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 50) {
+            @4 return
+        } @5
+        @6 GetTaskLog($镇妖之石)
+        @7 if ($镇妖之石 == 0) {
+            @8 GetItem("拾骨魂魄", 10, $sg)
+            @9 GetItem("流星魂魄", 10, $lx)
+            @10 GetItem("鬼火魂魄", 10, $gh)
+            @11 if ($sg < 10) {
+                @12 return
+            } @13
+            @14 if ($lx < 10) {
+                @15 return
+            } @16
+            @17 if ($gh < 10) {
+                @18 return
+            } @19
+            @20 SetTaskLog($镇妖之石, 1)
+            @21 SetTaskVar($镇妖之石, 2)
+            @22 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @23 run_script("\\Talk\\杭州城\\梁老伯.txt", target = "talk\\杭州城\\梁老伯.txt", resolution = "resolved")
+            @24 return
+        } @25
+    } @27
+}

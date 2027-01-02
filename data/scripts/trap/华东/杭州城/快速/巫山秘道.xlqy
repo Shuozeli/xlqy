@@ -1,0 +1,8 @@
+// Migrated from trap\华东\杭州城\快速\巫山秘道.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/快速/巫山秘道.txt", sha256 = "59afdb92e503a556117ae2b3c8c88019d2a181825a90b65f2dc108dbaef4c415", bytes = 85, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\快速\\巫山秘道.txt" vpath "\\Trap\\华东\\杭州城\\快速\\巫山秘道.txt" {
+    @1 proc Main {
+        @4 LoadMap("\\map\\华中\\巫山秘道.map")
+        @5 Stand(1297, 781, 7)
+    } @8
+}

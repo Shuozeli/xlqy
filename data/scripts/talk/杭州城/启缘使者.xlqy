@@ -101,6 +101,7 @@ on_talk npc("杭州城/启缘使者") id "talk\\杭州城\\启缘使者.txt" vpa
             @107 say("启缘使者", "光阴似箭，日月如梭......", portrait = "\\Head\\天宫\\009.img", id = "d416c332a8d05bed9a7ee2c0")
             @108 return
         } @109
+        @111 EightImmortalsWeek()
         @111 if ($八仙元神 == 0) {
             @112 say("启缘使者", "光阴似箭，日月如梭。这世间又过去这么多年，也不知道八仙现在何处？", portrait = "\\Head\\天宫\\009.img", id = "9765d86f1a8c418a4c9bf9c3")
             @113 say("主角", "噫，你说谁，在哪儿？", portrait = "主角", id = "936ea06a29fb1d4bde35fa1c")
@@ -113,6 +114,7 @@ on_talk npc("杭州城/启缘使者") id "talk\\杭州城\\启缘使者.txt" vpa
             @121 if ($Sel == 1) {
                 @122 say("主角", "好，我先去看看", portrait = "主角", id = "2c3bf7a6752cbd59787a83a8")
                 @123 say("启缘使者", "那真是太好了，现在我先告诉你一点我知道的线索！<color=255,128,0>杭州城</color>里有一个叫做<color=255,128,0>莫再提</color>的人，似乎他知道一点关于<color=255,128,0>铁拐李的在世元神</color>的事！你可以去找他问问！", portrait = "\\Head\\天宫\\009.img", id = "730cc26aada6f4a4894dddfa")
+                @124 BeginEightImmortals()
                 @124 SetTaskVar($八仙元神, 1)
                 @125 AddTaskLog("【八仙】八仙元神")
                 @126 AddEffect("\\Skill\\效果\\任务\\002.txt")
@@ -170,6 +172,10 @@ on_talk npc("杭州城/启缘使者") id "talk\\杭州城\\启缘使者.txt" vpa
             @183 run_task("\\Task\\杭州城\\启缘使者的奖励.txt", target = "task\\杭州城\\启缘使者的奖励.txt", resolution = "resolved")
             @184 return
         } @185
+        @187 if ($八仙元神 == 3) {
+            @188 say("启缘使者", "这个星期多亏了你！八仙的元神每到星期一又会散落人间，到时候还请少侠再来帮忙。", portrait = "\\Head\\天宫\\009.img", id = "eight-immortals-next-week")
+            @187 return
+        } @187
         @187 if ($八仙元神 >= 2) {
             @188 say("启缘使者", "真是太谢谢你了！", portrait = "\\Head\\天宫\\009.img", id = "74222bb8638dabf79ca63cef")
             @189 return

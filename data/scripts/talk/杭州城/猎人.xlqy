@@ -1,0 +1,36 @@
+// Migrated from talk\杭州城\猎人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/猎人.txt", sha256 = "f23e634330205d1c420a4fb74d64153eaf5be8e5023906b727e8bfcc6646f755", bytes = 723, encoding = "utf-8-sig")]
+on_talk npc("杭州城/猎人") id "talk\\杭州城\\猎人.txt" vpath "\\Talk\\杭州城\\猎人.txt" {
+    @1 proc Main {
+        @2 say("猎人", "我可以传授给你采集材料的剥取技能和获得宠物的捕捉技能，你想学习哪个？", id = "2cb92bae05c41c81b274d95b")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "2a8acff090fa3bbeb8e2b42d", [1 => ("00099eb0874b57d2c391ecce", "学习剥取"), 2 => ("7f8443a27e7c9553df4fa900", "学习捕捉"), 3 => ("b480d7007e52d64c68cff2d3", "我对这两个都没有兴趣")])
+        @4 read_choice($Sel)
+        @5 if ($Sel == 1) {
+            @6 GetSkill($剥取)
+            @7 if ($剥取 == 1) {
+                @8 say("猎人", "我已经没有什么可以传授给你的了", id = "1b61e3bb4dd6495d5c111496")
+                @9 return
+            } @10
+            @11 if ($剥取 == 0) {
+                @12 run_task("\\Task\\杭州城\\学习剥取.txt", target = "task\\杭州城\\学习剥取.txt", resolution = "resolved")
+                @13 return
+            } @14
+            @15 return
+        } @16
+        @17 if ($Sel == 2) {
+            @18 GetSkill($捕捉)
+            @19 if ($捕捉 == 1) {
+                @20 say("猎人", "我已经没有什么可以传授给你的了", id = "fd1a2afb3589a3ca16601904")
+                @21 return
+            } @22
+            @23 if ($捕捉 == 0) {
+                @24 run_task("\\Task\\杭州城\\学习捕捉.txt", target = "task\\杭州城\\学习捕捉.txt", resolution = "resolved")
+                @25 return
+            } @26
+            @27 return
+        } @28
+        @29 if ($Sel == 3) {
+            @30 return
+        } @31
+    } @32
+}

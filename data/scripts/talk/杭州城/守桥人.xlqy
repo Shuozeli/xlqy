@@ -1,0 +1,75 @@
+// Migrated from talk\杭州城\守桥人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/守桥人.txt", sha256 = "1de36423869089a68c7303572877e4160f28169848efdcf62fe8aa410864dfd9", bytes = 2698, encoding = "utf-8-sig")]
+on_talk npc("杭州城/守桥人") id "talk\\杭州城\\守桥人.txt" vpath "\\Talk\\杭州城\\守桥人.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 20) {
+            @4 return
+        } @5
+        @6 if ($修桥任务 == 0) {
+            @7 say("守桥人", "村外的桥坏了，需要修理，可是村里的壮年人都被征去当兵了，村里就只有一些老弱妇孺，想修也不是那么容易!我这个守桥人，也不知道怎么办才好!修桥需要一些物品，20个石头块、10个石灰粉末、20个优质的木材、20个崭新的铁钉，少侠可否帮助我呢？", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "a19cad7a368843fd21827295")
+            @8 prompt_choice(speaker = "主角", portrait = "主角", id = "0ca5a7d2a5cc3995b1bca5a4", [1 => ("ac56923ec2535b7fc741d986", "愿意"), 2 => ("e0709ffea38e443c81d9e6ed", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @9 read_choice($Sel)
+            @10 if ($Sel == 1) {
+                @11 say("主角", "好的守桥人，这点小事就交给我办吧。", portrait = "主角", id = "75d6088bdda72ec3e665c989")
+                @12 AddTaskLog("修桥")
+                @13 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @14 SetTaskVar($修桥任务, 1)
+                @15 return
+            } @16
+            @17 return
+        } @18
+        @19 if ($修桥任务 == 1) {
+            @20 GetItem("石头块", 20, $zxd)
+            @21 GetItem("石灰粉末", 10, $shf)
+            @22 GetItem("优质的木材", 20, $yzm)
+            @23 GetItem("崭新的铁钉", 20, $zxd)
+            @24 if ($zxd < 20) {
+                @25 say("守桥人", "修桥之事不宜耽搁，少侠材料可要齐全才行啊。", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "aab2e36eb17b2daaf63d4fa4")
+                @26 return
+            } @27
+            @28 if ($shf < 10) {
+                @29 say("守桥人", "修桥之事不宜耽搁，少侠材料可要齐全才行啊。", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "d415f46117e09784512b2c4a")
+                @30 return
+            } @31
+            @32 if ($yzm < 20) {
+                @33 say("守桥人", "修桥之事不宜耽搁，少侠材料可要齐全才行啊。", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "e3346240457c29ae1cae3f63")
+                @34 return
+            } @35
+            @36 if ($zxd < 20) {
+                @37 say("守桥人", "修桥之事不宜耽搁，少侠材料可要齐全才行啊。", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "c5d307660798f982a5192d78")
+                @38 return
+            } @39
+            @40 say("守桥人", "多谢少侠鼎力相助！", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "2ac925f9c35958f0fd00067f")
+            @42 run_task("\\Task\\杭州城\\修桥任务\\修桥奖励.txt", target = "task\\杭州城\\修桥任务\\修桥奖励.txt", resolution = "missing")
+            @43 SetTaskVar($修桥任务, 2)
+            @44 return
+        } @45
+        @46 if ($修桥任务 == 2) {
+            @47 say("守桥人", "真是多谢少侠了!现在还需要一些力气大的人，这个可能就要到城里去请了。少侠先去找城南叫做何应九的人，他可以帮我们找到劳力。", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "bd3e395e74c0cf63ab506a63")
+            @48 prompt_choice(speaker = "主角", portrait = "主角", id = "52c1d2e6670fa190dbf0719c", [1 => ("0fc1007e17eea67e996a5064", "愿意"), 2 => ("3f71071634049689b0014299", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @49 read_choice($Sel)
+            @50 if ($Sel == 1) {
+                @51 say("主角", "好的，我这就去一趟！", portrait = "主角", id = "866b13ee853bd0469b9e5a21")
+                @52 SetTaskVar($修桥任务, 3)
+                @53 AddTaskLog("招集人手")
+                @54 return
+            } @55
+            @56 return
+        } @57
+        @58 if ($修桥任务 == 3) {
+            @59 say("守桥人", "少侠劳力请来了吗？", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "4c3441437dbc894d98b1b88e")
+            @60 return
+        } @61
+        @62 if ($修桥任务 >= 5) {
+            @63 say("守桥人", "多亏少侠帮忙才有可能修好这桥，太感谢少侠了。", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "913cdd7b9b44e8c8e4305660")
+            @64 return
+        } @65
+        @66 if ($修桥任务 == 4) {
+            @67 say("守桥人", "多亏少侠帮忙才有可能修好这桥，太感谢少侠了。", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "2955316e60139ab1b4eb8663")
+            @69 run_task("\\Task\\杭州城\\修桥任务\\修桥奖励.txt", target = "task\\杭州城\\修桥任务\\修桥奖励.txt", resolution = "missing")
+            @70 SetTaskVar($任务变量, 5)
+            @71 return
+        } @72
+    } @73
+}

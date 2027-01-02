@@ -1,0 +1,93 @@
+// Migrated from task\江陵府\寻找皇宇飞奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/寻找皇宇飞奖励.txt", sha256 = "4bbfcbd310171d4a208a0a73bc64d0da260dbc54a266ffac35258651fd8f6c5b", bytes = 1751, encoding = "utf-8-sig")]
+script server "task\\江陵府\\寻找皇宇飞奖励.txt" vpath "\\Task\\江陵府\\寻找皇宇飞奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 60) {
+            @4 return
+        } @5
+        @7 GetTaskLog($寻找皇宇飞)
+        @9 if ($寻找皇宇飞 == 0) {
+            @10 GiveItem("武梦回玉佩", 1)
+            @11 SetTaskLog($寻找皇宇飞, 1)
+            @12 return
+        } @13
+        @15 if ($寻找皇宇飞 == 1) {
+            @16 GetItem("武梦回玉佩", 1, $武梦回玉佩)
+            @17 if ($武梦回玉佩 < 1) {
+                @18 return
+            } @19
+            @20 TakeItem("武梦回玉佩", 1)
+            @21 SetTaskLog($寻找皇宇飞, 2)
+            @22 return
+        } @23
+        @25 if ($寻找皇宇飞 == 2) {
+            @26 GetKillNum($摄魂魔)
+            @27 if ($摄魂魔 < 9) {
+                @28 return
+            } @29
+            @30 SetTaskLog($寻找皇宇飞, 3)
+            @31 return
+        } @32
+        @34 if ($寻找皇宇飞 == 3) {
+            @35 GetKillNum($缚魂塔)
+            @36 if ($缚魂塔 < 1) {
+                @37 return
+            } @38
+            @39 GiveItem("皇宇飞魂玉", 1)
+            @40 SetTaskLog($寻找皇宇飞, 4)
+            @41 return
+        } @42
+        @44 if ($寻找皇宇飞 == 4) {
+            @45 GetItem("皇宇飞魂玉", 1, $皇宇飞魂玉)
+            @46 if ($皇宇飞魂玉 < 1) {
+                @47 return
+            } @48
+            @49 TakeItem("皇宇飞魂玉", 1)
+            @50 GiveGold(4400)
+            @51 AddFame(1)
+            @52 DelTaskVar("江陵府悬赏")
+            @53 DelTaskVar("寻访鬼卜子")
+            @54 DelTaskVar("寻找皇宇飞")
+            @55 GetSex($S)
+            @56 GetProfession($P)
+            @57 if ($S == 0) {
+                @58 if ($P == 1) {
+                    @59 GiveTaskItem("噬魂靴", 2, 0, 5246988)
+                    @60 SetTaskLog($寻找皇宇飞, 5)
+                    @61 return
+                } @62
+                @63 if ($P == 2) {
+                    @64 GiveTaskItem("追风靴", 2, 0, 5246986)
+                    @65 SetTaskLog($寻找皇宇飞, 5)
+                    @66 return
+                } @67
+                @68 if ($P == 0) {
+                    @69 GiveTaskItem("战神之靴", 2, 0, 3149829)
+                    @70 SetTaskLog($寻找皇宇飞, 5)
+                    @71 return
+                } @72
+                @73 return
+            } @74
+            @77 if ($S == 1) {
+                @78 if ($P == 1) {
+                    @79 GiveTaskItem("青芒鳞靴", 2, 0, 5246988)
+                    @80 SetTaskLog($寻找皇宇飞, 5)
+                    @81 return
+                } @82
+                @83 if ($P == 2) {
+                    @84 GiveTaskItem("朝霞映日靴", 2, 0, 5246986)
+                    @85 SetTaskLog($寻找皇宇飞, 5)
+                    @86 return
+                } @87
+                @88 if ($P == 0) {
+                    @89 GiveTaskItem("流云映月靴", 2, 0, 3149829)
+                    @90 SetTaskLog($寻找皇宇飞, 5)
+                    @91 return
+                } @92
+                @93 return
+            } @94
+            @95 return
+        } @96
+    } @98
+}

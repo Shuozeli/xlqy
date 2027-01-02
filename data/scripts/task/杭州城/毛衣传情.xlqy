@@ -1,0 +1,38 @@
+// Migrated from task\杭州城\毛衣传情.txt
+#[source(path = "Usr/GameServer/Task/杭州城/毛衣传情.txt", sha256 = "930d309260ab9c592cadbf4e89b4a86dd4b5ba47894db4a8e83bb26ce6d8bf45", bytes = 777, encoding = "utf-8-sig")]
+script server "task\\杭州城\\毛衣传情.txt" vpath "\\Task\\杭州城\\毛衣传情.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】毛衣传情)
+        @3 GetTaskLog($【启缘篇】搜集羊毛)
+        @4 if ($【启缘篇】搜集羊毛 < 1) {
+            @5 SendMsgToSpc("请先完成搜集羊毛任务")
+            @6 return
+        } @7
+        @8 if ($【启缘篇】毛衣传情 == 0) {
+            @9 GiveItem("毛衣", 1)
+            @10 SetTaskLog($【启缘篇】毛衣传情, 1)
+            @11 return
+        } @12
+        @14 if ($【启缘篇】毛衣传情 == 1) {
+            @16 GetItem(malformed("毛衣\"1") @raw("\"毛衣\"1"), $毛衣) @raw("GetItem(\"毛衣\"1,$毛衣)")
+            @17 if ($毛衣 == 0) {
+                @18 return
+            } @19
+            @21 if ($毛衣 > 0) {
+                @22 TakeItem("毛衣", 1)
+                @23 SetTaskLog($【启缘篇】毛衣传情, 2)
+                @24 return
+            } @25
+        } @27
+        @29 if ($【启缘篇】毛衣传情 == 2) {
+            @30 GiveItem("清酒", 3)
+            @31 AddFame(1)
+            @32 GiveGold(40)
+            @33 AddExp(17000)
+            @34 SetTaskLog($【启缘篇】毛衣传情, 3)
+            @35 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @36 DelTaskVar("搜集羊毛")
+            @38 return
+        } @39
+    } @41
+}

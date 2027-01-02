@@ -503,9 +503,12 @@ def audit_shops(src: Path, data: Path, client_dir: Path | None, rep: Report) -> 
         for s in shops["shops"]
         for b in s["bindings"]
     }
-    task_ir = data / "tasks/task_ir.json"
-    if task_ir.exists():
-        for script in load_json(task_ir)["client_scripts"]:
+    scripts_fbs = data / "tasks/scripts.fbs"
+    if scripts_fbs.exists():
+        import sys as _sys
+        _sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        import script_ir  # noqa: E402
+        for script in script_ir.load_scripts(scripts_fbs)["client_scripts"]:
             parts = script["id"].split("\\")
             if len(parts) != 3 or parts[0] != "talk" or parts[1] == "主角":
                 continue

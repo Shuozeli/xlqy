@@ -1,0 +1,55 @@
+// Migrated from task\旅行任务\仙尊幻翼奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/仙尊幻翼奖励.txt", sha256 = "3c745655b717e620b537989c3cc98dc15d4096085ce952b8d9168eef95c65d61", bytes = 983, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\仙尊幻翼奖励.txt" vpath "\\Task\\旅行任务\\仙尊幻翼奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($仙尊幻翼)
+        @6 if ($L < 10) {
+            @7 return
+        } @8
+        @10 if ($人数 != 2) {
+            @11 return
+        } @12
+        @14 if ($仙尊幻翼 == 0) {
+            @15 AddTeamLog($仙尊幻翼)
+            @16 SetTeamVar($仙尊幻翼, 1)
+            @17 SetTeamLog($仙尊幻翼, 1)
+            @18 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @19 return
+        } @20
+        @22 if ($仙尊幻翼 == 1) {
+            @23 SetTeamVar($仙尊幻翼, 2)
+            @24 SetTeamLog($仙尊幻翼, 1)
+            @25 return
+        } @26
+        @28 GetTaskVar($仙尊幻翼)
+        @29 if ($仙尊幻翼 == 2) {
+            @30 GetItem("无根圣水", 1, $wmp)
+            @31 GetItem("万灵草", 10, $tmp)
+            @32 GetItem("空冥丹", 2, $amp)
+            @33 if ($wmp < 1) {
+                @34 return
+            } @35
+            @36 if ($tmp < 10) {
+                @37 return
+            } @38
+            @39 if ($amp < 2) {
+                @40 return
+            } @41
+            @43 TakeItem("无根圣水", 1)
+            @44 TakeItem("万灵草", 10)
+            @45 TakeItem("空冥丹", 2)
+            @46 SetTeamVar($仙尊幻翼, 2)
+        } @47
+        @49 if ($仙尊幻翼 == 2) {
+            @50 GiveItem("比翼双飞符", 2)
+            @51 GiveItem("白玫瑰", 5)
+            @52 GiveGold(20)
+            @53 SetTaskVar($仙尊幻翼, 3)
+            @54 SetTaskLog($仙尊幻翼, 2)
+            @55 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @57 return
+        } @58
+    } @60
+}

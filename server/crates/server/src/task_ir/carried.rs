@@ -13,21 +13,10 @@
 
 use std::collections::HashMap;
 
-use super::{IrArgument, IrInstruction, PlayerState, TaskIrCatalogue};
+use super::{IrArgument, IrInstruction, PlayerState};
 use crate::items::SOURCE_EQUIPMENT_KIND_MAX;
-use anyhow::{ensure, Result};
 use xlqy3_shared::models::ItemSlot;
 use xlqy3_shared::tr;
-
-/// Scripts that ask for exactly one of an item where they mean "has it": two
-/// of them, in one stack or in two, are two now.
-const HAS_ONE: [(&str, u32, &str, &str); 5] = [
-    (tr!(r"talk\杭州城\情缘仙子.txt"), 6, "==", ">="),
-    (tr!(r"talk\武陵源\李绅.txt"), 61, "!=", "<"),
-    (tr!(r"task\江陵府\忍死须臾.txt"), 38, "!=", "<"),
-    (tr!(r"task\活动\七夕玫瑰活动.txt"), 145, "==", ">="),
-    (tr!(r"task\活动\七夕玫瑰活动.txt"), 165, "==", ">="),
-];
 
 /// Whether the item lock keeps `item` from everybody who asks for it.
 fn is_locked(player: &PlayerState, item: &ItemSlot) -> bool {
@@ -245,31 +234,5 @@ impl Refusals {
     /// The line behind a refusal that was just told.
     pub(super) fn line(&mut self) -> Option<String> {
         Some(self.refused.take()?.line())
-    }
-}
-
-impl TaskIrCatalogue {
-    pub(super) fn ask_for_one_or_more(&mut self) -> Result<()> {
-        for (id, number, source, ours) in HAS_ONE {
-            let mut found = 0;
-            let scripts = self
-                .server_scripts
-                .iter_mut()
-                .chain(&mut self.client_scripts);
-            for line in scripts
-                .filter(|script| script.id == id)
-                .flat_map(|script| &mut script.instructions)
-                .filter(|line| line.op == "if" && line.source_line == number)
-            {
-                ensure!(
-                    line.operator.normalized == source && line.right.value == 1,
-                    "{id} asks in another way at line {number}"
-                );
-                line.operator.normalized = ours.into();
-                found += 1;
-            }
-            ensure!(found == 1, "{id} has {found} questions at line {number}");
-        }
-        Ok(())
     }
 }

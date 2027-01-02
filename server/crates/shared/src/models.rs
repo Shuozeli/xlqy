@@ -3060,6 +3060,11 @@ pub struct PlayerState {
     /// from NPC death on maps where `allow_death_immunity` is true.
     #[serde(default)]
     pub death_immunity_expires_at_ms: u64,
+    /// Exact Unix millisecond timestamp when the mythic pet `寒月庇护` cheat-death
+    /// passive is next ready (`0` = ready immediately). Persisted so relogging
+    /// neither bypasses an active cooldown nor locks out a fresh login.
+    #[serde(default)]
+    pub pet_guard_ready_at_ms: u64,
     /// A dungeon run this character paid for that was open at this save. An
     /// older server drops it.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -3623,6 +3628,7 @@ impl Default for PlayerState {
             source_flags: [0; 20],
             recovery_reserves: [0; 4],
             death_immunity_expires_at_ms: 0,
+            pet_guard_ready_at_ms: 0,
             unfinished_run: None,
             stall_open_at_ms: None,
             base_pts: 0,

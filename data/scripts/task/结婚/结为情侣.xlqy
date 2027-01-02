@@ -32,6 +32,10 @@ script server "task\\结婚\\结为情侣.txt" vpath "\\Task\\结婚\\结为情�
             @39 SendMsgToSpc("队伍人数有误")
             @40 return
         } @41
+        @43 BothOfCoupleAgree("couple")
+        @43 if ($CoupleAgreed == 0) {
+            @43 return
+        } @43
         @43 TakeItem("并蒂莲", 11)
         @44 TakeTeamItem("并蒂莲", 11)
         @45 MakePartner()

@@ -38,7 +38,6 @@ TABLE = Path(__file__).with_name("corrections.json")
 DIRS = ("data/tasks", "data/dialogues", "data/i18n")
 OBJECTIVES = ROOT / "data/tasks/task_objectives.json"
 PRESENTATION = ROOT / "data/tasks/task_presentation.json"
-TASK_IR = ROOT / "data/tasks/task_ir.json"
 CATALOGUE = ROOT / "data/tasks/main_story_e2e_catalogue.json"
 GRAPH = ROOT / "data/tasks/main_story_acquisition_graph.json"
 CJK = re.compile("[一-鿿]")
@@ -116,7 +115,6 @@ def refresh_hashes(old: dict[Path, str]) -> None:
     subprocess.run([sys.executable, ROOT / "tools/build_main_story_e2e_catalogue.py"], check=True)
     # Its builder needs the original item list, which is not in the repository;
     # its own sentences are corrected above like any other file's.
-    replace_hash(GRAPH, TASK_IR, old[TASK_IR])
     replace_hash(GRAPH, CATALOGUE, old[CATALOGUE])
 
 
@@ -139,7 +137,7 @@ def main() -> int:
             return '"' + swap.get(text[1:-1], text[1:-1]) + '"'
         return text
 
-    old = {path: file_sha256(path) for path in (OBJECTIVES, TASK_IR, CATALOGUE)}
+    old = {path: file_sha256(path) for path in (OBJECTIVES, CATALOGUE)}
     left = 0
     for folder in DIRS:
         for path in sorted((ROOT / folder).rglob("*.json")):

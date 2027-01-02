@@ -1,0 +1,7 @@
+// Migrated from talk\武陵源\赵大婶.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/赵大婶.txt", sha256 = "1fd0d4e8f8b8450db7c853e73f6e15185a76dda29e6e284cdfa5df1ca22ac55e", bytes = 133, encoding = "utf-8-sig")]
+on_talk npc("武陵源/赵大婶") id "talk\\武陵源\\赵大婶.txt" vpath "\\Talk\\武陵源\\赵大婶.txt" {
+    @1 proc Main {
+        @2 say("赵大婶", "李老头整天苦着个脸，也不知道有什么烦心事。", portrait = "\\head\\城镇\\夫人\\003.img", id = "fb4044cbfe8439856d8bcd76")
+    } @3
+}

@@ -1,0 +1,19 @@
+// Migrated from task\杭州城\补清风之露.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补清风之露.txt", sha256 = "8c33f50a6eddcad9aeeb38ba4281c254c59622f977eb5a8e9352e68abe895884", bytes = 232, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补清风之露.txt" vpath "\\Task\\杭州城\\补清风之露.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 28) {
+            @4 return
+        } @5
+        @6 GetTaskLog($酒瘾又犯)
+        @7 GetTaskLog($清风之露任务)
+        @8 if ($酒瘾又犯 < 1) {
+            @9 return
+        } @10
+        @11 if ($清风之露任务 == 1) {
+            @12 return
+        } @13
+        @14 GiveItem("清风之露", 1)
+    } @15
+}

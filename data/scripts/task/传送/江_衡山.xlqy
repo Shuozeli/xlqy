@@ -1,0 +1,12 @@
+// Migrated from task\传送\江_衡山.txt
+#[source(path = "Usr/GameServer/Task/传送/江_衡山.txt", sha256 = "bac73cbfab276f7413c84bd6fc58172ed54227cfe6e67bac8fe3e8ba06560771", bytes = 125, encoding = "utf-8-sig")]
+script server "task\\传送\\江_衡山.txt" vpath "\\Task\\传送\\江_衡山.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 80) {
+            @4 return
+        } @5
+        @6 TakeGold(80)
+        @7 run_task("\\trap\\华中\\洞庭湖\\衡山.txt", target = "trap\\华中\\洞庭湖\\衡山.txt", resolution = "resolved")
+    } @8
+}

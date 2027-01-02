@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\工作一.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\工作一.txt", sha256 = "78bf778024f3764a48cb6d1781dd03288982a342b809fa07ce29a22d4d29fd2a", bytes = 97, encoding = "gb18030")]
+on_talk npc("杭州城/工作一") id "talk\\杭州城\\工作一.txt" vpath "\\Talk\\杭州城\\工作一.txt" {
+    @1 proc Main {
+        @2 say("钟步庭 ", "少侠,今日的10次循环任务已经完成.", portrait = "\\head\\主角\\男主角\\015.Img", id = "8e5f8788f472fa2715ad8466")
+    } @3
+}

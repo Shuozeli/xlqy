@@ -1,0 +1,112 @@
+// Migrated from talk\太湖\元元师太.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖/元元师太.txt", sha256 = "429c9c6f89b9b01cebc8c8de55d43d1b725b7abece2ec9b2edefd830cf6bfab0", bytes = 5211, encoding = "utf-8-sig")]
+on_talk npc("太湖/元元师太") id "talk\\太湖\\元元师太.txt" vpath "\\Talk\\太湖\\元元师太.txt" {
+    @1 proc Main {
+        @2 if ($秋风鸿雁 < 9) {
+            @3 say("元元师太", "在此修身养性感觉很好。", portrait = "\\head\\城镇\\小姐\\004.Img", id = "a65f61480dafe7ec9dea3923")
+            @4 return
+        } @5
+        @6 if ($秋风鸿雁 == 9) {
+            @7 say("主角", "请问你是元元师太吗？", portrait = "主角", id = "0a5efa7318fcf8dda8784db3")
+            @8 say("元元师太", "对，是我。请问有什么事吗？", portrait = "\\head\\城镇\\小姐\\004.Img", id = "dffa59dfaab595214a840650")
+            @9 say("主角", "这是慧明方丈要我交给你的信。", portrait = "主角", id = "78326ed8223cc368da8506c0")
+            @10 say("元元师太", "哦，谢谢了。", portrait = "\\head\\城镇\\小姐\\004.Img", id = "99ee3e5c7de6739aede7631a")
+            @11 run_task("\\Task\\主线任务\\元元师太的奖励.txt", target = "task\\主线任务\\元元师太的奖励.txt", resolution = "resolved")
+            @12 Sleep(3)
+            @13 return
+        } @14
+        @15 if ($秋风鸿雁 == 10) {
+            @16 say("元元师太", "在此修身养性感觉很好。", portrait = "\\head\\城镇\\小姐\\004.Img", id = "ab315c6270133357871b6d37")
+            @17 return
+        } @18
+        @19 GetLevel($l)
+        @20 if ($l < 40) {
+            @21 return
+        } @22
+        @24 if ($十步一杀 == 1) {
+            @25 if ($元元师太 == 0) {
+                @26 say("元元师太", "无量天尊!施主，又是你，这次找我有什么事吗？", portrait = "\\head\\城镇\\小姐\\004.Img", id = "85e2c60e052418f4f722cb97")
+                @27 say("主角", "久久不见，前辈可好，今次受释武尊者之托，特来请师太可以出山，如今妖魔当道，慧清利用天剑地盾召唤出众多的魔兽，世间即将沦为魔兽蚕食的世界。", portrait = "主角", id = "4f416857e9704428fab8e845")
+                @28 say("元元师太", "贫尼离开尘世隐居太湖已经有十余载，想不到世间又出了这么多事，如今还祸延太湖…….唉!", portrait = "\\head\\城镇\\小姐\\004.Img", id = "50c4ac4646aab46e3e9ffe03")
+                @29 say("主角", "师太这话是什么意思呢？难不成这太湖发生了什么事吗？", portrait = "主角", id = "9a302b3bfbf5708c310892db")
+                @30 say("元元师太", "是啊，这太湖本来一向相安无事，可是就在前不久，湖里生灵躁动。一夜之间鱼飞兽走，像是出现了什么大事似的。经我观察，在太湖上出现了一群极其凶悍的怪兽。贫尼正想以九幽五雷太乙术，将这些魔兽给清除掉。", portrait = "\\head\\城镇\\小姐\\004.Img", id = "43a30494241c994fe9c99cb4")
+                @31 prompt_choice(speaker = "主角", portrait = "主角", id = "82946e643c165c1641e2ff91", [1 => ("a15dba23526f16fb9cd3ccff", "此事何用前辈出手，交给晚辈来办吧!"), 2 => ("ff520b74a25e7e6db84a85ae", "那晚辈在此等师太。")], args = ["主角", "主角", "此事何用前辈出手，交给晚辈来办吧!", "那晚辈在此等师太。", ""])
+                @32 read_choice($Sel)
+                @33 if ($Sel == 1) {
+                    @34 say("元元师太", "贫尼也是刚刚知道原来是<color=255,128,0>20只蛇精</color>和<color=255,128,0>20只毒蟾蜍</color>在作怪,施主此次前往务必将它们一并铲除以绝后患.贫尼这里有些疗伤之药送给你以防万一。", portrait = "\\head\\城镇\\小姐\\004.Img", id = "b9434156314f527cd40a962c")
+                    @35 say("主角", "晚辈知道，前辈放心!", portrait = "主角", id = "4603a3873a6d027d58a8410a")
+                    @36 ResetKillNum($蛇精)
+                    @37 ResetKillNum($毒蟾蜍)
+                    @38 AddTaskLog("元元师太")
+                    @39 run_task("\\task\\主线任务\\元元师太奖励.txt", target = "task\\主线任务\\元元师太奖励.txt", resolution = "resolved")
+                    @40 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @41 return
+                } @42
+                @43 if ($Sel == 2) {
+                    @44 say("元元师太", "......", portrait = "\\head\\城镇\\小姐\\004.Img", id = "e55882552121b94ebc6c5ef7")
+                    @45 return
+                } @46
+                @47 return
+            } @48
+            @50 if ($元元师太 == 1) {
+                @51 if ($蛇精 < 20) {
+                    @52 say("元元师太", "太湖的蛇精还没有全部消灭啊!", portrait = "\\head\\城镇\\小姐\\004.Img", id = "e0b1c35dbfb4bfc605719d38")
+                    @53 return
+                } @54
+                @55 if ($毒蟾蜍 < 20) {
+                    @56 say("元元师太", "太湖的毒蟾蜍还没有全部消灭啊!", portrait = "\\head\\城镇\\小姐\\004.Img", id = "8278b03cee533901573a5134")
+                    @57 return
+                } @58
+                @59 say("元元师太", "太湖上的基本已经差不多了，太湖底还有<color=255,128,0>20只水草</color>和<color=255,128,0>20只螃蟹</color>，你一并也将其除去吧!", portrait = "\\head\\城镇\\小姐\\004.Img", id = "8a295444cf47031212b848ee")
+                @60 prompt_choice(speaker = "主角", portrait = "主角", id = "dab0e4731fed4a5654655d76", [1 => ("2ea90e06d1bafe7c90bd4574", "前辈请稍等,晚辈去去就回!"), 2 => ("7eb13da441107495e17974a1", "晚辈还有别的事情恐怕不能帮师太了!")], args = ["主角", "主角", "前辈请稍等,晚辈去去就回!", "晚辈还有别的事情恐怕不能帮师太了!", ""])
+                @61 read_choice($s)
+                @62 if ($s == 1) {
+                    @63 say("元元师太", "施主多加小心!", portrait = "\\head\\城镇\\小姐\\004.Img", id = "a7fba75c8711f3fa0312cadf")
+                    @64 ResetKillNum($水草)
+                    @65 ResetKillNum($螃蟹)
+                    @66 run_task("\\task\\主线任务\\元元师太奖励.txt", target = "task\\主线任务\\元元师太奖励.txt", resolution = "resolved")
+                    @67 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @68 return
+                } @69
+                @70 if ($s == 1) {
+                    @71 say("元元师太", "......", portrait = "\\head\\城镇\\小姐\\004.Img", id = "4a72c1d857b6c3c8c13dc995")
+                    @72 return
+                } @73
+                @74 return
+            } @75
+            @77 if ($元元师太 == 2) {
+                @78 if ($水草 < 20) {
+                    @79 say("元元师太", "太湖底的水草还没有全部消灭啊!", portrait = "\\head\\城镇\\小姐\\004.Img", id = "e95486c75f28706895ce499b")
+                    @80 return
+                } @81
+                @82 if ($螃蟹 < 20) {
+                    @83 say("元元师太", "太湖底的螃蟹还没有全部消灭啊!", portrait = "\\head\\城镇\\小姐\\004.Img", id = "6df99399ca1648aee38bdfcd")
+                    @84 return
+                } @85
+                @86 say("元元师太", "现在你带着我的信物，可以回去转告释武尊了，贫尼随时可以前往与其汇合。", portrait = "\\head\\城镇\\小姐\\004.Img", id = "2ad78984faace7c0a7f75e66")
+                @87 say("主角", "晚辈听命就是。", portrait = "主角", id = "e60de39a41ef816f640ad1a6")
+                @88 run_task("\\task\\主线任务\\元元师太奖励.txt", target = "task\\主线任务\\元元师太奖励.txt", resolution = "resolved")
+                @89 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @90 return
+            } @91
+            @93 if ($元元师太 == 3) {
+                @94 GetItem("元元师太的信物", 1, $元元师太的信物)
+                @95 if ($元元师太的信物 < 1) {
+                    @96 say("主角", "晚辈一时疏忽将师太信物遗落了...不知如何是好...", portrait = "主角", id = "bfa8d4678f7e2e65f46932e6")
+                    @97 say("元元师太", "怎么这么不小心...好在贫尼这里还有一块，拿去吧，不要再遗落了，快去交给释武尊吧！", portrait = "\\head\\城镇\\小姐\\004.Img", id = "3ceab043531020ad97fb0e8c")
+                    @98 say("主角", "晚辈知道了！！", portrait = "主角", id = "61d164da284c9251f12011e4")
+                    @99 run_task("\\Task\\主线任务\\补元元师太奖励.txt", target = "task\\主线任务\\补元元师太奖励.txt", resolution = "resolved")
+                    @100 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @101 return
+                } @102
+                @103 say("元元师太", "快些将贫尼的信物交给释武尊吧", portrait = "\\head\\城镇\\小姐\\004.Img", id = "a9ba9c67c9c8a3b2cb95e055")
+                @104 return
+            } @105
+            @108 return
+        } @109
+        @112 if ($十步一杀 >= 2) {
+            @113 say("元元师太", "贫尼随时可以前往与其汇合。", portrait = "\\head\\城镇\\小姐\\004.Img", id = "75e18704abc60abec52daf1c")
+            @114 return
+        } @115
+    } @116
+}

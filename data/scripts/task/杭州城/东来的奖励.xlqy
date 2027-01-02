@@ -1,0 +1,37 @@
+// Migrated from task\杭州城\东来的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/东来的奖励.txt", sha256 = "9075fe4729c2a3ea858fb9d8fbd832209d89ca34efe271d34b1768a10c4f9812", bytes = 574, encoding = "utf-8-sig")]
+script server "task\\杭州城\\东来的奖励.txt" vpath "\\Task\\杭州城\\东来的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 21) {
+            @4 return
+        } @5
+        @7 GetTaskLog($仇恨东来)
+        @8 GetKillNum($白狼)
+        @9 GetKillNum($影狼)
+        @10 if ($仇恨东来 == 0) {
+            @11 SetKillNum($白狼, 0)
+            @12 SetKillNum($影狼, 0)
+            @13 SetTaskLog($仇恨东来, 1)
+            @14 SetTaskVar($仇恨东来, 1)
+            @15 return
+        } @16
+        @18 if ($仇恨东来 == 1) {
+            @19 if ($白狼 < 15) {
+                @20 return
+            } @21
+            @23 if ($影狼 < 10) {
+                @24 return
+            } @25
+            @26 GiveGold(200)
+            @27 AddExp(4800)
+            @28 AddFame(1)
+            @29 SetTaskVar($仇恨东来, 2)
+            @30 SetTaskLog($仇恨东来, 2)
+            @31 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @32 DelKillNpc("白狼")
+            @33 DelKillNpc("影狼")
+            @34 return
+        } @35
+    } @36
+}

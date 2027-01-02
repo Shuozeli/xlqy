@@ -1,0 +1,24 @@
+// Migrated from task\江陵府\庙祝的奖励1.txt
+#[source(path = "Usr/GameServer/Task/江陵府/庙祝的奖励1.txt", sha256 = "7e0a70abd5241560211e74853f14fe483d79a9dfc39ccd0fa98822c1949e8b81", bytes = 331, encoding = "utf-8-sig")]
+script server "task\\江陵府\\庙祝的奖励1.txt" vpath "\\Task\\江陵府\\庙祝的奖励1.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 51) {
+            @4 return
+        } @5
+        @6 GetTaskLog($恶鬼凶祠)
+        @7 if ($恶鬼凶祠 == 0) {
+            @8 GetItem("鬼头", 1, $gt)
+            @9 if ($gt < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("鬼头", 1)
+            @13 AddExp(40000)
+            @14 AddFame(1)
+            @15 SetTaskLog($恶鬼凶祠, 1)
+            @16 SetTaskVar($恶鬼凶祠, 2)
+            @17 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @18 return
+        } @19
+    } @20
+}

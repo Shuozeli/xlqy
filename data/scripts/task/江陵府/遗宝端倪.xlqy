@@ -1,0 +1,36 @@
+// Migrated from task\江陵府\遗宝端倪.txt
+#[source(path = "Usr/GameServer/Task/江陵府/遗宝端倪.txt", sha256 = "fddc69fa073137d3c8e4aa67821ffd1a3550a3aad0c337308404edbb0460f690", bytes = 562, encoding = "utf-8-sig")]
+script server "task\\江陵府\\遗宝端倪.txt" vpath "\\Task\\江陵府\\遗宝端倪.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 58) {
+            @4 return
+        } @5
+        @6 GetTaskLog($遗宝端倪)
+        @7 GetKillNum($巨爪熊怪)
+        @8 GetKillNum($鹿角怪)
+        @9 if ($遗宝端倪 == 0) {
+            @10 SetKillNum($巨爪熊怪, 0)
+            @11 SetKillNum($鹿角怪, 0)
+            @12 SetTaskVar($遗宝端倪, 1)
+            @13 SetTaskLog($遗宝端倪, 1)
+            @14 return
+        } @15
+        @17 if ($遗宝端倪 == 1) {
+            @18 if ($巨爪熊怪 < 20) {
+                @19 return
+            } @20
+            @21 if ($鹿角怪 < 20) {
+                @22 return
+            } @23
+            @24 GiveGold(900)
+            @25 AddExp(65000)
+            @26 AddFame(1)
+            @27 SetTaskLog($遗宝端倪, 2)
+            @28 SetTaskVar($遗宝端倪, 2)
+            @29 DelKillNpc("巨爪熊怪")
+            @30 DelKillNpc("鹿角怪")
+            @31 return
+        } @32
+    } @33
+}

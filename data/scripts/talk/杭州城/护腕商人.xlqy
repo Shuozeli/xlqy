@@ -1,0 +1,9 @@
+// Migrated from talk\杭州城\护腕商人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/护腕商人.txt", sha256 = "31701dacef51df03c0069ae1859006fe55eec5115a7d2282720c52d159443622", bytes = 217, encoding = "utf-8-sig")]
+on_talk npc("杭州城/护腕商人") id "talk\\杭州城\\护腕商人.txt" vpath "\\Talk\\杭州城\\护腕商人.txt" {
+    @1 proc Main {
+        @2 say("护腕商人", "来看一下吧.上好的护腕，做工精良，品质俱佳.", portrait = "\\Head\\主角\\女主角\\044.Img", id = "b4f2dbd631da7a21e01d190f")
+        @3 say("主角", "我挑一挑吧.", portrait = "主角", id = "5d5a299f67f392d5fc1664f7")
+        @4 Shop("\\shop\\杭州城\\护腕.txt")
+    } @5
+}

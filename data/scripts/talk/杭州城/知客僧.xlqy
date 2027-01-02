@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\知客僧.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/知客僧.txt", sha256 = "6b658f5eec957199fd2c8f4e9ac3b48632609bd2d76c26d506d1c692c5051a60", bytes = 182, encoding = "utf-8-sig")]
+on_talk npc("杭州城/知客僧") id "talk\\杭州城\\知客僧.txt" vpath "\\Talk\\杭州城\\知客僧.txt" {
+    @1 proc Main {
+        @2 say("知客僧", "施主里面请,佛门静地,请勿高声喧哗,方丈已在寺内恭候.", portrait = "\\head\\城镇\\特色\\021.Img", id = "b027ec1ee511ad607362cacb")
+        @3 say("主角", "多谢.", portrait = "主角", id = "6214c25ad8ca1e2a7bd2d4f6")
+    } @4
+}

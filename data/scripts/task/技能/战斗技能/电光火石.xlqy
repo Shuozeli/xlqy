@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\电光火石.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/电光火石.txt", sha256 = "7f72479944f54dc2ee762ed4ed2a3141049ab78c7b1c6b6b2eeb02846e955853", bytes = 164, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\电光火石.txt" vpath "\\Task\\技能\\战斗技能\\电光火石.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 40) {
+            @4 return
+        } @5
+        @6 TakeGold(40)
+        @8 AddSkill("\\Skill\\儒家\\电系\\009.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

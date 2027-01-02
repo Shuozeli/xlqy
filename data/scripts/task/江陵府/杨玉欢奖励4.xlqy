@@ -1,0 +1,25 @@
+// Migrated from task\江陵府\杨玉欢奖励4.txt
+#[source(path = "Usr/GameServer/Task/江陵府/杨玉欢奖励4.txt", sha256 = "17eee98bf0b2ced7c4f7d2332ec67b40e4f87fe517d462305db4792ae26e1468", bytes = 356, encoding = "utf-8-sig")]
+script server "task\\江陵府\\杨玉欢奖励4.txt" vpath "\\Task\\江陵府\\杨玉欢奖励4.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 59) {
+            @4 return
+        } @5
+        @6 GetTaskLog($天长有尽)
+        @7 if ($天长有尽 == 1) {
+            @8 GetItem("灵鬼丹", 1, $lhd)
+            @9 if ($lhd < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("灵鬼丹", 1)
+            @13 GiveGold(950)
+            @14 AddExp(67500)
+            @15 AddFame(1)
+            @16 SetTaskLog($天长有尽, 2)
+            @17 SetTaskVar($天长有尽, 3)
+            @18 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @19 return
+        } @20
+    } @21
+}

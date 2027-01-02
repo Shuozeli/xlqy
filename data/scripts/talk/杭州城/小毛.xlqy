@@ -1,0 +1,9 @@
+// Migrated from talk\杭州城\小毛.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小毛.txt", sha256 = "16a20e3fc7fb8ae3cb7706f1f59965cb919b3f6e40b0b31a3a8932c9094a9271", bytes = 475, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小毛") id "talk\\杭州城\\小毛.txt" vpath "\\Talk\\杭州城\\小毛.txt" {
+    @1 proc Main {
+        @2 say("小毛", "我爹爹是卖茶水的,手脚最快,茶壶从桌上掉下去,他在跌到地面之前就把茶壶接住了.", portrait = "\\head\\城镇\\小孩\\010.Img", id = "5185960ef5004af5dc6079aa")
+        @3 say("小豆", "我爹爹才快呢,他是猎人,在五十丈外射中一头鹿,没等鹿摔倒呢,他可以冲上去把鹿抓住.", portrait = "\\head\\城镇\\小孩\\009.Img", id = "42c7ec4a6b37f2cb81e8721f")
+        @4 say("小威", "我爹爹在官府当差,他是最快的,晚上才收工,他中午就能到家了.", portrait = "\\head\\城镇\\小孩\\008.Img", id = "3f15bd4b7cd9900b71adb1b3")
+    } @5
+}

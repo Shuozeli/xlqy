@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\定身咒.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/定身咒.txt", sha256 = "73674fdd77ea7a22a736b797d7a61204bd6e7f71cc6619681f36661b5fc97221", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\定身咒.txt" vpath "\\Task\\技能\\战斗技能\\定身咒.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 160) {
+            @4 return
+        } @5
+        @6 TakeGold(160)
+        @8 AddSkill("\\Skill\\道家\\咒术\\014.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

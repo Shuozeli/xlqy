@@ -1,0 +1,21 @@
+// Migrated from talk\杭州城\外乡人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\外乡人.txt", sha256 = "331cb6861039768f6949203591cc5d97eb64a477f73512bbe2922ca425876160", bytes = 661, encoding = "gb18030")]
+on_talk npc("杭州城/外乡人") id "talk\\杭州城\\外乡人.txt" vpath "\\Talk\\杭州城\\外乡人.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("帮助元宵商", $tmp)
+        @4 if ($tmp == 10) {
+            @5 say("主角", "你怎么了？有什么我能帮忙的吗？", portrait = "主角", id = "71e17294c28284ca07e60ed7")
+            @6 say("外乡人", "我从乡下来打工，一年到头也没攒下几个钱。现在要回家了，越想心里越不是滋味。就在这哭了起来。", portrait = "\\Head\\城镇\\老人\\008.Img", id = "e4a07355fe7f4e97a0fbe0a1")
+            @7 GetItem("仙侣结", 1, $fm)
+            @8 if ($fm >= 1) {
+                @9 say("主角", "我这有一个仙侣结，你去当几个钱回家吧。", portrait = "主角", id = "84ad03a1eee034ca07d914f8")
+                @10 say("外乡人", "谢谢少侠，少侠大恩大德我一定做牛做马报答您。", portrait = "\\Head\\城镇\\老人\\008.Img", id = "e5ab956a33f5e2ec9086fb9e")
+                @11 run_task("\\task\\活动\\帮助元宵商.txt", target = "task\\活动\\帮助元宵商.txt", resolution = "missing")
+                @12 return
+            } @13
+            @14 say("主角", "看他这么可怜，给他个仙侣结吧。当点钱好让他回家。", portrait = "主角", id = "283ee9b1d34fdaa968a75943")
+            @15 return
+        } @16
+        @18 say("外乡人", "呜……呜……呜……", portrait = "\\Head\\城镇\\老人\\008.Img", id = "b1181ffcb341bd98eea96159")
+    } @19
+}

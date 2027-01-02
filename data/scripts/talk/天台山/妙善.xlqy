@@ -1,0 +1,118 @@
+// Migrated from talk\天台山\妙善.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/天台山/妙善.txt", sha256 = "86f7208d27b1446f7154a3e72988bc5014d29694fcae426941bea0ddf1863f0f", bytes = 6201, encoding = "utf-8-sig")]
+on_talk npc("天台山/妙善") id "talk\\天台山\\妙善.txt" vpath "\\Talk\\天台山\\妙善.txt" {
+    @1 proc Main {
+        @2 if ($秋风鸿雁 == 2) {
+            @3 say("主角", "请问你是妙善吗？", portrait = "主角", id = "7f725856d8e7d8eebf935e0c")
+            @4 say("妙善", "正是在下。请问有什么事吗？", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "addb073eb545c912208af438")
+            @5 say("主角", "这是慧明方丈要我交给你的信。", portrait = "主角", id = "e503036d36fe97899a00329f")
+            @6 say("妙善", "哦，谢谢你啊。", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "1ea10888168f731c24a8ad78")
+            @7 run_task("\\Task\\主线任务\\妙善的奖励.txt", target = "task\\主线任务\\妙善的奖励.txt", resolution = "resolved")
+            @8 Sleep(3)
+            @9 return
+        } @10
+        @12 if ($十步一杀 == 5) {
+            @13 if ($慈航普渡 == 1) {
+                @14 say("妙善", "我佛慈悲!", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "7cc1b1269281835553398f06")
+                @15 say("主角", "居士,刚才晚辈所提之事,还请居士成全.", portrait = "主角", id = "59484bca313add23341d5988")
+                @16 say("妙善", "俗话说：药医不死病,佛渡有缘人.渡与不渡皆看有没有缘,因缘际会,就算是相隔千里,也能济人之危.若是无缘,即使对面相见也会无果而终.", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "42e4426d0491251f87446359")
+                @17 say("主角", "居士这是什么意思?还请明示?", portrait = "主角", id = "8e1e268d42c630342964cdb5")
+                @18 EverDoneEightImmortals()
+                @18 if ($八仙元神 >= 2) {
+                    @19 say("妙善", "善有善报,恶有恶报.施主一身修为虽然已经有相当的火候,但是要对付摄取柳夫人魂魄的人怕还有一定的差距.如果现在告诉你是谁,其实是害了你.如果你相信我,就去帮我找三件东西!", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "5a46e8632aeae293e2e233a5")
+                    @20 prompt_choice(speaker = "主角", portrait = "主角", id = "ec35679bd703e6358ff0e9e0", [1 => ("87645ac2982c071ba18b23d4", "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!"), 2 => ("87e7c69fb1fb26c53eb323fc", "晚辈还要考虑考虑!")], args = ["主角", "主角", "居士是世外高人,当然是相信你.有什么吩咐你尽管说就是了!", "晚辈还要考虑考虑!", ""])
+                    @21 read_choice($s)
+                    @22 if ($s == 1) {
+                        @23 say("妙善", "<color=255,128,0>百草鉴</color>、<color=255,128,0>龙云撅</color>、<color=255,128,0>吞云谱</color>、这三件东西在<color=255,128,0>武夷山密道</color>,你想办法去找来给我.", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "68caff75116be27d09933647")
+                        @24 say("主角", "好,晚辈尽力而为就是", portrait = "主角", id = "f5ba059d727ace7e1f0d1ac2")
+                        @25 run_task("\\task\\主线任务\\慈航普渡奖励.txt", target = "task\\主线任务\\慈航普渡奖励.txt", resolution = "resolved")
+                        @26 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                        @27 return
+                    } @28
+                    @29 return
+                } @30
+                @31 say("妙善", "佛门讲求因果报应,种多少善因得多少善果.世间有八仙之劫,还望你相助于他们.", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "2975530bb2b08deb517b653e")
+                @32 return
+            } @33
+            @34 if ($慈航普渡 == 2) {
+                @35 GetItem("百草鉴", 1, $bcj)
+                @36 GetItem("龙云撅", 1, $lyj)
+                @37 GetItem("吞云谱", 1, $typ)
+                @38 if ($bcj == 0) {
+                    @39 say("妙善", "<color=255,128,0>百草鉴</color>还未找到.", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "c9b1f11810306503b3779a0a")
+                    @40 return
+                } @41
+                @42 if ($lyj == 0) {
+                    @43 say("妙善", "<color=255,128,0>龙云撅</color>还未找到.", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "f8b8dff3f3096a7bfb70fcb5")
+                    @44 return
+                } @45
+                @46 if ($typ == 0) {
+                    @47 say("妙善", "<color=255,128,0>吞云谱</color>还未找到.", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "8b7cb05564bbcaa7fe64e385")
+                    @48 return
+                } @49
+                @50 say("妙善", "已经找到了吗!那很好,你去找三个人,<color=255,128,0>百草仙</color>、<color=255,128,0>赵老爵爷</color>、<color=255,128,0>人厨子</color>.我相信他们在这段时间里会帮到你的", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "94a2198b8474c2138373c375")
+                @51 say("主角", "好吧!我去找找他们,但是不知道他们在哪儿?", portrait = "主角", id = "0ed97b02d48ce3b9be006176")
+                @52 say("妙善", "他们在华东的某处,平时也居无定所.你留心一下吧!", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "946a5c27318702e3a1d690f1")
+                @53 say("主角", "好,我试试!~", portrait = "主角", id = "39f4e9e92123ca94b8d6201d")
+                @54 run_task("\\task\\主线任务\\慈航普渡奖励.txt", target = "task\\主线任务\\慈航普渡奖励.txt", resolution = "resolved")
+                @55 AddTaskLog("十方之墓")
+                @56 SetTaskVar($十方之墓, 1)
+                @57 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @58 return
+            } @59
+            @60 if ($慈航普渡 == 3) {
+                @61 say("妙善", "快去找我告诉你的三位帮助你吧", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "e0eaebe07fb59585529cef0a")
+                @62 return
+            } @63
+            @64 return
+        } @65
+        @66 if ($十步一杀 == 6) {
+            @67 if ($十方之墓 == 0) {
+                @68 say("妙善", "已经找到了吗!那很好,你去找三个人,<color=255,128,0>百草仙</color>、<color=255,128,0>赵老爵爷</color>、<color=255,128,0>人厨子</color>.我相信他们在这段时间里会帮到你的.", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "dd5601148bde11aec98d0d10")
+                @69 say("主角", "好吧!我去找找他们,但是不知道他们在哪儿?", portrait = "主角", id = "84f0f7b9c1852b094c1816c3")
+                @70 say("妙善", "他们在华东的某处,平时也居无定所.你留心一下吧!", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "4becc8dd9c66263a0138ed86")
+                @71 say("主角", "好,我试试!~", portrait = "主角", id = "d8de566c4b03db761ccf40df")
+                @72 AddTaskLog("十方之墓")
+                @73 SetTaskVar($十方之墓, 1)
+                @74 return
+            } @75
+            @76 if ($十方之墓 == 1) {
+                @77 if ($天香毛囊 != 2) {
+                    @78 say("妙善", "你去找过人厨子了吗？", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "a2b104ebeb26c82e0900ea52")
+                    @79 return
+                } @80
+                @81 if ($断龙之石 != 2) {
+                    @82 say("妙善", "你去找过赵老爵爷了吗？", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "0183a1c6e31cd4cc65b43052")
+                    @83 return
+                } @84
+                @85 if ($采集仙芝 != 2) {
+                    @86 say("妙善", "你去找过百草仙了吗？", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "e116c83204f710972e818efa")
+                    @87 return
+                } @88
+                @89 say("妙善", "经过这段时间的修练，我发现你已经有能力对付那个人了。", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "25d072e7695dfcf13ec71442")
+                @90 say("主角", "什么都没练,就练生活技能了,不会让我用生活技能打吧?到底是谁？", portrait = "主角", id = "9eb324fe0de0f64d63868a9e")
+                @91 say("妙善", "这个人就是慧清，只是现在的慧清已经不是以前的慧清了。他现在魔功已经初成，不是一般人可以对付得了的，之前我不告诉你是因为怕你阅历浅而莽撞行事。", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "429d72f5704c0407154bd3d4")
+                @92 say("主角", "请告诉我现在他在哪儿？", portrait = "主角", id = "296415c09449a4f42f610723")
+                @93 say("妙善", "慧清现在在天台山拜天台。", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "1dccc784689fa607938d76b8")
+                @94 say("主角", "我现在就去!", portrait = "主角", id = "8a997959cb8fde42df76702a")
+                @95 run_task("\\task\\主线任务\\十方之墓.txt", target = "task\\主线任务\\十方之墓.txt", resolution = "resolved")
+                @96 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                @97 return
+            } @98
+            @99 if ($十方之墓 == 2) {
+                @101 GetItem("封印的元神", 1, $封印的元神)
+                @102 if ($封印的元神 < 1) {
+                    @103 say("妙善", "慧清现在在天台山，消灭他，把封印的元神夺回来。", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "33fa34518e897082fd38e7ca")
+                    @104 return
+                } @105
+                @106 say("妙善", "现在找到丢失的元神。要找一位高人帮忙把这三魂归位到柳夫人的身体里。", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "c1a094b94aae6cd8c17ad3dc")
+                @107 say("主角", "那我是找谁好呢？", portrait = "主角", id = "11a29fe2e006c394eb9fd918")
+                @108 say("妙善", "这件事，能做的人倒是挺多，你不妨找华陀神医试试！", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "2b25319df8067e3049de9298")
+                @109 say("主角", "多谢大士指点！", portrait = "主角", id = "19ba401a633b6c201eaabe3f")
+                @110 run_task("\\task\\主线任务\\妙善的奖励2.txt", target = "task\\主线任务\\妙善的奖励2.txt", resolution = "resolved")
+                @111 return
+            } @112
+        } @113
+        @114 say("妙善", "天台山上风景真的是很好啊。", portrait = "\\head\\城镇\\老板娘\\005.Img", id = "4efd74cef027b0843261e4a5")
+    } @115
+}

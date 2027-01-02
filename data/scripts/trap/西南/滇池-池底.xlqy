@@ -1,0 +1,18 @@
+// Migrated from trap\西南\滇池-池底.txt
+#[source(path = "Usr/GameServer/Trap/西南/滇池-池底.txt", sha256 = "d6c9e1eed1fd3fa67571c7094489004f17f65efaa5d0ebeae8e5e833491d4100", bytes = 259, encoding = "utf-8-sig")]
+script server "trap\\西南\\滇池-池底.txt" vpath "\\Trap\\西南\\滇池-池底.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl < 5) {
+            @4 SendMsgToSpc("您还没有完成等级上限开放任务，无法到达该地图")
+            @5 return
+        } @6
+        @7 SpcInTrap($In)
+        @8 if ($tmp < 1) {
+            @9 return
+        } @10
+        @12 LoadMap("\\map\\西南\\滇池池底.map")
+        @13 Stand(416, 400, 5)
+        @14 FadeIn()
+    } @16
+}

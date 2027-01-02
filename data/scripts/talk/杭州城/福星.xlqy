@@ -1,0 +1,41 @@
+// Migrated from talk\杭州城\福星.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\福星.txt", sha256 = "b1238296697c6cec54fbbbd005583c32d80f81875296ef9936c07fc0b0a6577f", bytes = 1860, encoding = "gb18030")]
+on_talk npc("杭州城/福星") id "talk\\杭州城\\福星.txt" vpath "\\Talk\\杭州城\\福星.txt" {
+    @1 proc Main {
+        @2 say("福星", "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣迎公测，共赴人间贺仙缘。", portrait = "\\Head\\天宫\\076.Img", id = "1349522798f5582de2798e2b")
+        @3 say("主角", "福神，福神你这次下凡给我们带什么好福气啊？", portrait = "主角", id = "b71d3a9a5fd01f69a64c1d70")
+        @4 say("福星", "幸福是你们的努力才能够得到的。我也就是给你们带来福气而已。", portrait = "\\Head\\天宫\\076.Img", id = "e44c23c802c7b4dcd0ec4379")
+        @5 say("主角", "那你带来了什么福气啊？", portrait = "主角", id = "cc4cfd4207551caa089c63e8")
+        @6 say("福星", "我带来的是最好的东西。仙人嘛，当然要带来仙器的东西。", portrait = "\\Head\\天宫\\076.Img", id = "d20468bce67f81d55f07748a")
+        @7 say("主角", "什么好东西啊？装备？武器？", portrait = "主角", id = "255ca9c0cca125b9f771a66c")
+        @8 say("福星", "当然是有气的东西。仙兽的宠物。", portrait = "\\Head\\天宫\\076.Img", id = "e0a4607cc454b0122856955b")
+        @9 say("主角", "那有什么样的宠物啊？", portrait = "主角", id = "1ce955bf4fd874d525e83b50")
+        @10 say("福星", "斑点狗,白狼啊好多宠物呢，就送给你。", portrait = "\\Head\\天宫\\076.Img", id = "e4d335e1c62bd291dd47e0e6")
+        @11 say("主角", "谢谢福星了，给我一个斑点狗好了。", portrait = "主角", id = "8889ae72aeecaaf18907b21f")
+        @12 say("福星", "嗯，努力才能够得到，我就是带来福气而已。", portrait = "\\Head\\天宫\\076.Img", id = "7b87f0636c37b00a1e2dd6b2")
+        @13 say("主角", "心想：‘神仙也如此真够老奸巨猾。’那我怎么才能得到啊？", portrait = "主角", id = "071e79dc5f7ed68771cc59cd")
+        @14 say("福星", "通过开宝箱啊，找到物品<color=255,128,0>天兽令</color>。我这里才可以给你们宠物，这都是玉帝的指示。当然也要看你的运气如何了。运气好，才会得到仙器宠物。怎么你是打算换仙器宠物的吗？", portrait = "\\Head\\天宫\\076.Img", id = "997b8ad5c6efa013bfe701c6")
+        @15 prompt_choice(speaker = "主角", portrait = "主角", id = "94004ed43b98a862da583a01", [1 => ("819f9e59d9840f611e01669d", "1、是的，我是来兑换的。"), 2 => ("cee7e161ed4877ec48b50d49", "2、我是来将灵兽启娴幻灵变为仙兽的。"), 3 => ("a6f566e41ae0c993697e24cb", "3、我只是来看看您老人家")])
+        @16 read_choice($S)
+        @17 if ($S == 1) {
+            @18 GetItem("天兽令", 1, $天兽令)
+            @19 if ($天兽令 < 1) {
+                @20 say("福星", "你身上并没有天兽令。无法换取宠物。", portrait = "\\Head\\天宫\\076.Img", id = "9ebbc149002b6c0106470fb2")
+                @21 return
+            } @22
+            @23 say("福星", "好，不错有了天兽令什么都好说，祝你好运～！！", portrait = "\\Head\\天宫\\076.Img", id = "0eb5d551a457dd947f6f8ad7")
+            @24 run_task("\\task\\活动\\福星的奖励.txt", target = "task\\活动\\福星的奖励.txt", resolution = "resolved")
+            @25 return
+        } @26
+        @27 if ($S == 2) {
+            @28 say("福星", "好，那就让我用神力帮助你吧，请你把启娴幻灵放入你的生活技能栏中，并确定里面只有这一件物品吗", portrait = "\\Head\\天宫\\076.Img", id = "cbf2b85d7e621e515fdfe06d")
+            @29 prompt_choice(speaker = "主角", portrait = "主角", id = "50e17db233d45d35a2f900fe", [1 => ("d0bba019232bb86411e1447f", "1、是的，我确定。"), 2 => ("b88dbed6bdd075ec9b555143", "2、再让我看一下吧。")], args = ["主角", "主角", "1、是的，我确定。", "2、再让我看一下吧。", ""])
+            @30 read_choice($s)
+            @31 if ($s == 1) {
+                @32 run_task("\\Task\\活动\\补偿七夕礼包.txt", target = "task\\活动\\补偿七夕礼包.txt", resolution = "missing")
+                @33 return
+            } @34
+            @35 return
+        } @36
+    } @38
+}

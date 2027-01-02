@@ -1,8 +1,13 @@
 //! 一次/二次/三次飞升丹 lose their 经验丹 grants (user decision 2026-11-22).
 
-use super::ascension_exp_pills::scripts;
 use super::TaskIrCatalogue;
 use std::path::Path;
+
+const SCRIPTS: [&str; 3] = [
+    r"task\特殊道具\一次飞升丹.txt",
+    r"task\物品\二次飞升丹.txt",
+    r"task\物品\三次飞升丹.txt",
+];
 
 fn catalogue() -> TaskIrCatalogue {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
@@ -26,7 +31,8 @@ fn ascension_pill_scripts_grant_no_exp_pills() {
     let catalogue = catalogue();
 
     // Act
-    let granted = scripts()
+    let granted = SCRIPTS
+        .into_iter()
         .map(|script| (script, gives(&catalogue, script)))
         .collect::<Vec<_>>();
 
@@ -58,23 +64,4 @@ fn ascension_pill_scripts_keep_their_other_grants() {
         ["三次飞升礼包", "四次飞升丹", "三次飞升礼包", "四次飞升丹"]
     );
     assert_eq!(fourth, ["四次飞升礼包", "强化宝石"]);
-}
-
-#[test]
-fn removed_grants_become_comments_on_their_source_lines() {
-    // Arrange
-    let catalogue = catalogue();
-
-    // Act
-    let script = catalogue.script(r"task\物品\三次飞升丹.txt").unwrap();
-
-    // Assert
-    let comments = script
-        .instructions
-        .iter()
-        .filter(|instruction| instruction.op == "comment" && instruction.raw.contains("经验丹"))
-        .map(|instruction| instruction.source_line)
-        .collect::<Vec<_>>();
-    assert_eq!(comments, [26, 41]);
-    assert_eq!(script.operation_counts.get("comment"), Some(&2));
 }

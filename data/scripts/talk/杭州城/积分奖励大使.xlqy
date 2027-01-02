@@ -1,0 +1,82 @@
+// Migrated from talk\杭州城\积分奖励大使.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\积分奖励大使.txt", sha256 = "3e228ec14e4258a7ba49f1ba4968f5ad690b0135b64c4d51df0f6f2d97f5a7f1", bytes = 1682, encoding = "gb18030")]
+on_talk npc("杭州城/积分奖励大使") id "talk\\杭州城\\积分奖励大使.txt" vpath "\\Talk\\杭州城\\积分奖励大使.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "积分奖励大使", portrait = "\\Head\\天宫\\070.img", id = "816f05f625622091c1970373", [1 => ("49d7d4d8ecd2c7607c26e72e", "积分兑换固定奖励"), 2 => ("18a6a6e7698450127384777a", "积分兑换随机奖励"), 3 => ("c4c88890804f89c6f2aa2b89", "积分查询")])
+        @3 read_choice($s)
+        @4 if ($s == 1) {
+            @5 call A
+            @6 return
+        } @7
+        @8 if ($s == 2) {
+            @9 call B
+            @10 return
+        } @11
+        @12 if ($s == 3) {
+            @13 run_task("\\Task\\活动\\积分查询.txt", target = "task\\活动\\积分查询.txt", resolution = "resolved")
+            @14 return
+        } @15
+    } @16
+    @19 proc A {
+        @20 ChoiceTitle("积分兑换奖励") @raw("ChoiceTitle(\"积分兑换奖励\");")
+        @21 AddChoice("所需积分", "", "奖励") @raw("AddChoice(\"所需积分\",\"\",\"奖励\")")
+        @22 AddChoice("1000", "", "10万经验") @raw("AddChoice(\"1000\",\"\",\"10万经验\")")
+        @23 AddChoice("1000", "", "1万元神") @raw("AddChoice(\"1000\",\"\",\"1万元神\")")
+        @24 AddChoice("1000", "", "1点声望") @raw("AddChoice(\"1000\",\"\",\"1点声望\")")
+        @25 AddChoice("5000", "", "神器碎片") @raw("AddChoice(\"5000\",\"\",\"神器碎片\")")
+        @26 ShowChoice()
+        @27 GetChoice($a)
+        @28 if ($a == 2) {
+            @29 run_task("\\Task\\活动\\积分经验奖励.txt", target = "task\\活动\\积分经验奖励.txt", resolution = "resolved")
+            @30 return
+        } @31
+        @32 if ($a == 3) {
+            @33 run_task("\\Task\\活动\\积分元神奖励.txt", target = "task\\活动\\积分元神奖励.txt", resolution = "resolved")
+            @34 return
+        } @35
+        @36 if ($a == 4) {
+            @37 run_task("\\Task\\活动\\积分声望奖励.txt", target = "task\\活动\\积分声望奖励.txt", resolution = "resolved")
+            @38 return
+        } @39
+        @40 if ($a == 5) {
+            @41 run_task("\\Task\\活动\\5000积分奖励1.txt", target = "task\\活动\\5000积分奖励1.txt", resolution = "resolved")
+            @42 return
+        } @43
+    } @44
+    @47 proc B {
+        @48 ChoiceTitle("积分兑换奖励") @raw("ChoiceTitle(\"积分兑换奖励\");")
+        @49 AddChoice("所需积分", "", "奖励") @raw("AddChoice(\"所需积分\",\"\",\"奖励\")")
+        @50 AddChoice("10", "", "随机烟花一个") @raw("AddChoice(\"10\",\"\",\"随机烟花一个\")")
+        @51 AddChoice("100", "", "随机低级奖励") @raw("AddChoice(\"100\",\"\",\"随机低级奖励\")")
+        @52 AddChoice("1000", "", "随机高级奖励") @raw("AddChoice(\"1000\",\"\",\"随机高级奖励\")")
+        @53 ShowChoice()
+        @54 GetChoice($b)
+        @55 if ($b == 2) {
+            @56 prompt_choice(speaker = "您确定要用10积分兑换1个随机烟花吗？", portrait = "\\Head\\天宫\\070.img", id = "0fed049621500ac94debaaef", [1 => ("0d8ce55195573b82d0ffa970", "确定兑换烟花"), 2 => ("eae6c612aa5a994f70546bfd", "我再考虑考虑")], args = ["\\Head\\天宫\\070.img", "您确定要用10积分兑换1个随机烟花吗？", "确定兑换烟花", "我再考虑考虑", ""])
+            @57 read_choice($s)
+            @58 if ($s == 1) {
+                @59 run_task("\\Task\\活动\\10积分随机奖励.txt", target = "task\\活动\\10积分随机奖励.txt", resolution = "resolved")
+                @60 return
+            } @61
+            @62 return
+        } @63
+        @64 if ($b == 3) {
+            @65 prompt_choice(speaker = "您确定要用100积分随机兑换一种低级奖励吗？", portrait = "\\Head\\天宫\\070.img", id = "a9ba4f25e5e7291430bf4fce", [1 => ("5a22c8df99345f88bf15a843", "确定兑换"), 2 => ("3dc23a909f9c82dcc39e07cb", "我再考虑考虑")], args = ["\\Head\\天宫\\070.img", "您确定要用100积分随机兑换一种低级奖励吗？", "确定兑换", "我再考虑考虑", ""])
+            @66 read_choice($s)
+            @67 if ($s == 1) {
+                @68 run_task("\\Task\\活动\\100积分随机奖励.txt", target = "task\\活动\\100积分随机奖励.txt", resolution = "resolved")
+                @69 return
+            } @70
+            @71 return
+        } @72
+        @73 if ($b == 4) {
+            @74 prompt_choice(speaker = "您确定要用1000积分随机兑换一种高级奖励吗？", portrait = "\\Head\\天宫\\070.img", id = "a40b15902ba4859330919c9c", [1 => ("1ac94570bd4b9c6d4bbe26ed", "确定兑换"), 2 => ("6ab99aef7a83ab98cd3ed5d1", "我再考虑考虑")], args = ["\\Head\\天宫\\070.img", "您确定要用1000积分随机兑换一种高级奖励吗？", "确定兑换", "我再考虑考虑", ""])
+            @75 read_choice($s)
+            @76 if ($s == 1) {
+                @77 run_task("\\Task\\活动\\1000积分随机奖励.txt", target = "task\\活动\\1000积分随机奖励.txt", resolution = "resolved")
+                @78 return
+            } @79
+            @80 return
+        } @81
+    } @82
+}

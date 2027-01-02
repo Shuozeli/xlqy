@@ -1,0 +1,55 @@
+// Migrated from task\旅行任务\一往情深的奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/一往情深的奖励.txt", sha256 = "f4ab228ac5eb26071daafd539384c28124c0b750b5498125e004d13f118d526b", bytes = 1032, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\一往情深的奖励.txt" vpath "\\Task\\旅行任务\\一往情深的奖励.txt" {
+    @1 proc Main {
+        @2 GetTeamNum($人数)
+        @3 if ($人数 != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($一往情深)
+        @8 if ($一往情深 == 0) {
+            @9 AddTeamLog($一往情深)
+            @10 SetTeamVar($一往情深, 1)
+            @11 SetTeamLog($一往情深, 1)
+            @12 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @13 return
+        } @14
+        @16 GetTaskVar($一往情深)
+        @17 if ($一往情深 == 1) {
+            @18 GetItem("红玫瑰", "25", "$hmg")
+            @19 GetItem("白玫瑰", "15", "$bmg")
+            @20 GetItem("蓝玫瑰", "25", "$lmg")
+            @21 GetItem("黑玫瑰", "9", "$mg")
+            @22 GetItem("紫玫瑰", "25", "$zmg")
+            @23 if ($hmg < 25) {
+                @24 return
+            } @25
+            @26 if ($hmg < 15) {
+                @27 return
+            } @28
+            @29 if ($hmg < 25) {
+                @30 return
+            } @31
+            @32 if ($hmg < 9) {
+                @33 return
+            } @34
+            @35 if ($hmg < 25) {
+                @36 return
+            } @37
+            @38 TakeItem("红玫瑰", 25)
+            @39 TakeItem("白玫瑰", 15)
+            @40 TakeItem("蓝玫瑰", 25)
+            @41 TakeItem("黑玫瑰", 9)
+            @42 TakeItem("紫玫瑰", 25)
+            @43 SetTeamVar($一往情深, 2)
+        } @45
+        @47 if ($一往情深 == 2) {
+            @48 AddFavor(100)
+            @49 SetTaskVar($一往情深, 3)
+            @50 SetTaskLog($一往情深, 2)
+            @51 run_script("\\Talk\\测试\\旅行任务\\佳偶天成\\萧木.txt", target = "talk\\测试\\旅行任务\\佳偶天成\\萧木.txt", resolution = "missing")
+            @52 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @53 return
+        } @54
+    } @55
+}

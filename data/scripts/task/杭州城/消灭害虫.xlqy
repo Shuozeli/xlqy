@@ -1,0 +1,59 @@
+// Migrated from task\杭州城\消灭害虫.txt
+#[source(path = "Usr/GameServer/Task/杭州城/消灭害虫.txt", sha256 = "7c5f60b356f1d0bd405c7d914fd70a1f072c395b8de81a9d275255d028df7902", bytes = 1103, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\杭州城\\消灭害虫.txt" vpath "\\Task\\杭州城\\消灭害虫.txt" {
+    @1 proc_open Main
+    @2 GetTaskLog($【启缘篇】消灭害虫)
+    @3 GetKillNum($花蝴蝶)
+    @4 if ($【启缘篇】消灭害虫 == 0) {
+        @5 SetKillNum($花蝴蝶, 0)
+        @6 SetTaskLog($【启缘篇】消灭害虫, 1)
+        @7 return
+    } @8
+    @9 if_open ($【启缘篇】消灭害虫 == 1)
+    @10 if ($花蝴蝶 < 20) {
+        @11 return
+    } @12
+    @13 if ($花蝴蝶 >= 20) {
+        @14 AddFame(1)
+        @15 GiveGold(45)
+        @16 AddExp(10000)
+        @17 GetProfession($P)
+        @18 if ($P == 0) {
+            @19 GiveItem("馒头", 3)
+        } @20
+        @21 if ($P != 0) {
+            @22 GiveItem("清酒", 3)
+        } @23
+        @25 GetSex($性别)
+        @26 GetProfession($职业)
+        @27 if ($性别 == 0) {
+            @28 if ($职业 == 0) {
+                @29 GiveTaskItem("迎风头盔", 1, 0, 1048577, 1)
+            } @30
+            @31 if ($职业 == 1) {
+                @32 GiveTaskItem("暗龙冠", 1, 0, 1048577, 1)
+            } @33
+            @34 if ($职业 == 2) {
+                @35 GiveTaskItem("蓝染巾", 1, 0, 1048577, 1)
+            } @36
+        } @37
+        @39 if ($性别 == 1) {
+            @40 if ($职业 == 0) {
+                @41 GiveTaskItem("深绿巾", 1, 0, 1048577, 1)
+            } @42
+            @43 if ($职业 == 1) {
+                @44 GiveTaskItem("无形钗", 1, 0, 1048577, 1)
+            } @45
+            @46 if ($职业 == 2) {
+                @47 GiveTaskItem("碧玉笄", 1, 0, 1048577, 1)
+            } @48
+        } @49
+        @50 SetTaskLog($【启缘篇】消灭害虫, 2)
+        @51 DelKillNpc("花蝴蝶")
+        @52 DelTaskVar("消灭害虫")
+        @53 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @54 return
+    } @55
+    @56 end_proc
+}

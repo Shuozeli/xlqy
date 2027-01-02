@@ -1,0 +1,19 @@
+// Migrated from trap\华中\衡山\洞庭湖.txt
+#[source(path = "Usr/GameServer/Trap/华中/衡山/洞庭湖.txt", sha256 = "16e08794b3c8bd4ead539dc92ae6c02beaaa0a02947be28b0f880f582adc213a", bytes = 214, encoding = "utf-8-sig")]
+script server "trap\\华中\\衡山\\洞庭湖.txt" vpath "\\Trap\\华中\\衡山\\洞庭湖.txt" {
+    @1 proc Main {
+        @2 GetGold($Gold)
+        @3 if ($Gold < 1200) {
+            @4 return
+        } @5
+        @6 GetNpcNum("衡山船夫", $N)
+        @7 if ($N == 0) {
+            @8 return
+        } @9
+        @10 TakeGold(1200)
+        @11 FadeOut()
+        @12 LoadMap("\\map\\华中\\洞庭湖.map")
+        @13 Stand(20121, 8548, 1)
+        @14 FadeIn()
+    } @15
+}

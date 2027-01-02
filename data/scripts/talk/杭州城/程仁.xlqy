@@ -1,0 +1,35 @@
+// Migrated from talk\杭州城\程仁.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/程仁.txt", sha256 = "ee45f83495045f07cf7b4da79c608b56cc6bef4bf9294ca87a02b712f5d610cf", bytes = 1421, encoding = "utf-8-sig")]
+on_talk npc("杭州城/程仁") id "talk\\杭州城\\程仁.txt" vpath "\\Talk\\杭州城\\程仁.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("【启缘篇】手足情深", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("主角", "佩刀已经交给令弟,你放心好了.", portrait = "主角", id = "32d5d0ac4375d5c7beeada83")
+            @5 return
+        } @6
+        @7 if ($兄弟情深 == 0) {
+            @8 say("程仁", "这位少侠,如果你有空,能不能帮我一个忙?", portrait = "\\head\\城镇\\特色\\024.Img", id = "66f1044c18d8c0aaea3399e3")
+            @9 prompt_choice(speaker = "主角", portrait = "主角", id = "c10d7e7e2a4efde06d794d95", [1 => ("157446eaac6dad23e174414a", "只要能帮得上,我会尽力的."), 2 => ("78c78a477e36817f39ec9908", "我还有要事在身,帮不了你了.")], args = ["主角", "主角", "只要能帮得上,我会尽力的.", "我还有要事在身,帮不了你了.", ""])
+            @10 read_choice($Sel)
+            @11 if ($Sel == 1) {
+                @12 say("程仁", "我和弟弟程义都是杭州守卫,弟弟今天把<color=255,128,0>佩刀</color>忘在家里了,我正在当值,没办法给他送过去,所以要辛苦你了.", portrait = "\\head\\城镇\\特色\\024.Img", id = "725a945b4bc4498827ba2d85")
+                @13 say("主角", "小事一桩,我这就送过去,令弟在何处当值?", portrait = "主角", id = "eef44f5cc5c1daa1b5808ac1")
+                @14 say("程仁", "我弟弟<color=255,128,0>程义</color>在<color=255,128,0>杭州东门</color>的桥头做守卫,这里是杭州南门。", portrait = "\\head\\城镇\\特色\\024.Img", id = "47067d4d66a199d1b6322955")
+                @16 AddTaskLog("【启缘篇】手足情深")
+                @17 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @18 run_task("\\Task\\杭州城\\手足情深.txt", target = "task\\杭州城\\手足情深.txt", resolution = "resolved")
+                @19 SetTaskVar($兄弟情深, 1)
+                @20 return
+            } @21
+            @22 return
+        } @23
+        @25 if ($兄弟情深 == 1) {
+            @26 say("程仁", "我弟弟<color=255,128,0>程义</color>在<color=255,128,0>杭州东门</color>的桥头做守卫,这里是杭州南门。", portrait = "\\head\\城镇\\特色\\024.Img", id = "94409e84c7cbb3856bcaeffb")
+            @27 return
+        } @28
+        @29 if ($兄弟情深 == 2) {
+            @30 say("主角", "佩刀已经交给令弟,你放心好了.", portrait = "主角", id = "1cb15fe196dab9ec3110300f")
+            @31 return
+        } @32
+    } @33
+}

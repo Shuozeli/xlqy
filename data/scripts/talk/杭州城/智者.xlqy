@@ -1,0 +1,32 @@
+// Migrated from talk\杭州城\智者.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/智者.txt", sha256 = "b45e7a0b7e6eb3585bd1e99434a469146e4a95a916ec918a524e4b3a09ccfcda", bytes = 1453, encoding = "utf-8-sig")]
+#[keep_raw]
+on_talk npc("杭州城/智者") id "talk\\杭州城\\智者.txt" vpath "\\Talk\\杭州城\\智者.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @12 say("智者", "不知道少侠找老夫有何事？", portrait = "\\Head\\城镇\\老人\\010.Img", id = "0e5718bdd2ff23eb5f1057ff") @raw("Talk(\"\\Head\\城镇\\老人\\010.Img\",\"智者\",\"不知道少侠找老夫有何事？\")")
+        @13 prompt_choice(speaker = "主角", portrait = "主角", id = "a58524622f80514b178d9c08", [1 => ("5f71944b2ffe75514c6c8657", "我想建立帮派"), 2 => ("ce50bf3511b3508189cafbad", "没有什么事情，谢谢！")], args = ["主角", "主角", "我想建立帮派", "没有什么事情，谢谢！", ""]) @raw("Select(\"主角\",\"主角\",\"我想建立帮派\",\"没有什么事情，谢谢！\",\"\")")
+        @14 read_choice($Sel) @raw("GetSelection($Sel)")
+        @15 if ($Sel == 1) @raw("If($Sel == 1)") {
+            @16 say("智者", "成立帮派目前非常简单，只要起一个响亮的帮派名称即可。", portrait = "\\Head\\城镇\\老人\\010.Img", id = "1ba2887bf38566b168af8f93") @raw("Talk(\"\\Head\\城镇\\老人\\010.Img\",\"智者\",\"成立帮派目前非常简单，只要起一个响亮的帮派名称即可。\")")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "a89e46178f17daaee756b377", [1 => ("2b7ca6ff0ddeabe5afd7799a", "接受"), 2 => ("405eeeebc007f3faddc888fc", "不接受")], args = ["主角", "主角", "接受", "不接受", ""]) @raw("Select(\"主角\",\"主角\",\"接受\",\"不接受\",\"\")")
+            @18 read_choice($Sel) @raw("GetSelection($Sel)")
+            @19 if ($Sel == 1) @raw("If($Sel == 1)") {
+                @22 GetMenpai("", $mp) @raw("GetMenpai(\"\",$mp)")
+                @23 if ($mp == 0) @raw("If($mp == 0)") {
+                    @24 say("智者", "身在派中,无法自立门派.", portrait = "\\Head\\城镇\\老人\\010.Img", id = "fded6a0799542a02eb2c6a98") @raw("Talk(\"\\Head\\城镇\\老人\\010.Img\",\"智者\",\"身在派中,无法自立门派.\");")
+                    @25 return @raw("Return")
+                } @26 @raw("EndIf")
+                @35 InputValue("输入帮派名称：", 10) @raw("InputValue(\"输入帮派名称：\",10);")
+                @36 GetInput($帮派) @raw("GetInput($帮派)")
+                @37 CompString($帮派, "", $结果) @raw("CompString($帮派,\"\",$结果)")
+                @38 if ($结果 == 0) @raw("If ($结果 == 0)") {
+                    @39 return @raw("Return")
+                } @40 @raw("EndIf")
+                @41 SetGroupName($帮派) @raw("SetGroupName($帮派)")
+                @42 run_task("\\Task\\杭州城\\创建帮派.txt", target = "task\\杭州城\\创建帮派.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\杭州城\\创建帮派.txt\")")
+                @43 return @raw("Return")
+            } @44 @raw("EndIf")
+            @45 return @raw("Return")
+        } @46 @raw("EndIf")
+    } @47 @raw("EndProc")
+}

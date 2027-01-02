@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\阿福.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/阿福.txt", sha256 = "2e0551c2d9f31ab175779e59f893ce13d1a7a5c66902aa054c40b8c4580ea39c", bytes = 90, encoding = "utf-8-sig")]
+on_talk npc("杭州城/阿福") id "talk\\杭州城\\阿福.txt" vpath "\\Talk\\杭州城\\阿福.txt" {
+    @1 proc Main {
+        @2 say("阿福", "好累啊！", portrait = "\\head\\城镇\\伙计\\003.Img", id = "2092372047c604497f5c2c46")
+    } @3
+}

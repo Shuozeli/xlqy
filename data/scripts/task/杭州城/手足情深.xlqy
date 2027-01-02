@@ -1,0 +1,52 @@
+// Migrated from task\杭州城\手足情深.txt
+#[source(path = "Usr/GameServer/Task/杭州城/手足情深.txt", sha256 = "4bb8284d592207694fae9be9392abb2f6aa069687fc61ad4cbe1e8467dd1a650", bytes = 1001, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\杭州城\\手足情深.txt" vpath "\\Task\\杭州城\\手足情深.txt" {
+    @1 proc_open Main
+    @2 GetTaskLog($【启缘篇】手足情深)
+    @3 if ($【启缘篇】手足情深 == 0) {
+        @4 GiveItem("佩刀", 1)
+        @5 SetTaskLog($【启缘篇】手足情深, 1)
+        @6 return
+    } @7
+    @8 if_open ($【启缘篇】手足情深 == 1)
+    @9 GetItem(malformed("佩刀\"1") @raw("\"佩刀\"1"), $数量) @raw("GetItem(\"佩刀\"1,$数量)")
+    @10 if ($数量 == 0) {
+        @11 return
+    } @12
+    @13 if ($数量 > 0) {
+        @14 TakeItem("佩刀", 1)
+        @15 AddFame(1)
+        @16 GiveGold(35)
+        @17 AddExp(8000)
+        @18 GetSex($性别)
+        @19 GetProfession($职业)
+        @20 if ($性别 == 0) {
+            @21 if ($职业 == 0) {
+                @22 GiveTaskItem("古铜甲", 1, 0, 7340032, 1)
+            } @23
+            @25 if ($职业 == 1) {
+                @26 GiveTaskItem("夕云法袍", 1, 0, 7340032, 1)
+            } @27
+            @29 if ($职业 == 2) {
+                @30 GiveTaskItem("蓝缎道袍", 1, 0, 7340032, 1)
+            } @31
+        } @32
+        @34 if ($性别 == 1) {
+            @35 if ($职业 == 0) {
+                @36 GiveTaskItem("紫罗衫", 1, 0, 7340032, 1)
+            } @37
+            @39 if ($职业 == 1) {
+                @40 GiveTaskItem("珍珠法裙", 1, 0, 7340032, 1)
+            } @41
+            @43 if ($职业 == 2) {
+                @44 GiveTaskItem("仙舞之裙", 1, 0, 7340032, 1)
+            } @45
+        } @46
+        @47 SetTaskLog($【启缘篇】手足情深, 2)
+        @48 DelTaskVar("兄弟情深")
+        @49 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @50 return
+    } @51
+    @52 end_proc
+}

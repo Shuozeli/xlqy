@@ -1,0 +1,17 @@
+// Migrated from task\传送\杭_仙霞岭.txt
+#[source(path = "Usr/GameServer/Task/传送/杭_仙霞岭.txt", sha256 = "d629cc3119afc34e4a3ca634d47ecc9f0220f5552f38b9f3c2e38e86be7a79cf", bytes = 200, encoding = "utf-8-sig")]
+script server "task\\传送\\杭_仙霞岭.txt" vpath "\\Task\\传送\\杭_仙霞岭.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("驿站车夫", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @6 GetGold($tmp)
+        @7 if ($tmp < 33) {
+            @8 return
+        } @9
+        @10 TakeGold(33)
+        @11 LoadMap("\\map\\华东\\仙霞岭.map")
+        @12 Stand(25247, 11263, 1)
+    } @13
+}

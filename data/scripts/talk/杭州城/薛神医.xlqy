@@ -1,0 +1,73 @@
+// Migrated from talk\杭州城\薛神医.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\薛神医.txt", sha256 = "2a3b740ac143fd22e3f1c4bafcfdf68a3fe0b7025cf1db721253a6876bc10f90", bytes = 2769, encoding = "gb18030")]
+on_talk npc("杭州城/薛神医") id "talk\\杭州城\\薛神医.txt" vpath "\\Talk\\杭州城\\薛神医.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 45) {
+            @4 say("薛神医", "我就是薛神医。", portrait = "\\head\\城镇\\老人\\011.Img", id = "2adf98167a887b191b4805d8")
+            @5 return
+        } @6
+        @7 if ($手到病除 == 2) {
+            @8 GetItem("眼镜蛇肉", 10, $眼镜蛇肉)
+            @9 if ($眼镜蛇肉 < 10) {
+                @10 say("薛神医", "我就是薛神医。你找老夫有何贵干啊？", portrait = "\\head\\城镇\\老人\\011.Img", id = "8c43ae8a698f68b556563ba1")
+                @11 return
+            } @12
+            @13 GetItem("小五的信笺", 1, $小五的信笺)
+            @14 if ($小五的信笺 < 1) {
+                @15 say("薛神医", "我就是薛神医。你找老夫有何贵干啊？", portrait = "\\head\\城镇\\老人\\011.Img", id = "1a2f91f266fed2c020ea0a49")
+                @16 return
+            } @17
+            @18 say("主角", "请问你就是薛神医啊？是小五子让我来找你的。", portrait = "主角", id = "ad2ad3c6476477db9e118167")
+            @19 say("薛神医", "哦，是他老父亲的事吧。他是否已经找好眼镜蛇肉了？", portrait = "\\head\\城镇\\老人\\011.Img", id = "404095866f0c38d7c0bae46c")
+            @20 say("主角", "是啊，是啊，是他让我把这些转交给你的。顺便把这封信笺给你。", portrait = "主角", id = "4469bb9e773bbdb3e8d9fd78")
+            @21 say("薛神医", "少侠稍等片刻，蛇汤很快就出来了。", portrait = "\\head\\城镇\\老人\\011.Img", id = "15dec886551cb5606a3873f7")
+            @22 say("薛神医", "少侠久等了，蛇汤你拿去吧。", portrait = "\\head\\城镇\\老人\\011.Img", id = "2dd34863d5f5201e8cbebe6b")
+            @23 say("主角", "我代小五子谢谢你了。", portrait = "主角", id = "05dd59e3901b8a0bb99addf3")
+            @24 run_task("\\task\\杭州城\\手到病除.txt", target = "task\\杭州城\\手到病除.txt", resolution = "resolved")
+            @25 return
+        } @26
+        @27 if ($l < 46) {
+            @28 say("薛神医", "武夷山上有好多不同种类的毒蛇，现在药材紧缺。唉～！我的儿身在外地，也无法帮我捕捉毒蛇。", portrait = "\\head\\城镇\\老人\\011.Img", id = "07dc63b63c5f12dff85f0150")
+            @29 return
+        } @30
+        @31 GetTaskLog("蛇之药材", $tmp)
+        @32 if ($tmp >= 1) {
+            @33 say("薛神医", "我就是薛神医。你找老夫有何贵干啊？", portrait = "\\head\\城镇\\老人\\011.Img", id = "f0b047a6db1aab53bfeb1ac4")
+            @34 return
+        } @35
+        @36 if ($蛇之药材 == 0) {
+            @37 say("薛神医", "武夷山上有好多不同种类的毒蛇，现在药材紧缺。唉～！我的儿身在外地，也无法帮我捕捉毒蛇。不知少侠是否能帮老夫这一忙吗？", portrait = "\\head\\城镇\\老人\\011.Img", id = "8f351732f685ba3f971fd5f5")
+            @38 prompt_choice(speaker = "主角", portrait = "主角", id = "8f9ed840d85db4691c4aa2a5", [1 => ("b46a95174c5379898330149c", "1、好的，神医放心，我这就去帮你。"), 2 => ("36556c0acca3353c47418326", "2、抱歉神医，我还有别的事情不能帮你的忙了。")], args = ["主角", "主角", "1、好的，神医放心，我这就去帮你。", "2、抱歉神医，我还有别的事情不能帮你的忙了。", ""])
+            @39 read_choice($s)
+            @40 if ($s == 1) {
+                @41 say("薛神医", "老夫先谢过少侠了。老朽现需要<color=255,128,0>5个蝮蛇的牙</color>和<color=255,128,0>10个竹叶青的胆。</color>", portrait = "\\head\\城镇\\老人\\011.Img", id = "48a77c2c478971733ca27a04")
+                @42 say("主角", "好的，神医稍等，我马上就去。", portrait = "主角", id = "f29928553281b58b4c66b88d")
+                @43 SetTaskVar($蛇之药材, 1)
+                @44 AddTaskLog("蛇之药材")
+                @45 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @46 return
+            } @47
+            @48 say("薛神医", "那老夫再另请高人吧。", portrait = "\\head\\城镇\\老人\\011.Img", id = "0e6e5c4f1fdcf5c9a73abb02")
+            @49 return
+        } @50
+        @51 if ($蛇之药材 == 1) {
+            @52 GetItem("蝮蛇牙", 5, $蝮蛇牙)
+            @53 if ($蝮蛇牙 < 5) {
+                @54 say("薛神医", "少侠，<color=255,128,0>5个蝮蛇牙</color>的数目还不够啊。", portrait = "\\head\\城镇\\老人\\011.Img", id = "c10bbbba8b2cbfda920cee4a")
+                @55 return
+            } @56
+            @57 GetItem("竹叶青的胆", 10, $竹叶青的胆)
+            @58 if ($竹叶青的胆 < 10) {
+                @59 say("薛神医", "少侠，<color=255,128,0>10个竹叶青的胆</color>还不够啊。", portrait = "\\head\\城镇\\老人\\011.Img", id = "02cf24ae680459fa5584d2c5")
+                @60 return
+            } @61
+            @62 say("薛神医", "啊东西都找齐全了？", portrait = "\\head\\城镇\\老人\\011.Img", id = "b5e6276bae03657d41b52504")
+            @63 say("主角", "找齐了，你看看吧。", portrait = "主角", id = "ca2097728d27368109da7984")
+            @64 say("薛神医", "不错，不错，这些做为你的奖励。", portrait = "\\head\\城镇\\老人\\011.Img", id = "a1ea982ca79f0bacfb478933")
+            @65 run_task("\\task\\杭州城\\蛇之药材.txt", target = "task\\杭州城\\蛇之药材.txt", resolution = "resolved")
+            @66 return
+        } @67
+        @68 say("薛神医", "我就是薛神医。你找老夫有何贵干啊？", portrait = "\\head\\城镇\\老人\\011.Img", id = "15769e619490c3ce09a7e47b")
+    } @69
+}

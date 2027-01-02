@@ -1,0 +1,16 @@
+// Migrated from talk\杭州城\妞妞.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/妞妞.txt", sha256 = "c47cefa47235b64800272fb58b0a912e4fbf56df4401339cff80551dc00c06ac", bytes = 811, encoding = "utf-8-sig")]
+on_talk npc("杭州城/妞妞") id "talk\\杭州城\\妞妞.txt" vpath "\\Talk\\杭州城\\妞妞.txt" {
+    @1 proc Main {
+        @2 say("妞妞", "我问你,花的老公是谁?", portrait = "\\head\\城镇\\小孩\\005.img", id = "6f6028d08d6ce14d8989464a")
+        @3 say("主角", "这....?", portrait = "主角", id = "a8ac89f1865f8b2cb1293912")
+        @4 say("妞妞", "花的老公是蝶,因为蝶恋花!花女儿是谁?", portrait = "\\head\\城镇\\小孩\\005.img", id = "83ae531502c7d131ae1a50b5")
+        @5 say("主角", "这个我听说过~我想想.....", portrait = "主角", id = "264c6432ec5a685c74ea2e97")
+        @6 say("妞妞", "不用想了,我告诉你,花的女儿是米,因为花生米!那花的爸爸是谁?", portrait = "\\head\\城镇\\小孩\\005.img", id = "2fe940c60c8ec2cf4b4b03f6")
+        @7 say("主角", "花的爸爸?????", portrait = "主角", id = "b2bf1ecbe65aca7b64094ef2")
+        @8 say("妞妞", "花的爸爸是爆米花,因为他抱过米也抱过花.那花的妈妈是谁?", portrait = "\\head\\城镇\\小孩\\005.img", id = "8eb7bd5e4bf78f98b04fb1f5")
+        @9 say("主角", "天呀,怪我才疏学浅,请赐教.", portrait = "主角", id = "59273f1778e00db700795b2d")
+        @10 say("妞妞", "是妙笔呀,因为妙笔生花呀!", portrait = "\\head\\城镇\\小孩\\005.img", id = "77e3bade9d7252a0ea70c7be")
+        @11 say("主角", "天呐.....-_-! ", portrait = "主角", id = "fe97cf17cf0e2c3db921cb61")
+    } @12
+}

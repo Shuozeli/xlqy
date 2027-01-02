@@ -1,0 +1,12 @@
+// Migrated from task\删除任务\养颜护肤.txt
+#[source(path = "Usr/GameServer/Task/删除任务/养颜护肤.txt", sha256 = "43ff95ffbceced7dc4ae69aae884e0c387ceebc480c76920aae74ea30c615729", bytes = 184, encoding = "utf-8-sig")]
+script server "task\\删除任务\\养颜护肤.txt" vpath "\\Task\\删除任务\\养颜护肤.txt" {
+    @1 proc Main {
+        @2 if ($养颜护肤 >= 0) {
+            @3 DeleTaskLog($养颜护肤)
+            @4 SetTaskVar($养颜护肤, 0)
+            @5 SendMsgToSpc("[养颜护肤]已删除")
+            @6 return
+        } @7
+    } @8
+}

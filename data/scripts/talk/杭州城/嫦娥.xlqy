@@ -1,0 +1,24 @@
+// Migrated from talk\杭州城\嫦娥.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/嫦娥.txt", sha256 = "4704c96cace1b2bfb1b570e277b14560340951f60284e5c297500c4b0560da14", bytes = 1114, encoding = "utf-8-sig")]
+on_talk npc("杭州城/嫦娥") id "talk\\杭州城\\嫦娥.txt" vpath "\\Talk\\杭州城\\嫦娥.txt" {
+    @1 proc Main {
+        @2 say("嫦娥", "海上生明月，天涯共此时。情人怨遥夜，竟夕起相思！", portrait = "\\Head\\天宫\\023.Img", id = "1244d4a6dfb4da1ad4f0933f")
+        @3 say("主角", "嫦娥姐姐！这次居然你也下凡了？", portrait = "主角", id = "6b1334c8d8e3bb16b29bf033")
+        @4 say("嫦娥", "是啊，国庆，中秋双节同庆，我可少不了这份热闹的！", portrait = "\\Head\\天宫\\023.Img", id = "d6b1c61d3cf24928b1fcc788")
+        @5 say("主角", "那嫦娥姐姐给我们带什么好礼物了吗？嗯，我想一定是月饼。我要吃月饼。", portrait = "主角", id = "7bd65b4d704728a160a63fc5")
+        @6 say("嫦娥", "嗯，要想吃月饼，还需你自己动手来做月饼,但我可以帮你提供月饼馅。但是唯一有条件是必须用仙侣结兑换。", portrait = "\\Head\\天宫\\023.Img", id = "fedf6b5399f6fd1f7711ac2f")
+        @7 say("嫦娥", "你是来兑换的吗？", portrait = "\\Head\\天宫\\023.Img", id = "0a23c9ef1d44337626f4b32b")
+        @8 prompt_choice(speaker = "主角", portrait = "主角", id = "ecd020e7e56aac8e191115ca", [1 => ("343c693ec5a2647ddc595be4", "1、嗯。我是来兑换的。"), 2 => ("2b50e97b6fb1c735844366f1", "2、不，我就是来看看嫦娥姐姐。")], args = ["主角", "主角", "1、嗯。我是来兑换的。", "2、不，我就是来看看嫦娥姐姐。", ""])
+        @9 read_choice($S)
+        @10 if ($S == 1) {
+            @11 GetItem("仙侣结", 1, $X)
+            @12 if ($X < 1) {
+                @13 say("嫦娥", "你身上并没有仙侣结。", portrait = "\\Head\\天宫\\023.Img", id = "4b3ab7b2597b1ca59617f829")
+                @14 return
+            } @15
+            @16 run_task("\\Task\\活动\\嫦娥的奖励.txt", target = "task\\活动\\嫦娥的奖励.txt", resolution = "missing")
+            @17 return
+        } @18
+        @19 say("嫦娥", "祝你节日快乐！合家欢乐！", portrait = "\\Head\\天宫\\023.Img", id = "bd6c2b6e096e05a0842c8667")
+    } @20
+}

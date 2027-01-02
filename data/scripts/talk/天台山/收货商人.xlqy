@@ -1,0 +1,58 @@
+// Migrated from talk\天台山\收货商人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/天台山/收货商人.txt", sha256 = "548144081ef1629512585614138ae54262d51ee690134ecdd0237a8c81c5b873", bytes = 2087, encoding = "utf-8-sig")]
+on_talk npc("天台山/收货商人") id "talk\\天台山\\收货商人.txt" vpath "\\Talk\\天台山\\收货商人.txt" {
+    @1 proc Main {
+        @3 if ($商旅 == 1) {
+            @5 GetItem("景德瓷瓶", 1, $jdcp)
+            @6 if ($jdcp >= 1) {
+                @7 say("主角", "我这里有点货物想要出售。", portrait = "主角", id = "91c893d173a3b383ea853fe7")
+                @8 say("收货商人", "我收货从来都是先看成色再给价格而且都是一口价，你先考虑清楚是卖还是不卖？", portrait = "\\head\\城镇\\老板\\001.Img", id = "9ed8033d6e4a9f8b946258cf")
+                @9 prompt_choice(speaker = "主角", portrait = "主角", id = "594d203fbb76bcbf3a23d65b", [1 => ("de9e4528853cb7859b482ecb", "反正我的货物好一口价也没关系。"), 2 => ("f811ada4ea97d8fc361fb8cb", "算了吧还强买强卖...")], args = ["主角", "主角", "反正我的货物好一口价也没关系。", "算了吧还强买强卖...", ""])
+                @10 read_choice($Sel)
+                @11 if ($Sel == 1) {
+                    @12 run_task("\\Task\\商旅任务\\商旅瓷瓶奖励.txt", target = "task\\商旅任务\\商旅瓷瓶奖励.txt", resolution = "resolved")
+                    @13 return
+                } @14
+                @15 if ($Sel == 2) {
+                    @16 say("收货商人", "爱卖不卖...这么多卖货的我还怕收不到货？", portrait = "\\head\\城镇\\老板\\001.Img", id = "7ce4530370f71fbca2befdba")
+                    @17 return
+                } @18
+                @19 return
+            } @20
+            @22 GetItem("白山虎皮", 1, $bshp)
+            @23 if ($bshp >= 1) {
+                @24 say("主角", "我这里有点货物想要出售。", portrait = "主角", id = "5f86e1abb29ec5fae26edc56")
+                @25 say("收货商人", "我收货从来都是先看成色再给价格而且都是一口价，你先考虑清楚是卖还是不卖？", portrait = "\\head\\城镇\\老板\\001.Img", id = "59a94a12789eaae44e0043c5")
+                @26 prompt_choice(speaker = "主角", portrait = "主角", id = "71c67ffebccac2e066cfb70d", [1 => ("09cd3e6807fd7f2b532be305", "反正我的货物好一口价也没关系。"), 2 => ("4da41f65f4c250b87455ea8e", "算了吧还强买强卖...")], args = ["主角", "主角", "反正我的货物好一口价也没关系。", "算了吧还强买强卖...", ""])
+                @27 read_choice($Sel)
+                @28 if ($Sel == 1) {
+                    @29 run_task("\\Task\\商旅任务\\商旅虎皮奖励.txt", target = "task\\商旅任务\\商旅虎皮奖励.txt", resolution = "resolved")
+                    @30 return
+                } @31
+                @32 if ($Sel == 2) {
+                    @33 say("收货商人", "爱卖不卖...这么多卖货的我还怕收不到货？", portrait = "\\head\\城镇\\老板\\001.Img", id = "eef7df8afad4bacfb04c13fe")
+                    @34 return
+                } @35
+                @36 return
+            } @37
+            @39 GetItem("雪芙蓉", 1, $xfr)
+            @40 if ($xfr >= 1) {
+                @41 say("主角", "我这里有点货物想要出售。", portrait = "主角", id = "9fe4024759aa4fc22fea3822")
+                @42 say("收货商人", "我收货从来都是先看成色再给价格而且都是一口价，你先考虑清楚是卖还是不卖？", portrait = "\\head\\城镇\\老板\\001.Img", id = "928ccfe35aae903d4a57a231")
+                @43 prompt_choice(speaker = "主角", portrait = "主角", id = "8551cd1716ecb464b91eb543", [1 => ("09b00ede25a806529ba6c68e", "反正我的货物好一口价也没关系。"), 2 => ("104912e9e28bf33af9bf9e8c", "算了吧还强买强卖...")], args = ["主角", "主角", "反正我的货物好一口价也没关系。", "算了吧还强买强卖...", ""])
+                @44 read_choice($Sel)
+                @45 if ($Sel == 1) {
+                    @46 run_task("\\Task\\商旅任务\\商旅芙蓉奖励.txt", target = "task\\商旅任务\\商旅芙蓉奖励.txt", resolution = "resolved")
+                    @47 return
+                } @48
+                @49 if ($Sel == 2) {
+                    @50 say("收货商人", "爱卖不卖...这么多卖货的我还怕收不到货？", portrait = "\\head\\城镇\\老板\\001.Img", id = "db2a367fb132b6cfd6c8ac99")
+                    @51 return
+                } @52
+                @53 return
+            } @54
+            @56 return
+        } @57
+        @59 say("收货商人", "哎有钱收不到货啊...", portrait = "\\head\\城镇\\老板\\001.Img", id = "31c15a51866fecc214190cae")
+    } @61
+}

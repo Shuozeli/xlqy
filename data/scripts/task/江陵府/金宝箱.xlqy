@@ -1,0 +1,50 @@
+// Migrated from task\江陵府\金宝箱.txt
+#[source(path = "Usr/GameServer/Task/江陵府/金宝箱.txt", sha256 = "59cc455d608ddd055355bdc59256298cf880132ceaaa004a205eadc141541c9d", bytes = 831, encoding = "utf-8-sig")]
+script server "task\\江陵府\\金宝箱.txt" vpath "\\Task\\江陵府\\金宝箱.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 58) {
+            @4 return
+        } @5
+        @7 GetItem("楚王宝箱", 3, $tmp)
+        @8 if ($tmp < 3) {
+            @9 return
+        } @10
+        @12 GetTaskLog($楚阁遗宝)
+        @13 if ($楚阁遗宝 == 1) {
+            @14 TakeItem("楚王宝箱", 3)
+            @15 GiveGold(1000)
+            @16 AddExp(76500)
+            @17 AddFame(1)
+            @19 GetProfession($职业)
+            @20 GetSex($S)
+            @21 if ($职业 == 0) {
+                @22 if ($S == 0) {
+                    @23 GiveTaskItem("金刚护腕", 1, 0, 2170881, 1)
+                } @24
+                @25 if ($S == 1) {
+                    @26 GiveTaskItem("幻影手镯", 1, 0, 2170881, 1)
+                } @27
+            } @29
+            @31 if ($职业 == 1) {
+                @32 if ($S == 0) {
+                    @33 GiveTaskItem("疾电护手", 1, 0, 4268036, 1)
+                } @34
+                @35 if ($S == 1) {
+                    @36 GiveTaskItem("闪烁手镯", 1, 0, 4268036, 1)
+                } @37
+            } @39
+            @41 if ($职业 == 2) {
+                @42 if ($S == 0) {
+                    @43 GiveTaskItem("仙云护腕", 1, 0, 4268040, 1)
+                } @44
+                @45 if ($S == 1) {
+                    @46 GiveTaskItem("平静手镯", 1, 0, 4268040, 1)
+                } @47
+            } @49
+            @51 SetTaskLog($楚阁遗宝, 2)
+            @52 SetTaskVar($楚阁遗宝, 3)
+            @53 return
+        } @54
+    } @55
+}

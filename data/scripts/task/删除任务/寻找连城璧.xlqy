@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\寻找连城璧.txt
+#[source(path = "Usr/GameServer/Task/删除任务/寻找连城璧.txt", sha256 = "47b6d57479453480e5a19918d32e2c0321993a5e9c0c90705511383aa535dbfe", bytes = 268, encoding = "utf-8-sig")]
+script server "task\\删除任务\\寻找连城璧.txt" vpath "\\Task\\删除任务\\寻找连城璧.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($寻找连城璧)
+        @3 if ($寻找连城璧 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($寻找连城璧)
+        @8 SetTaskVar($寻找连城璧, 0)
+        @9 SendMsgToSpc("寻找连城璧")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

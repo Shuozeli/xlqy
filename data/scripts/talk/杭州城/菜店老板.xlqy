@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\菜店老板.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/菜店老板.txt", sha256 = "10de43c85e745456f67758b9fccd75bbf0b8b86d34bfc3acde0e32872afc8ac6", bytes = 111, encoding = "utf-8-sig")]
+on_talk npc("杭州城/菜店老板") id "talk\\杭州城\\菜店老板.txt" vpath "\\Talk\\杭州城\\菜店老板.txt" {
+    @1 proc Main {
+        @2 say("菜店老板", "不卖了，不卖了...赔光光啊...", portrait = "\\head\\城镇\\老板\\022.Img", id = "4682f3428450af696ebeb9ad")
+    } @3
+}

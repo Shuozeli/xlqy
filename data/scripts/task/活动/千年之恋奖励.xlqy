@@ -526,6 +526,7 @@ script server "task\\活动\\千年之恋奖励.txt" vpath "\\Task\\活动\\千�
             } @595
             @596 GetTeamNum($Num)
             @597 if ($Num != 2) {
+                @598 TellTwoPersonQuest()
                 @598 return
             } @599
             @601 GetSex($Sex)

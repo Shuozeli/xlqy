@@ -1,0 +1,16 @@
+// Migrated from talk\奇石洞\赵大侠.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/奇石洞/赵大侠.txt", sha256 = "a5852c5f09ccd149e57ee73efa73996b2f9020edbda3a4a01e787a87f336e619", bytes = 509, encoding = "utf-8-sig")]
+on_talk npc("奇石洞/赵大侠") id "talk\\奇石洞\\赵大侠.txt" vpath "\\Talk\\奇石洞\\赵大侠.txt" {
+    @1 proc Main {
+        @2 if ($秋风鸿雁 == 8) {
+            @3 say("主角", "请问你是赵大侠吗？", portrait = "主角", id = "3f1d5456e512124f512e67a5")
+            @4 say("赵大侠", "正是在下。请问有什么事吗？", portrait = "\\head\\城镇\\公子\\008.Img", id = "7de1e06606e5466f9ab553d9")
+            @5 say("主角", "这是慧明方丈要我交给你的信。", portrait = "主角", id = "12b86016ff7b8a9cadfa348b")
+            @6 say("赵大侠", "哦，谢谢你啊。", portrait = "\\head\\城镇\\公子\\008.Img", id = "17ea73c536cd970400bd5473")
+            @7 run_task("\\Task\\主线任务\\赵大侠的奖励.txt", target = "task\\主线任务\\赵大侠的奖励.txt", resolution = "resolved")
+            @8 Sleep(3)
+            @9 return
+        } @10
+        @11 say("赵大侠", "在奇石洞修炼果然有所成效。", portrait = "\\head\\城镇\\公子\\008.Img", id = "3dc598069e35ef604ba35310")
+    } @12
+}

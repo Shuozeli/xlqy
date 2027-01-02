@@ -8,6 +8,7 @@ fn floater(value: i64, label: bool) -> Floater {
         value,
         kind: ACTOR_DAMAGE,
         label,
+        critical: false,
         origin: Vec2::new(100.0, 200.0),
         age: 0.0,
     }
@@ -302,7 +303,36 @@ fn killing_blow_uses_the_server_life_before_death() {
 
     // Assert
     assert_eq!(
-        (state.floaters[0].value, state.floaters[0].kind),
-        (23, ACTOR_DAMAGE)
+        (
+            state.floaters[0].value,
+            state.floaters[0].kind,
+            state.floaters[0].critical
+        ),
+        (23, ACTOR_DAMAGE, false)
     );
+}
+
+#[test]
+fn critical_hit_marks_only_the_matching_life_drop_and_expires_if_unused() {
+    // Arrange
+    let mut state = HurtState::default();
+    state.observe_life("entity/npc/1", 500, Owner::Monster, Vec2::ZERO, None);
+    state.observe_life("entity/npc/2", 500, Owner::Monster, Vec2::ZERO, None);
+
+    // Act: mark npc/1 critical and drop its HP; subsequent hit is non-crit.
+    state.mark_critical("entity/npc/1");
+    state.observe_life("entity/npc/1", 300, Owner::Monster, Vec2::ZERO, None);
+    state.observe_life("entity/npc/1", 200, Owner::Monster, Vec2::ZERO, None);
+
+    // Unconsumed mark on npc/2 expires cleanly after TTL.
+    state.mark_critical("entity/npc/2");
+    state.advance(0.6);
+    state.observe_life("entity/npc/2", 400, Owner::Monster, Vec2::ZERO, None);
+
+    // Assert
+    assert_eq!(state.floaters.len(), 3);
+    assert!(state.floaters[0].critical);
+    assert_eq!(state.floaters[0].value, 200);
+    assert!(!state.floaters[1].critical);
+    assert!(!state.floaters[2].critical);
 }

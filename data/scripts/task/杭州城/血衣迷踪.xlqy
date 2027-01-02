@@ -1,0 +1,25 @@
+// Migrated from task\杭州城\血衣迷踪.txt
+#[source(path = "Usr/GameServer/Task/杭州城/血衣迷踪.txt", sha256 = "eb62dfbadbf9262897aa882cf515d89ab3907329d23ffe3dc12c31f3272ae9ef", bytes = 380, encoding = "utf-8-sig")]
+script server "task\\杭州城\\血衣迷踪.txt" vpath "\\Task\\杭州城\\血衣迷踪.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 50) {
+            @4 return
+        } @5
+        @6 GetTaskLog($血衣迷踪)
+        @7 if ($血衣迷踪 == 0) {
+            @8 GetItem("显影草汁", 20, $sg)
+            @9 if ($sg < 20) {
+                @10 return
+            } @11
+            @12 TakeItem("显影草汁", 20)
+            @13 GiveGold(600)
+            @14 AddExp(46000)
+            @15 AddFame(1)
+            @16 SetTaskLog($血衣迷踪, 1)
+            @17 SetTaskVar($血衣迷踪, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @19 return
+        } @20
+    } @22
+}

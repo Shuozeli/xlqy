@@ -1,0 +1,129 @@
+// Migrated from task\新人\原始文件\新人出生.txt
+#[source(path = "Usr/GameServer/Task/新人/原始文件/新人出生.txt", sha256 = "832140e84cff8c22e6ad427232fe7be50fa4831f5748d5c6b6165f98bce40b44", bytes = 3705, encoding = "utf-8-sig")]
+script server "task\\新人\\原始文件\\新人出生.txt" vpath "\\Task\\新人\\原始文件\\新人出生.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L == 1) {
+            @4 GiveItem("尺素仙笺", 1)
+            @5 call Item
+            @6 call Skill
+        } @7
+        @8 GiveItem("嘉年华礼包", 1)
+    } @9
+    @11 proc Item {
+        @12 GiveGold(100000000)
+        @13 GiveItem("回城符", 100)
+        @14 GiveItem("生生造化丹", 100)
+        @15 GiveItem("仙缘酒", 100)
+        @16 GiveItem("蟹肉烧麦", 100)
+        @17 GiveTaskItem("屠神战盔", 4, 1, 7370527, 0)
+        @18 GiveTaskItem(malformed("凌霄圣冠\"4") @raw("\"凌霄圣冠\"4"), 1, 7370527, 0)
+        @19 GiveTaskItem(malformed("菩提灵冠\"4") @raw("\"菩提灵冠\"4"), 1, 7370527, 0)
+        @20 GiveTaskItem(malformed("修罗耀月盔\"4") @raw("\"修罗耀月盔\"4"), 1, 7370527, 0)
+        @21 GiveTaskItem(malformed("凌波神冠\"4") @raw("\"凌波神冠\"4"), 1, 7370527, 0)
+        @22 GiveTaskItem(malformed("绮罗灵冠\"4") @raw("\"绮罗灵冠\"4"), 1, 7370527, 0)
+        @23 GiveTaskItem(malformed("绯红项链\"4") @raw("\"绯红项链\"4"), 1, 7370527, 0)
+        @24 GiveTaskItem(malformed("比翼双飞\"4") @raw("\"比翼双飞\"4"), 1, 7370527, 0)
+        @25 GiveTaskItem(malformed("圣者之戒\"4") @raw("\"圣者之戒\"4"), 1, 7370527, 0)
+        @26 GiveTaskItem(malformed("圣者之戒\"4") @raw("\"圣者之戒\"4"), 1, 7370527, 0)
+        @27 GiveTaskItem(malformed("血魔戒\"4") @raw("\"血魔戒\"4"), 1, 7370527, 0)
+        @28 GiveTaskItem(malformed("血魔戒\"4") @raw("\"血魔戒\"4"), 1, 7370527, 0)
+        @29 GiveTaskItem(malformed("苍龙护腕\"4") @raw("\"苍龙护腕\"4"), 1, 7370527, 0)
+        @30 GiveTaskItem(malformed("地刹护手\"4") @raw("\"地刹护手\"4"), 1, 7370527, 0)
+        @31 GiveTaskItem(malformed("帝光手镯\"4") @raw("\"帝光手镯\"4"), 1, 7370527, 0)
+        @32 GiveTaskItem(malformed("佛光手镯\"4") @raw("\"佛光手镯\"4"), 1, 7370527, 0)
+        @33 GiveTaskItem(malformed("怒嚎护腕\"4") @raw("\"怒嚎护腕\"4"), 1, 7370527, 0)
+        @34 GiveTaskItem(malformed("千网手镯\"4") @raw("\"千网手镯\"4"), 1, 7370527, 0)
+        @35 GiveTaskItem(malformed("蚩尤神甲\"4") @raw("\"蚩尤神甲\"4"), 1, 7370527, 0)
+        @36 GiveTaskItem(malformed("圣灵玄天衣\"4") @raw("\"圣灵玄天衣\"4"), 1, 7370527, 0)
+        @37 GiveTaskItem(malformed("血舞惑魔道袍\"4") @raw("\"血舞惑魔道袍\"4"), 1, 7370527, 0)
+        @38 GiveTaskItem(malformed("金丝血惑甲\"4") @raw("\"金丝血惑甲\"4"), 1, 7370527, 0)
+        @39 GiveTaskItem(malformed("瑶池仙姬裙\"4") @raw("\"瑶池仙姬裙\"4"), 1, 7370527, 0)
+        @40 GiveTaskItem(malformed("缥灵通神衣\"4") @raw("\"缥灵通神衣\"4"), 1, 7370527, 0)
+        @41 GiveTaskItem(malformed("狂沙破天靴\"4") @raw("\"狂沙破天靴\"4"), 1, 7370527, 0)
+        @42 GiveTaskItem(malformed("乘风追月靴\"4") @raw("\"乘风追月靴\"4"), 1, 7370527, 0)
+        @43 GiveTaskItem(malformed("混元道靴\"4") @raw("\"混元道靴\"4"), 1, 7370527, 0)
+        @44 GiveTaskItem(malformed("飞火流星靴\"4") @raw("\"飞火流星靴\"4"), 1, 7370527, 0)
+        @45 GiveTaskItem(malformed("凤鸾舞风靴\"4") @raw("\"凤鸾舞风靴\"4"), 1, 7370527, 0)
+        @46 GiveTaskItem(malformed("观音渡莲靴\"4") @raw("\"观音渡莲靴\"4"), 1, 7370527, 0)
+        @47 GiveTaskItem(malformed("泣鬼封魔刀\"4") @raw("\"泣鬼封魔刀\"4"), 1, 7370527, 0)
+        @48 GiveTaskItem(malformed("九天神蛟杖\"4") @raw("\"九天神蛟杖\"4"), 1, 7370527, 0)
+        @49 GiveTaskItem(malformed("地劫神剑\"4") @raw("\"地劫神剑\"4"), 1, 7370527, 0)
+        @50 GiveTaskItem(malformed("破空神刃\"4") @raw("\"破空神刃\"4"), 1, 7370527, 0)
+        @51 GiveTaskItem(malformed("幻冥魔羽杖\"4") @raw("\"幻冥魔羽杖\"4"), 1, 7370527, 0)
+        @52 GiveTaskItem(malformed("九阴勾魂剑\"4") @raw("\"九阴勾魂剑\"4"), 1, 7370527, 0)
+        @53 GiveTaskItem(malformed("七彩玉莲\"4") @raw("\"七彩玉莲\"4"), 1, 7370527, 0)
+        @54 GiveTaskItem(malformed("九天玄凰\"4") @raw("\"九天玄凰\"4"), 1, 7370527, 0)
+        @55 GiveTaskItem(malformed("烟波浩淼\"4") @raw("\"烟波浩淼\"4"), 1, 7370527, 0)
+        @56 GetSex($性别)
+        @57 GetProfession($职业)
+        @58 if ($性别 == 0) {
+            @59 if ($职业 == 0) {
+                @60 AddEquipItem("古铜甲", 0)
+                @61 AddEquipItem("金鳞刀", 0)
+                @62 return
+            } @63
+            @64 if ($职业 == 1) {
+                @65 AddEquipItem("夕云法袍", 0)
+                @66 AddEquipItem("金顶杖", 0)
+                @67 return
+            } @68
+            @69 if ($职业 == 2) {
+                @70 AddEquipItem("蓝缎道袍", 0)
+                @71 AddEquipItem("青锋剑", 0)
+                @72 return
+            } @73
+        } @74
+        @75 if ($性别 == 1) {
+            @76 if ($职业 == 0) {
+                @77 AddEquipItem("紫罗衫", 0)
+                @78 AddEquipItem("百炼刀", 0)
+                @79 return
+            } @80
+            @81 if ($职业 == 1) {
+                @82 AddEquipItem("珍珠法裙", 0)
+                @83 AddEquipItem("星辉杖", 0)
+                @84 return
+            } @85
+            @86 if ($职业 == 2) {
+                @87 AddEquipItem("仙舞之裙", 0)
+                @88 AddEquipItem("青霜剑", 0)
+                @89 return
+            } @90
+        } @91
+    } @92
+    @94 proc Skill {
+        @95 AddSkill("\\Skill\\生活\\剥取.txt")
+        @96 AddSkill("\\Skill\\生活\\捕捉.txt")
+        @97 AddSkill("\\Skill\\生活\\采集.txt")
+        @98 AddSkill("\\Skill\\生活\\挖矿.txt")
+        @99 GetProfession($P)
+        @100 if ($P == 0) {
+            @101 AddSkill("\\Skill\\释家\\武道\\001.txt")
+            @102 AddSkill("\\Skill\\释家\\禅宗\\001.txt")
+            @103 AddSkill("\\Skill\\释家\\禅宗\\002.txt")
+            @104 AddSkill("\\Skill\\释家\\密宗\\001.txt")
+            @105 return
+        } @106
+        @107 if ($P == 1) {
+            @108 AddSkill("\\Skill\\儒家\\火系\\001.txt")
+            @109 AddSkill("\\Skill\\儒家\\火系\\003.txt")
+            @110 AddSkill("\\Skill\\儒家\\电系\\001.txt")
+            @111 AddSkill("\\Skill\\儒家\\电系\\002.txt")
+            @112 AddSkill("\\Skill\\儒家\\电系\\003.txt")
+            @113 AddSkill("\\Skill\\儒家\\冰系\\001.txt")
+            @114 AddSkill("\\Skill\\儒家\\冰系\\002.txt")
+            @115 AddSkill("\\Skill\\儒家\\冰系\\003.txt")
+            @116 return
+        } @117
+        @118 if ($P == 2) {
+            @119 AddSkill("\\Skill\\道家\\咒术\\001.txt")
+            @120 AddSkill("\\Skill\\道家\\咒术\\002.txt")
+            @121 AddSkill("\\Skill\\道家\\符术\\001.txt")
+            @122 AddSkill("\\Skill\\道家\\符术\\002.txt")
+            @123 AddSkill("\\Skill\\道家\\剑术\\001.txt")
+            @124 AddSkill("\\Skill\\道家\\剑术\\002.txt")
+            @125 return
+        } @126
+    } @127
+}

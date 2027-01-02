@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\破甲符.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/破甲符.txt", sha256 = "da873aa27d6ba9b9dc121aa9d2e2690a471172f80ccf57c4ee2fe9e8ac648f89", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\破甲符.txt" vpath "\\Task\\技能\\战斗技能\\破甲符.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 20) {
+            @4 return
+        } @5
+        @6 TakeGold(20)
+        @9 AddSkill("\\Skill\\道家\\符术\\006.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

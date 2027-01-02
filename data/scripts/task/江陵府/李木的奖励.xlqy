@@ -1,0 +1,31 @@
+// Migrated from task\江陵府\李木的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/李木的奖励.txt", sha256 = "83d4764d708a33afbc5775f72af1640dce990c49875f95199047881312160aac", bytes = 476, encoding = "utf-8-sig")]
+script server "task\\江陵府\\李木的奖励.txt" vpath "\\Task\\江陵府\\李木的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 55) {
+            @4 return
+        } @5
+        @7 GetTaskLog($治标之方)
+        @8 GetKillNum($虫怪)
+        @9 if ($治标之方 == 0) {
+            @10 SetKillNum($虫怪, 0)
+            @11 SetTaskLog($治标之方, 1)
+            @12 SetTaskVar($治标之方, 1)
+            @13 return
+        } @14
+        @16 if ($治标之方 == 1) {
+            @17 if ($虫怪 < 20) {
+                @18 return
+            } @19
+            @20 GiveGold(950)
+            @21 AddExp(62500)
+            @22 AddFame(1)
+            @23 SetTaskLog($治标之方, 2)
+            @24 SetTaskVar($治标之方, 2)
+            @25 DelKillNpc("虫怪")
+            @26 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @27 return
+        } @28
+    } @30
+}

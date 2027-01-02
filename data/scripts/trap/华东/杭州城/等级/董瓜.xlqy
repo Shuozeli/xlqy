@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\董瓜.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/董瓜.txt", sha256 = "1cdf02e5c3b6b17852386ae9ef64515c18dcb0ead666db536c14248fc8fac1f4", bytes = 132, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\董瓜.txt" vpath "\\Trap\\华东\\杭州城\\等级\\董瓜.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\杭州城.map")
+        @4 Stand(17074, 7164, 3)
+        @5 FadeIn()
+    } @6
+}

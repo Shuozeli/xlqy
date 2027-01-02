@@ -1,0 +1,24 @@
+// Migrated from talk\杭州城\玉兔.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/玉兔.txt", sha256 = "0396fffa1e21e9909765e33db4f096dec02ed79bd4e8bf12ae61363f4995894a", bytes = 1039, encoding = "utf-8-sig")]
+on_talk npc("杭州城/玉兔") id "talk\\杭州城\\玉兔.txt" vpath "\\Talk\\杭州城\\玉兔.txt" {
+    @1 proc Main {
+        @2 say("主角", "哇，哇好大的兔兔啊。莫非你就是传说中的玉兔吗？", portrait = "主角", id = "d8e16a328dd6124e9c8b555e")
+        @3 say("玉兔", "嗯，对啊，我就是玉兔。", portrait = "\\head\\天宫\\052.Img", id = "6bd7334238272539afdf1831")
+        @4 say("主角", "哇～哇！好漂亮啊。", portrait = "主角", id = "93cc3e42d1b53cdee17258f5")
+        @5 say("玉兔", "我好歹也是个仙，是会变化的啦。这也不算什么稀奇的吧？", portrait = "\\head\\天宫\\052.Img", id = "875fb06771eacc903535e1cd")
+        @6 say("主角", "不稀奇，不稀奇。中秋节要到了，你给我们带什么好东西了呢？", portrait = "主角", id = "25d867bbd3dd4850fa6b665e")
+        @7 say("玉兔", "用3个葛根便可有机会和我兑换到制作月饼的材料。你是来打算兑换的吗？", portrait = "\\head\\天宫\\052.Img", id = "78d154ee10cbf73f21482e53")
+        @8 prompt_choice(speaker = "主角", portrait = "主角", id = "8b056707b453a8bf17af04fd", [1 => ("c46854d1792e412f23f4b09f", "1、是的，我是来兑换的。"), 2 => ("77bc44862c5c7a9902596ca2", "2、不，我只是来看看你的。")], args = ["主角", "主角", "1、是的，我是来兑换的。", "2、不，我只是来看看你的。", ""])
+        @9 read_choice($S)
+        @10 if ($S == 1) {
+            @11 GetItem("葛根", 3, $葛根)
+            @12 if ($葛根 < 3) {
+                @13 say("玉兔", "你身上的葛根数不够3个。", portrait = "\\head\\天宫\\052.Img", id = "24e487fea3c2c82d4dfa43c6")
+                @14 return
+            } @15
+            @16 run_task("\\Task\\活动\\玉兔的奖励.txt", target = "task\\活动\\玉兔的奖励.txt", resolution = "missing")
+            @17 return
+        } @18
+        @19 say("玉兔", "祝你节日快乐！合家欢乐！", portrait = "\\head\\天宫\\052.Img", id = "fd5ac517b3d9bcdf40444d82")
+    } @20
+}

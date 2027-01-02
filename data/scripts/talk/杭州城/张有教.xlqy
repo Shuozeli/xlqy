@@ -1,0 +1,49 @@
+// Migrated from talk\杭州城\张有教.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/张有教.txt", sha256 = "cd256fcb45f76af8b25241ca005f65ce0b2ccf509f0b1a4244cba66cad4e0ed7", bytes = 1884, encoding = "utf-8-sig")]
+on_talk npc("杭州城/张有教") id "talk\\杭州城\\张有教.txt" vpath "\\Talk\\杭州城\\张有教.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 23) {
+            @4 say("张有教", "半路上遇上了山洪,所有东西全都被冲没了。我该如何是好啊？", portrait = "\\Head\\城镇\\公子\\024.Img", id = "90b58c4d423368850cf67f32")
+            @5 return
+        } @6
+        @7 GetTaskLog("有教无脚", $tmp)
+        @8 if ($tmp >= 1) {
+            @9 say("张有教", "你就是我的再生父母啊!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "e7d51b5cb299dbee739a0ddb")
+            @10 return
+        } @11
+        @13 if ($有教无脚 == 2) {
+            @14 say("张有教", "你就是我的再生父母啊!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "d162ccee88eeac771b7500e2")
+            @15 return
+        } @16
+        @17 if ($有教无脚 == 1) {
+            @18 GetItem("风归迷叶", $风归迷叶) @raw("GetItem(\"风归迷叶\",$风归迷叶)")
+            @19 if ($风归迷叶 >= 1) {
+                @20 GetItem("野猪毛", $野猪毛) @raw("GetItem(\"野猪毛\",$野猪毛)")
+                @21 if ($野猪毛 >= 1) {
+                    @22 GetItem("猴子皮", $猴子皮) @raw("GetItem(\"猴子皮\",$猴子皮)")
+                    @23 if ($猴子皮 >= 1) {
+                        @24 say("张有教", "啊!这些东西都帮我凑齐了啊?太谢谢你了。", portrait = "\\Head\\城镇\\公子\\024.Img", id = "ed5e9f56b3690e887532c3d6")
+                        @25 run_task("\\task\\杭州城\\有教无脚的奖励.txt", target = "task\\杭州城\\有教无脚的奖励.txt", resolution = "resolved")
+                        @26 return
+                    } @27
+                } @28
+            } @29
+            @30 say("张有教", "救命啊大侠,快帮帮我吧。", portrait = "\\Head\\城镇\\公子\\024.Img", id = "07d9bace4023b2e6246da417")
+            @31 return
+        } @32
+        @33 if ($有教无脚 == 0) {
+            @34 say("张有教", "我奉管家之命出来收集一些东西,可是因为半路上遇上了山洪,所有东西全都被冲没了,我现在也不知道怎么办才好.你愿不愿帮我?", portrait = "\\Head\\城镇\\公子\\024.Img", id = "97d3b1aed758e30f598c0818")
+            @35 prompt_choice(speaker = "主角", portrait = "主角", id = "cf3e5294a71eb9772a3baf33", [1 => ("797576bc6ceecba9f4a85502", "1、好的,我就帮你找找这些材料吧."), 2 => ("fcc393cfe5c8fae86b424ef2", "2、对不起,我还有其他事情,暂时帮不了你。")], args = ["主角", "主角", "1、好的,我就帮你找找这些材料吧.", "2、对不起,我还有其他事情,暂时帮不了你。", ""])
+            @36 read_choice($选择)
+            @37 if ($选择 == 1) {
+                @38 say("张有教", "我收集物品有<color=255,128,0>风归迷叶</color>、<color=255,128,0>野猪毛</color>、<color=255,128,0>猴子皮</color>,到<color=255,128,0>仙霞岭密道</color>找到<color=255,128,0>金锤盗贼</color>才能得到这些东西!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "50da5895088d7ce718562102")
+                @39 say("主角", "稍等片刻，我去帮你取回来。", portrait = "主角", id = "0edaaac8f23dd06607b7e323")
+                @40 SetTaskVar($有教无脚, 1)
+                @41 AddTaskLog("有教无脚")
+                @42 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @43 return
+            } @44
+        } @45
+    } @46
+}

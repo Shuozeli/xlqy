@@ -1,0 +1,47 @@
+// Migrated from task\江陵府\李龙极奖励3.txt
+#[source(path = "Usr/GameServer/Task/江陵府/李龙极奖励3.txt", sha256 = "0d82ae1fad6ec78fa3463b8177e6e0286a8e77f7e1ff153e995a1510e39084c5", bytes = 737, encoding = "utf-8-sig")]
+script server "task\\江陵府\\李龙极奖励3.txt" vpath "\\Task\\江陵府\\李龙极奖励3.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 59) {
+            @4 return
+        } @5
+        @6 GetTaskLog($比翼空愿)
+        @7 if ($比翼空愿 == 0) {
+            @8 GetItem("猎鹰的尾羽", 6, $wy)
+            @9 GetItem("黑鹰的翅膀", 4, $cb)
+            @10 GetItem("刀魔隼的长羽", 5, $cy)
+            @11 if ($wy < 6) {
+                @12 return
+            } @13
+            @14 if ($cb < 4) {
+                @15 return
+            } @16
+            @17 if ($cy < 5) {
+                @18 return
+            } @19
+            @20 TakeItem("猎鹰的尾羽", 6)
+            @21 TakeItem("黑鹰的翅膀", 4)
+            @22 TakeItem("刀魔隼的长羽", 5)
+            @23 SetTaskLog($比翼空愿, 1)
+            @24 SetTaskVar($比翼空愿, 2)
+            @25 return
+        } @26
+        @28 if ($比翼空愿 == 1) {
+            @29 GetItem("丝绸", 4, $cd)
+            @30 GetItem("银线", 6, $yx)
+            @31 if ($cd < 4) {
+                @32 return
+            } @33
+            @34 if ($yx < 6) {
+                @35 return
+            } @36
+            @37 TakeItem("丝绸", 4)
+            @38 TakeItem("银线", 6)
+            @39 GiveItem("比翼斗篷", 1)
+            @40 SetTaskLog($比翼空愿, 2)
+            @41 SetTaskVar($比翼空愿, 3)
+            @42 return
+        } @43
+    } @44
+}

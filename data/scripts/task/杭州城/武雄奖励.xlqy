@@ -1,0 +1,61 @@
+// Migrated from task\杭州城\武雄奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/武雄奖励.txt", sha256 = "2f5c462c281f97f06affbbb510be586a3bfdebf6393d6585fcb54ef916ddac4a", bytes = 1228, encoding = "utf-8-sig")]
+script server "task\\杭州城\\武雄奖励.txt" vpath "\\Task\\杭州城\\武雄奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($武师的烦恼)
+        @3 GetLevel($L)
+        @4 if ($L < 47) {
+            @5 return
+        } @6
+        @7 if ($武师的烦恼 == 0) {
+            @8 GetItem("铁胆", 1, $铁胆)
+            @9 if ($铁胆 < 1) {
+                @10 return
+            } @11
+            @12 SetTaskVar($武师的烦恼, 2)
+            @13 SetTaskLog($武师的烦恼, 1)
+            @14 return
+        } @15
+        @16 if ($武师的烦恼 == 2) {
+            @17 GetItem("破碎的铁胆", 1, $破碎的铁胆)
+            @18 if ($破碎的铁胆 < 1) {
+                @19 return
+            } @20
+            @21 TakeItem("破碎的铁胆", 1)
+            @22 GetProfession($职业)
+            @23 GetSex($性别)
+            @24 if ($职业 == 0) {
+                @25 if ($性别 == 0) {
+                    @26 GiveTaskItem("冰魄刀", 1, 2, 2097152)
+                } @27
+                @28 if ($性别 == 1) {
+                    @29 GiveTaskItem("夜雾刀", 1, 2, 2097152)
+                } @30
+            } @31
+            @32 if ($职业 == 1) {
+                @33 if ($性别 == 0) {
+                    @34 GiveTaskItem("点金杖", 1, 2, 4194304)
+                } @35
+                @36 if ($性别 == 1) {
+                    @37 GiveTaskItem("圣天杖", 1, 2, 4194304)
+                } @38
+            } @39
+            @40 if ($职业 == 2) {
+                @41 if ($性别 == 0) {
+                    @42 GiveTaskItem("雪影剑", 1, 2, 4194304)
+                } @43
+                @44 if ($性别 == 1) {
+                    @45 GiveTaskItem("七星剑", 1, 2, 4194304)
+                } @46
+            } @47
+            @48 GiveGold(200)
+            @49 AddExp(40000)
+            @50 AddFame(1)
+            @51 SetTaskVar($武师的烦恼, 5)
+            @52 SetTaskLog($武师的烦恼, 3)
+            @53 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @54 DelTaskVar("武师的烦恼")
+            @55 return
+        } @56
+    } @57
+}

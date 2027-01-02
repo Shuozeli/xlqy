@@ -1,0 +1,16 @@
+// Migrated from talk\天台山\守阵一族--万象.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/天台山/守阵一族--万象.txt", sha256 = "10c7bbc129e93ff83270e4bc46b9d7c6f5fc68fc6a85d848667632531c58d818", bytes = 468, encoding = "utf-8-sig")]
+on_talk npc("天台山/守阵一族--万象") id "talk\\天台山\\守阵一族--万象.txt" vpath "\\Talk\\天台山\\守阵一族--万象.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 40) {
+            @5 return
+        } @6
+        @8 if ($龙神三护卫 == 4) {
+            @9 say("守阵一族--万象", "多谢少侠收服了邪魔龙神.天下终于太平了.感谢少侠替本门带来了希望.为了答谢少侠我的乾坤仙袋将随机送少侠一件仙器.", portrait = "head\\天宫\\031.Img", id = "8d6273256358b4e41debd97f")
+            @10 run_task("\\Task\\杭州城\\万象奖励.txt", target = "task\\杭州城\\万象奖励.txt", resolution = "resolved")
+            @11 return
+        } @12
+        @14 say("守阵一族--万象", "一切无非是考验、惩罚或补偿。", portrait = "head\\天宫\\031.Img", id = "ed7b22f1ff8749cf5db866a8")
+    } @16
+}

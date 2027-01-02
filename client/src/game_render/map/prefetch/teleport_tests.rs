@@ -14,19 +14,20 @@ fn teleport_items_name_their_destination_map() {
 #[test]
 fn teleport_table_matches_the_item_scripts() {
     // Arrange: every item script with LoadMap calls, and their maps.
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../data/tasks/task_ir.json");
-    let ir: serde_json::Value = serde_json::from_slice(&std::fs::read(path).unwrap()).unwrap();
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../data/scripts/task/物品");
     let mut scripts: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-    for script in ir["server_scripts"].as_array().unwrap() {
-        let id = script["id"].as_str().unwrap();
-        let Some(item) = id.strip_prefix("task\\物品\\").and_then(|s| s.strip_suffix(".txt")) else {
+    for entry in std::fs::read_dir(&dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().and_then(|e| e.to_str()) != Some("xlqy") {
             continue;
-        };
-        for call in script["instructions"].as_array().unwrap() {
-            if call["op"] == "host_call" && call["host_name"] == "LoadMap" {
-                let file = call["arguments"][0]["value"].as_str().unwrap();
-                let map = file.rsplit('\\').next().unwrap().trim_end_matches(".map");
-                scripts.entry(item.to_owned()).or_default().insert(map.to_owned());
+        }
+        let item = path.file_stem().unwrap().to_str().unwrap().to_owned();
+        let text = std::fs::read_to_string(&path).unwrap();
+        for part in text.split("LoadMap(\"").skip(1) {
+            if let Some((raw, _)) = part.split_once('"') {
+                let unescaped = raw.replace("\\\\", "\\");
+                let map = unescaped.rsplit('\\').next().unwrap().trim_end_matches(".map");
+                scripts.entry(item.clone()).or_default().insert(map.to_owned());
             }
         }
     }

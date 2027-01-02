@@ -1,0 +1,12 @@
+// Migrated from task\删除任务\矿石供应.txt
+#[source(path = "Usr/GameServer/Task/删除任务/矿石供应.txt", sha256 = "07e447aa9cf675e71246ca02afeaf719401d9e17daade140a1880b500dc078b3", bytes = 185, encoding = "utf-8-sig")]
+script server "task\\删除任务\\矿石供应.txt" vpath "\\Task\\删除任务\\矿石供应.txt" {
+    @1 proc Main {
+        @2 if ($矿石供应 >= 0) {
+            @3 DeleTaskLog($矿石供应)
+            @4 SetTaskVar($矿石供应, 0)
+            @5 SendMsgToSpc("[矿石供应]已删除")
+            @6 return
+        } @7
+    } @8
+}

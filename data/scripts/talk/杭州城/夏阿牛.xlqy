@@ -1,0 +1,10 @@
+// Migrated from talk\杭州城\夏阿牛.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/夏阿牛.txt", sha256 = "bb442145dcf1ca47bd0f9e0b0e975f2a151b7811db1c909341e9703a55a9f2a1", bytes = 377, encoding = "utf-8-sig")]
+on_talk npc("杭州城/夏阿牛") id "talk\\杭州城\\夏阿牛.txt" vpath "\\Talk\\杭州城\\夏阿牛.txt" {
+    @1 proc Main {
+        @2 say("夏阿牛", "一不小心让鱼跑到缸里去了,这可真麻烦.", portrait = "head\\城镇\\路人\\021.Img", id = "68cab9fae54811825f6b6e48")
+        @3 say("主角", "很简单啊,把里面的水全部倒出来不就可以了嘛.", portrait = "主角", id = "ee31db27b4edab10ca873661")
+        @4 say("夏阿牛", "错,我拿鱼竿再把它钓出来不就可以了嘛,这么简单.", portrait = "head\\城镇\\路人\\021.Img", id = "c64db528f0d09270fffe6de9")
+        @5 say("主角", "…………", portrait = "主角", id = "c08e7a3ba272750cf070aacb")
+    } @6
+}

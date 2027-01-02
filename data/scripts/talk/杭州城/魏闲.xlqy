@@ -1,0 +1,62 @@
+// Migrated from talk\杭州城\魏闲.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/魏闲.txt", sha256 = "68f3e6e9184329fb2462184d1fd92aaeb1891ea19454c594581751948e8951a5", bytes = 2866, encoding = "utf-8-sig")]
+on_talk npc("杭州城/魏闲") id "talk\\杭州城\\魏闲.txt" vpath "\\Talk\\杭州城\\魏闲.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("妄想之症", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("魏闲", "这个治疗方法还真有效!", portrait = "\\head\\城镇\\伙计\\008.Img", id = "677e82b9dfa1b1e375db85fc")
+            @5 return
+        } @6
+        @7 GetLevel($等级)
+        @8 if ($等级 < 10) {
+            @9 say("魏闲", "告诉你一个秘密,我是上天派来解救人间众生的,有什么需要帮助的就来找我好了.", portrait = "\\head\\城镇\\伙计\\008.Img", id = "bc3ef61f3101ba40b51797f0")
+            @10 say("主角", "一定会的,等你把脑袋的病治好了,我就来找你.", portrait = "主角", id = "4a42b14a584afaabd5dbb67a")
+            @11 return
+        } @12
+        @14 if ($妄想之症 == 0) {
+            @15 say("魏闲", "为什么我的脑袋经常昏昏的?总是会出现莫名其妙的幻觉?", portrait = "\\head\\城镇\\伙计\\008.Img", id = "4d5ba5461230171d45ca0b26")
+            @16 say("主角", "我怎么会知道?反正你总自称是上天派来解救人间众生的,整天装神弄鬼.", portrait = "主角", id = "bcd0aa3c3441b44e7f3b0de0")
+            @17 say("魏闲", "我明白了,我一定是被人下了毒,你来救我好不好?", portrait = "\\head\\城镇\\伙计\\008.Img", id = "5741757bf75393cd1a35810a")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "38b61e6b6a3deb39ec621aee", [1 => ("a2a4a63ffeaeee87483d55a1", "好吧,既然能救你,我就试试看."), 2 => ("b05463f05102199d2be7fbc9", "无聊,我没有时间和你在这胡扯.")], args = ["主角", "主角", "好吧,既然能救你,我就试试看.", "无聊,我没有时间和你在这胡扯.", ""])
+            @19 read_choice($Sel)
+            @21 if ($Sel == 1) {
+                @22 say("主角", "好吧,既然能救你,我就试试看.", portrait = "主角", id = "687fb4d34ce6a3c696fc8ac5")
+                @23 say("魏闲", "那好,你去天台山帮我弄<color=255,128,0>10个蜂蜜</color>,再找<color=255,128,0>10个毒蜂针</color>，我要用毒蜂的针刺穴疗毒.用蜂蜜将养。", portrait = "\\head\\城镇\\伙计\\008.Img", id = "01189f4a65789f6662dab224")
+                @24 say("主角", "什么?你不会是疯了吧?", portrait = "主角", id = "690b891db7066cf3ec7c6afd")
+                @25 say("魏闲", "你只管照做,要救我只能以毒攻毒了.", portrait = "\\head\\城镇\\伙计\\008.Img", id = "2b497105b837796dcdac6af2")
+                @26 say("主角", "好吧,剥皮不是难事,虽然有点恶心吧！", portrait = "主角", id = "8b686bfc03c0bdada144b115")
+                @27 say("魏闲", "记住，毒蜂针一定要<color=255,128,0>杀人蜂</color>身上的，别的不管用.", portrait = "\\head\\城镇\\伙计\\008.Img", id = "1f895c35df4f32ce2dbf5f0b")
+                @28 SetTaskVar($妄想之症, 1)
+                @29 AddTaskLog("妄想之症")
+                @30 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @31 return
+            } @32
+            @34 if ($Sel == 2) {
+                @35 say("主角", "无聊,我没有时间和你在这胡扯.", portrait = "主角", id = "dda7f9e6c73a262b52273481")
+                @36 say("魏闲", "唉!天才总是不被世俗所理解!", portrait = "\\head\\城镇\\伙计\\008.Img", id = "c7eadc33671b60bd44013e16")
+                @37 return
+            } @38
+        } @39
+        @41 if ($妄想之症 == 1) {
+            @42 GetItem("蜂蜜", 10, $df)
+            @43 GetItem("毒蜂针", 10, $dfw)
+            @45 if ($df < 10) {
+                @46 say("魏闲", "这<color=255,128,0>蜂蜜</color>你什么时候给我呀？", portrait = "\\head\\城镇\\伙计\\008.Img", id = "a38881ec348c0202bc795589")
+                @47 return
+            } @48
+            @50 if ($dfw < 10) {
+                @51 say("魏闲", "这<color=255,128,0>毒蜂针</color>你要什么时候给我呀?我都快毒发身亡了!", portrait = "\\head\\城镇\\伙计\\008.Img", id = "50f4551d9f7a78c60381f4d5")
+                @52 return
+            } @53
+            @55 say("主角", "这就是你要的东西，被毒蜂针扎到，有你受的！", portrait = "主角", id = "229c581b45fddbfbd37ead9e")
+            @56 say("魏闲", "哈哈哈,我的毒终于可以解了,这些是我的私房钱,全都送给你了.", portrait = "\\head\\城镇\\伙计\\008.Img", id = "c4adab09ca808ef69b0ed06e")
+            @57 run_task("\\Task\\杭州城\\魏闲的奖励.txt", target = "task\\杭州城\\魏闲的奖励.txt", resolution = "resolved")
+            @58 return
+        } @59
+        @60 if ($妄想之症 > 1) {
+            @61 say("魏闲", "哇哇哇!疼!疼!我被毒蜂蜇了,谁来救我啊!", portrait = "\\head\\城镇\\伙计\\008.Img", id = "2e8ff45e37445e35cbfe03ca")
+            @62 say("主角", "活该,不挨点疼你的妄想症还治不好呢!", portrait = "主角", id = "59f154561ee6e856384d2f00")
+            @63 return
+        } @64
+    } @65
+}

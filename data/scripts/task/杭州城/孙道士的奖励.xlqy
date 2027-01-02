@@ -1,0 +1,30 @@
+// Migrated from task\杭州城\孙道士的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/孙道士的奖励.txt", sha256 = "942776b8bdbb5886196bcba81fdc343d8a52659c313db1a66c4f45d70ea76cde", bytes = 473, encoding = "utf-8-sig")]
+script server "task\\杭州城\\孙道士的奖励.txt" vpath "\\Task\\杭州城\\孙道士的奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("孙道士", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有孙道士")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 30) {
+            @9 return
+        } @10
+        @12 GetTaskLog($寻找翻天印)
+        @13 if ($寻找翻天印 == 0) {
+            @14 GetItem("翻天印", 1, $翻天印)
+            @15 if ($翻天印 < 1) {
+                @16 return
+            } @17
+            @18 TakeItem("翻天印", 1)
+            @19 GiveGold(210)
+            @20 AddExp(15000)
+            @21 AddFame(1)
+            @22 SetTaskLog($寻找翻天印, 1)
+            @23 SetTaskVar($寻找翻天印, 2)
+            @24 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @25 return
+        } @26
+    } @28
+}

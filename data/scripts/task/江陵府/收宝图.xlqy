@@ -1,0 +1,19 @@
+// Migrated from task\江陵府\收宝图.txt
+#[source(path = "Usr/GameServer/Task/江陵府/收宝图.txt", sha256 = "84b3a9e6643e3bebe6216de47ece1347ea7af2f1a7b9d7ad6f4f0bb253368651", bytes = 204, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\江陵府\\收宝图.txt" vpath "\\Task\\江陵府\\收宝图.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 54) {
+            @4 return
+        } @5
+        @7 GetTaskLog($宝图之谜)
+        @9 GetItem("云梦楚阁图", 1, $tmp)
+        @10 if ($tmp < 1) {
+            @11 return
+        } @12
+        @13 TakeItem("云梦楚阁图", 1)
+        @14 return
+        @15 end_if
+    } @16
+}

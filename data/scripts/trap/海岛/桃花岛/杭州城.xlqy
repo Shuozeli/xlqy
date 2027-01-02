@@ -1,0 +1,10 @@
+// Migrated from trap\海岛\桃花岛\杭州城.txt
+#[source(path = "Usr/GameServer/Trap/海岛/桃花岛/杭州城.txt", sha256 = "f09b774465a49e2d8576851c8597543f5b358fb01d7e0f1944de703c56851850", bytes = 100, encoding = "utf-8-sig")]
+script server "trap\\海岛\\桃花岛\\杭州城.txt" vpath "\\Trap\\海岛\\桃花岛\\杭州城.txt" {
+    @1 proc Main {
+        @2 FadeOut()
+        @3 LoadMap("\\map\\华东\\杭州城.map")
+        @4 Stand(27066, 958, 5)
+        @5 FadeIn()
+    } @6
+}

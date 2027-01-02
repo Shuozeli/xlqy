@@ -1,0 +1,12 @@
+// Migrated from talk\杭州城\傻柱子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/傻柱子.txt", sha256 = "8258798a260a9ea47e785022cb2e12a68e80dc4c53a8818cf1f7752df7223785", bytes = 616, encoding = "utf-8-sig")]
+on_talk npc("杭州城/傻柱子") id "talk\\杭州城\\傻柱子.txt" vpath "\\Talk\\杭州城\\傻柱子.txt" {
+    @1 proc Main {
+        @2 say("傻柱子", "唉!我今年二十有九了,还没有媳妇,我娘天天说要抱孙子.", portrait = "\\head\\城镇\\伙计\\003.Img", id = "110e5279d5a8787188ec17f2")
+        @3 say("主角", "那你赶快去找媳妇,在这里傻站着干什么?", portrait = "主角", id = "b81d9a58246b76f6f6dd0438")
+        @4 say("傻柱子", "精诚所至,金石为开,我相信很快就会有独具慧眼的姑娘在这里爱上我.", portrait = "\\head\\城镇\\伙计\\003.Img", id = "7d20bb23a413db7f734d4bd6")
+        @5 say("主角", "看,快看!天上掉下一个大馅饼.", portrait = "主角", id = "cac0b8787ffafbf1c5766bb3")
+        @6 say("傻柱子", "别逗了,我又不是傻子,怎么可能的事情呢?", portrait = "\\head\\城镇\\伙计\\003.Img", id = "55a3e4941118b368b2f6f554")
+        @7 say("主角", "原来你还知道什么叫不可能.", portrait = "主角", id = "55d47a541fd08fbc68809cc8")
+    } @8
+}

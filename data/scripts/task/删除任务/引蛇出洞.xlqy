@@ -1,0 +1,27 @@
+// Migrated from task\删除任务\引蛇出洞.txt
+#[source(path = "Usr/GameServer/Task/删除任务/引蛇出洞.txt", sha256 = "98071676767f021489bb1059e62e86dda0c0e88ced740c3a56ddff206388a3ff", bytes = 608, encoding = "utf-8-sig")]
+script server "task\\删除任务\\引蛇出洞.txt" vpath "\\Task\\删除任务\\引蛇出洞.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($一拍两散)
+        @3 if ($一拍两散 >= 12) {
+            @4 SendMsgToSpc("任务【魔界四将－魔】已完成")
+            @5 return
+        } @6
+        @7 SetTaskVar($魔海螳螂, 0)
+        @8 SetTaskVar($引蛇出洞, 0)
+        @9 SetTaskVar($同室操戈, 0)
+        @10 SetTaskVar($快意恩仇, 0)
+        @11 SetTaskVar($一拍两散, 0)
+        @12 DeleTaskLog($魔海螳螂)
+        @13 DeleTaskLog($引蛇出洞)
+        @14 DeleTaskLog($同室操戈)
+        @15 DeleTaskLog($快意恩仇)
+        @16 DeleTaskLog($一拍两散)
+        @17 DelKillNpc("羊角流星")
+        @18 DelKillNpc("游魂")
+        @19 DelKillNpc("血幽魂")
+        @20 DelKillNpc("无头行尸")
+        @21 DelKillNpc("石化僵尸")
+        @22 SendMsgToSpc("任务【引蛇出洞】已删除")
+    } @23
+}

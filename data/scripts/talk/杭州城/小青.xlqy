@@ -1,0 +1,48 @@
+// Migrated from talk\杭州城\小青.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小青.txt", sha256 = "e2373cd8fb6bfce9bfc49cce5b9ba0e88e2f357922a44a312d8f23b412c04a3e", bytes = 2052, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小青") id "talk\\杭州城\\小青.txt" vpath "\\Talk\\杭州城\\小青.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @6 if ($柳家大院 == 4) {
+            @7 if ($杭州画舫 == 0) {
+                @8 say("小青", "你有什么事吗？这是私人画舫，闲杂人等一律不得入内。", portrait = "\\head\\城镇\\家丁\\001.Img", id = "78db5a59be8afc44ab7ab508")
+                @9 say("主角", "我是来找柳老爷的!释武尊前辈让我来的，还希望你通报一声。", portrait = "主角", id = "30c80ba226cedcdbed7c4489")
+                @10 say("小青", "老爷已经去了桃花岛，你要找的话就去那儿找他吧!!不过你得先带上柳府的牌子，这样才能见到老爷。", portrait = "\\head\\城镇\\家丁\\001.Img", id = "04a5aebfff6efc8c8aec9962")
+                @11 say("主角", "怎么这么麻烦。", portrait = "主角", id = "4e6dbc1dbce286402515f2f6")
+                @12 say("小青", "这是我们府上的规矩，如果你遵循我们的规矩那我就将我的牌子借给你。", portrait = "\\head\\城镇\\家丁\\001.Img", id = "82ef4680ff9de248d1b6a160")
+                @13 say("主角", "那好啊，那把你的牌子借给我吧，我见过柳老爷之后就还给你。", portrait = "主角", id = "4ca3fc2f7ce6e2db05b6ca9e")
+                @14 say("小青", "那你帮我找十张年画来吧!我可是很喜欢的，拿年画来换我的腰牌!", portrait = "\\head\\城镇\\家丁\\001.Img", id = "7cc319c746e6b849b035a81f")
+                @15 prompt_choice(speaker = "主角", portrait = "主角", id = "28491c75494c6bc8b507b35a", [1 => ("29f317575ee147e7f835dfd5", "年画这东西到处都有，我帮你去找几张!"), 2 => ("fa0fa3c2c923f05b356bb82e", "搞什么东西，通报一声都还这么多事，你不给便算了，我自己去找他!")], args = ["主角", "主角", "年画这东西到处都有，我帮你去找几张!", "搞什么东西，通报一声都还这么多事，你不给便算了，我自己去找他!", ""])
+                @16 read_choice($Sel)
+                @18 if ($Sel == 1) {
+                    @19 say("小青", "那好，我在这里等你。", portrait = "\\head\\城镇\\家丁\\001.Img", id = "84fa027e1b06bad65d2f1ea4")
+                    @20 say("主角", "嗯，好!", portrait = "主角", id = "59496045f9c187f222a3ea79")
+                    @21 AddTaskLog("杭州画舫")
+                    @22 SetTaskVar($杭州画舫, 1)
+                    @23 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @24 return
+                } @25
+                @27 if ($Sel == 2) {
+                    @28 say("小青", "那随便你吧，能不能见到，你试试就知道了。", portrait = "\\head\\城镇\\家丁\\001.Img", id = "358c4e098177700ad46b3958")
+                    @29 return
+                } @30
+                @32 return
+            } @33
+        } @34
+        @36 if ($杭州画舫 == 1) {
+            @37 GetItem("年画", 10, $tmp)
+            @38 if ($tmp < 10) {
+                @39 say("小青", "年画找到了吗？", portrait = "\\head\\城镇\\家丁\\001.Img", id = "09ff73ffb80e9e45056e69ce")
+                @40 return
+            } @41
+            @43 say("小青", "真是太好了，这些年画可真漂亮。这只腰牌你收好吧!", portrait = "\\head\\城镇\\家丁\\001.Img", id = "7e38a26290542e2b15e02b07")
+            @44 run_task("\\Task\\主线任务\\杭州画舫奖励.txt", target = "task\\主线任务\\杭州画舫奖励.txt", resolution = "resolved")
+            @45 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @46 return
+        } @47
+        @48 say("小青", "你可以去找柳管家了!", portrait = "\\head\\城镇\\家丁\\001.Img", id = "7ad4e71cceecb613840acd30")
+    } @49
+}

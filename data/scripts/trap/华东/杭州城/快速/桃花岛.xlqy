@@ -1,0 +1,8 @@
+// Migrated from trap\华东\杭州城\快速\桃花岛.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/快速/桃花岛.txt", sha256 = "31770896446df98fee92acf9127db7cd687cfa98fe09905a7e24a20324489a15", bytes = 82, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\快速\\桃花岛.txt" vpath "\\Trap\\华东\\杭州城\\快速\\桃花岛.txt" {
+    @1 proc Main {
+        @3 LoadMap("\\map\\海岛\\桃花岛.map")
+        @4 Stand(14052, 14874, 5)
+    } @6
+}

@@ -1,0 +1,42 @@
+// Migrated from task\江陵府\紫檀棺木.txt
+#[source(path = "Usr/GameServer/Task/江陵府/紫檀棺木.txt", sha256 = "688276856e96f4e895c745b28c7c4895eb284ca4f914d2b202623de968dbe3a4", bytes = 729, encoding = "utf-8-sig")]
+script server "task\\江陵府\\紫檀棺木.txt" vpath "\\Task\\江陵府\\紫檀棺木.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 53) {
+            @4 return
+        } @5
+        @7 GetTaskLog($紫檀棺木)
+        @8 if ($紫檀棺木 == 0) {
+            @9 SetTaskLog($紫檀棺木, 1)
+            @10 SetTaskVar($紫檀棺木, 2)
+            @11 return
+        } @12
+        @14 if ($紫檀棺木 == 1) {
+            @15 GetItem("紫檀香木", 20, $tmp)
+            @16 if ($tmp < 20) {
+                @17 return
+            } @18
+            @19 TakeItem("紫檀香木", 20)
+            @20 GiveItem("上好的棺木", 2)
+            @21 SetTaskLog($紫檀棺木, 2)
+            @22 SetTaskVar($紫檀棺木, 3)
+            @23 return
+        } @24
+        @26 if ($紫檀棺木 == 2) {
+            @27 GetItem("上好的棺木", 2, $ssn)
+            @28 if ($ssn < 2) {
+                @29 return
+            } @30
+            @31 TakeItem("上好的棺木", 2)
+            @32 GiveItem("字迹模糊的纸片", 1)
+            @33 GiveGold(900)
+            @34 AddExp(49000)
+            @35 AddFame(1)
+            @36 SetTaskLog($紫檀棺木, 3)
+            @37 SetTaskVar($紫檀棺木, 4)
+            @38 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @39 return
+        } @40
+    } @41
+}

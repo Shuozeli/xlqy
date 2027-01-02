@@ -1,0 +1,89 @@
+// Migrated from talk\杭州城\王晓丫.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/王晓丫.txt", sha256 = "c30c23e492495f543558f7589e7949e493e7dd08e3a501c6d9fe5e0e45a5bb3b", bytes = 3770, encoding = "utf-8-sig")]
+#[keep_raw]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/王晓丫") id "talk\\杭州城\\王晓丫.txt" vpath "\\Talk\\杭州城\\王晓丫.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @2 GetLevel($L) @raw("GetLevel($L)")
+        @3 if ($L < 35) @raw("If($L << 35)") {
+            @4 say("王晓丫", "俺是杭州城超级无敌美妇人！", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "cd4a0b3d99b65cff1ada0c29") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"俺是杭州城超级无敌美妇人！\")")
+            @5 return @raw("Return")
+        } @6 @raw("EndIf")
+        @7 if ($女为悦己者容 == 0) @raw("If($女为悦己者容 == 0)") {
+            @8 say("王晓丫", "女为悦己者荣。", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "a7c0584b7366a95799b4be55") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"女为悦己者荣。\")")
+            @9 say("主角", "不懂...", portrait = "主角", id = "142fdb48052faf2f131d30cc") @raw("Talk(\"主角\",\"主角\",\"不懂...\")")
+            @10 say("王晓丫", " 人家是说你能不能帮人家嘛！", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "baaa42af8912832b352ad660") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\" 人家是说你能不能帮人家嘛！\")")
+            @11 say("主角", "那你不直说，说吧,让我干啥？", portrait = "主角", id = "7b0f830453d0d06027cf0472") @raw("Talk(\"主角\",\"主角\",\"那你不直说，说吧,让我干啥？\")")
+            @12 say("王晓丫", "我的郎君出外挣钱。一去就是六年。过两天他就回来了，你能替我收集够<color=255,128,0>十块火焰精魄</color>吗?我想让郎君看见我最美的一面。据说这种东西要从<color=255,128,0>奇石洞</color>的<color=255,128,0>火岩精</color>身上才能得到。", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "302e4a400a1111d4f86be1cb") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"我的郎君出外挣钱。一去就是六年。过两天他就回来了，你能替我收集够<color=255,128,0>十块火焰精魄</color>吗?我想让郎君看见我最美的一面。据说这种东西要从<color=255,128,0>奇石洞</color>的<color=255,128,0>火岩精</color>身上才能得到。\")")
+            @13 prompt_choice(speaker = "主角", portrait = "主角", id = "4b2efadec0663f520bf28966", [1 => ("2e9e4b5e8f74dc26c1dfa1e9", "小事一件，我这就去帮你找来！"), 2 => ("e5b6a17452719e4a661364ba", "我还有事在身，帮不了你!")], args = ["主角", "主角", "小事一件，我这就去帮你找来！", "我还有事在身，帮不了你!", ""]) @raw("Select(\"主角\",\"主角\",\"小事一件，我这就去帮你找来！\",\"我还有事在身，帮不了你!\",\"\")")
+            @14 read_choice($Sel) @raw("GetSelection($Sel)")
+            @15 if ($Sel == 1) @raw("If($Sel == 1)") {
+                @16 say("王晓丫", "太好了，我等着你！", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "11dd69e087966daddba856a5") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"太好了，我等着你！\")")
+                @17 SetTaskVar($女为悦己者容, 1) @raw("SetTaskVar($女为悦己者容,1)")
+                @18 AddTaskLog("女为悦己者容") @raw("AddTaskLog(\"女为悦己者容\")")
+                @19 AddEffect("\\Skill\\效果\\任务\\002.txt") @raw("AddEffect(\"\\Skill\\效果\\任务\\002.txt\");")
+                @20 return @raw("Return")
+            } @21 @raw("EndIf")
+            @22 return @raw("Return")
+        } @23 @raw("EndIf")
+        @25 if ($女为悦己者容 == 1) @raw("If($女为悦己者容 == 1)") {
+            @26 GetItem("火焰精魄", 10, $hyjp) @raw("GetItem(\"火焰精魄\",10,$hyjp)")
+            @27 if ($hyjp < 10) @raw("If($hyjp << 10)") {
+                @28 say("王晓丫", "不够呀！人家没脸见夫君啦。", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "fd353033c76975b90c0a72e8") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"不够呀！人家没脸见夫君啦。\")")
+                @29 return @raw("Return")
+            } @30 @raw("EndIf")
+            @31 say("王晓丫", "哦，太好了。夫君一定会更疼奴家了.", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "a43fc058960de7dbaa49f79d") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"哦，太好了。夫君一定会更疼奴家了.\")")
+            @32 run_task("\\Task\\杭州城\\女为悦己者容的奖励.txt", target = "task\\杭州城\\女为悦己者容的奖励.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\杭州城\\女为悦己者容的奖励.txt\")")
+            @33 return @raw("Return")
+        } @34 @raw("EndIf")
+        @36 if ($女为悦己者容 > 1) @raw("If($女为悦己者容 >> 1)") {
+            @37 if ($雪耻奇石洞 == 0) @raw("If($雪耻奇石洞 == 0)") {
+                @38 say("王晓丫", "呜呜，这可如何是好啊！", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "3f735109cc28925e1bb38440") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"呜呜，这可如何是好啊！\")")
+                @39 say("主角", "出什么事了吗？", portrait = "主角", id = "4527006532693835182a2a69") @raw("Talk(\"主角\",\"主角\",\"出什么事了吗？\")")
+                @40 say("王晓丫", "自上次得到过少侠的帮助后，我在家中一心一意的等待夫君归来，如今夫君是回来了，可却一病不起.", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "3548bbb98fe151b75b882459") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"自上次得到过少侠的帮助后，我在家中一心一意的等待夫君归来，如今夫君是回来了，可却一病不起.\")")
+                @41 say("主角", "是不是路途中出了什么事呢？", portrait = "主角", id = "0d2dae9e097c2f8b08cc47d8") @raw("Talk(\"主角\",\"主角\",\"是不是路途中出了什么事呢？\")")
+                @42 say("王晓丫", "看样子他得的是心病，老是念叨着自己英明一世却被奇石洞的妖怪欺负，少侠能帮我教训一下那些妖怪吗？我夫君他...哇,哇,哇...", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "b9d5820c57226d0717150a43") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"看样子他得的是心病，老是念叨着自己英明一世却被奇石洞的妖怪欺负，少侠能帮我教训一下那些妖怪吗？我夫君他...哇,哇,哇...\")")
+                @43 prompt_choice(speaker = "主角", portrait = "主角", id = "b588ec254697bf8534db3a3a", [1 => ("02bc043ec234b1e24ad8acf5", "别哭，我帮你就是了"), 2 => ("1bfb662d05040681bb190145", "抱歉，我还有事")], args = ["主角", "主角", "别哭，我帮你就是了", "抱歉，我还有事", ""]) @raw("Select(\"主角\",\"主角\",\"别哭，我帮你就是了\",\"抱歉，我还有事\",\"\")")
+                @44 read_choice($Sel) @raw("GetSelection($Sel)")
+                @45 if ($Sel == 1) @raw("If($Sel == 1)") {
+                    @46 say("王晓丫", "先谢你，我不知道究竟是哪些妖怪做的好事，少侠就帮我杀石藤怪，山妖和岩魔各20只吧！", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "e72c0bff59c6f6c433d4f656") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"先谢你，我不知道究竟是哪些妖怪做的好事，少侠就帮我杀石藤怪，山妖和岩魔各20只吧！\")")
+                    @47 ResetKillNum($石藤怪) @raw("ResetKillNum($石藤怪)")
+                    @48 ResetKillNum($山妖) @raw("ResetKillNum($山妖)")
+                    @49 ResetKillNum($岩魔) @raw("ResetKillNum($岩魔)")
+                    @50 SetTaskVar($雪耻奇石洞, 1) @raw("SetTaskVar($雪耻奇石洞,1)")
+                    @51 AddTaskLog("雪耻奇石洞") @raw("AddTaskLog(\"雪耻奇石洞\")")
+                    @52 run_task("\\Task\\杭州城\\雪耻奇石洞的奖励.txt", target = "task\\杭州城\\雪耻奇石洞的奖励.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\杭州城\\雪耻奇石洞的奖励.txt\")")
+                    @53 AddEffect("\\Skill\\效果\\任务\\002.txt") @raw("AddEffect(\"\\Skill\\效果\\任务\\002.txt\");")
+                    @54 return @raw("Return")
+                } @55 @raw("EndIf")
+                @56 if ($Sel == 2) @raw("If($Sel == 2)") {
+                    @57 say("王晓丫", "我可怜的夫君啊！这心病什么时候才能除啊！", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "f002c3200408d821760cec35") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"我可怜的夫君啊！这心病什么时候才能除啊！\")")
+                    @58 return @raw("Return")
+                } @59 @raw("EndIf")
+                @60 return @raw("Return")
+            } @61 @raw("EndIf")
+            @63 if ($雪耻奇石洞 == 1) @raw("If($雪耻奇石洞 == 1)") {
+                @64 if ($石藤怪 < 20) @raw("If($石藤怪 << 20)") {
+                    @65 say("王晓丫", "<color=255,128,0>20只石藤怪</color>还没有杀够呢！", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "ad6528d4fe2897399d0e3ff3") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"<color=255,128,0>20只石藤怪</color>还没有杀够呢！\")")
+                    @66 return @raw("Return")
+                } @67 @raw("EndIf")
+                @68 if ($山妖 < 20) @raw("If($山妖 << 20)") {
+                    @69 say("王晓丫", "<color=255,128,0>20只山妖</color>还没有杀够呢！", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "e6db1facd3aa17dd58cf530b") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"<color=255,128,0>20只山妖</color>还没有杀够呢！\")")
+                    @70 return @raw("Return")
+                } @71 @raw("EndIf")
+                @72 if ($山妖 < invalid("", raw = " 岩魔)")) @raw("If($山妖 << 岩魔)") {
+                    @73 say("王晓丫", "<color=255,128,0>20只岩魔</color>还没有杀够呢！", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "7c7893ae943afbbefa871c0f") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"<color=255,128,0>20只岩魔</color>还没有杀够呢！\")")
+                    @74 return @raw("Return")
+                } @75 @raw("EndIf")
+                @77 say("王晓丫", "屡次得到少侠相助，不知道该如何感谢！", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "ba7560efb021f5eae07bae45") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"屡次得到少侠相助，不知道该如何感谢！\")")
+                @78 run_task("\\Task\\杭州城\\雪耻奇石洞的奖励.txt", target = "task\\杭州城\\雪耻奇石洞的奖励.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\杭州城\\雪耻奇石洞的奖励.txt\")")
+                @80 return @raw("Return")
+            } @81 @raw("EndIf")
+            @82 if ($雪耻奇石洞 > 1) @raw("If($雪耻奇石洞 >> 1)") {
+                @83 say("王晓丫", "多谢少侠了，我夫君很高兴，已经开始身体也慢慢恢复了！", portrait = "\\Head\\城镇\\小姐\\037.Img", id = "dbfef4200510b89a5a5f84fd") @raw("Talk(\"\\Head\\城镇\\小姐\\037.Img\",\"王晓丫\",\"多谢少侠了，我夫君很高兴，已经开始身体也慢慢恢复了！\")")
+                @84 return @raw("Return")
+            } @85 @raw("EndIf")
+        } @86 @raw("EndIf")
+    } @87 @raw("EndProc")
+    @101 end_proc @raw("EndProc")
+}

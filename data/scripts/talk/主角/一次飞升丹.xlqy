@@ -1,0 +1,32 @@
+// Migrated from talk\主角\一次飞升丹.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\一次飞升丹.txt", sha256 = "1cc53e3b2db85ae3e4bc9e024c86e81f34f4f637389c2d6ffd809a4837a6c111", bytes = 566, encoding = "gb18030")]
+on_talk npc("主角/一次飞升丹") id "talk\\主角\\一次飞升丹.txt" vpath "\\Talk\\主角\\一次飞升丹.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 GetClassLevel($cl)
+        @4 if ($l < 60) {
+            @5 say("", "你的等级不到60级不能飞升", id = "ada64079481f199d37e4d496")
+            @6 return
+        } @7
+        @8 if ($cl >= 1) {
+            @9 say("", "你已经一次飞升过了", id = "5ff7eb8a58b89a25b58530d2")
+            @10 return
+        } @11
+        @12 say("", "欢迎使用一次飞升丹.", id = "65119440f1a31db6f3f3e6cd")
+        @13 say("", "请选择仙魔之旅.", id = "bda49a8273efe9ad02ad2652")
+        @14 prompt_choice(speaker = "", portrait = "", id = "4b6fc6654bb49016c637e5a7", [1 => ("59f6e58e042d8c1413a7a32a", "飞升成仙"), 2 => ("87ae38939dc47f151f5f9a1a", "飞升为魔"), 3 => ("1f6c69fe62baea4d4e1026f1", "放弃")])
+        @15 read_choice($s)
+        @16 if ($s == 1) {
+            @17 say("", "恭喜你成功飞升成仙.", id = "8d623954d5a48e65d3e2c40c")
+            @18 SetTaskVar($飞升选择, 1)
+            @19 run_task("\\task\\特殊道具\\一次飞升丹.txt", target = "task\\特殊道具\\一次飞升丹.txt", resolution = "resolved")
+            @20 return
+        } @21
+        @22 if ($s == 2) {
+            @23 say("", "恭喜你成功飞升为魔.", id = "b6bed2dc6445fb7b258b12c3")
+            @24 SetTaskVar($飞升选择, 2)
+            @25 run_task("\\task\\特殊道具\\一次飞升丹.txt", target = "task\\特殊道具\\一次飞升丹.txt", resolution = "resolved")
+            @26 return
+        } @27
+    } @28
+}

@@ -1,0 +1,14 @@
+// Migrated from task\洗点\技能\武.txt
+#[source(path = "Usr/GameServer/Task/洗点/技能/武.txt", sha256 = "ec7cbca71ad62c1e02df77e7825a284c9b8aa998b61e707a07276cdad0c7886e", bytes = 221, encoding = "utf-8-sig")]
+script server "task\\洗点\\技能\\武.txt" vpath "\\Task\\洗点\\技能\\武.txt" {
+    @1 proc Main {
+        @2 GetItem("三藏洗髓经", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("你没有[三藏洗髓经]")
+            @5 return
+        } @6
+        @7 TakeItem("三藏洗髓经", 1)
+        @8 ResetFightPoint(1)
+        @9 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @10
+}

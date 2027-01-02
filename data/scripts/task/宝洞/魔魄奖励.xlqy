@@ -11,11 +11,11 @@ script server "task\\宝洞\\魔魄奖励.txt" vpath "\\Task\\宝洞\\魔魄奖�
         @10 if ($N == 0) {
             @11 return
         } @12
-        @14 GetItem("魔魄", 1, $MP)
+        @14 GetSoulOfTheDay("魔魄", 1, $MP)
         @15 if ($MP < 1) {
             @16 return
         } @17
-        @18 TakeItem("魔魄", 1)
+        @18 TakeSoulForExp("魔魄", 1)
         @19 DelTaskLog($魔魄奖励)
         @21 Random($tmp, 6)
         @23 if ($tmp <= 3) {

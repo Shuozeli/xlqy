@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\万仞穿心.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/万仞穿心.txt", sha256 = "6f9553c1cdb8f99787d2b16e1690a8f4dee2206003f4f7128fe75f2459df1c8d", bytes = 170, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\万仞穿心.txt" vpath "\\Task\\技能\\战斗技能\\万仞穿心.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 10000) {
+            @5 return
+        } @6
+        @7 TakeGold(10000)
+        @8 AddSkill("\\Skill\\道家\\剑术\\015.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

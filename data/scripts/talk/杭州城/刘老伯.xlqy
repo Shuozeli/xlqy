@@ -1,0 +1,35 @@
+// Migrated from talk\杭州城\刘老伯.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\刘老伯.txt", sha256 = "e5d11052ca878c550d2d280994277fa81a963f7f2fbcc8fac326d87b09dea346", bytes = 1133, encoding = "gb18030")]
+on_talk npc("杭州城/刘老伯") id "talk\\杭州城\\刘老伯.txt" vpath "\\Talk\\杭州城\\刘老伯.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("天道酬勤", $tmp)
+        @3 if ($tmp == 22) {
+            @4 say("刘老伯", "忙了一年又一年，真想歇歇啊", portrait = "\\Head\\城镇\\老人\\001.img", id = "9467add6787b3fd6e93330c7")
+            @5 say("主角", "现在是劳动节，您老人家可以休息休息啊", portrait = "主角", id = "2cf75c8b2c11329be73843af")
+            @6 say("刘老伯", "可是地里的庄稼还是要照顾的啊", portrait = "\\Head\\城镇\\老人\\001.img", id = "d507cf411f9830a9e39646ab")
+            @7 say("主角", "看您怪辛苦的，这样吧，我来帮您老人家吧。", portrait = "主角", id = "cad50f2bdc1486d268a17a88")
+            @8 say("刘老伯", "那真是谢谢了啊，现在像你这样的年轻人可不多了啊，来这里是锄头，可别累到了啊", portrait = "\\Head\\城镇\\老人\\001.img", id = "b7663b43a2e0196d37475ad6")
+            @9 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @10 return
+        } @11
+        @12 if ($tmp == 24) {
+            @13 say("主角", "老大爷，我做完了，还给您的锄头", portrait = "主角", id = "c30bae06121934acb05bd320")
+            @14 say("刘老伯", "辛苦你了！", portrait = "\\Head\\城镇\\老人\\001.img", id = "598d56f2fe17257f122a8ba1")
+            @15 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @16 return
+        } @17
+        @19 if ($tmp == 26) {
+            @20 say("主角", "老大爷，我做完了，还给您的锄头", portrait = "主角", id = "87147be403002d5cebdb9ffa")
+            @21 say("刘老伯", "辛苦你了！", portrait = "\\Head\\城镇\\老人\\001.img", id = "96d1dd85e76835ad3398746e")
+            @22 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @23 return
+        } @24
+        @26 if ($tmp == 28) {
+            @27 say("主角", "老大爷，我做完了，还给您的锄头", portrait = "主角", id = "fdc7f8f2578eb16123e7c24c")
+            @28 say("刘老伯", "辛苦你了！", portrait = "\\Head\\城镇\\老人\\001.img", id = "42eaa7e3ad3cf43743537cf0")
+            @29 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @30 return
+        } @31
+        @32 say("刘老伯", "忙了一年又一年，真想歇歇啊", portrait = "\\Head\\城镇\\老人\\001.img", id = "07e4f3084ee81b1eb55bf492")
+    } @33
+}

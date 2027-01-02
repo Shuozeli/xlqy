@@ -1,6 +1,6 @@
 // Migrated from task\物品\寻宝锄.txt
 #[source(path = "Usr/GameServer/Task/物品/寻宝锄.txt", sha256 = "c9cddcafe45f40030418b816a849e0460c48813f96f57bbb693476ac14eeb666", bytes = 1463, encoding = "utf-8-sig")]
-#[allow(legacy_consume, legacy_unbalanced)]
+#[allow(legacy_consume)]
 on_use item("寻宝锄") id "task\\物品\\寻宝锄.txt" vpath "\\Task\\物品\\寻宝锄.txt" {
     @1 proc Main {
         @2 UseItem(0)
@@ -9,11 +9,10 @@ on_use item("寻宝锄") id "task\\物品\\寻宝锄.txt" vpath "\\Task\\物品\
             @5 SendMsgToSpc("您的身边没有未锄草的田地")
             @6 return
         } @7
-        @8 GetTaskValue("Day", "锄草活动", $Tmp)
-        @9 if ($Tmp >= 100) {
-            @10 SendMsgToSpc("您今天已经锄草100次了")
-            @11 return
-        } @12
+        @14 AskDaily("锄草活动", 1)
+        @14 if ($DailyRefused == 1) {
+            @14 return
+        } @14
         @14 HideNpc("未锄草的田地")
         @15 AddTaskValue("Day", "锄草活动", 1)
         @16 call PT
@@ -98,8 +97,9 @@ on_use item("寻宝锄") id "task\\物品\\寻宝锄.txt" vpath "\\Task\\物品\
             @105 return
         } @106
         @107 Random($R, 3)
-        @108 GiveItem("强化宝石", 1, 1)
-        @109 return
-        @110 end_if
+        @107 if ($R == 1) {
+            @108 GiveItem("强化宝石", 1, 1)
+            @109 return
+        } @110
     } @111
 }

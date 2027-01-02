@@ -1,0 +1,17 @@
+// Migrated from task\删除任务\帮助凤仙.txt
+#[source(path = "Usr/GameServer/Task/删除任务/帮助凤仙.txt", sha256 = "8224e23b055d08a04328bac63dd23ca4376ce0fd771108f85012ec5ae60bdff4", bytes = 299, encoding = "utf-8-sig")]
+script server "task\\删除任务\\帮助凤仙.txt" vpath "\\Task\\删除任务\\帮助凤仙.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($帮助凤仙)
+        @3 if ($帮助凤仙 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($帮助凤仙)
+        @8 DeleTaskLog($寻找虎骨)
+        @9 DeleTaskLog($行商艰难)
+        @11 SetTaskVar($帮助凤仙, 0)
+        @12 SetTaskVar($寻找虎骨, 0)
+        @13 SetTaskVar($行商艰难, 0)
+    } @15
+}

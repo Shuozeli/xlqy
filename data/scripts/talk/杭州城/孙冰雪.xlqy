@@ -1,0 +1,100 @@
+// Migrated from talk\杭州城\孙冰雪.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/孙冰雪.txt", sha256 = "e986a11dd039fd8f510e979eaa2e1886a1e8dcfac7cda2c896c883a51174d7d3", bytes = 4506, encoding = "utf-8-sig")]
+on_talk npc("杭州城/孙冰雪") id "talk\\杭州城\\孙冰雪.txt" vpath "\\Talk\\杭州城\\孙冰雪.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 say("孙冰雪", "唔~~!天哥，怎么办，我哥一定不会放过我们的!", portrait = "\\head\\城镇\\小姐\\034.Img", id = "1e4ac8144f5d480754cfaecd")
+            @5 say("天乐", "雪妹，放心吧，没事的!", portrait = "\\head\\城镇\\公子\\002.Img", id = "2816ebbaf420d259926ff4ad")
+            @6 return
+        } @7
+        @9 GetTeamNum($人数)
+        @10 GetPartner($情侣)
+        @11 GetTeamPartner($队友情侣)
+        @12 if ($人数 != 2) {
+            @13 TellTwoPersonQuest("talk\\杭州城\\孙冰雪.txt")
+            @13 say("孙冰雪", "谁可以帮帮我们呢!", portrait = "\\head\\城镇\\小姐\\034.Img", id = "466457a553bb7b0c8a774454")
+            @15 return
+        } @16
+        @18 if ($情侣 != 1) {
+            @19 say("孙冰雪", "谁可以帮帮我们呢!", portrait = "\\head\\城镇\\小姐\\034.Img", id = "7ee450ba2e507dfbd3a4c7b3")
+            @20 return
+        } @21
+        @23 if ($队友情侣 != 1) {
+            @24 TellTwoPersonQuest("talk\\杭州城\\孙冰雪.txt")
+            @24 say("孙冰雪", "谁可以帮帮我们呢!", portrait = "\\head\\城镇\\小姐\\034.Img", id = "7a291785fae1ed6e7ddfbd99")
+            @25 return
+        } @26
+        @30 if ($兄妹反目 == 1) {
+            @31 GetItem("冰雪家书", 1, $tmp)
+            @32 if ($tmp < 1) {
+                @33 return
+            } @34
+            @36 say("孙冰雪", "唔~~!天哥，怎么办，我哥一定不会放过我们的!", portrait = "\\head\\城镇\\小姐\\034.Img", id = "b03e69d0d034cb575a1a11d9")
+            @37 say("主角", "是孙姑娘吗？你哥哥在找你呢？还让我捎封信给你。", portrait = "主角", id = "680d10b0a154862ec719c343")
+            @38 say("孙冰雪", "哦？谢谢你们。", portrait = "\\head\\城镇\\小姐\\034.Img", id = "59c05781e73cca40736ddfc7")
+            @39 say("主角", "不必客气!", portrait = "主角", id = "925fde9582ce433293568835")
+            @40 run_task("\\Task\\情侣任务\\兄妹反目奖励.txt", target = "task\\情侣任务\\兄妹反目奖励.txt", resolution = "resolved")
+            @41 return
+        } @42
+        @44 if ($兄妹反目 == 2) {
+            @45 say("孙冰雪", "哦？谢谢你们。", portrait = "\\head\\城镇\\小姐\\034.Img", id = "23455d67b39baa5b250b5ef8")
+            @46 run_task("\\Task\\情侣任务\\兄妹反目奖励.txt", target = "task\\情侣任务\\兄妹反目奖励.txt", resolution = "resolved")
+            @47 return
+        } @48
+        @49 if ($兄妹反目 < 3) {
+            @50 return
+        } @51
+        @53 if ($双宿双栖 == 0) {
+            @54 run_task("\\Task\\情侣任务\\双宿双栖奖励.txt", target = "task\\情侣任务\\双宿双栖奖励.txt", resolution = "resolved")
+            @55 say("孙冰雪", "天哥，哥哥信上说如果不回去一定不会放过我们的，该怎么办呀？", portrait = "\\head\\城镇\\小姐\\034.Img", id = "9c3970e0fffac2efbfb288d2")
+            @56 say("天乐", "雪妹，放心吧，我一定会带你到桃源仙境，只要我们找到需要的东西，就可以用道长教我们的方法离开这里。放心吧，一切都会好起来的!", portrait = "\\head\\城镇\\公子\\002.Img", id = "e491e6ab998b78df4cd8ccee")
+            @57 say("主角", "你们都在说什么呢 ？到底发生了什么事情？", portrait = "主角", id = "4b2034a6f8d78ffb726fd66a")
+            @58 say("孙冰雪", "我和天哥是真心相爱，可是爹爹和哥哥都极力反对，我实在没有办法…其实我也不想的，可是…，虽然道长已经教我们离开这的方法，可是这东西闻所未闻，去哪找呀，也许我们真的离不开这里了。", portrait = "\\head\\城镇\\小姐\\034.Img", id = "93787a8702633e7d9337e827")
+            @60 prompt_choice(speaker = "主角", portrait = "主角", id = "2f4de56a3beb63166d7ce18a", [1 => ("36dbb238f7c1728bd3290f7f", "我们帮你找找看吧"), 2 => ("93b5e3e5832ec23e319b197a", "别看我，我可不再管这闲事了。")], args = ["主角", "主角", "我们帮你找找看吧", "别看我，我可不再管这闲事了。", ""])
+            @61 read_choice($Sel)
+            @63 if ($Sel == 1) {
+                @64 say("天乐", "其实除了<color=255,128,0>疾风符</color>和<color=255,128,0>五雷护身符</color>各6个之外，还需要一种叫做<color=255,128,0>二生石</color>的东西。", portrait = "\\head\\城镇\\公子\\002.Img", id = "f8eb7f9ee423da2dd5b8c859")
+                @65 say("主角", "二生石？你说的是二生石吗？我偶得一块，可是不知道是不是你们口中的物品，放在我们这也没什么用，就让你们拿去试试吧，其他物品我也帮你们找一下，一并交给你。", portrait = "主角", id = "78469a99a79406be4f3faa3c")
+                @66 say("天乐", "先谢谢二位了，我们也期盼着能早日离开这里。", portrait = "\\head\\城镇\\公子\\002.Img", id = "2b011bf111d5ac3647cdeca6")
+                @67 AddTaskLog("双宿双栖")
+                @68 run_task("\\Task\\情侣任务\\双宿双栖奖励.txt", target = "task\\情侣任务\\双宿双栖奖励.txt", resolution = "resolved")
+                @69 return
+            } @70
+            @72 if ($Sel == 2) {
+                @73 say("孙冰雪", "天哥，我们怎么办呢？", portrait = "\\head\\城镇\\小姐\\034.Img", id = "0daea418353d64abb50e00bb")
+                @74 say("天乐", "雪妹，放心吧，天无绝人之路，我相信我们能过这一关的!", portrait = "\\head\\城镇\\公子\\002.Img", id = "525be072f844d403de6f8a2d")
+                @75 return
+            } @76
+            @78 return
+        } @79
+        @82 if ($双宿双栖 == 1) {
+            @83 GetItem("二生石", 1, $qmp)
+            @84 GetItem("疾风符", 6, $tmp)
+            @85 GetItem("五雷护身符", 6, $amp)
+            @87 if ($qmp < 1) {
+                @88 say("孙冰雪", "没有二生石啊!", portrait = "\\head\\城镇\\小姐\\034.Img", id = "109505ad2af097516269ec1e")
+                @89 return
+            } @90
+            @91 if ($tmp < 6) {
+                @92 say("孙冰雪", "还差疾风符呢!", portrait = "\\head\\城镇\\小姐\\034.Img", id = "bfa25f2a1123c83846478abd")
+                @93 return
+            } @94
+            @95 if ($amp < 6) {
+                @96 say("孙冰雪", "还差五雷护身符呢!", portrait = "\\head\\城镇\\小姐\\034.Img", id = "f1a1730977c0b68f3d825afd")
+                @97 return
+            } @98
+            @100 run_task("\\Task\\情侣任务\\双宿双栖奖励.txt", target = "task\\情侣任务\\双宿双栖奖励.txt", resolution = "resolved")
+            @101 return
+        } @102
+        @103 if ($双宿双栖 == 2) {
+            @104 say("孙冰雪", "真是太谢谢二位了，我和天哥终于可以离开这里，到我们梦想中的仙境中去了。我这有件装饰品送给二位吧，虽然不一定能用的上，就算表达我的一份谢意吧~", portrait = "\\head\\城镇\\小姐\\034.Img", id = "488c11647e642b4e37f7fdd3")
+            @105 say("主角", "不用客气，祝二位幸福快乐。", portrait = "主角", id = "2a3ec1dc7253a8526ee1a5a5")
+            @106 run_task("\\Task\\情侣任务\\双宿双栖奖励.txt", target = "task\\情侣任务\\双宿双栖奖励.txt", resolution = "resolved")
+            @107 return
+        } @108
+        @110 say("孙冰雪", "天哥，桃源美吗？", portrait = "\\head\\城镇\\小姐\\034.Img", id = "a460837f251fa9dacdd77dcf")
+        @111 say("天乐", "雪妹，桃源很美!那里再没有人会不让我们在一起了!", portrait = "\\head\\城镇\\公子\\002.Img", id = "3cd3bd57e3d2c452c648967e")
+        @112 say("孙冰雪", "真希望那一天早一点来!", portrait = "\\head\\城镇\\小姐\\034.Img", id = "64d128675ef1e32329013035")
+    } @114
+}

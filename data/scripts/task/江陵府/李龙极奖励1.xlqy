@@ -1,0 +1,30 @@
+// Migrated from task\江陵府\李龙极奖励1.txt
+#[source(path = "Usr/GameServer/Task/江陵府/李龙极奖励1.txt", sha256 = "8de2756a4558507b8adb50c74b5e44f6362564bd3872df6f7e4bfa6d355302cf", bytes = 466, encoding = "utf-8-sig")]
+script server "task\\江陵府\\李龙极奖励1.txt" vpath "\\Task\\江陵府\\李龙极奖励1.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 59) {
+            @4 return
+        } @5
+        @6 GetTaskLog($长生故殿)
+        @7 if ($长生故殿 == 0) {
+            @8 GetItem("白猪妖的爪子", 7, $zz)
+            @9 GetItem("黑猪妖的獠牙", 7, $wb)
+            @10 if ($zz < 7) {
+                @11 return
+            } @12
+            @13 if ($wb < 7) {
+                @14 return
+            } @15
+            @16 TakeItem("白猪妖的爪子", 7)
+            @17 TakeItem("黑猪妖的獠牙", 7)
+            @18 GiveGold(300)
+            @19 AddExp(67000)
+            @20 AddFame(1)
+            @21 SetTaskLog($长生故殿, 1)
+            @22 SetTaskVar($长生故殿, 2)
+            @23 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @24 return
+        } @25
+    } @26
+}

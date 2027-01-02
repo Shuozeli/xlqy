@@ -1,0 +1,17 @@
+// Migrated from trap\华东\杭州城\车夫\杭_天目山.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/车夫/杭_天目山.txt", sha256 = "30cbcd8ebcd8c49e97129391fcbf77d0b00bafd7718497eab4a5e5f661fe6491", bytes = 188, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\车夫\\杭_天目山.txt" vpath "\\Trap\\华东\\杭州城\\车夫\\杭_天目山.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("驿站车夫", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @6 GetGold($tmp)
+        @7 if ($tmp < 36) {
+            @8 return
+        } @9
+        @10 TakeGold(36)
+        @11 LoadMap("\\map\\华东\\天目山.map")
+        @12 Stand(25182, 18916, 3)
+    } @13
+}

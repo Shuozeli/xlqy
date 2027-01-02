@@ -1,0 +1,57 @@
+// Migrated from task\杭州城\洗技能点.txt
+#[source(path = "Usr/GameServer/Task/杭州城/洗技能点.txt", sha256 = "8035fdcd5e3664b4cc848bca3cee2deb865c9f0aa17762ffc9e0b6d9be1417c3", bytes = 991, encoding = "utf-8-sig")]
+script server "task\\杭州城\\洗技能点.txt" vpath "\\Task\\杭州城\\洗技能点.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 GetTaskLog($ResetFightPoints)
+        @4 if ($ResetFightPoints == 0) {
+            @6 if ($tmp < 1000) {
+                @7 return
+            } @8
+            @9 TakeGold(1000)
+            @10 ResetFightPoint()
+            @11 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @12 SetTaskLog($ResetFightPoints, 1)
+            @13 return
+        } @14
+        @16 if ($ResetFightPoints == 1) {
+            @18 if ($tmp < 5000) {
+                @19 return
+            } @20
+            @21 TakeGold(5000)
+            @22 ResetFightPoint()
+            @23 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @24 SetTaskLog($ResetFightPoints, 2)
+            @25 return
+        } @26
+        @28 if ($ResetFightPoints == 2) {
+            @30 if ($tmp < 10000) {
+                @31 return
+            } @32
+            @33 TakeGold(10000)
+            @34 ResetFightPoint()
+            @35 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @36 SetTaskLog($ResetFightPoints, 3)
+            @37 return
+        } @38
+        @40 if ($ResetFightPoints == 3) {
+            @42 if ($tmp < 25000) {
+                @43 return
+            } @44
+            @45 TakeGold(25000)
+            @46 ResetFightPoint()
+            @47 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @48 SetTaskLog($ResetFightPoints, 4)
+            @49 return
+        } @50
+        @52 if ($ResetFightPoints >= 4) {
+            @53 if ($tmp < 50000) {
+                @54 return
+            } @55
+            @57 TakeGold(50000)
+            @58 ResetFightPoint()
+            @59 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @60 return
+        } @61
+    } @63
+}

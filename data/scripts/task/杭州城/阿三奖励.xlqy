@@ -1,0 +1,45 @@
+// Migrated from task\杭州城\阿三奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/阿三奖励.txt", sha256 = "b99c8ad553dadd7fde48389baa76d4a8480514315ed598442520f05e9546c601", bytes = 749, encoding = "utf-8-sig")]
+script server "task\\杭州城\\阿三奖励.txt" vpath "\\Task\\杭州城\\阿三奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($阿三的烦恼)
+        @3 if ($阿三的烦恼 == 1) {
+            @4 return
+        } @5
+        @6 GetItem("白玫瑰", 1, $白玫瑰)
+        @7 if ($白玫瑰 < 20) {
+            @8 return
+        } @9
+        @10 TakeItem("白玫瑰", 20)
+        @11 AddExp(1000)
+        @12 AddFame(1)
+        @14 GetSex($S)
+        @15 GetProfession($P)
+        @16 if ($S == 0) {
+            @17 if ($P == 1) {
+                @18 GiveTaskItem("天鼎冠", 0, 2, 0)
+            } @19
+            @20 if ($P == 2) {
+                @21 GiveTaskItem("福禄冕", 0, 2, 0)
+            } @22
+            @23 if ($P == 0) {
+                @24 GiveTaskItem("蓝隐头盔", 0, 2, 0)
+            } @25
+        } @26
+        @27 if ($S == 1) {
+            @28 if ($P == 1) {
+                @29 GiveTaskItem("独钓钗", 0, 2, 0)
+            } @30
+            @31 if ($P == 2) {
+                @32 GiveTaskItem("朽木笄", 0, 2, 0)
+            } @33
+            @34 if ($P == 0) {
+                @35 GiveTaskItem("丝缕巾", 0, 2, 0)
+            } @36
+        } @37
+        @39 SetTaskLog($阿三的烦恼, 1)
+        @40 SetTaskVar($阿三的烦恼, 2)
+        @41 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @42 DelTaskVar("阿三的烦恼")
+    } @43
+}

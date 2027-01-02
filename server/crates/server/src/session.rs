@@ -6189,7 +6189,8 @@ fn advance_owned_pet_hit_in(
         .as_mut()
         .expect("validated equipped pet")
         .pet_life = plan.target_life_after();
-    let death = if plan.target_life_after() == 0 {
+    let pet_died = plan.target_life_after() == 0;
+    let death = if pet_died {
         // PetBeAttackByNpc: death costs one faith; a carried 宠物自动复活卷轴
         // waives the loss and brings the pet back at full life instead.
         crate::pets::services::apply_pet_death(
@@ -6218,6 +6219,16 @@ fn advance_owned_pet_hit_in(
         messages.push(xlqy3_shared::chat_channel::system_text(xlqy3_shared::tr!(
             "宠物已经复活"
         )));
+    } else if pet_died {
+        // Clear any passive bonuses contributed by the now-dead mythic pet.
+        crate::equipment::recalculate_player(
+            player,
+            &world.data.items,
+            crate::inventory::source_local_day(),
+        );
+        crate::effects::clamp_player_resources(player, &world.data.skills);
+        messages.push(attr_update_with(player, &world.data));
+        messages.push(state_update_with(player, &world.data));
     }
     world.snapshot_player_nonblocking(account, revision, player);
     if world.online.contains_key(&player.name) {
@@ -6389,9 +6400,11 @@ pub(crate) async fn advance_npc_hit(
     };
 
     let (died, saved_note) = world_job::run(world, player, |job_world, job_player| {
-        world_job::with_player(job_world, job_player, |_, player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
             if applied.killed {
-                crate::death::finish_monster_hit(player)
+                let life_max =
+                    crate::effects::effective_player_stats(player, &job_world.data.skills).life_max;
+                crate::death::finish_monster_hit(player, life_max)
             } else {
                 (false, None)
             }
@@ -7603,9 +7616,109 @@ async fn advance_owned_summon_attack(
         }
     }
 
+    let mut extra_publications: Vec<crate::combat::AttackPublication> = Vec::new();
+    let mut splash_direct = Vec::new();
+    let mut splash_killed = false;
+    let pet_hit_landed = result.by_pet
+        && matches!(
+            &result.action_result,
+            S2cMsg::ActionResult {
+                result: ActionResultKind::Hit | ActionResultKind::Killed,
+                damage,
+                ..
+            } if *damage > 0
+        );
+    if pet_hit_landed {
+        let splash_results = match crate::combat::splash(&result.action_result, player, world).await
+        {
+            Ok(results) => results,
+            Err(error) => {
+                publication.rollback(world).await;
+                world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        restore_authenticated_player_in(player, &before, job_world)
+                    })
+                })
+                .await;
+                return Err(error);
+            }
+        };
+        for mut splash in splash_results {
+            let mut pub_entry = splash.publication.take();
+            let splash_recheck = if splash.killed {
+                splash_killed = true;
+                match world_job::run(world, player, |job_world, job_player| {
+                    world_job::with_player(job_world, job_player, |job_world, player| {
+                        run_moon_box_kill_recheck_in(player, job_world, &splash.npc_name)
+                    })
+                })
+                .await
+                {
+                    Ok(advance) => advance,
+                    Err(error) => {
+                        if let Some(p) = pub_entry.take() {
+                            p.rollback(world).await;
+                        }
+                        for p in extra_publications {
+                            p.rollback(world).await;
+                        }
+                        publication.rollback(world).await;
+                        world_job::run(world, player, |job_world, job_player| {
+                            world_job::with_player(job_world, job_player, |job_world, player| {
+                                restore_authenticated_player_in(player, &before, job_world)
+                            })
+                        })
+                        .await;
+                        return Err(error);
+                    }
+                }
+            } else {
+                None
+            };
+            if let Some(advance) = &splash_recheck {
+                if let Some(p) = pub_entry.as_mut() {
+                    for message in moon_box_recheck_public_messages(advance) {
+                        p.push_public_event(message);
+                    }
+                }
+            }
+            splash_direct.push(splash.action_result);
+            splash_direct.append(&mut splash.direct_events);
+            if let Some(advance) = &splash_recheck {
+                let task_data = world_job::on_world(world, |job_world| {
+                    std::sync::Arc::clone(&job_world.data)
+                })
+                .await;
+                splash_direct.extend(moon_box_recheck_direct_messages(
+                    player, &task_data, advance,
+                ));
+            }
+            if splash.leveled_up {
+                splash_direct.push(S2cMsg::LevelUp {
+                    level: splash.new_level,
+                    base_pts: player.base_pts,
+                });
+                splash_direct.push(
+                    world_job::run(world, player, |job_world, job_player| {
+                        world_job::with_player(job_world, job_player, |job_world, player| {
+                            crate::session::level_effect::publish_player_level_effect_in(
+                                player, job_world,
+                            )
+                        })
+                    })
+                    .await,
+                );
+            }
+            extra_publications.extend(pub_entry);
+        }
+    }
+
     let after_durable = match serde_json::to_vec(player) {
         Ok(after) => after,
         Err(error) => {
+            for p in extra_publications {
+                p.rollback(world).await;
+            }
             publication.rollback(world).await;
             world_job::run(world, player, |job_world, job_player| {
                 world_job::with_player(job_world, job_player, |job_world, player| {
@@ -7658,7 +7771,8 @@ async fn advance_owned_summon_attack(
             .await,
         );
     }
-    if result.killed {
+    direct.append(&mut splash_direct);
+    if result.killed || splash_killed {
         direct.push(attr_update(player, world).await);
     }
     // An equipped pet is an owned summon, so its kill credit is committed by
@@ -7669,6 +7783,9 @@ async fn advance_owned_summon_attack(
         direct.push(task_snapshot(player, world).await);
     }
     publication.publish(world).await;
+    for extra in extra_publications {
+        extra.publish(world).await;
+    }
     Ok(direct)
 }
 

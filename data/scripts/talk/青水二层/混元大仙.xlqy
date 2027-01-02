@@ -1,0 +1,23 @@
+// Migrated from talk\青水二层\混元大仙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\青水二层\\混元大仙.txt", sha256 = "09b1184c49bfa50aa38415f76bd09ae0bc949211f04327b384b01d92823edf3c", bytes = 638, encoding = "gb18030")]
+on_talk npc("青水二层/混元大仙") id "talk\\青水二层\\混元大仙.txt" vpath "\\Talk\\青水二层\\混元大仙.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("混沌五行", $tmp)
+        @4 if ($tmp == 209) {
+            @5 say("混元大仙", "通过下面的关卡需要清理守护机关的怪物，去吧！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "1d5e81bc2fc655f2c013ea2a")
+            @6 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @10 if ($tmp == 210) {
+            @11 if ($炽火 < 10) {
+                @12 say("混元大仙", "少侠还没打够怪物么？快点，时间不多了！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "aba51411068d9c6154e1076a")
+                @13 return
+            } @14
+            @15 say("混元大仙", "少侠快来，时间不多了！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "31c323c41461cda704f5f1d8")
+            @16 say("混元大仙", "好了，你从传送点过去，我先行一步。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "fee4e66466e7731f676bc576")
+            @17 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @18 return
+        } @19
+        @22 say("混元大仙", "学道之人理当除魔卫道！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "1894c6fd419187c77aee01b5")
+    } @24
+}

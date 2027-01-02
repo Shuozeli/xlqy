@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\憔悴老者.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/憔悴老者.txt", sha256 = "84098f13f11ae5970e21c247893b5a3db734d6cb4be16f1f8df4cf0a220207c5", bytes = 120, encoding = "utf-8-sig")]
+on_talk npc("杭州城/憔悴老者") id "talk\\杭州城\\憔悴老者.txt" vpath "\\Talk\\杭州城\\憔悴老者.txt" {
+    @1 proc Main {
+        @2 say("憔悴老者", "一身是病，生活艰难，苦啊~~~~~~！", portrait = "\\head\\城镇\\老人\\006.Img", id = "d171ccc310f6ddc573d823a0")
+    } @3
+}

@@ -1,0 +1,21 @@
+// Migrated from task\杭州城\瘟疫1.txt
+#[source(path = "Usr/GameServer/Task/杭州城/瘟疫1.txt", sha256 = "3621579ddf30c14865861dc56ae55fce541c7ed0a61b4c2123442a8b851f2ba3", bytes = 296, encoding = "utf-8-sig")]
+script server "task\\杭州城\\瘟疫1.txt" vpath "\\Task\\杭州城\\瘟疫1.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("无为道长", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有无为道长")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 31) {
+            @9 return
+        } @10
+        @12 GetTaskLog($瘟疫的恐慌)
+        @13 if ($瘟疫的恐慌 == 0) {
+            @14 SetTaskLog($瘟疫的恐慌, 1)
+            @15 SetTaskVar($瘟疫的恐慌, 2)
+            @16 return
+        } @17
+    } @19
+}

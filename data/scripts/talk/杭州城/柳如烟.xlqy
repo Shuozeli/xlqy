@@ -1,0 +1,29 @@
+// Migrated from talk\杭州城\柳如烟.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/柳如烟.txt", sha256 = "5c78b54c585f25b4a89ab3fab9243b3ec693ddc76727ce6cd1a8fa75b63abca8", bytes = 1547, encoding = "utf-8-sig")]
+on_talk npc("杭州城/柳如烟") id "talk\\杭州城\\柳如烟.txt" vpath "\\Talk\\杭州城\\柳如烟.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 if ($杭州画舫 == 4) {
+            @8 if ($灵隐妖僧 == 0) {
+                @9 say("柳如烟", "这西湖真的很美。", portrait = "\\head\\城镇\\小姐\\020.Img", id = "1735d157d4d3b05f3e5636f9")
+                @10 say("主角", "柳小姐，有件事要请教你一下。", portrait = "主角", id = "bcf49850ba58fb696683360f")
+                @11 say("柳如烟", "哦？不知道什么事？", portrait = "\\head\\城镇\\小姐\\020.Img", id = "469b58a808b0d8c7ab31f1ee")
+                @12 say("主角", "刚才我见过柳老爷，是关于你家里闹鬼的事。", portrait = "主角", id = "4efc86952f3c3204932f41d5")
+                @13 say("柳如烟", "唉，我也不知道是怎么回事。不过我想灵隐寺的和尚或许知道点什么，我也只是在灵隐寺外找到的，当时我看到是灵隐寺的一个和尚将它放到寺外的。", portrait = "\\head\\城镇\\小姐\\020.Img", id = "e869522db9e80f2aa260b9a4")
+                @14 say("主角", "对了，那个花瓶有什么特别的地方吗？可以让姑娘看的上眼。(柳家富可敌国怎么会捡一个人家丢了的花瓶呢？)", portrait = "主角", id = "b2703118ef1a089a4867e0f2")
+                @15 say("柳如烟", "哦，那只花瓶说来很珍贵的，我平素喜欢收集古玩，当时在寺外休息的时候，无意间看到那只古瓶，喜欢得很。于是就命丫环捡了回来!谁又知道却是给自己家带了麻烦回来，自己真是不该。", portrait = "\\head\\城镇\\小姐\\020.Img", id = "578e3fe3a21d635b0eaf939b")
+                @16 say("主角", "啊，这样啊，看来得去灵隐寺转转，看有没有什么线索。多谢如烟姑娘!", portrait = "主角", id = "07abb1f7ec6f26a06fb37ba7")
+                @17 say("柳如烟", "少侠客气了!", portrait = "\\head\\城镇\\小姐\\020.Img", id = "ccd71fa7378bf11c3d71a3dc")
+                @18 AddTaskLog("灵隐妖僧")
+                @19 SetTaskVar($灵隐妖僧, 1)
+                @20 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @21 return
+            } @22
+            @23 say("柳如烟", "这西湖真的很美。", portrait = "\\head\\城镇\\小姐\\020.Img", id = "bc9ef4ac5e1c6f0eb3f54f3e")
+            @24 return
+        } @25
+    } @27
+}

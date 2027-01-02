@@ -1,0 +1,17 @@
+// Migrated from trap\华中\江陵府\车夫\江_洞庭湖.txt
+#[source(path = "Usr/GameServer/Trap/华中/江陵府/车夫/江_洞庭湖.txt", sha256 = "f2bf66678dc8171fb8f23cd17e5b76add791a0117638747212e04cbb69ed1ac9", bytes = 192, encoding = "utf-8-sig")]
+script server "trap\\华中\\江陵府\\车夫\\江_洞庭湖.txt" vpath "\\Trap\\华中\\江陵府\\车夫\\江_洞庭湖.txt" {
+    @1 proc Main {
+        @4 GetNpcNum("驿站车夫", $N)
+        @5 if ($N == 0) {
+            @6 return
+        } @7
+        @8 GetGold($tmp)
+        @9 if ($tmp < 530) {
+            @10 return
+        } @11
+        @12 TakeGold(530)
+        @14 LoadMap("\\map\\华中\\洞庭湖.map")
+        @15 Stand(311, 18999, 5)
+    } @17
+}

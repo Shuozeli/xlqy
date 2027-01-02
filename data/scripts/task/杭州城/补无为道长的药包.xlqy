@@ -1,0 +1,15 @@
+// Migrated from task\杭州城\补无为道长的药包.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补无为道长的药包.txt", sha256 = "b04f1c51af61f8a04979dd8f9f83efa75ff81b6107979f5caeef1dc838cca633", bytes = 171, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补无为道长的药包.txt" vpath "\\Task\\杭州城\\补无为道长的药包.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 31) {
+            @4 return
+        } @5
+        @6 GetTaskLog($瘟疫的恐慌)
+        @7 if ($瘟疫的恐慌 < 2) {
+            @8 return
+        } @9
+        @10 ReplaceQuestPiece("无为道长的药包", 1)
+    } @11
+}

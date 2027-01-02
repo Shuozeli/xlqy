@@ -24,6 +24,10 @@ script server "task\\师徒\\拜师.txt" vpath "\\Task\\师徒\\拜师.txt" {
             @23 SendMsgToSpc("你已经有徒弟了！")
             @24 return
         } @25
+        @26 BothOfCoupleAgree("apprentice")
+        @26 if ($CoupleAgreed == 0) {
+            @26 return
+        } @26
         @26 BecomeMaster()
         @27 AddFirework(14)
     } @28

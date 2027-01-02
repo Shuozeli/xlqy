@@ -1,0 +1,15 @@
+// Migrated from talk\杭州城\屈原.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\屈原.txt", sha256 = "c2af804bdcc4da10fd27b9793482e89b6c9f1c52db5d95264009e661b2c1eb46", bytes = 380, encoding = "gb18030")]
+on_talk npc("杭州城/屈原") id "talk\\杭州城\\屈原.txt" vpath "\\Talk\\杭州城\\屈原.txt" {
+    @1 proc Main {
+        @2 say("屈原", "为表彰玩家的寻药解毒的义行,在每日救助了20次后，可以在我这里领取10颗粽子作为奖励。", portrait = "\\head\\天宫\\001.Img", id = "5d20df73f394b32c27a3c139")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "db2a69be9e53714c76c19fc7", [1 => ("86465c349d3f5222aa37b70f", "我就是来领取粽子的"), 2 => ("6b499fa4cee239f7cbed69fe", "我只是路过而已")], args = ["主角", "主角", "我就是来领取粽子的", "我只是路过而已", ""])
+        @4 read_choice($s)
+        @5 if ($s == 2) {
+            @6 return
+        } @7
+        @8 say("屈原", "少侠辛苦了！", portrait = "\\head\\天宫\\001.Img", id = "79d9eaa77bfb008c9b614caa")
+        @9 AddEffect("\\Skill\\效果\\任务\\006.txt")
+        @10 run_task("\\task\\活动\\粽子奖励.txt", target = "task\\活动\\粽子奖励.txt", resolution = "missing")
+    } @11
+}

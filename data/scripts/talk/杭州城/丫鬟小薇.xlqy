@@ -1,0 +1,16 @@
+// Migrated from talk\杭州城\丫鬟小薇.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/丫鬟小薇.txt", sha256 = "266a0eafcad2bd940ece0429581ef74c1b7c76e66733d135b5f0c9f7557d62e8", bytes = 583, encoding = "utf-8-sig")]
+on_talk npc("杭州城/丫鬟小薇") id "talk\\杭州城\\丫鬟小薇.txt" vpath "\\Talk\\杭州城\\丫鬟小薇.txt" {
+    @1 proc Main {
+        @2 say("小薇", "我们小姐可是杭州城最有名的才女呢,人又漂亮,提亲的人把门槛都踩平了.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "7ffbe30f8084477539bf0045")
+        @3 say("主角", "改天我也应该登门拜访一下.", portrait = "主角", id = "dc322471767a2924c4a98ba6")
+        @4 GetSex($Sex)
+        @5 if ($Sex == 1) {
+            @6 say("小薇", "姑娘你也要来提亲?我们家小姐可不是你想的那种人.", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "97a7c96cb0a556b357533a59")
+        } @7
+        @8 if ($Sex == 0) {
+            @9 say("小薇", "你的人长得还算马马虎虎,不过先称称自己肚子里面的墨水有几斤几两重再说吧!", portrait = "\\head\\城镇\\丫鬟\\003.Img", id = "16b0c1659430e5620edb6cae")
+            @10 return
+        } @11
+    } @12
+}

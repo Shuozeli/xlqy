@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\邪魔龙神现世.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/邪魔龙神现世.txt", sha256 = "27a3b9003db775c687a127e661c4b64811f4ca5cd9a74e52ba04daf026a8a83d", bytes = 341, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 1)]
+#[no_implicit_proc]
+#[allow(legacy_truncated)]
+on_talk npc("杭州城/邪魔龙神现世") id "talk\\杭州城\\邪魔龙神现世.txt" vpath "\\Talk\\杭州城\\邪魔龙神现世.txt" {
+    @1 unsupported(token = "属性", reason = "invalid-line") @raw("[属性]")
+}

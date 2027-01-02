@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\胡猎人的请求.txt
+#[source(path = "Usr/GameServer/Task/删除任务/胡猎人的请求.txt", sha256 = "1190e166eda57d563d8c627707c03e52e935f695c84d28bb91f99b064820f52d", bytes = 292, encoding = "utf-8-sig")]
+script server "task\\删除任务\\胡猎人的请求.txt" vpath "\\Task\\删除任务\\胡猎人的请求.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($胡猎人的请求)
+        @3 if ($胡猎人的请求 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($胡猎人的请求)
+        @8 SetTaskVar($胡猎人的请求, 0)
+        @9 SendMsgToSpc("胡猎人的请求已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

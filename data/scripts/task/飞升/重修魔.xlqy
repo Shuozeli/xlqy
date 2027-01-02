@@ -1,0 +1,21 @@
+// Migrated from task\飞升\重修魔.txt
+#[source(path = "Usr/GameServer/Task/飞升/重修魔.txt", sha256 = "33c5b8a8660d85d466f90af413e583f86650e82ad05da4cfd2fbc24b7b45d976", bytes = 276, encoding = "utf-8-sig")]
+script server "task\\飞升\\重修魔.txt" vpath "\\Task\\飞升\\重修魔.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 60) {
+            @4 return
+        } @5
+        @7 GetTaskLog($渡魔之法)
+        @10 if ($渡魔之法 == 2) {
+            @11 GetItem("血灵丹", 1, $xld)
+            @12 if ($xld < 1) {
+                @13 return
+            } @14
+            @15 GetCurrTime($lut)
+            @16 SetTaskVar($渡魔之法, 2)
+            @17 SetTaskLog($渡魔之法, 2)
+            @18 return
+        } @19
+    } @23
+}

@@ -1,0 +1,20 @@
+// Migrated from talk\桃花岛\陆管家.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\桃花岛\\陆管家.txt", sha256 = "dc65aa06629af96acf393f2660faf7c079b3565cb1c29afa30a222f147bd8931", bytes = 545, encoding = "gb18030")]
+on_talk npc("桃花岛/陆管家") id "talk\\桃花岛\\陆管家.txt" vpath "\\Talk\\桃花岛\\陆管家.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("观音托梦", $tmp)
+        @3 if ($tmp == 43) {
+            @4 GetItem("订做的饭菜", 1, $fc)
+            @5 if ($fc < 1) {
+                @6 say("陆管家", "送饭菜的怎么还没来啊！", portrait = "\\head\\城镇\\老板\\011.Img", id = "3e3db92cbdc48cdbeb4f83eb")
+                @7 return
+            } @8
+            @9 say("主角", "陆管家？这是你订的饭菜。", portrait = "主角", id = "3798530ed165e1b2f3c36123")
+            @10 say("陆管家", "呦！订个饭菜怎么还劳您大驾给送过来了，真不好意思。这是饭钱，还麻烦您给送过去。", portrait = "\\head\\城镇\\老板\\011.Img", id = "880aeb541e1e40ad1f788552")
+            @11 say("主角", "哦？你没给他钱呢？那我就再跑一趟吧。", portrait = "主角", id = "871dea1c1dca32ef553267dd")
+            @12 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @13 return
+        } @14
+        @15 say("陆管家", "送饭菜的怎么还没来啊！", portrait = "\\head\\城镇\\老板\\011.Img", id = "932e3483c220239eb399816e")
+    } @16
+}

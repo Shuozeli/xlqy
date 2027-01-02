@@ -1,0 +1,26 @@
+// Migrated from task\江陵府\庾谨的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/庾谨的奖励.txt", sha256 = "9aeb03c5a5eaae430dd51a33815f3f89634d2505edde03edffdf9bdc99d5bda8", bytes = 359, encoding = "utf-8-sig")]
+script server "task\\江陵府\\庾谨的奖励.txt" vpath "\\Task\\江陵府\\庾谨的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 51) {
+            @4 return
+        } @5
+        @6 GetTaskLog($人头妖)
+        @7 if ($人头妖 == 0) {
+            @8 GetItem("头饰", 1, $ts)
+            @9 if ($ts < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("头饰", 1)
+            @13 GiveGold(200)
+            @14 AddExp(43000)
+            @15 AddFame(1)
+            @16 SetTaskLog($人头妖, 1)
+            @17 SetTaskVar($人头妖, 2)
+            @18 DelTaskVar("人头妖")
+            @19 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @20 return
+        } @21
+    } @22
+}

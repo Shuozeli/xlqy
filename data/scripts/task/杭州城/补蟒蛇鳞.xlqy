@@ -1,0 +1,15 @@
+// Migrated from task\杭州城\补蟒蛇鳞.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补蟒蛇鳞.txt", sha256 = "2f3dcbf3e2af2a465271a2596dc2922525fb311771be6876753ef75f4c027edf", bytes = 203, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补蟒蛇鳞.txt" vpath "\\Task\\杭州城\\补蟒蛇鳞.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($鳞片的奥秘)
+        @3 if ($鳞片的奥秘 >= 1) {
+            @4 GetItem("蟒蛇鳞", 10, $蟒蛇鳞)
+            @5 if ($蟒蛇鳞 < 10) {
+                @6 GiveItem("蟒蛇鳞", 10)
+                @7 return
+            } @8
+            @9 return
+        } @10
+    } @11
+}

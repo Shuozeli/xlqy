@@ -1,0 +1,90 @@
+// Migrated from talk\主角\熟练丹.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\熟练丹.txt", sha256 = "3c67f3ec5bb5f04ad0fdf170323ccb20f623535d6edc28276ad4c5d048dab4c9", bytes = 1558, encoding = "gb18030")]
+#[allow(legacy_unbalanced)]
+on_talk npc("主角/熟练丹") id "talk\\主角\\熟练丹.txt" vpath "\\Talk\\主角\\熟练丹.txt" {
+    @1 proc Main {
+        @2 ChoiceTitle("选择生活技能") @raw("ChoiceTitle(\"选择生活技能\");")
+        @3 AddChoice("造帽子", "", "") @raw("AddChoice(\"造帽子\",\"\",\"\")")
+        @4 AddChoice("造护腕", "", "") @raw("AddChoice(\"造护腕\",\"\",\"\")")
+        @5 AddChoice("造衣服", "", "") @raw("AddChoice(\"造衣服\",\"\",\"\")")
+        @6 AddChoice("制造鞋", "", "") @raw("AddChoice(\"制造鞋\",\"\",\"\")")
+        @7 AddChoice("造武器", "", "") @raw("AddChoice(\"造武器\",\"\",\"\")")
+        @8 AddChoice("烹饪", "", "") @raw("AddChoice(\"烹饪\",\"\",\"\")")
+        @9 AddChoice("酿酒", "", "") @raw("AddChoice(\"酿酒\",\"\",\"\")")
+        @10 AddChoice("制药", "", "") @raw("AddChoice(\"制药\",\"\",\"\")")
+        @11 AddChoice("炼丹", "", "") @raw("AddChoice(\"炼丹\",\"\",\"\")")
+        @12 AddChoice("捕捉宠物", "", "") @raw("AddChoice(\"捕捉宠物\",\"\",\"\")")
+        @13 AddChoice("摘取", "", "") @raw("AddChoice(\"摘取\",\"\",\"\")")
+        @14 AddChoice("采矿", "", "") @raw("AddChoice(\"采矿\",\"\",\"\")")
+        @15 AddChoice("剥取", "", "") @raw("AddChoice(\"剥取\",\"\",\"\")")
+        @16 ShowChoice()
+        @17 GetChoice($tmp)
+        @18 if ($tmp == 1) {
+            @19 SetTaskVar($Name, 1)
+            @20 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @21 return
+        } @22
+        @23 if ($tmp == 2) {
+            @24 SetTaskVar($Name, 2)
+            @25 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @26 return
+        } @27
+        @28 if ($tmp == 3) {
+            @29 SetTaskVar($Name, 3)
+            @30 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @31 return
+        } @32
+        @33 if ($tmp == 4) {
+            @34 SetTaskVar($Name, 4)
+            @35 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @36 return
+        } @37
+        @38 if ($tmp == 5) {
+            @39 SetTaskVar($Name, 5)
+            @40 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @41 return
+        } @42
+        @43 if ($tmp == 6) {
+            @44 SetTaskVar($Name, 6)
+            @45 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @48 if ($tmp == 7) {
+            @49 SetTaskVar($Name, 7)
+            @50 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @51 return
+        } @52
+        @53 if ($tmp == 8) {
+            @54 SetTaskVar($Name, 8)
+            @55 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @56 return
+        } @57
+        @58 if ($tmp == 9) {
+            @59 SetTaskVar($Name, 9)
+            @60 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @61 return
+        } @62
+        @63 if ($tmp == 10) {
+            @64 SetTaskVar($Name, 10)
+            @65 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @66 return
+        } @67
+        @68 if ($tmp == 11) {
+            @69 SetTaskVar($Name, 11)
+            @70 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @71 return
+        } @72
+        @73 if ($tmp == 12) {
+            @74 SetTaskVar($Name, 12)
+            @75 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @76 return
+        } @77
+        @78 if ($tmp == 13) {
+            @79 SetTaskVar($Name, 13)
+            @80 run_task("\\task\\特殊道具\\熟练丹.txt", target = "task\\特殊道具\\熟练丹.txt", resolution = "resolved")
+            @81 return
+        } @82
+        @83 return
+        @84 end_if
+    } @85
+}

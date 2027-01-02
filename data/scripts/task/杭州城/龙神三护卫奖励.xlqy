@@ -1,0 +1,50 @@
+// Migrated from task\杭州城\龙神三护卫奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/龙神三护卫奖励.txt", sha256 = "2f3dc2d4f15c6dcf789e46e4ee329a2fefdb11d494a0f204eef6cb13690d6b6e", bytes = 960, encoding = "utf-8-sig")]
+script server "task\\杭州城\\龙神三护卫奖励.txt" vpath "\\Task\\杭州城\\龙神三护卫奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 40) {
+            @4 return
+        } @5
+        @7 GetTaskLog($龙神三护卫)
+        @9 if ($龙神三护卫 == 0) {
+            @10 GetItem("黑光石", 1, $tmp)
+            @11 if ($tmp < 1) {
+                @12 return
+            } @13
+            @14 GetItem("黑光铠", 1, $tmp)
+            @15 if ($tmp < 1) {
+                @16 return
+            } @17
+            @18 GetItem("黑舍利", 1, $tmp)
+            @19 if ($tmp < 1) {
+                @20 return
+            } @21
+            @22 TakeItem("黑光石", 1)
+            @23 TakeItem("黑光铠", 1)
+            @24 TakeItem("黑舍利", 1)
+            @25 SetTaskVar($龙神三护卫, 2)
+            @26 SetTaskLog($龙神三护卫, 1)
+            @27 return
+        } @28
+        @30 if ($龙神三护卫 == 1) {
+            @31 SetKillNum($邪魔龙神, 0)
+            @32 AddMapNpcPos("\\七星洞.map", "邪魔龙神", 7031, 16551)
+            @33 SendMsgToSpc("邪魔龙神出现在七星洞54,258附近!")
+            @34 SetTaskVar($龙神三护卫, 3)
+            @35 SetTaskLog($龙神三护卫, 2)
+            @36 return
+        } @37
+        @39 if ($龙神三护卫 == 2) {
+            @40 GetKillNum($邪魔龙神)
+            @41 if ($邪魔龙神 < 1) {
+                @42 return
+            } @43
+            @45 SetTaskVar($龙神三护卫, 4)
+            @46 SetTaskVar($邪魔龙神现世, 2)
+            @47 SetTaskLog($龙神三护卫, 3)
+            @48 SetTaskLog($邪魔龙神现世, 2)
+            @49 return
+        } @50
+    } @53
+}

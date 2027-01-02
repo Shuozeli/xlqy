@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\八字纯阳.txt
+#[source(path = "Usr/GameServer/Task/删除任务/八字纯阳.txt", sha256 = "2cf7aa4f903844450790e30a72bf807465b79d32720864bb5c7f7029f7d8f318", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\八字纯阳.txt" vpath "\\Task\\删除任务\\八字纯阳.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($八字纯阳)
+        @3 if ($八字纯阳 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($八字纯阳)
+        @8 SetTaskVar($八字纯阳, 0)
+        @9 SendMsgToSpc("八字纯阳已删除")
+    } @10
+}

@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\真情七夕.txt
+#[source(path = "Usr/GameServer/Task/删除任务/真情七夕.txt", sha256 = "1d8f2a4f9f995d727125286a9248e3a535fded7a05779a7b412136cf4776a76a", bytes = 219, encoding = "utf-8-sig")]
+script server "task\\删除任务\\真情七夕.txt" vpath "\\Task\\删除任务\\真情七夕.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($真情七夕)
+        @3 if ($真情七夕 >= 8) {
+            @4 SendMsgToSpc("您的任务已经完成")
+            @5 return
+        } @6
+        @7 AddTaskValue("Day", "真情七夕", 1)
+        @8 DelKillNpc("银尾妖狐")
+        @9 DeleTaskLog($真情七夕)
+    } @10
+}

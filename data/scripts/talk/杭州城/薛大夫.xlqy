@@ -1,0 +1,52 @@
+// Migrated from talk\杭州城\薛大夫.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/薛大夫.txt", sha256 = "21cb1032f8db64066667a8284bd07baecdffe889963a9cff89025e6567e38ce5", bytes = 1901, encoding = "utf-8-sig")]
+on_talk npc("杭州城/薛大夫") id "talk\\杭州城\\薛大夫.txt" vpath "\\Talk\\杭州城\\薛大夫.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("以毒攻毒", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("薛大夫", "病人没事了，救人一命胜造七级浮屠啊。", portrait = "\\head\\城镇\\老人\\001.Img", id = "6711fb75d405b61b7add5e19")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 32) {
+            @9 say("薛大夫", "天下医者父母心......!", portrait = "head\\城镇\\老人\\001.Img", id = "4c205275745c021e9fbdc726")
+            @10 return
+        } @11
+        @12 GetTaskLog("以毒攻毒", $tmp)
+        @13 if ($tmp >= 1) {
+            @14 say("薛大夫", "毒亦药，药亦毒。", portrait = "head\\城镇\\老人\\001.Img", id = "3933fbc8276fbf709fe7baca")
+            @15 return
+        } @16
+        @17 if ($以毒攻毒 == 0) {
+            @18 say("薛大夫", "唉，医者父母心啊！叫我怎么忍心看着病人痛苦的死去呢？", portrait = "\\head\\城镇\\老人\\001.Img", id = "26d419246189f8389105e554")
+            @19 say("主角", "薛大夫，何出此言？", portrait = "主角", id = "2ee61340fc2a0b2c40778df9")
+            @20 say("薛大夫", "你不知道啊！前几日，东庄的李大善人不小心被毒蛇咬伤，需要<color=255,128,0>花雨洞</color>中蜘蛛精<color=255,128,0>花魅儿的毒牙</color>来以毒攻毒。可我一个医生何来本事取那毒牙?", portrait = "\\head\\城镇\\老人\\001.Img", id = "d88caa3f2e7ffb9eaa710818")
+            @21 prompt_choice(speaker = "主角", portrait = "主角", id = "f6306da4eaddf0d53c3add87", [1 => ("f0f0a4385d568f0dfcbbe5e6", "我去不就行了."), 2 => ("7a124fbd4de46f35e844f3c3", "蜘蛛？好恶心啊,我不去。")], args = ["主角", "主角", "我去不就行了.", "蜘蛛？好恶心啊,我不去。", ""])
+            @22 read_choice($Sel)
+            @23 if ($Sel == 1) {
+                @24 AddTaskLog("以毒攻毒")
+                @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @26 SetTaskVar($以毒攻毒, 1)
+                @27 say("薛大夫", "那我在这里先谢过了。", portrait = "\\head\\城镇\\老人\\001.Img", id = "6adfe02a515de11b2f84d8e4")
+                @28 say("主角", "你就在此等我。", portrait = "主角", id = "26dd1b8192e63b37f6b3c4b1")
+                @29 return
+            } @30
+            @31 say("薛大夫", "我也不便强求于你，唉！", portrait = "\\head\\城镇\\老人\\001.Img", id = "66c8126172c4b7583782ee4d")
+            @32 return
+        } @33
+        @34 if ($以毒攻毒 == 1) {
+            @35 GetItem("毒牙", 2, $dy)
+            @36 if ($dy < 2) {
+                @37 say("薛大夫", "需要两颗毒牙啊！", portrait = "\\head\\城镇\\老人\\001.Img", id = "6bdb05d96b0a28a0522943d4")
+                @38 return
+            } @39
+            @40 say("薛大夫", "你真的收集到了，太好了。我这就去救人.", portrait = "\\head\\城镇\\老人\\001.Img", id = "caf66ddf93d3b94515617128")
+            @41 run_task("\\task\\杭州城\\薛大夫的请求的奖励.txt", target = "task\\杭州城\\薛大夫的请求的奖励.txt", resolution = "resolved")
+            @42 return
+        } @43
+        @44 if ($以毒攻毒 == 2) {
+            @45 say("薛大夫", "病人没事了，救人一命胜造七级浮屠啊。", portrait = "\\head\\城镇\\老人\\001.Img", id = "6bbd971dc8ca201ec91f70f4")
+            @46 return
+        } @47
+    } @48
+}

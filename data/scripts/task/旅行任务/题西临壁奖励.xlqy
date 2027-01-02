@@ -1,0 +1,34 @@
+// Migrated from task\旅行任务\题西临壁奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/题西临壁奖励.txt", sha256 = "1ff0891a473a3668f281893348c77fb80fec6939ac10a0c91ecba2265a796080", bytes = 623, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\旅行任务\\题西临壁奖励.txt" vpath "\\Task\\旅行任务\\题西临壁奖励.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 GetTeamNum($人数)
+    @4 GetTaskLog($题西临壁)
+    @6 if ($L < 10) {
+        @7 return
+    } @8
+    @10 if ($人数 != 2) {
+        @11 return
+    } @12
+    @14 if ($题西临壁 == 0) {
+        @16 AddTeamLog($题西临壁)
+        @17 SetTeamVar($题西临壁, 1)
+        @18 SetTeamLog($题西临壁, 1)
+        @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @20 return
+    } @21
+    @23 if ($题西临壁 == 1) {
+        @24 AddTeamLog($桃花诗笺)
+        @25 AddTeamLog($寻药归元)
+        @26 SetTeamVar($题西临壁, 2)
+        @27 SetTeamVar($传递信物, 1)
+        @28 SetTeamVar($涉险求药, 1)
+        @29 SetTeamLog($题西临壁, 2)
+        @30 SetTeamLog($桃花诗笺, 1)
+        @31 SetTeamLog($寻药归元, 1)
+        @32 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @33 return
+    } @34
+}

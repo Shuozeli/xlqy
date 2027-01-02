@@ -1,0 +1,10 @@
+// Migrated from trap\海岛\情缘岛\情缘岛.txt
+#[source(path = "Usr/GameServer/Trap/海岛/情缘岛/情缘岛.txt", sha256 = "66ed13a8451dcf626bead96e1a6d0013eff91f097f5939009a8f1aace28f4855", bytes = 101, encoding = "utf-8-sig")]
+script server "trap\\海岛\\情缘岛\\情缘岛.txt" vpath "\\Trap\\海岛\\情缘岛\\情缘岛.txt" {
+    @1 proc Main {
+        @2 FadeOut()
+        @3 LoadMap("\\map\\海岛\\情缘岛.map")
+        @4 Stand(14644, 8511, 1)
+        @5 FadeIn()
+    } @6
+}

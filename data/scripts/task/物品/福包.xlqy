@@ -8,6 +8,7 @@ on_use item("福包") id "task\\物品\\福包.txt" vpath "\\Task\\物品\\福�
         @4 GetLevel($L)
         @5 if ($L < 30) {
             @6 SendMsgToSpc("本福包只有30级以上的玩家才可使用。")
+            @7 UseItem(0)
             @7 return
         } @8
         @9 Random($R, 3)

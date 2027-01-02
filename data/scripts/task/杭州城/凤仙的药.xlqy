@@ -1,0 +1,31 @@
+// Migrated from task\杭州城\凤仙的药.txt
+#[source(path = "Usr/GameServer/Task/杭州城/凤仙的药.txt", sha256 = "4918f93f650822c42d1c99479b7afbc6a45552304875b16498ff8fe5f5915737", bytes = 443, encoding = "utf-8-sig")]
+script server "task\\杭州城\\凤仙的药.txt" vpath "\\Task\\杭州城\\凤仙的药.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 14) {
+            @4 return
+        } @5
+        @6 GetTaskLog($帮助凤仙)
+        @7 if ($帮助凤仙 == 0) {
+            @8 SetTaskLog($帮助凤仙, 1)
+            @9 return
+        } @10
+        @11 GetTaskLog($帮助凤仙)
+        @12 if ($帮助凤仙 == 1) {
+            @13 GetItem("真麝香", 1, $zsx)
+            @14 GetItem("虎骨", 1, $hg)
+            @15 if ($zsx < 1) {
+                @16 return
+            } @17
+            @18 if ($hg < 1) {
+                @19 return
+            } @20
+            @21 TakeItem("真麝香", 1)
+            @22 TakeItem("虎骨", 1)
+            @23 GiveItem("麝香虎骨膏", 1)
+            @24 SetTaskLog($帮助凤仙, 2)
+            @26 return
+        } @27
+    } @28
+}

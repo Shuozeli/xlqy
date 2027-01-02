@@ -1,0 +1,34 @@
+// Migrated from talk\杭州城\坐骑商人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\坐骑商人.txt", sha256 = "b08a143400dc3651baa7386a7b01d7fe2fc9a63ee02b6ccb7c2ee79e4b90799d", bytes = 1140, encoding = "gb18030")]
+on_talk npc("杭州城/坐骑商人") id "talk\\杭州城\\坐骑商人.txt" vpath "\\Talk\\杭州城\\坐骑商人.txt" {
+    @1 proc Main {
+        @2 say("坐骑商人", "客官，杭州城上好的坐骑都出自本店，请随便看看有没有看中的！", portrait = "\\Head\\城镇\\老人\\009.Img", id = "9c0ce01b427dab72f23e8c39")
+        @3 say("坐骑商人", "另外本店还提供用金钱和元神将60级的坐骑提升为70级坐骑,以及将50级提升为60级坐骑的服务,有兴趣不妨了解一下.", portrait = "\\Head\\城镇\\老人\\009.Img", id = "346b534f80e9f7253cf9f1cd")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "d87612a5bab081e4441af257", [1 => ("8920cfab9799cc7a1bb28aae", "我想看看普通的坐骑"), 2 => ("06d5b5ad238724c2d7c4bf15", "我想将60级的坐骑提升至70级"), 3 => ("aeeac2b9a99bccb72d600bdd", "我想将50级坐骑提升为60级")])
+        @5 read_choice($Sel)
+        @6 if ($Sel == 1) {
+            @7 Shop("\\shop\\杭州城\\坐骑.txt")
+            @8 return
+        } @9
+        @11 if ($Sel == 2) {
+            @12 say("坐骑商人", "只要你准备30万金钱和30万元神，本人便会将你现有的60级坐骑提升为70级坐骑，你确定合成栏里面只有60级坐骑,并要进行提升吗？", portrait = "\\Head\\城镇\\老人\\009.Img", id = "8186b701e83f7a6082c3ec9a")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "797014ff437d5500f0f7da65", [1 => ("1ff3c8bab901471b80bba851", "是的我确定"), 2 => ("446ab9d512cb369ef897ffb6", "让我再查看一下")], args = ["主角", "主角", "是的我确定", "让我再查看一下", ""])
+            @15 read_choice($Se)
+            @16 if ($Se == 1) {
+                @17 run_task("\\Task\\活动\\提升60级坐骑.txt", target = "task\\活动\\提升60级坐骑.txt", resolution = "resolved")
+                @18 return
+            } @19
+            @20 return
+        } @21
+        @23 if ($Sel == 3) {
+            @24 say("坐骑商人", "只要你准备40万金钱和40万元神，本人便会将你现有的50级坐骑提升为60级坐骑，你确定合成栏里面只有50级坐骑,并要进行提升吗？", portrait = "\\Head\\城镇\\老人\\009.Img", id = "94f523470bc1ad9c9385bf75")
+            @26 prompt_choice(speaker = "主角", portrait = "主角", id = "569dba4e7d18c9602f3e070e", [1 => ("1674a2e56ec54a22e4473573", "是的我确定"), 2 => ("1ab8dab867b08c72a08a3e87", "让我再查看一下")], args = ["主角", "主角", "是的我确定", "让我再查看一下", ""])
+            @27 read_choice($Se)
+            @28 if ($Se == 1) {
+                @29 run_task("\\Task\\活动\\提升50级坐骑.txt", target = "task\\活动\\提升50级坐骑.txt", resolution = "resolved")
+                @30 return
+            } @31
+            @32 return
+        } @33
+    } @34
+}

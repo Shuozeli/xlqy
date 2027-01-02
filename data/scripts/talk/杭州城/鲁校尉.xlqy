@@ -1,0 +1,24 @@
+// Migrated from talk\杭州城\鲁校尉.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\鲁校尉.txt", sha256 = "4e711e29bc025eec1dca4b646cc244e196f073b167d29661432339d779f97eed", bytes = 804, encoding = "gb18030")]
+on_talk npc("杭州城/鲁校尉") id "talk\\杭州城\\鲁校尉.txt" vpath "\\Talk\\杭州城\\鲁校尉.txt" {
+    @1 proc Main {
+        @2 say("鲁校尉", "少侠留步，可否助我一臂之力？", portrait = "\\head\\天宫\\057.Img", id = "53c623e42683ce907caea9ff")
+        @3 say("主角", "校尉哪里话。有用得着我的地方尽管差使。", portrait = "主角", id = "a560d9b1e9a9cbeb163da624")
+        @4 say("鲁校尉", "据线报，与楮太守勾结贩毒的倭寇为了救出太守、夺回被缴获的鸦片，已在城外聚集了大队人马，图谋不轨。此时城内守备力量不足，将军特命我在此发放密探腰牌，找能人志士探察敌情。30000一个。腰牌有限，只好出此下策，还望海涵。你可愿意？", portrait = "\\head\\天宫\\057.Img", id = "cebc4262e38e3ea329fe4c9c")
+        @5 prompt_choice(speaker = "主角", portrait = "主角", id = "9f4e3868aa7da2f0086bf063", [1 => ("d9095e04ecd1f3691b7c524b", "当然，义不容辞"), 2 => ("ec11c3ae9fe624766e23ade8", "身上没带钱，我回去拿")], args = ["主角", "主角", "当然，义不容辞", "身上没带钱，我回去拿", ""])
+        @6 read_choice($Sel)
+        @7 if ($Sel == 2) {
+            @8 return
+        } @9
+        @10 if ($Sel == 1) {
+            @11 GetGold($G)
+            @12 if ($G < 30000) {
+                @13 say("鲁校尉", "少侠身上没带那么多钱。", portrait = "\\head\\天宫\\057.Img", id = "637fa8d3b57b0b4b7eee4484")
+                @14 return
+            } @15
+            @16 say("鲁校尉", "这就是密探腰牌。少侠即可出城寻找那些乔装的倭寇打听消息。", portrait = "\\head\\天宫\\057.Img", id = "f4ffbc566a0ec26ad194806e")
+            @17 run_task("\\task\\活动\\兑换腰牌.txt", target = "task\\活动\\兑换腰牌.txt", resolution = "missing")
+            @18 return
+        } @19
+    } @20
+}

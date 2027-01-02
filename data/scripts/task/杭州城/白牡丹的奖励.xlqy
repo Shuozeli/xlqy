@@ -1,0 +1,48 @@
+// Migrated from task\杭州城\白牡丹的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/白牡丹的奖励.txt", sha256 = "ac0bd048137f4da018f422d802a72f84d664bd97844a618abe439a0c6d332f49", bytes = 837, encoding = "utf-8-sig")]
+script server "task\\杭州城\\白牡丹的奖励.txt" vpath "\\Task\\杭州城\\白牡丹的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 35) {
+            @4 return
+        } @5
+        @7 GetTaskLog($【八仙】洞宾指剑)
+        @9 if ($【八仙】洞宾指剑 == 0) {
+            @10 SetTaskLog($【八仙】洞宾指剑, 1)
+            @11 SetTaskVar($洞宾指剑, 2)
+            @12 return
+        } @13
+        @15 if ($【八仙】洞宾指剑 == 1) {
+            @16 GetItem("龙蜒草", 5, $tmp)
+            @17 if ($tmp < 5) {
+                @18 return
+            } @19
+            @20 GetItem("鹿肉精华", 5, $tmp)
+            @21 if ($tmp < 5) {
+                @22 return
+            } @23
+            @24 GetItem("灵芝", 5, $tmp)
+            @25 if ($tmp < 5) {
+                @26 return
+            } @27
+            @28 GetItem("鸡蛋", 5, $tmp)
+            @29 if ($tmp < 5) {
+                @30 return
+            } @31
+            @32 GetItem("女儿红", 5, $tmp)
+            @33 if ($tmp < 5) {
+                @34 return
+            } @35
+            @36 TakeItem("龙蜒草", 5)
+            @37 TakeItem("鹿肉精华", 5)
+            @38 TakeItem("灵芝", 5)
+            @39 TakeItem("鸡蛋", 5)
+            @40 TakeItem("女儿红", 5)
+            @41 GiveItem("吕洞宾元神", 1)
+            @42 SetTaskLog($【八仙】洞宾指剑, 2)
+            @43 SetTaskVar($洞宾指剑, 3)
+            @44 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @45 return
+        } @46
+    } @47
+}

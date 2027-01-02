@@ -152,9 +152,8 @@ fn a_medicine_says_how_much_it_heals_on_the_server() {
 /// 「1小时」 of the four pills: how long the script of the item sets its flag.
 #[test]
 fn a_battle_pill_lasts_as_long_as_its_script_says() {
-    // Arrange: the file is large and one line of each script is enough.
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../data/tasks/task_ir.json");
-    let scripts = std::fs::read_to_string(path).expect("the scripts");
+    // Arrange: each pill's `.xlqy` script lives under `data/scripts/task/物品/`.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/scripts/task/物品");
     let flags = [("combat_def", 12), ("combat_hp", 14), ("combat_atk", 11), ("combat_leech", 13)];
 
     // Act
@@ -163,11 +162,12 @@ fn a_battle_pill_lasts_as_long_as_its_script_says() {
     // Assert
     for (pill, flag) in flags {
         let recipe = shown.iter().find(|recipe| recipe.id == pill).expect("the recipe");
-        let id = format!(r"task\\物品\\{}.txt", recipe.output_item);
-        let (_, script) = scripts.split_once(&id).expect("the script");
+        let script = std::fs::read_to_string(root.join(format!("{}.xlqy", recipe.output_item)))
+            .expect("the pill script");
         let (_, call) = script.split_once("AddFlagTime(").expect("the flag");
         let (call, _) = call.split_once(')').expect("the end of the call");
-        assert_eq!(call, format!("{flag},3600"), "{}", recipe.output_item);
+        let compact: String = call.chars().filter(|c| !c.is_whitespace()).collect();
+        assert_eq!(compact, format!("{flag},3600"), "{}", recipe.output_item);
         assert!(recipe.effect.starts_with("1小时内"), "{}", recipe.effect);
     }
 }

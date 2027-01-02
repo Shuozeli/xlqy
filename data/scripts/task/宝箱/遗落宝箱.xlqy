@@ -1,0 +1,70 @@
+// Migrated from task\宝箱\遗落宝箱.txt
+#[source(path = "Usr/GameServer/Task/宝箱/遗落宝箱.txt", sha256 = "e6fa92b6ab2fe142be40b779d8c9c33eb5141c3a709d0737a9682b43c3f02123", bytes = 885, encoding = "utf-8-sig")]
+script server "task\\宝箱\\遗落宝箱.txt" vpath "\\Task\\宝箱\\遗落宝箱.txt" {
+    @1 proc Main {
+        @3 if ($遗落宝箱 == 0) {
+            @4 SendMsgToSpc("没有打开遗落宝箱")
+            @5 return
+        } @6
+        @8 SendMsgToWorld("恭喜『%s』打开遗落宝箱获得奖励")
+        @9 DelTaskLog($遗落宝箱)
+        @10 Random($Rp, 8)
+        @11 if ($Rp <= 4) {
+            @12 call C
+            @13 return
+        } @14
+        @15 if ($Rp <= 7) {
+            @16 call D
+            @17 return
+        } @18
+        @19 if ($Rp == 8) {
+            @20 call E
+            @21 return
+        } @22
+    } @23
+    @26 proc C {
+        @27 Random($R1, 30)
+        @28 if ($R1 <= 2) {
+            @29 AddExp(100000)
+            @30 return
+        } @31
+        @32 if ($R1 <= 6) {
+            @33 AddExp(50000)
+            @34 return
+        } @35
+        @36 if ($R1 <= 30) {
+            @37 AddExp(20000)
+            @38 return
+        } @39
+    } @40
+    @43 proc D {
+        @44 Random($R2, 30)
+        @45 if ($R2 <= 2) {
+            @46 AddNumen(10000)
+            @47 return
+        } @48
+        @49 if ($R2 <= 6) {
+            @50 AddNumen(5000)
+            @51 return
+        } @52
+        @53 if ($R2 <= 30) {
+            @54 AddNumen(1000)
+            @55 return
+        } @56
+    } @57
+    @60 proc E {
+        @61 Random($R3, 30)
+        @62 if ($R3 <= 2) {
+            @63 GiveGold(100000)
+            @64 return
+        } @65
+        @66 if ($R3 <= 6) {
+            @67 GiveGold(50000)
+            @68 return
+        } @69
+        @70 if ($R3 <= 30) {
+            @71 GiveGold(20000)
+            @72 return
+        } @73
+    } @74
+}

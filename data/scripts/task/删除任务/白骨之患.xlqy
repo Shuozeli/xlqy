@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\白骨之患.txt
+#[source(path = "Usr/GameServer/Task/删除任务/白骨之患.txt", sha256 = "325e7655de44542823ee2c51e9443d3ae6cad27a152cf0a01864a1acec7b2324", bytes = 275, encoding = "utf-8-sig")]
+script server "task\\删除任务\\白骨之患.txt" vpath "\\Task\\删除任务\\白骨之患.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($白骨之患)
+        @3 if ($白骨之患 >= 1) {
+            @4 SendMsgToSpc("完成任务『白骨之患』")
+            @5 return
+        } @6
+        @7 DeleTaskLog($白骨之患)
+        @8 SetTaskVar($白骨之患, 0)
+        @9 SendMsgToSpc("『白骨之患』已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

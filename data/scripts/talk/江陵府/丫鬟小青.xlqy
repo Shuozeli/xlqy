@@ -1,0 +1,15 @@
+// Migrated from talk\江陵府\丫鬟小青.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/丫鬟小青.txt", sha256 = "c530ed4417c5e4f75144c0e5de246792023783afcbf53fd20b094124ecb94e04", bytes = 374, encoding = "utf-8-sig")]
+on_talk npc("江陵府/丫鬟小青") id "talk\\江陵府\\丫鬟小青.txt" vpath "\\Talk\\江陵府\\丫鬟小青.txt" {
+    @1 proc Main {
+        @2 Random($丫鬟小青, 2)
+        @3 if ($丫鬟小青 == 1) {
+            @4 say("丫鬟小青", "吕公子有的时候说话很奇怪，不过很有趣。", portrait = "\\head\\城镇\\丫鬟\\002.img", id = "9a62729a40b4402ddd71f02e")
+            @5 return
+        } @6
+        @7 if ($丫鬟小青 == 2) {
+            @8 say("丫鬟小青", "小姐很喜欢吕公子的，只是不知道老爷会不会同意小姐和他在一起。", portrait = "\\head\\城镇\\丫鬟\\002.img", id = "634164cded5b538922a5fc65")
+            @9 return
+        } @10
+    } @11
+}

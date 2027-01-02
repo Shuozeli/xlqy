@@ -1,0 +1,24 @@
+// Migrated from talk\杭州城\杭州兵卫.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/杭州兵卫.txt", sha256 = "54abe8a6a9fd5e9e068c36635cd0671cddd3a250d3a7621cc54ef8238eda2eb4", bytes = 864, encoding = "utf-8-sig")]
+on_talk npc("杭州城/杭州兵卫") id "talk\\杭州城\\杭州兵卫.txt" vpath "\\Talk\\杭州城\\杭州兵卫.txt" {
+    @1 proc Main {
+        @2 Random($守卫, 4)
+        @3 if ($守卫 == 1) {
+            @4 say("杭州兵卫", "城外有野兽出没,请注意安全!", portrait = "\\head\\城镇\\特色\\024.Img", id = "7097bb54300899778d7be1ab")
+            @5 say("主角", "多谢提醒.", portrait = "主角", id = "f00e0146ef0fc57c2e794497")
+        } @6
+        @7 if ($守卫 == 2) {
+            @8 say("杭州兵卫", "杭州的居民可能有些事情需要帮忙,还望加以援手.", portrait = "\\head\\城镇\\特色\\024.Img", id = "e35a1713f3ad96a86c4e40d7")
+            @9 say("主角", "助人乃快乐之根本,我会尽量帮忙的.", portrait = "主角", id = "bee2a535f3cc720f84fd6d57")
+        } @10
+        @11 if ($守卫 == 3) {
+            @12 say("杭州兵卫", "城内有很多店铺,一般的必备物品,都可以买到.", portrait = "\\head\\城镇\\特色\\024.Img", id = "9298f275ea8a098cdc502b4c")
+            @13 say("主角", "谢谢,我正打算去看看.", portrait = "主角", id = "3f6d947fdc138dc7de49ffa6")
+        } @14
+        @15 if ($守卫 == 4) {
+            @16 say("杭州兵卫", "杭州城中央位置有各个职业的训练师,升级以后可以找职业训练师对话.", portrait = "\\head\\城镇\\特色\\024.Img", id = "ddee94ba8a7cd7e3230c8a9a")
+            @17 say("主角", "谢谢指点.", portrait = "主角", id = "4ea4966e040616ae21048267")
+        } @18
+        @19 return
+    } @20
+}

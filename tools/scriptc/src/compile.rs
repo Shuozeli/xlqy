@@ -1,19 +1,54 @@
-//! Top-level hybrid FlatBuffers compilation driver and string pool for `xlqy3-scriptc`.
+//! Top-level pure-`.xlqy` FlatBuffers compilation driver and string pool for `xlqy3-scriptc`.
 
-use crate::dsl::checker::allows_batch;
-use crate::dsl::LoadedDslDirectory;
+use crate::dsl::{CompiledDslScript, LoadedDslDirectory};
 use crate::emit::build_script;
 use crate::encode_atoms::build_source;
 use crate::encode_meta::{
     build_npc_task_marks, build_quest_people_placements, build_task_objectives,
 };
-use crate::input::{IrScript, TaskIrFile, ValidatedObjectives};
+use crate::input::{IrScript, ValidatedObjectives};
 use crate::presentation::{ResetCapability, ValidatedPresentation};
 use crate::schema::xlqy_3::script_ir as fb;
 use anyhow::{bail, Result};
 use std::collections::{HashMap, HashSet};
 
-pub const SCHEMA_VERSION: u8 = 2;
+pub const SCHEMA_VERSION: u8 = 3;
+
+/// Host calls that read or mutate a specific teammate, or bind two characters
+/// together (mirrors `server/crates/server/src/task_ir/solo_team_gate.rs`).
+const PAIR_DEPENDENT_HOSTS: &[&str] = &[
+    "GetTeamSex",
+    "GetTeamLevel",
+    "GetTeamClassLevel",
+    "GetTeamProfession",
+    "GetTeamPartner",
+    "GetTeamFavor",
+    "GetTeamFame",
+    "GetTeamFriendFavor",
+    "GetTeamItem",
+    "GetTeamTaskLog",
+    "GetTeamTaskVar",
+    "GetTeamKillNum",
+    "TakeTeamItem",
+    "GiveTeamItem",
+    "GiveTeamTaskItem",
+    "SetTeamVar",
+    "SetTeamLog",
+    "AddTeamLog",
+    "DeleTeamTaskLog",
+    "SetTeamFlower",
+    "MakePartner",
+    "FreePartner",
+    "MakeMarry",
+    "FreeMarry",
+    "BecomeMaster",
+    "ReleaseMaster",
+    "KickMaster",
+    "KickPrentice",
+    "AddPartnerFavor",
+    "SetPartnerBody",
+    "AskCoupleConsent",
+];
 
 #[derive(Debug, Default, Clone)]
 pub struct AuditStats {
@@ -39,13 +74,11 @@ pub struct AuditStats {
 }
 
 pub struct CompileInputs<'a> {
-    pub ir: &'a TaskIrFile,
     pub pres: &'a ValidatedPresentation,
     pub objectives: &'a ValidatedObjectives,
     pub quest_people_placements: &'a [(String, bool)],
     pub dialogue_head_paths: &'a [String],
     pub dsl: &'a LoadedDslDirectory,
-    pub source_ir_sha256: &'a str,
     pub presentation_sha256: &'a str,
     pub objectives_sha256: &'a str,
     pub dialogue_assets_sha256: &'a str,
@@ -139,55 +172,103 @@ fn build_reset_cap<'a>(
     )
 }
 
-/// Merge `.xlqy` DSL scripts on top of legacy `task_ir.json` scripts.
-/// Migrated `.xlqy` scripts take precedence over their legacy counterparts
-/// (keeping deterministic slot order), and brand-new `.xlqy` scripts are appended
-/// in deterministic sorted order.
-fn merge_scripts<'a>(
-    legacy: &'a [IrScript],
+/// Collect all compiled `.xlqy` scripts for `runtime` in deterministic order.
+fn collect_dsl_scripts<'a>(
     dsl: &'a LoadedDslDirectory,
     runtime: &str,
-) -> Vec<(&'a IrScript, bool, bool)> {
-    let mut used_dsl: HashSet<String> = HashSet::new();
-    let mut merged: Vec<(&'a IrScript, bool, bool)> = Vec::with_capacity(legacy.len() + 16);
-    for s in legacy {
-        let canon = canonical_script_id(&s.id);
-        if let Some(compiled) = dsl.scripts.get(&canon) {
-            if compiled.script.runtime == runtime {
-                used_dsl.insert(canon);
-                merged.push((&compiled.script, compiled.report.allows_batch, true));
-                continue;
-            }
-        }
-        merged.push((s, allows_batch(s), false));
-    }
-    let mut extras: Vec<(&String, &'a crate::dsl::CompiledDslScript)> = dsl
+) -> Vec<(&'a IrScript, bool)> {
+    let mut list: Vec<(&String, &'a CompiledDslScript)> = dsl
         .scripts
         .iter()
-        .filter(|(canon, c)| c.script.runtime == runtime && !used_dsl.contains(*canon))
+        .filter(|(_, c)| c.script.runtime == runtime)
         .collect();
-    extras.sort_unstable_by_key(|(canon, _)| canon.as_str());
-    for (_, compiled) in extras {
-        merged.push((&compiled.script, compiled.report.allows_batch, true));
+    list.sort_unstable_by_key(|(canon, _)| canon.as_str());
+    list.into_iter()
+        .map(|(_, c)| (&c.script, c.report.allows_batch))
+        .collect()
+}
+
+fn needs_concrete_teammate(script: &IrScript) -> bool {
+    script.instructions.iter().any(|ins| {
+        ins.source_vm_reachable
+            && ins.op == "host_call"
+            && PAIR_DEPENDENT_HOSTS.contains(&ins.host_name.as_str())
+    })
+}
+
+fn handoffs_need_teammate(by_canon: &HashMap<String, &IrScript>, root: &IrScript) -> bool {
+    let mut visited = HashSet::from([canonical_script_id(&root.id)]);
+    let mut pending = vec![root];
+    while let Some(script) = pending.pop() {
+        if script.source_vm_parse_status == "source-vm-truncated" {
+            return true;
+        }
+        for handoff in script
+            .instructions
+            .iter()
+            .filter(|ins| ins.source_vm_reachable && ins.op == "script_handoff")
+        {
+            if handoff.resolution != "resolved" {
+                return true;
+            }
+            let target_key = canonical_script_id(&handoff.normalized_target);
+            let Some(&target) = by_canon.get(&target_key) else {
+                return true;
+            };
+            if needs_concrete_teammate(target) {
+                return true;
+            }
+            if visited.insert(target_key) {
+                pending.push(target);
+            }
+        }
     }
-    merged
+    false
+}
+
+fn compute_solo_team_gate_blocked(
+    clients: &[(&IrScript, bool)],
+    servers: &[(&IrScript, bool)],
+) -> HashSet<String> {
+    let by_canon: HashMap<String, &IrScript> = clients
+        .iter()
+        .chain(servers)
+        .map(|(s, _)| (canonical_script_id(&s.id), *s))
+        .collect();
+    clients
+        .iter()
+        .chain(servers)
+        .filter(|(s, _)| {
+            s.instructions
+                .iter()
+                .any(|ins| ins.source_vm_reachable && ins.op == "host_call" && ins.host_name == "GetTeamNum")
+        })
+        .filter(|(s, _)| handoffs_need_teammate(&by_canon, s))
+        .map(|(s, _)| canonical_script_id(&s.id))
+        .collect()
 }
 
 pub fn compile_to_flatbuffers(inputs: &CompileInputs<'_>) -> Result<(Vec<u8>, AuditStats)> {
-    let merged_clients = merge_scripts(&inputs.ir.client_scripts, inputs.dsl, "client");
-    let merged_servers = merge_scripts(&inputs.ir.server_scripts, inputs.dsl, "server");
+    let client_list = collect_dsl_scripts(inputs.dsl, "client");
+    let server_list = collect_dsl_scripts(inputs.dsl, "server");
 
-    let known_scripts: HashSet<String> = merged_clients
+    let known_scripts: HashSet<String> = client_list
         .iter()
-        .chain(&merged_servers)
-        .map(|(s, _, _)| canonical_script_id(&s.id))
+        .chain(&server_list)
+        .map(|(s, _)| canonical_script_id(&s.id))
         .collect();
+    let blocked_solo_gates = compute_solo_team_gate_blocked(&client_list, &server_list);
+    let total_instructions: usize = client_list
+        .iter()
+        .chain(&server_list)
+        .map(|(s, _)| s.instructions.len())
+        .sum();
 
     let mut stats = AuditStats {
-        source_client_script_count: merged_clients.len() as u32,
-        source_server_script_count: merged_servers.len() as u32,
-        source_definition_count: inputs.ir.task_definitions.len() as u32,
-        source_instruction_count: inputs.ir.summary.instruction_count as u32,
+        source_client_script_count: client_list.len() as u32,
+        source_server_script_count: server_list.len() as u32,
+        source_definition_count: inputs.objectives.tasks.len() as u32,
+        source_instruction_count: total_instructions as u32,
         task_objective_count: inputs.objectives.tasks.len() as u32,
         task_objective_step_count: inputs.objectives.step_count as u32,
         task_objective_requirement_count: inputs.objectives.requirement_count as u32,
@@ -197,27 +278,31 @@ pub fn compile_to_flatbuffers(inputs: &CompileInputs<'_>) -> Result<(Vec<u8>, Au
     let mut pool = StringPool::new();
     let mut b = flatbuffers::FlatBufferBuilder::with_capacity(8 * 1024 * 1024);
 
-    let mut client_offs = Vec::with_capacity(merged_clients.len());
-    for (script, batch, from_dsl) in &merged_clients {
+    let mut client_offs = Vec::with_capacity(client_list.len());
+    for (script, batch) in &client_list {
+        let blocked = blocked_solo_gates.contains(&canonical_script_id(&script.id));
         client_offs.push(build_script(
             &mut b,
             &mut pool,
             script,
             &known_scripts,
             *batch,
-            *from_dsl,
+            true,
+            blocked,
             &mut stats,
         )?);
     }
-    let mut server_offs = Vec::with_capacity(merged_servers.len());
-    for (script, batch, from_dsl) in &merged_servers {
+    let mut server_offs = Vec::with_capacity(server_list.len());
+    for (script, batch) in &server_list {
+        let blocked = blocked_solo_gates.contains(&canonical_script_id(&script.id));
         server_offs.push(build_script(
             &mut b,
             &mut pool,
             script,
             &known_scripts,
             *batch,
-            *from_dsl,
+            true,
+            blocked,
             &mut stats,
         )?);
     }
@@ -305,7 +390,7 @@ pub fn compile_to_flatbuffers(inputs: &CompileInputs<'_>) -> Result<(Vec<u8>, Au
     let quest_people_placements = Some(b.create_vector(&placement_offs));
     let dialogue_head_paths = Some(b.create_vector(&head_indices));
 
-    let source_ir_sha256_off = Some(b.create_string(inputs.source_ir_sha256));
+    let source_ir_sha256_off = Some(b.create_string(""));
     let presentation_sha256_off = Some(b.create_string(inputs.presentation_sha256));
     let objectives_sha256_off = Some(b.create_string(inputs.objectives_sha256));
     let dialogue_assets_sha256_off = Some(b.create_string(inputs.dialogue_assets_sha256));

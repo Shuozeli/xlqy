@@ -1,0 +1,67 @@
+// Migrated from task\江陵府\公子禹的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/公子禹的奖励.txt", sha256 = "f5afd5268da701ed0a7c4b8b452e6fec6dda6a06db5ccba3077b3c86c187298c", bytes = 1165, encoding = "utf-8-sig")]
+script server "task\\江陵府\\公子禹的奖励.txt" vpath "\\Task\\江陵府\\公子禹的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 52) {
+            @4 return
+        } @5
+        @6 GetTaskLog($护院猛兽)
+        @7 if ($护院猛兽 == 0) {
+            @8 GetItem("幼豹", 10, $yb)
+            @9 if ($yb < 10) {
+                @10 return
+            } @11
+            @12 TakeItem("幼豹", 10)
+            @13 GiveGold(1000)
+            @14 AddExp(45000)
+            @15 AddFame(1)
+            @16 SetTaskLog($护院猛兽, 1)
+            @17 SetTaskVar($护院猛兽, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @19 return
+        } @20
+        @22 GetLevel($L)
+        @23 if ($L < 53) {
+            @24 return
+        } @25
+        @26 GetTaskLog($豹之报)
+        @27 if ($豹之报 == 0) {
+            @28 GetItem("景德镇青花瓶", 6, $jdhp)
+            @29 GetItem("徽宗花鸟扇", 2, $hzhn)
+            @30 GetItem("极品琥珀石", 4, $jphp)
+            @31 GetItem("紫钻镏金镯", 3, $zzlj)
+            @32 if ($jdhp < 6) {
+                @33 return
+            } @34
+            @35 if ($hzhn < 2) {
+                @36 return
+            } @37
+            @38 if ($jphp < 4) {
+                @39 return
+            } @40
+            @41 if ($zzlj < 3) {
+                @42 return
+            } @43
+            @44 TakeItem("景德镇青花瓶", 6)
+            @45 TakeItem("徽宗花鸟扇", 2)
+            @46 TakeItem("极品琥珀石", 4)
+            @47 TakeItem("紫钻镏金镯", 3)
+            @48 AddExp(47500)
+            @49 AddFame(1)
+            @50 GetSex($S)
+            @51 if ($S == 0) {
+                @52 GiveTaskItem("福地仙缘", 1, 1, 6357001)
+            } @53
+            @54 if ($S == 1) {
+                @55 GiveTaskItem("彩金项链", 1, 1, 6357001)
+            } @56
+            @57 SetTaskLog($豹之报, 1)
+            @58 SetTaskVar($豹之报, 2)
+            @59 DelTaskVar("豹之报")
+            @60 DelTaskVar("护院猛兽")
+            @61 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @62 return
+        } @63
+    } @64
+}

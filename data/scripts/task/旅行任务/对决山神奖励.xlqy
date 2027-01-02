@@ -1,0 +1,41 @@
+// Migrated from task\旅行任务\对决山神奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/对决山神奖励.txt", sha256 = "76458effcfecc0af3727f0b4f67abb17b517e29e177b383fd5699db36dbe2a19", bytes = 796, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\对决山神奖励.txt" vpath "\\Task\\旅行任务\\对决山神奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($对决山神)
+        @6 if ($L < 10) {
+            @7 return
+        } @8
+        @10 if ($人数 != 2) {
+            @11 return
+        } @12
+        @14 if ($对决山神 == 0) {
+            @16 AddTeamLog($对决山神)
+            @17 SetTeamVar($对决山神, 1)
+            @18 SetTeamLog($对决山神, 1)
+            @19 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @20 return
+        } @21
+        @23 GetTaskVar($对决山神)
+        @24 if ($对决山神 == 1) {
+            @27 GetItem("贞光明珠", 1, $tmp)
+            @28 if ($tmp < 1) {
+                @29 return
+            } @30
+            @32 TakeItem("贞光明珠", 1)
+            @33 SetTeamVar($对决山神, 2)
+        } @34
+        @36 if ($对决山神 == 2) {
+            @37 GiveItem("比翼双飞符", 2)
+            @38 GiveItem("白玫瑰", 5)
+            @39 GiveGold(20)
+            @40 SetTaskVar($对决山神, 3)
+            @41 SetTaskLog($对决山神, 2)
+            @42 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @43 run_script("\\Talk\\测试\\旅行任务\\贞光明珠（奇石洞）\\金凤.txt", target = "talk\\测试\\旅行任务\\贞光明珠（奇石洞）\\金凤.txt", resolution = "missing")
+            @44 return
+        } @45
+    } @47
+}

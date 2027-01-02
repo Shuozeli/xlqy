@@ -1,0 +1,1084 @@
+// Migrated from task\自动运行\每分钟脚本.txt
+#[source(path = "Usr/GameServer/Task/自动运行/每分钟脚本.txt", sha256 = "f4399e0949246ee12a0594bfa5d16014fd9fa8e1a8a1ef544851d02ce976b05a", bytes = 33083, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\自动运行\\每分钟脚本.txt" vpath "\\Task\\自动运行\\每分钟脚本.txt" {
+    @1 proc_open Main
+    @3 call ChuXie
+    @6 call QiXingDong
+    @9 call ChuCao
+    @12 call FangHuo
+    @15 call GuaiRen
+    @18 call SongLi
+    @21 CheckTime("08:00", "12:00", $zd)
+    @22 if ($zd == 1) {
+        @23 call JinZhu
+    } @24
+    @27 CheckTime("16:00", "17:00", $zd)
+    @28 if ($zd == 1) {
+        @29 call NianShou
+    } @30
+    @33 call WuXing
+    @37 CheckTime("20:00", "22:30", $T)
+    @38 if ($T == 1) {
+        @39 call KaoYan
+    } @40
+    @43 DayOfWeek($week)
+    @44 if ($week > 6) {
+        @45 CheckTime("8:53", "11:03", $zd)
+        @46 if ($zd == 1) {
+            @47 call HouYi
+        } @48
+    } @49
+    @52 DayOfWeek($week)
+    @53 if ($week > 6) {
+        @54 CheckTime("8:53", "11:03", $zd)
+        @55 if ($zd == 1) {
+            @56 call GongCheng
+        } @57
+    } @58
+    @61 DayOfWeek($week)
+    @62 if ($week > 6) {
+        @63 CheckTime("9:55", "16:07", $zd)
+        @64 if ($zd == 1) {
+            @65 call MiGong
+        } @66
+    } @67
+    @70 call SLHJ
+    @73 call HuaYu2
+    @74 call NewShen
+    @77 CheckTime("12:30", "13:00", $T)
+    @78 if ($T == 1) {
+        @79 SendQuestionToAll(1)
+    } @80
+    @83 CheckTime("19:30", "20:00", $T)
+    @84 if ($T == 1) {
+        @85 SendQuestionToAll(2)
+    } @86
+    @89 CheckTime("20:00", "22:00", $zd)
+    @90 if ($zd == 1) {
+        @91 AddExpToAll(100)
+    } @92
+    @95 CheckTime("0:00", "24:00", $D)
+    @96 if ($D == 1) {
+        @97 if ($恶灵真元掉落 != 0) {
+            @98 let $恶灵真元掉落 = 0
+        } @99
+    } @100
+    @103 DayOfWeek($week)
+    @104 if ($week >= 5) {
+        @105 call BiWu
+    } @106
+    @109 call Geren
+    @112 call WuDuChongWang
+    @115 call ChongYangDengGao
+    @119 call WuYi
+    @126 proc WuYi {
+        @127 CheckTime("17:00", "18:00", $Dt)
+        @128 if ($Dt == 1) {
+            @129 SendMsgToWorld("农田保卫战现在开始了,大量的农田等着你来保护！")
+            @130 AddMapNpc("杭州城", "荒废的农田", 50)
+        } @131
+    } @132
+    @138 proc ChongYangDengGao {
+        @139 CheckTime("18:00", "19:00", $zd)
+        @140 if ($zd == 1) {
+            @141 SendMsgToWorld("武夷山的冯重阳组织重阳登高活动啦！")
+        } @142
+        @143 return
+    } @144
+    @147 proc WuDuChongWang {
+        @148 CheckTime("11:00", "11:55", $T)
+        @149 if ($T == 1) {
+            @150 call DWFG
+            @151 return
+        } @152
+        @153 CheckTime("11:55", "12:00", $T)
+        @154 if ($T == 1) {
+            @155 if ($端午放怪 != 0) {
+                @156 let $端午放怪 = 0
+                @157 return
+            } @158
+            @159 return
+        } @160
+        @162 CheckTime("19:00", "19:55", $T)
+        @163 if ($T == 1) {
+            @164 call DWFG
+            @165 return
+        } @166
+        @168 CheckTime("19:55", "20:00", $T)
+        @169 if ($T == 1) {
+            @170 if ($端午放怪 != 0) {
+                @171 let $端午放怪 = 0
+                @172 return
+            } @173
+            @174 return
+        } @175
+    } @176
+    @179 proc DWFG {
+        @180 GetMapNpc("仙霞岭", "五毒虫王", $XL)
+        @181 if ($XL < 1) {
+            @182 if ($端午放怪 < 5) {
+                @183 CountTempVar($端午放怪, 1)
+                @184 AddMapNpc("仙霞岭", "五毒虫王", 5)
+                @185 SendMsgToWorld("五毒虫王正在仙霞岭残害人畜！")
+            } @186
+        } @187
+        @188 GetMapNpc("天目山", "五毒虫王", $XL)
+        @189 if ($XL < 1) {
+            @190 if ($端午放怪 < 5) {
+                @191 CountTempVar($端午放怪, 1)
+                @192 AddMapNpc("天目山", "五毒虫王", 5)
+                @193 SendMsgToWorld("五毒虫王正在天目山残害人畜！")
+            } @194
+        } @195
+        @196 GetMapNpc("天台山", "五毒虫王", $XL)
+        @197 if ($XL < 1) {
+            @198 if ($端午放怪 < 5) {
+                @199 CountTempVar($端午放怪, 1)
+                @200 AddMapNpc("天台山", "五毒虫王", 5)
+                @201 SendMsgToWorld("五毒虫王正在天台山残害人畜！")
+            } @202
+        } @203
+    } @204
+    @211 proc Geren {
+        @212 CheckTime("18:50", "18:59", $Tm)
+        @213 if ($Tm == 1) {
+            @214 SendMsgToWorld("英雄会个人比武活动即将开始！")
+            @215 SendMsgToWorld("现在玩家可以使用霸王帖进入比武场地，活动开始后，将不能进入！")
+            @216 return
+        } @217
+        @218 CheckTime("19:00", "19:05", $T)
+        @219 if ($T == 1) {
+            @220 call GeRen30
+            @221 call GeRen60
+            @222 call GeRen90
+            @223 return
+        } @224
+        @226 CheckTime("20:00", "20:10", $T)
+        @227 if ($T == 1) {
+            @228 SetMapPk("小比武场", 0)
+            @229 if ($30级奖励 != 0) {
+                @230 let $30级奖励 = 0
+            } @231
+            @232 if ($60级奖励 != 0) {
+                @233 let $60级奖励 = 0
+            } @234
+            @235 if ($90级奖励 != 0) {
+                @236 let $90级奖励 = 0
+            } @237
+            @238 return
+        } @239
+    } @240
+    @242 proc GeRen30 {
+        @243 if ($30级奖励 == 0) {
+            @244 GetPlayerNum("小比武场", $Num, 30, 59)
+            @245 if ($Num < 5) {
+                @246 SendMsgToWorld("英雄会小比武场中，30级到59级的玩家人数不足5人，此等级段的活动取消！")
+                @247 let $30级奖励 = 3
+                @248 return
+            } @249
+            @250 SendMsgToWorld("英雄会小比武场中，30级到59级的个人比武活动正式开始！")
+            @251 let $30级奖励 = 1
+            @252 SetMapPk("小比武场", 4)
+            @253 return
+        } @254
+    } @255
+    @257 proc GeRen60 {
+        @258 if ($60级奖励 == 0) {
+            @259 GetPlayerNum("小比武场", $Num, 60, 89)
+            @260 if ($Num < 5) {
+                @261 SendMsgToWorld("英雄会小比武场中，60级到89级的玩家人数不足5人，此等级段的活动取消！")
+                @262 let $60级奖励 = 3
+                @263 return
+            } @264
+            @265 SendMsgToWorld("英雄会小比武场中，60级到89级的个人比武活动正式开始！")
+            @266 SetMapPk("小比武场", 4)
+            @267 let $60级奖励 = 1
+            @268 return
+        } @269
+    } @270
+    @272 proc GeRen90 {
+        @273 if ($90级奖励 == 0) {
+            @274 GetPlayerNum("小比武场", $Num, 90, 120)
+            @275 if ($Num < 5) {
+                @276 SendMsgToWorld("英雄会小比武场中，90级到120级的玩家人数不足5人，此等级段的活动取消！")
+                @277 let $90级奖励 = 3
+                @278 return
+            } @279
+            @280 SendMsgToWorld("英雄会小比武场中，90级到120级的个人比武活动正式开始！")
+            @281 SetMapPk("小比武场", 4)
+            @282 let $90级奖励 = 1
+            @283 return
+        } @284
+    } @285
+    @293 proc BiWu {
+        @295 CheckTime("21:58", "21:59", $Td)
+        @296 if ($Td == 1) {
+            @297 SendMsgToWorld("今天的『除魔英雄会』活动还有1分钟就要开始了！")
+            @298 return
+        } @299
+        @302 CheckTime("22:00", "22:05", $Td)
+        @303 if ($Td == 1) {
+            @304 call BzBegin
+            @305 return
+        } @306
+        @308 CheckTime("22:58", "22:59", $Td)
+        @309 if ($Td == 1) {
+            @310 SendMsgToWorld("今天的『除魔英雄会』活动还有1分钟就要结束了！")
+            @311 return
+        } @312
+        @315 CheckTime("23:00", "23:05", $Td)
+        @316 if ($Td == 1) {
+            @317 call BzEnd
+        } @318
+    } @320
+    @323 proc BzBegin {
+        @324 if ($帮派比武 == 0) {
+            @325 let $帮派比武 = 1
+            @326 LoadNpc("\\比武场.map")
+            @327 SendMsgToWorld("今天的『除魔英雄会』活动开始了！")
+            @328 SetMapPk("\\比武场.map", 3)
+        } @329
+    } @330
+    @333 proc BzEnd {
+        @334 if ($帮派比武 == 1) {
+            @335 let $帮派比武 = 0
+            @336 SendMsgToWorld("今天的『除魔英雄会』活动结束了！")
+            @337 SetMapPk("\\比武场.map", 0)
+            @338 FreeNpc("\\比武场.map")
+        } @339
+    } @340
+    @346 proc HuaYu2 {
+        @348 CheckTime("19:59", "20:00", $Td)
+        @349 if ($Td == 1) {
+            @350 SendMsgToWorld("今天20点的神器活动还有1分钟就要开始了！")
+            @351 return
+        } @352
+        @354 CheckTime("20:00", "20:10", $Ts)
+        @355 if ($Ts == 1) {
+            @356 if ($神器活动 == 0) {
+                @357 let $神器活动 = 1
+                @358 LoadMap("\\map\\华东\\花雨洞二层.map")
+                @359 LoadNpc("花雨洞二层")
+                @360 AddMapNpc("花雨洞二层", "幽冥鬼狐", 3)
+                @361 AddMapNpc("花雨洞二层", "怒斩金将", 3)
+                @362 AddMapNpc("花雨洞二层", "万年树妖", 2)
+                @363 AddMapNpc("花雨洞二层", "血刀魔卫", 1)
+                @364 AddMapNpc("花雨洞二层", "血狼魔王", 1)
+                @365 AddMapNpc("花雨洞二层", "九尾冥狐", 1)
+                @366 AddMapNpc("花雨洞二层", "罗刹鬼", 1)
+                @367 AddMapNpc("花雨洞二层", "幽冥象魔", 2)
+                @368 AddMapNpc("花雨洞二层", "巨斧熊魔", 2)
+                @369 AddMapNpc("花雨洞二层", "荆刺猪王", 3)
+                @370 AddMapNpc("花雨洞二层", "大力羊魔", 3)
+                @371 AddMapNpc("花雨洞二层", "铁翼寒鹰", 4)
+                @372 AddMapNpc("花雨洞二层", "异域修罗", 1)
+                @373 AddMapNpc("花雨洞二层", "冥界夜叉", 2)
+                @374 AddMapNpc("花雨洞二层", "赤角仙", 1)
+                @375 AddMapNpc("花雨洞二层", "幽冥鬼王", 1)
+                @376 SendMsgToWorld("今天20点的神器活动已经开始了！")
+                @377 return
+            } @378
+            @379 return
+        } @380
+        @382 CheckTime("21:59", "22:00", $Td)
+        @383 if ($Td == 1) {
+            @384 SendMsgToWorld("今天20点的神器活动还有1分钟就要结束了！")
+            @385 return
+        } @386
+        @388 CheckTime("22:00", "22:10", $To)
+        @389 if ($To == 1) {
+            @390 if ($神器活动 == 1) {
+                @391 let $神器活动 = 0
+                @392 FreeNpc("花雨洞二层")
+                @393 SendMsgToWorld("今天20点的神器活动已经结束了！")
+                @394 return
+            } @395
+            @396 return
+        } @397
+    } @399
+    @401 proc NewShen {
+        @403 CheckTime("12:59", "13:00", $Td)
+        @404 if ($Td == 1) {
+            @405 SendMsgToWorld("今天13点的神器活动还有1分钟就要开始了！")
+            @406 return
+        } @407
+        @409 CheckTime("13:00", "13:05", $Ts)
+        @410 if ($Ts == 1) {
+            @411 GetMapNpc("花雨洞二层", "骷髅战将", $XL)
+            @412 if ($XL == 0) {
+                @413 LoadMap("\\map\\华东\\花雨洞二层.map")
+                @414 FreeNpc("花雨洞二层")
+                @415 AddMapNpc("花雨洞二层", "幽冥鬼狐", 3)
+                @416 AddMapNpc("花雨洞二层", "怒斩金将", 3)
+                @417 AddMapNpc("花雨洞二层", "万年树妖", 1)
+                @418 AddMapNpc("花雨洞二层", "异域修罗", 1)
+                @419 AddMapNpc("花雨洞二层", "冥界夜叉", 2)
+                @420 AddMapNpc("花雨洞二层", "幽冥鹰王", 20)
+                @421 AddMapNpc("花雨洞二层", "骷髅战将", 100)
+                @422 AddMapNpc("花雨洞二层", "赤角仙", 1)
+                @423 SendMsgToWorld("今天13点的神器活动已经开始了！")
+                @424 return
+            } @425
+            @426 return
+        } @427
+        @429 CheckTime("13:59", "14:00", $Td)
+        @430 if ($Td == 1) {
+            @431 SendMsgToWorld("今天13点的神器活动还有1分钟就要结束了！")
+            @432 return
+        } @433
+        @435 CheckTime("14:00", "14:05", $To)
+        @436 if ($To == 1) {
+            @437 GetMapNpc("花雨洞二层", "骷髅战将", $XL)
+            @438 if ($XL == 1) {
+                @439 FreeNpc("花雨洞二层")
+                @440 SendMsgToWorld("今天13点的神器活动已经结束了！")
+                @441 return
+            } @442
+            @443 return
+        } @444
+    } @446
+    @455 proc SLHJ {
+        @456 CheckTime("20:00", "20:05", $Ts)
+        @457 if ($Ts == 1) {
+            @458 if ($试炼 == 0) {
+                @459 let $试炼 = 1
+                @460 AddMapNpc("试炼幻境", "远古神兽", 1)
+                @461 AddMapNpc("试炼幻境", "守护兽", 2)
+                @462 SendMsgToWorld("远古神兽惊现试炼幻境！")
+                @463 SendMsgToWorld("20点至21点的试炼幻境经验双倍时间开始了！")
+                @464 return
+            } @465
+            @466 return
+        } @467
+        @468 CheckTime("20:10", "20:15", $Ts)
+        @469 if ($Ts == 1) {
+            @470 if ($试炼 == 1) {
+                @471 let $试炼 = 0
+                @472 return
+            } @473
+            @474 return
+        } @475
+        @478 CheckTime("12:00", "12:05", $Ts)
+        @479 if ($Ts == 1) {
+            @480 if ($试炼 == 0) {
+                @481 let $试炼 = 1
+                @482 AddMapNpc("试炼幻境", "远古神兽", 1)
+                @483 AddMapNpc("试炼幻境", "守护兽", 2)
+                @484 SendMsgToWorld("远古神兽惊现试炼幻境！")
+                @485 SendMsgToWorld("12点至13点的试炼幻境经验双倍时间开始了！")
+                @486 return
+            } @487
+            @488 return
+        } @489
+        @490 CheckTime("12:10", "12:15", $Ts)
+        @491 if ($Ts == 1) {
+            @492 if ($试炼 == 1) {
+                @493 let $试炼 = 0
+                @494 return
+            } @495
+            @496 return
+        } @497
+    } @498
+    @505 proc MiGong {
+        @506 CheckTime("9:55", "16:00", $Td)
+        @507 if ($Td == 1) {
+            @508 if ($迷宫走法 == 0) {
+                @509 Random($r, 3)
+                @510 if ($r == 1) {
+                    @511 let $迷宫走法 = 1
+                    @512 SendMsgToWorld("今天是天缘日！")
+                } @513
+                @514 if ($r == 2) {
+                    @515 let $迷宫走法 = 2
+                    @516 SendMsgToWorld("今天是地福日！")
+                } @517
+                @518 if ($r == 3) {
+                    @519 let $迷宫走法 = 3
+                    @520 SendMsgToWorld("今天是人和日！")
+                } @521
+            } @522
+        } @523
+        @524 CheckTime("9:59", "10:00", $Td)
+        @525 if ($Td == 1) {
+            @526 SendMsgToWorld("黄鹤楼地宫活动还有1分钟就开始啦！")
+            @527 return
+        } @528
+        @530 CheckTime("10:00", "10:01", $Td)
+        @531 if ($Td == 1) {
+            @532 SendMsgToWorld("黄鹤楼地宫活动开始！快去杭州城找詹天师参加活动吧！")
+        } @533
+        @535 CheckTime("10:00", "10:05", $Td)
+        @536 if ($Td == 1) {
+            @537 if ($加载地图 == 0) {
+                @538 LoadMap("\\Map\\华中\\伏羲殿.map")
+                @539 LoadMap("\\Map\\华中\\天乾.map")
+                @540 LoadMap("\\Map\\华中\\天坤.map")
+                @541 LoadMap("\\Map\\华中\\天震.map")
+                @542 LoadMap("\\Map\\华中\\天巽.map")
+                @543 LoadMap("\\Map\\华中\\天兑.map")
+                @544 LoadMap("\\Map\\华中\\天艮.map")
+                @545 LoadMap("\\Map\\华中\\天坎.map")
+                @546 LoadMap("\\Map\\华中\\天离.map")
+                @547 LoadMap("\\Map\\华中\\地兑.map")
+                @548 LoadMap("\\Map\\华中\\地艮.map")
+                @549 LoadMap("\\Map\\华中\\地坎.map")
+                @550 LoadMap("\\Map\\华中\\地离.map")
+                @551 LoadMap("\\Map\\华中\\地乾.map")
+                @552 LoadMap("\\Map\\华中\\地坤.map")
+                @553 LoadMap("\\Map\\华中\\地巽.map")
+                @554 LoadMap("\\Map\\华中\\地震.map")
+                @555 LoadMap("\\Map\\华中\\文王殿.map")
+                @556 let $加载地图 = 1
+            } @557
+            @558 if ($迷宫刷怪 == 0) {
+                @559 call mgsg
+                @560 let $迷宫刷怪 = 1
+                @561 return
+            } @562
+            @563 return
+        } @564
+        @565 CheckTime("12:00", "12:05", $Td)
+        @566 if ($Td == 1) {
+            @567 if ($迷宫刷怪 == 1) {
+                @568 call mgsg
+                @569 let $迷宫刷怪 = 2
+                @570 return
+            } @571
+            @572 return
+        } @573
+        @574 CheckTime("14:00", "14:05", $Td)
+        @575 if ($Td == 1) {
+            @576 if ($迷宫刷怪 == 2) {
+                @577 call mgsg
+                @578 let $迷宫刷怪 = 3
+                @579 return
+            } @580
+            @581 return
+        } @582
+        @584 CheckTime("15:57", "15:58", $Td)
+        @585 if ($Td == 1) {
+            @586 SendMsgToWorld("黄鹤楼地宫活动还有1分钟就结束啦！")
+            @587 return
+        } @588
+        @590 CheckTime("15:59", "16:00", $Td)
+        @591 if ($Td == 1) {
+            @592 SendMsgToWorld("今天的黄鹤楼地宫活动已经结束！")
+            @593 return
+        } @594
+        @596 CheckTime("16:00", "16:05", $Td)
+        @597 if ($Td == 1) {
+            @598 if ($迷宫排名 != 0) {
+                @599 let $迷宫排名 = 0
+            } @600
+            @601 if ($迷宫出怪 != 0) {
+                @602 let $迷宫出怪 = 0
+            } @603
+            @604 if ($迷宫刷怪 != 0) {
+                @605 let $迷宫刷怪 = 0
+            } @606
+            @607 if ($迷宫走法 != 0) {
+                @608 let $迷宫走法 = 0
+            } @609
+            @610 return
+        } @611
+    } @613
+    @615 proc mgsg {
+        @617 AddMapNpcPos("天乾", "红衣鬼魅", 1648, 758)
+        @618 AddMapNpcPos("天乾", "红衣鬼魅", 2095, 768)
+        @619 AddMapNpcPos("天乾", "红衣鬼魅", 1671, 1028)
+        @620 AddMapNpcPos("天乾", "红衣鬼魅", 2099, 1023)
+        @621 AddMapNpcPos("天乾", "红衣鬼魅", 1886, 888)
+        @623 AddMapNpcPos("天坤", "红衣鬼魅", 1648, 758)
+        @624 AddMapNpcPos("天坤", "红衣鬼魅", 2095, 768)
+        @625 AddMapNpcPos("天坤", "红衣鬼魅", 1671, 1028)
+        @626 AddMapNpcPos("天坤", "红衣鬼魅", 2099, 1023)
+        @627 AddMapNpcPos("天坤", "红衣鬼魅", 1886, 888)
+        @629 AddMapNpcPos("天震", "红衣鬼魅", 1648, 758)
+        @630 AddMapNpcPos("天震", "红衣鬼魅", 2095, 768)
+        @631 AddMapNpcPos("天震", "红衣鬼魅", 1671, 1028)
+        @632 AddMapNpcPos("天震", "红衣鬼魅", 2099, 1023)
+        @633 AddMapNpcPos("天震", "红衣鬼魅", 1886, 888)
+        @635 AddMapNpcPos("天巽", "红衣鬼魅", 1648, 758)
+        @636 AddMapNpcPos("天巽", "红衣鬼魅", 2095, 768)
+        @637 AddMapNpcPos("天巽", "红衣鬼魅", 1671, 1028)
+        @638 AddMapNpcPos("天巽", "红衣鬼魅", 2099, 1023)
+        @639 AddMapNpcPos("天巽", "红衣鬼魅", 1886, 888)
+        @641 AddMapNpcPos("天兑", "红衣鬼魅", 1648, 758)
+        @642 AddMapNpcPos("天兑", "红衣鬼魅", 2095, 768)
+        @643 AddMapNpcPos("天兑", "红衣鬼魅", 1671, 1028)
+        @644 AddMapNpcPos("天兑", "红衣鬼魅", 2099, 1023)
+        @645 AddMapNpcPos("天兑", "红衣鬼魅", 1886, 888)
+        @647 AddMapNpcPos("天艮", "红衣鬼魅", 1648, 758)
+        @648 AddMapNpcPos("天艮", "红衣鬼魅", 2095, 768)
+        @649 AddMapNpcPos("天艮", "红衣鬼魅", 1671, 1028)
+        @650 AddMapNpcPos("天艮", "红衣鬼魅", 2099, 1023)
+        @651 AddMapNpcPos("天艮", "红衣鬼魅", 1886, 888)
+        @653 AddMapNpcPos("天坎", "红衣鬼魅", 1648, 758)
+        @654 AddMapNpcPos("天坎", "红衣鬼魅", 2095, 768)
+        @655 AddMapNpcPos("天坎", "红衣鬼魅", 1671, 1028)
+        @656 AddMapNpcPos("天坎", "红衣鬼魅", 2099, 1023)
+        @657 AddMapNpcPos("天坎", "红衣鬼魅", 1886, 888)
+        @659 AddMapNpcPos("天离", "红衣鬼魅", 1648, 758)
+        @660 AddMapNpcPos("天离", "红衣鬼魅", 2095, 768)
+        @661 AddMapNpcPos("天离", "红衣鬼魅", 1671, 1028)
+        @662 AddMapNpcPos("天离", "红衣鬼魅", 2099, 1023)
+        @663 AddMapNpcPos("天离", "红衣鬼魅", 1886, 888)
+        @666 AddMapNpcPos("地兑", "红衣鬼魅", 1648, 758)
+        @667 AddMapNpcPos("地兑", "红衣鬼魅", 2095, 768)
+        @668 AddMapNpcPos("地兑", "红衣鬼魅", 1671, 1028)
+        @669 AddMapNpcPos("地兑", "红衣鬼魅", 2099, 1023)
+        @670 AddMapNpcPos("地兑", "红衣鬼魅", 1886, 888)
+        @672 AddMapNpcPos("地艮", "红衣鬼魅", 1648, 758)
+        @673 AddMapNpcPos("地艮", "红衣鬼魅", 2095, 768)
+        @674 AddMapNpcPos("地艮", "红衣鬼魅", 1671, 1028)
+        @675 AddMapNpcPos("地艮", "红衣鬼魅", 2099, 1023)
+        @676 AddMapNpcPos("地艮", "红衣鬼魅", 1886, 888)
+        @678 AddMapNpcPos("地坎", "红衣鬼魅", 1648, 758)
+        @679 AddMapNpcPos("地坎", "红衣鬼魅", 2095, 768)
+        @680 AddMapNpcPos("地坎", "红衣鬼魅", 1671, 1028)
+        @681 AddMapNpcPos("地坎", "红衣鬼魅", 2099, 1023)
+        @682 AddMapNpcPos("地坎", "红衣鬼魅", 1886, 888)
+        @684 AddMapNpcPos("地离", "红衣鬼魅", 1648, 758)
+        @685 AddMapNpcPos("地离", "红衣鬼魅", 2095, 768)
+        @686 AddMapNpcPos("地离", "红衣鬼魅", 1671, 1028)
+        @687 AddMapNpcPos("地离", "红衣鬼魅", 2099, 1023)
+        @688 AddMapNpcPos("地离", "红衣鬼魅", 1886, 888)
+        @690 AddMapNpcPos("地乾", "红衣鬼魅", 1648, 758)
+        @691 AddMapNpcPos("地乾", "红衣鬼魅", 2095, 768)
+        @692 AddMapNpcPos("地乾", "红衣鬼魅", 1671, 1028)
+        @693 AddMapNpcPos("地乾", "红衣鬼魅", 2099, 1023)
+        @694 AddMapNpcPos("地乾", "红衣鬼魅", 1886, 888)
+        @696 AddMapNpcPos("地坤", "红衣鬼魅", 1648, 758)
+        @697 AddMapNpcPos("地坤", "红衣鬼魅", 2095, 768)
+        @698 AddMapNpcPos("地坤", "红衣鬼魅", 1671, 1028)
+        @699 AddMapNpcPos("地坤", "红衣鬼魅", 2099, 1023)
+        @700 AddMapNpcPos("地坤", "红衣鬼魅", 1886, 888)
+        @702 AddMapNpcPos("地震", "红衣鬼魅", 1648, 758)
+        @703 AddMapNpcPos("地震", "红衣鬼魅", 2095, 768)
+        @704 AddMapNpcPos("地震", "红衣鬼魅", 1671, 1028)
+        @705 AddMapNpcPos("地震", "红衣鬼魅", 2099, 1023)
+        @706 AddMapNpcPos("地震", "红衣鬼魅", 1886, 888)
+        @708 AddMapNpcPos("地巽", "红衣鬼魅", 1648, 758)
+        @709 AddMapNpcPos("地巽", "红衣鬼魅", 2095, 768)
+        @710 AddMapNpcPos("地巽", "红衣鬼魅", 1671, 1028)
+        @711 AddMapNpcPos("地巽", "红衣鬼魅", 2099, 1023)
+        @712 AddMapNpcPos("地巽", "红衣鬼魅", 1886, 888)
+        @714 SendMsgToWorld("黄鹤楼地宫出现大量红衣鬼魅！")
+    } @715
+    @723 proc GongCheng {
+        @725 CheckTime("8:55", "8:59", $Td)
+        @726 if ($Td == 1) {
+            @727 if ($国庆攻城 != 0) {
+                @728 let $国庆攻城 = 0
+            } @729
+        } @730
+        @732 CheckTime("8:59", "9:00", $Td)
+        @733 if ($Td == 1) {
+            @734 SendMsgToWorld("今天的『怪物攻城』活动还有1分钟就开始啦！")
+            @735 return
+        } @736
+        @738 CheckTime("9:00", "9:01", $Td)
+        @739 if ($Td == 1) {
+            @740 SendMsgToWorld("『怪物攻城』活动开始！")
+        } @741
+        @743 CheckTime("9:00", "9:05", $Td)
+        @744 if ($Td == 1) {
+            @745 call gqgc
+            @746 return
+        } @747
+        @749 CheckTime("9:05", "10:59", $Td)
+        @750 if ($Td == 1) {
+            @751 call gqnpc
+            @752 return
+        } @753
+        @755 CheckTime("10:59", "11:00", $Td)
+        @756 if ($Td == 1) {
+            @757 SendMsgToWorld("今天的『怪物攻城』活动还有1分钟就结束啦！")
+        } @758
+        @759 CheckTime("11:00", "11:01", $Td)
+        @760 if ($Td == 1) {
+            @761 SendMsgToWorld("今天的『怪物攻城』活动结束！")
+        } @762
+    } @765
+    @768 proc gqgc {
+        @769 if ($国庆攻城 == 0) {
+            @772 AddMapNpcPos("杭州城", "鬼兵头目", 20035, 5087)
+            @773 AddMapNpcPos("杭州城", "鬼兵精锐", 20046, 4993)
+            @774 AddMapNpcPos("杭州城", "鬼兵精锐", 20205, 5095)
+            @775 AddMapNpcPos("杭州城", "鬼兵精锐", 20085, 4867)
+            @776 AddMapNpcPos("杭州城", "鬼兵精锐", 20246, 4977)
+            @778 AddMapNpcPos("杭州城", "鬼兵精锐", 20351, 5063)
+            @779 AddMapNpcPos("杭州城", "鬼兵精锐", 20185, 4789)
+            @780 AddMapNpcPos("杭州城", "鬼兵精锐", 20291, 4892)
+            @781 AddMapNpcPos("杭州城", "鬼兵精锐", 20368, 4955)
+            @782 AddMapNpcPos("杭州城", "鬼兵精锐", 20514, 5040)
+            @783 SendMsgToWorld("杭州城北门出现大批鬼王精锐！请将士们奋勇抗敌！")
+            @786 AddMapNpcPos("杭州城", "鬼兵头目", 7032, 13033)
+            @787 AddMapNpcPos("杭州城", "鬼兵精锐", 6734, 13085)
+            @788 AddMapNpcPos("杭州城", "鬼兵精锐", 6846, 13212)
+            @789 AddMapNpcPos("杭州城", "鬼兵精锐", 6541, 13055)
+            @790 AddMapNpcPos("杭州城", "鬼兵精锐", 6732, 13225)
+            @792 AddMapNpcPos("杭州城", "鬼兵精锐", 6873, 13327)
+            @793 AddMapNpcPos("杭州城", "鬼兵精锐", 6372, 13054)
+            @794 AddMapNpcPos("杭州城", "鬼兵精锐", 6463, 13221)
+            @795 AddMapNpcPos("杭州城", "鬼兵精锐", 6520, 13369)
+            @796 AddMapNpcPos("杭州城", "鬼兵精锐", 6705, 13553)
+            @797 SendMsgToWorld("杭州城南门出现大批鬼王精锐！请将士们奋勇抗敌！")
+            @800 AddMapNpcPos("杭州城", "鬼兵头目", 5166, 6453)
+            @801 AddMapNpcPos("杭州城", "鬼兵精锐", 5149, 6378)
+            @802 AddMapNpcPos("杭州城", "鬼兵精锐", 5020, 6430)
+            @803 AddMapNpcPos("杭州城", "鬼兵精锐", 5179, 6288)
+            @804 AddMapNpcPos("杭州城", "鬼兵精锐", 5005, 6356)
+            @806 AddMapNpcPos("杭州城", "鬼兵精锐", 4871, 6416)
+            @807 AddMapNpcPos("杭州城", "鬼兵精锐", 4723, 6297)
+            @808 AddMapNpcPos("杭州城", "鬼兵精锐", 4890, 6269)
+            @809 AddMapNpcPos("杭州城", "鬼兵精锐", 5017, 6210)
+            @810 AddMapNpcPos("杭州城", "鬼兵精锐", 5118, 6171)
+            @811 SendMsgToWorld("杭州城西门出现大批鬼王精锐！请将士们奋勇抗敌！")
+            @814 AddMapNpcPos("杭州城", "鬼兵头目", 20174, 13301)
+            @815 AddMapNpcPos("杭州城", "鬼兵精锐", 20174, 13439)
+            @816 AddMapNpcPos("杭州城", "鬼兵精锐", 20313, 13354)
+            @817 AddMapNpcPos("杭州城", "鬼兵精锐", 20138, 13540)
+            @818 AddMapNpcPos("杭州城", "鬼兵精锐", 20275, 13426)
+            @820 AddMapNpcPos("杭州城", "鬼兵精锐", 20381, 13333)
+            @821 AddMapNpcPos("杭州城", "鬼兵精锐", 20143, 13642)
+            @822 AddMapNpcPos("杭州城", "鬼兵精锐", 20222, 13758)
+            @823 AddMapNpcPos("杭州城", "鬼兵精锐", 20387, 13417)
+            @824 AddMapNpcPos("杭州城", "鬼兵精锐", 20466, 13327)
+            @825 SendMsgToWorld("杭州城东门出现大批鬼王精锐！请将士们奋勇抗敌！")
+            @827 let $国庆攻城 = 1
+        } @829
+    } @830
+    @833 proc gqnpc {
+        @835 if ($国庆攻城 == 1) {
+            @837 GetMapNpc("杭州城", "鬼兵头目", $N)
+            @838 if ($N > 0) {
+                @839 return
+            } @840
+            @841 GetMapNpc("杭州城", "鬼兵精锐", $N)
+            @842 if ($N > 0) {
+                @843 return
+            } @844
+            @846 AddMapNpc("杭州城", "幽冥鬼王分身", 10)
+            @847 AddMapNpc("杭州城", "鬼王援兵", 130)
+            @849 SendMsgToWorld("幽冥鬼王分身带领援兵出现在杭州城外！")
+            @851 AddMapNpcPos("杭州城", "鬼兵头目", 20035, 5087)
+            @852 AddMapNpcPos("杭州城", "鬼兵精锐", 20046, 4993)
+            @853 AddMapNpcPos("杭州城", "鬼兵精锐", 20205, 5095)
+            @854 AddMapNpcPos("杭州城", "鬼兵精锐", 20085, 4867)
+            @855 AddMapNpcPos("杭州城", "鬼兵精锐", 20246, 4977)
+            @857 AddMapNpcPos("杭州城", "鬼兵精锐", 20351, 5063)
+            @858 AddMapNpcPos("杭州城", "鬼兵精锐", 20185, 4789)
+            @859 AddMapNpcPos("杭州城", "鬼兵精锐", 20291, 4892)
+            @860 AddMapNpcPos("杭州城", "鬼兵精锐", 20368, 4955)
+            @861 AddMapNpcPos("杭州城", "鬼兵精锐", 20514, 5040)
+            @862 SendMsgToWorld("杭州城北门出现大批鬼王精锐！请将士们奋勇抗敌！")
+            @865 AddMapNpcPos("杭州城", "鬼兵头目", 7032, 13033)
+            @866 AddMapNpcPos("杭州城", "鬼兵精锐", 6734, 13085)
+            @867 AddMapNpcPos("杭州城", "鬼兵精锐", 6846, 13212)
+            @868 AddMapNpcPos("杭州城", "鬼兵精锐", 6541, 13055)
+            @869 AddMapNpcPos("杭州城", "鬼兵精锐", 6732, 13225)
+            @871 AddMapNpcPos("杭州城", "鬼兵精锐", 6873, 13327)
+            @872 AddMapNpcPos("杭州城", "鬼兵精锐", 6372, 13054)
+            @873 AddMapNpcPos("杭州城", "鬼兵精锐", 6463, 13221)
+            @874 AddMapNpcPos("杭州城", "鬼兵精锐", 6520, 13369)
+            @875 AddMapNpcPos("杭州城", "鬼兵精锐", 6705, 13553)
+            @876 SendMsgToWorld("杭州城南门出现大批鬼王精锐！请将士们奋勇抗敌！")
+            @879 AddMapNpcPos("杭州城", "鬼兵头目", 5166, 6453)
+            @880 AddMapNpcPos("杭州城", "鬼兵精锐", 5149, 6378)
+            @881 AddMapNpcPos("杭州城", "鬼兵精锐", 5020, 6430)
+            @882 AddMapNpcPos("杭州城", "鬼兵精锐", 5179, 6288)
+            @883 AddMapNpcPos("杭州城", "鬼兵精锐", 5005, 6356)
+            @885 AddMapNpcPos("杭州城", "鬼兵精锐", 4871, 6416)
+            @886 AddMapNpcPos("杭州城", "鬼兵精锐", 4723, 6297)
+            @887 AddMapNpcPos("杭州城", "鬼兵精锐", 4890, 6269)
+            @888 AddMapNpcPos("杭州城", "鬼兵精锐", 5017, 6210)
+            @889 AddMapNpcPos("杭州城", "鬼兵精锐", 5118, 6171)
+            @890 SendMsgToWorld("杭州城西门出现大批鬼王精锐！请将士们奋勇抗敌！")
+            @893 AddMapNpcPos("杭州城", "鬼兵头目", 20174, 13301)
+            @894 AddMapNpcPos("杭州城", "鬼兵精锐", 20174, 13439)
+            @895 AddMapNpcPos("杭州城", "鬼兵精锐", 20313, 13354)
+            @896 AddMapNpcPos("杭州城", "鬼兵精锐", 20138, 13540)
+            @897 AddMapNpcPos("杭州城", "鬼兵精锐", 20275, 13426)
+            @899 AddMapNpcPos("杭州城", "鬼兵精锐", 20381, 13333)
+            @900 AddMapNpcPos("杭州城", "鬼兵精锐", 20143, 13642)
+            @901 AddMapNpcPos("杭州城", "鬼兵精锐", 20222, 13758)
+            @902 AddMapNpcPos("杭州城", "鬼兵精锐", 20387, 13417)
+            @903 AddMapNpcPos("杭州城", "鬼兵精锐", 20466, 13327)
+            @904 SendMsgToWorld("杭州城东门出现大批鬼王精锐！请将士们奋勇抗敌！")
+            @905 let $国庆攻城 = 2
+        } @907
+    } @909
+    @916 proc HouYi {
+        @918 CheckTime("8:55", "8:59", $Td)
+        @919 if ($Td == 1) {
+            @920 if ($后羿排名 != 0) {
+                @921 let $后羿排名 = 0
+                @922 return
+            } @923
+            @924 return
+        } @925
+        @927 CheckTime("8:59", "9:00", $Td)
+        @928 if ($Td == 1) {
+            @929 SendMsgToWorld("今天的『团聚中秋』活动还有1分钟就开始啦！快去杭州城找后羿吧！")
+            @930 return
+        } @931
+        @933 CheckTime("9:00", "9:01", $Td)
+        @934 if ($Td == 1) {
+            @935 SendMsgToWorld("今天的『团聚中秋』活动开始啦！")
+            @936 return
+        } @937
+        @939 CheckTime("10:59", "11:00", $Td)
+        @940 if ($Td == 1) {
+            @941 SendMsgToWorld("今天的『团聚中秋』活动还有1分钟就结束啦！")
+            @942 return
+        } @943
+        @945 CheckTime("11:00", "11:01", $Td)
+        @946 if ($Td == 1) {
+            @947 SendMsgToWorld("今天的『团聚中秋』活动结束啦！")
+            @948 return
+        } @949
+    } @951
+    @958 proc KaoYan {
+        @959 CheckTime("20:00", "20:10", $T)
+        @960 if ($T == 1) {
+            @962 if ($青牛刷怪 == 1) {
+                @963 return
+            } @964
+            @965 SendMsgToWorld("神魔大考验已经开始了，请大家到杭州城附近寻找青牛接受考验！")
+            @966 let $青牛刷怪 = 1
+            @967 AddMapNpc("杭州城", "青牛", 300)
+            @968 return
+        } @969
+        @971 CheckTime("22:00", "22:10", $T)
+        @972 if ($T == 1) {
+            @974 if ($青牛刷怪 == 0) {
+                @975 return
+            } @976
+            @977 SendMsgToWorld("神魔大考验已经结束了，没有杀完牛精的玩家在结束后杀死仍能获得奖励！")
+            @978 let $青牛刷怪 = 0
+            @979 DelMapNpc("杭州城", "青牛")
+            @980 return
+        } @981
+    } @983
+    @989 proc WuXing {
+        @990 CheckTime("12:00", "12:14", $Ts)
+        @991 if ($Ts == 1) {
+            @992 if ($五行 == 0) {
+                @993 let $五行 = 1
+                @994 AddMapNpc("五行山山洞三", "五行妖王", 1)
+                @995 AddMapNpc("五行山山洞三", "涅火刀将", 4)
+                @996 AddMapNpc("五行山山洞三", "幂海幻女", 2)
+                @997 SendMsgToWorld("五行妖王惊现五行山山洞三层！")
+                @998 SendMsgToWorld("12点至13点的五行山山洞三层经验双倍时间开始了！")
+                @999 return
+            } @1000
+            @1001 return
+        } @1002
+        @1003 CheckTime("12:15", "12:20", $Ts)
+        @1004 if ($Ts == 1) {
+            @1005 if ($五行 == 1) {
+                @1006 let $五行 = 0
+                @1007 return
+            } @1008
+            @1009 return
+        } @1010
+        @1012 CheckTime("20:00", "20:14", $Ts)
+        @1013 if ($Ts == 1) {
+            @1014 if ($五行 == 0) {
+                @1015 let $五行 = 1
+                @1016 AddMapNpc("五行山山洞三", "五行妖王", 1)
+                @1017 AddMapNpc("五行山山洞三", "涅火刀将", 4)
+                @1018 AddMapNpc("五行山山洞三", "幂海幻女", 2)
+                @1019 SendMsgToWorld("五行妖王惊现五行山山洞三层！")
+                @1020 SendMsgToWorld("20点至21点的五行山山洞三层经验双倍时间开始了！")
+                @1021 return
+            } @1022
+            @1023 return
+        } @1024
+        @1025 CheckTime("20:15", "20:20", $Ts)
+        @1026 if ($Ts == 1) {
+            @1027 if ($五行 == 1) {
+                @1028 let $五行 = 0
+                @1029 return
+            } @1030
+            @1031 return
+        } @1032
+    } @1033
+    @1038 proc JinZhu {
+        @1040 CheckTime("8:00", "8:01", $zd)
+        @1041 if ($zd == 1) {
+            @1042 call cjjz
+        } @1043
+        @1044 CheckTime("8:30", "8:31", $zd)
+        @1045 if ($zd == 1) {
+            @1046 call cjls
+        } @1047
+        @1048 CheckTime("9:00", "9:01", $zd)
+        @1049 if ($zd == 1) {
+            @1050 call cjjz
+        } @1051
+        @1052 CheckTime("9:30", "9:31", $zd)
+        @1053 if ($zd == 1) {
+            @1054 call cjls
+        } @1055
+        @1056 CheckTime("10:00", "10:01", $zd)
+        @1057 if ($zd == 1) {
+            @1058 call cjjz
+        } @1059
+        @1060 CheckTime("10:30", "10:31", $zd)
+        @1061 if ($zd == 1) {
+            @1062 call cjls
+        } @1063
+        @1064 CheckTime("11:00", "11:01", $zd)
+        @1065 if ($zd == 1) {
+            @1066 call cjjz
+        } @1067
+        @1068 CheckTime("11:30", "11:31", $zd)
+        @1069 if ($zd == 1) {
+            @1070 call cjls
+        } @1071
+        @1072 CheckTime("11:31", "11:59", $zd)
+        @1073 if ($zd == 1) {
+            @1074 call cjjz
+        } @1075
+        @1076 CheckTime("12:00", "12:01", $zd)
+        @1077 if ($zd == 1) {
+            @1078 call jzls
+        } @1079
+    } @1080
+    @1083 proc cjjz {
+        @1084 DelMapNpc("杭州城", "小金猪")
+        @1085 AddMapNpc("杭州城", "小金猪", 300)
+        @1086 SendMsgToWorld("小金猪出现在杭州城外！")
+        @1087 call csdbx
+    } @1088
+    @1091 proc cjls {
+        @1092 DelMapNpc("杭州城", "灵鼠")
+        @1093 AddMapNpc("杭州城", "灵鼠", 300)
+        @1094 SendMsgToWorld("灵鼠出现在杭州城外！")
+        @1095 call csdbx
+    } @1096
+    @1099 proc jzls {
+        @1100 DelMapNpc("杭州城", "灵鼠")
+        @1101 DelMapNpc("杭州城", "小金猪")
+    } @1102
+    @1108 proc NianShou {
+        @1109 CheckTime("16:00", "16:01", $zd)
+        @1110 if ($zd == 1) {
+            @1111 call nssg
+        } @1112
+        @1113 CheckTime("16:30", "16:31", $zd)
+        @1114 if ($zd == 1) {
+            @1115 call nssg
+        } @1116
+        @1117 CheckTime("17:00", "17:01", $zd)
+        @1118 if ($zd == 1) {
+            @1119 call nssg1
+        } @1120
+    } @1121
+    @1124 proc nssg {
+        @1125 DelMapNpc("杭州城", "年兽")
+        @1126 AddMapNpc("杭州城", "年兽", 50)
+        @1127 SendMsgToWorld("年兽出现在杭州城外！")
+    } @1128
+    @1130 proc nssg1 {
+        @1131 DelMapNpc("杭州城", "年兽")
+    } @1132
+    @1136 proc_open csdbx
+    @1137 DelMapNpc("杭州城", "财神的宝箱")
+    @1138 AddMapNpc("杭州城", "财神的宝箱", 50)
+    @1139 SendMsgToWorld("财神的宝箱出现在杭州城外！")
+    @1140 return
+    @1141 end_if
+    @1149 proc SongLi {
+        @1150 CheckTime("17:00", "18:00", $T)
+        @1151 if ($T == 1) {
+            @1152 GetMapNpc("杭州城", "杭州城居民", $XL)
+            @1153 if ($XL < 1) {
+                @1154 AddMapNpc("杭州城", "杭州城居民", 50)
+                @1155 SendMsgToWorld("杭州城外来了很多居民，快找天女要圣诞节礼盒送给他！")
+            } @1156
+            @1157 return
+        } @1158
+    } @1159
+    @1164 proc GuaiRen {
+        @1167 CheckTime("15:00", "16:00", $T)
+        @1168 if ($T == 1) {
+            @1169 GetMapNpc("杭州城", "杭州城怪人", $XL)
+            @1170 if ($XL < 1) {
+                @1171 SendMsgToWorld("杭州城出现大批乔装的鬼王兵团，大家快去找啊！")
+                @1172 AddMapNpc("杭州城", "杭州城怪人", 50)
+            } @1173
+            @1174 return
+        } @1175
+        @1178 CheckTime("16:01", "16:10", $T)
+        @1179 if ($T == 1) {
+            @1180 if ($怪物数量 != 0) {
+                @1181 let $怪物数量 = 0
+            } @1182
+            @1183 if ($全民奖励 != 0) {
+                @1184 let $全民奖励 = 0
+            } @1185
+            @1186 if ($妖王数目 != 0) {
+                @1187 let $妖王数目 = 0
+            } @1188
+            @1189 return
+        } @1190
+    } @1192
+    @1200 proc FangHuo {
+        @1201 CheckTime("14:00", "14:59", $Tm)
+        @1202 if ($Tm == 1) {
+            @1203 call J
+        } @1204
+        @1206 CheckTime("15:00", "15:10", $Tm)
+        @1207 if ($Tm == 1) {
+            @1208 call K
+        } @1209
+    } @1211
+    @1213 proc J {
+        @1214 if ($元宵 == 0) {
+            @1215 let $元宵 = 1
+            @1216 SendMsgToWorld("杭州城来了大量可疑的放火人，快带上天女送的天眼灵符辨别!")
+            @1217 AddMapNpc("杭州城", "可疑的放火人", 50)
+            @1218 return
+        } @1219
+    } @1220
+    @1222 proc K {
+        @1223 if ($元宵 == 1) {
+            @1224 let $元宵 = 0
+            @1226 GetMapNpc("杭州城", "可疑的放火人", $N)
+            @1227 if ($N > 0) {
+                @1228 SendMsgToWorld("活动结束，因为未赶走所有可疑的放火人，无法获得全服奖励！")
+                @1229 return
+            } @1230
+            @1232 GetMapNpc("杭州城", "天兵十夫长", $N)
+            @1233 if ($N > 0) {
+                @1234 SendMsgToWorld("活动结束，因为未杀死所有天兵十夫长，无法获得全服奖励！")
+                @1235 return
+            } @1236
+            @1238 GetMapNpc("杭州城", "天兵百夫长", $N)
+            @1239 if ($N > 0) {
+                @1240 SendMsgToWorld("活动结束，因为未杀死所有天兵百夫长，无法获得全服奖励！")
+                @1241 return
+            } @1242
+            @1244 GetMapNpc("杭州城", "天兵千夫长", $N)
+            @1245 if ($N > 0) {
+                @1246 SendMsgToWorld("活动结束，因为未杀死所有天兵千夫长，无法获得全服奖励！")
+                @1247 return
+            } @1248
+            @1250 GetMapNpc("杭州城", "天庭大将", $N)
+            @1251 if ($N > 0) {
+                @1252 SendMsgToWorld("活动结束，因为未杀死所有天庭大将，无法获得全服奖励！")
+                @1253 return
+            } @1254
+            @1256 SendMsgToWorld("活动结束，所有的天兵天将已经退去，每人获得护国礼包一份！")
+            @1257 MsgLog("元宵活动", "全服在线玩家每人获得护国礼包一份！")
+            @1258 GiveItemToAll("护国礼包", 1, 1)
+            @1259 return
+        } @1260
+    } @1261
+    @1266 proc ChuCao {
+        @1267 CheckTime("16:00", "17:00", $T)
+        @1268 if ($T == 1) {
+            @1269 GetMapNpc("杭州城", "未锄草的田地", $XL)
+            @1270 if ($XL < 1) {
+                @1271 SendMsgToWorld("杭州城外有未锄草的田地，大家带上寻宝锄快去帮忙锄草吧！")
+                @1272 AddMapNpc("杭州城", "未锄草的田地", 50)
+            } @1273
+            @1274 return
+        } @1275
+    } @1276
+    @1281 proc QiXingDong {
+        @1283 CheckTime("12:59", "13:00", $Td)
+        @1284 if ($Td == 1) {
+            @1285 SendMsgToWorld("今天13点的七星洞二层活动还有1分钟就要开始了！")
+            @1286 return
+        } @1287
+        @1289 CheckTime("13:00", "13:05", $Ts)
+        @1290 if ($Ts == 1) {
+            @1292 if ($七星洞活动 == 0) {
+                @1294 LoadMap("\\map\\华东\\七星洞二层.map")
+                @1295 LoadNpc("七星洞二层")
+                @1296 let $七星洞活动 = 1
+                @1297 AddMapNpc("七星洞二层", "九幽魔君", 2)
+                @1298 AddMapNpc("七星洞二层", "双斧魔将", 2)
+                @1299 SendMsgToWorld("今天13点的七星洞二层活动已经开始了！")
+                @1300 return
+            } @1301
+            @1302 return
+        } @1303
+        @1305 CheckTime("13:59", "14:00", $Td)
+        @1306 if ($Td == 1) {
+            @1307 SendMsgToWorld("今天13点的七星洞二层活动还有1分钟就要结束了！")
+            @1308 return
+        } @1309
+        @1311 CheckTime("14:00", "14:05", $To)
+        @1312 if ($To == 1) {
+            @1314 if ($七星洞活动 == 1) {
+                @1315 let $七星洞活动 = 0
+                @1316 SendMsgToWorld("今天13点的七星洞二层活动已经结束了！")
+                @1317 return
+            } @1318
+            @1319 return
+        } @1320
+        @1323 CheckTime("19:59", "20:00", $Td)
+        @1324 if ($Td == 1) {
+            @1325 SendMsgToWorld("今天20点的七星洞二层活动还有1分钟就要开始了！")
+            @1326 return
+        } @1327
+        @1329 CheckTime("20:00", "20:05", $Ts)
+        @1330 if ($Ts == 1) {
+            @1332 if ($七星洞活动 == 0) {
+                @1334 LoadMap("\\map\\华东\\七星洞二层.map")
+                @1335 LoadNpc("七星洞二层")
+                @1336 let $七星洞活动 = 1
+                @1337 AddMapNpc("七星洞二层", "九幽魔君", 2)
+                @1338 AddMapNpc("七星洞二层", "双斧魔将", 2)
+                @1339 SendMsgToWorld("今天20点的七星洞二层活动已经开始了！")
+                @1340 return
+            } @1341
+            @1342 return
+        } @1343
+        @1345 CheckTime("21:59", "22:00", $Td)
+        @1346 if ($Td == 1) {
+            @1347 SendMsgToWorld("今天20点的七星洞二层活动还有1分钟就要结束了！")
+            @1348 return
+        } @1349
+        @1351 CheckTime("22:00", "22:05", $To)
+        @1352 if ($To == 1) {
+            @1354 if ($七星洞活动 == 1) {
+                @1355 let $七星洞活动 = 0
+                @1356 SendMsgToWorld("今天20点的七星洞二层活动已经结束了！")
+                @1357 return
+            } @1358
+            @1359 return
+        } @1360
+    } @1361
+    @1365 proc ChuXie {
+        @1367 CheckTime("20:00", "20:14", $Ts)
+        @1368 if ($Ts == 1) {
+            @1369 if ($除邪 == 0) {
+                @1370 let $除邪 = 1
+                @1371 LoadMap("\\map\\西北\\万邪岭.map")
+                @1372 AddMapNpc("万邪岭", "邪灵瘟王", 1)
+                @1373 AddMapNpc("万邪岭", "邪战将", 4)
+                @1374 AddMapNpc("万邪岭", "幽冥守将", 4)
+                @1375 AddMapNpc("万邪岭", "幽冥暗杀者", 10)
+                @1376 SendMsgToWorld("邪灵瘟王惊现万邪岭！")
+                @1377 SendMsgToWorld("20点至22点的万邪岭除邪活动开始了！")
+                @1378 return
+            } @1379
+            @1380 return
+        } @1381
+        @1382 CheckTime("20:15", "20:20", $Ts)
+        @1383 if ($Ts == 1) {
+            @1384 if ($除邪 == 1) {
+                @1385 let $除邪 = 0
+                @1386 return
+            } @1387
+            @1388 return
+        } @1389
+    } @1391
+}

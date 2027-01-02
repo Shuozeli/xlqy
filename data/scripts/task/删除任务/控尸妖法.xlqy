@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\控尸妖法.txt
+#[source(path = "Usr/GameServer/Task/删除任务/控尸妖法.txt", sha256 = "e96cf7cb8045a7c21c077d287407f1436af59a234162fc9ee07444de84e49e81", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\控尸妖法.txt" vpath "\\Task\\删除任务\\控尸妖法.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($控尸妖法)
+        @3 if ($控尸妖法 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($控尸妖法)
+        @8 SetTaskVar($控尸妖法, 0)
+        @9 SendMsgToSpc("控尸妖法已删除")
+    } @10
+}

@@ -1,0 +1,19 @@
+// Migrated from talk\杭州城\武曲星.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\武曲星.txt", sha256 = "b511aaf14cd2c5f7689e388f273e85c0c0c9281f83e5efc5ce5235ad52a88dcb", bytes = 562, encoding = "gb18030")]
+on_talk npc("杭州城/武曲星") id "talk\\杭州城\\武曲星.txt" vpath "\\Talk\\杭州城\\武曲星.txt" {
+    @1 proc Main {
+        @3 say("武曲星", "云外逍遥天上仙，灵霄宝殿聚堂前。闻说万邪灵妖魔势强，荼毒百姓。看你我有缘，既然如此，那就帮你将90级神器提升到100级神器吧。", portrait = "\\Head\\天宫\\027.Img", id = "da2064bf4678235276daab01")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "55b5b665acd8946e7120d61e", [1 => ("c47c3b1f0b8303fd8b974c1b", "好的，请帮帮我吧"), 2 => ("76a4b3334c310129970fc9c7", "我再考虑考虑")], args = ["主角", "主角", "好的，请帮帮我吧", "我再考虑考虑", ""])
+        @5 read_choice($S)
+        @6 if ($S == 1) {
+            @7 say("武曲星", "您确定您身上带着足够数量的补天神石，并且您的合成栏中只有90级的神器装备吗？", portrait = "\\Head\\天宫\\027.Img", id = "a26c6dec0a825f640c8b77dc")
+            @8 prompt_choice(speaker = "主角", portrait = "主角", id = "394f8beb2727cd0faed0f4ba", [1 => ("da1755e753c2ffaa0a890540", "是的我确定"), 2 => ("01dbfc488b2ad67f8ade1b27", "让我再查看一下")], args = ["主角", "主角", "是的我确定", "让我再查看一下", ""])
+            @9 read_choice($Sea)
+            @10 if ($Sea == 1) {
+                @11 run_task("\\Task\\活动\\100级提升.txt", target = "task\\活动\\100级提升.txt", resolution = "resolved")
+                @13 return
+            } @14
+            @15 return
+        } @16
+    } @17
+}

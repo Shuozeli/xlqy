@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\仇恨东来.txt
+#[source(path = "Usr/GameServer/Task/删除任务/仇恨东来.txt", sha256 = "9b4532827b8bed25fa0c90c28302d8609ad7c81f7d1411740785ecacaef9f2db", bytes = 266, encoding = "utf-8-sig")]
+script server "task\\删除任务\\仇恨东来.txt" vpath "\\Task\\删除任务\\仇恨东来.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($仇恨东来)
+        @3 if ($仇恨东来 <= 1) {
+            @4 SetTaskVar($仇恨东来, 0)
+            @5 DeleTaskLog($仇恨东来)
+            @6 SendMsgToSpc("仇恨东来已删除")
+            @7 return
+        } @8
+        @9 SendMsgToSpc("仇恨东来已经完成")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

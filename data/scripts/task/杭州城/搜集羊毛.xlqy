@@ -1,0 +1,20 @@
+// Migrated from task\杭州城\搜集羊毛.txt
+#[source(path = "Usr/GameServer/Task/杭州城/搜集羊毛.txt", sha256 = "03023ed9d3df7c780f91fc61d0b475643731260cd85745358ddbc19b32b30377", bytes = 334, encoding = "utf-8-sig")]
+script server "task\\杭州城\\搜集羊毛.txt" vpath "\\Task\\杭州城\\搜集羊毛.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】搜集羊毛)
+        @3 if ($【启缘篇】搜集羊毛 == 0) {
+            @4 GetItem(malformed("山羊毛\"10") @raw("\"山羊毛\"10"), $数量) @raw("GetItem(\"山羊毛\"10,$数量)")
+            @5 if ($数量 < 10) {
+                @6 return
+            } @7
+            @8 TakeItem("山羊毛", 10)
+            @9 AddFame(1)
+            @10 GiveGold(60)
+            @11 AddExp(12000)
+            @12 SetTaskLog($【启缘篇】搜集羊毛, 1)
+            @13 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @14 return
+        } @15
+    } @16
+}

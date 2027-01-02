@@ -1,0 +1,19 @@
+// Migrated from talk\仙霞岭秘道\伐木工.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\仙霞岭秘道\\伐木工.txt", sha256 = "b5f2be9019ead1a97bab62645ee87a5f9a37f4e114838b85c763685259ead472", bytes = 421, encoding = "gb18030")]
+on_talk npc("仙霞岭秘道/伐木工") id "talk\\仙霞岭秘道\\伐木工.txt" vpath "\\Talk\\仙霞岭秘道\\伐木工.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("百草学堂", $tmp)
+        @3 if ($tmp == 20) {
+            @4 GetItem("木料订单", 1, $ml)
+            @5 if ($ml < 1) {
+                @6 say("伐木工", "工作真辛苦", portrait = "\\head\\城镇\\路人\\031.Img", id = "37326f374b60ca063a8aea1d")
+                @7 return
+            } @8
+            @9 say("主角", "先生，这是鲁老夫子让我交给你的建学堂用的订单.", portrait = "主角", id = "82f65a4e5800f56407e4ded4")
+            @10 say("伐木工", "好的.我这就筹备材料.", portrait = "\\head\\城镇\\路人\\031.Img", id = "15ca15357d0428ee1342aba5")
+            @11 run_task("\\task\\活动\\百草堂奖励.txt", target = "task\\活动\\百草堂奖励.txt", resolution = "resolved")
+            @12 return
+        } @13
+        @14 say("伐木工", "累死了，忙死了。", portrait = "\\head\\城镇\\路人\\031.Img", id = "a633c374f93afc3d7c17d0fd")
+    } @15
+}

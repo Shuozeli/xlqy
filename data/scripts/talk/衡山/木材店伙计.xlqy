@@ -1,0 +1,60 @@
+// Migrated from talk\衡山\木材店伙计.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/衡山/木材店伙计.txt", sha256 = "fbacaf09c904ca0efad9493f68b444eeed4e792f37b6d1df42ecd966627da5a8", bytes = 2828, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+on_talk npc("衡山/木材店伙计") id "talk\\衡山\\木材店伙计.txt" vpath "\\Talk\\衡山\\木材店伙计.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 if ($L < 55) {
+        @4 say("木材店伙计", "哎哟!疼!别碰我,疼啊!", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "abc29ba313c6d7180ea15593")
+        @5 return
+    } @6
+    @7 if ($朽木之谜 == 0) {
+        @8 say("木材店伙计", "哎哟!疼!别碰我,疼啊!", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "26801dda369e265c27f1c3da")
+        @9 return
+    } @10
+    @11 if ($朽木之谜 == 1) {
+        @12 say("木材店伙计", "哎哟!疼!", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "17ba6f06b77c0cfb126352ad")
+        @13 say("主角", "你这是怎么了??", portrait = "主角", id = "3f2832f098c6414d5338080d")
+        @14 say("木材店伙计", "虫!到处都是虫!我被咬伤了!这种虫的毒液把木材全腐蚀了!我们店里几次进的货,都是因为沾上了这种虫的粘液而腐烂的.连我也……", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "1741728c24ef44eda4ddadba")
+        @15 say("主角", "你别乱动,毒液会发散的,这包盘缠是掌柜的给你的,你先收好,慢慢说.", portrait = "主角", id = "60b7245966fe8f5801537ae3")
+        @16 run_task("\\Task\\江陵府\\木材店伙计的奖励.txt", target = "task\\江陵府\\木材店伙计的奖励.txt", resolution = "resolved")
+        @17 return
+    } @18
+    @19 if_open ($朽木之谜 > 1)
+    @20 if ($衡山虫怪 == 0) {
+        @21 say("木材店伙计", "我现在全身已经麻木了,如果不快点医治,恐怕连命都保不住!", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "c8c7ef94db58d46541e3214c")
+        @22 say("主角", "好生厉害的虫怪!我该怎么救你?", portrait = "主角", id = "4f624bfaa0248ee2a5e4c258")
+        @23 say("木材店伙计", "我身上原本带着10瓶消毒止疼膏,但刚才被咬时丢失了,不知道落在哪个虫怪手里.你帮我取回好吗?", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "b6afbb4c83e8a1e33535aee9")
+        @24 prompt_choice(speaker = "主角", portrait = "主角", id = "6573d5b355c314fb9da2131d", [1 => ("c8bae270cf177e3d89b0e37b", "人命关天,我当然义不容辞!"), 2 => ("0b694a16fae53c3682d1c82d", "我现在要先报告你的掌柜再说.")], args = ["主角", "主角", "人命关天,我当然义不容辞!", "我现在要先报告你的掌柜再说.", ""])
+        @25 read_choice($Sel)
+        @26 if ($Sel == 1) {
+            @27 say("主角", "人命关天,我当然义不容辞!", portrait = "主角", id = "164310c8e45459bb19b40f20")
+            @28 say("木材店伙计", "太感谢了,你要当心那些虫怪.", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "61f2d906e102783f8ca43e1a")
+            @29 SetTaskVar($衡山虫怪, 1)
+            @30 AddTaskLog("衡山虫怪")
+            @31 AddEffect("\\Skill\\效果\\任务\\006.txt")
+            @32 return
+        } @33
+        @34 if ($Sel == 2) {
+            @35 say("木材店伙计", "见死不救!你干脆去帮我订好棺材吧!", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "c7a3be09349605f1f8640714")
+            @36 return
+        } @37
+    } @38
+    @39 if ($衡山虫怪 == 1) {
+        @40 GetItem("消毒止疼膏", 10, $xdzt)
+        @41 if ($xdzt < 10) {
+            @42 say("木材店伙计", "这10瓶消毒止疼膏还没有找回来吗?就在虫怪身上,快些.我全身都麻木了.", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "9d098fe3382b47a03b42ed7c")
+            @43 return
+        } @44
+        @45 say("木材店伙计", "对,就是这种药膏,我家乡的偏方,治虫咬很灵的,快帮我敷上.", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "4f2b3f8e00d122e9099ad04d")
+        @46 say("主角", "你伤得这么厉害!这些虫是哪来的?想不到衡山竟然出现如此变故.", portrait = "主角", id = "194f6f1f11b0c0c390b558b0")
+        @47 say("木材店伙计", "大概有1个多月了吧,以前只是生在木头里,用粘液腐蚀木材,没想到现在变得这么大.少侠请先回去帮我向掌柜的报个平安,我歇息一下就动身.", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "a5854fe66b17a47c6a48fdae")
+        @48 run_task("\\Task\\江陵府\\木材店伙计的奖励.txt", target = "task\\江陵府\\木材店伙计的奖励.txt", resolution = "resolved")
+        @49 return
+    } @50
+    @51 if ($衡山虫怪 > 1) {
+        @52 say("木材店伙计", "消毒止疼膏还真灵,将来不做伙计的时候,我倒是可以贩卖这种药膏为生.", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "4edc5661806c9c6371b3ff22")
+        @53 return
+    } @54
+    @55 end_proc
+}

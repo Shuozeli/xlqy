@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\闪雷之劫.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/闪雷之劫.txt", sha256 = "c4685932fb4ce4506f7c2e94f60fe95650d49409cc4a864954a1b121b6341a47", bytes = 164, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\闪雷之劫.txt" vpath "\\Task\\技能\\战斗技能\\闪雷之劫.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 40) {
+            @4 return
+        } @5
+        @6 TakeGold(40)
+        @8 AddSkill("\\Skill\\儒家\\电系\\008.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

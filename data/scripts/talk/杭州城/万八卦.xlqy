@@ -1,0 +1,74 @@
+// Migrated from talk\杭州城\万八卦.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\万八卦.txt", sha256 = "b5059794e5067d0874cb06ee7ebec491ddec6f3507dc314e09906aba40ca51aa", bytes = 4435, encoding = "gb18030")]
+on_talk npc("杭州城/万八卦") id "talk\\杭州城\\万八卦.txt" vpath "\\Talk\\杭州城\\万八卦.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "68ac3a930537a2eb89ed6f6f", [1 => ("f28b070637c6b3d3efcdc9a1", "收费转职"), 2 => ("7007c9d8bda6b39d477637ea", "活动规则详述")])
+        @3 read_choice($S)
+        @4 if ($S == 1) {
+            @5 ChoiceTitle("转职") @raw("ChoiceTitle(\"转职\")")
+            @6 AddChoice("1.", "转职成释家", "20万仙币") @raw("AddChoice(\"1.\",\"转职成释家\",\"20万仙币\")")
+            @7 AddChoice("2.", "转职成儒家", "20万仙币") @raw("AddChoice(\"2.\",\"转职成儒家\",\"20万仙币\")")
+            @8 AddChoice("3.", "转职成道家", "20万仙币") @raw("AddChoice(\"3.\",\"转职成道家\",\"20万仙币\")")
+            @9 AddChoice("4.", "转职规则详细描述", "") @raw("AddChoice(\"4.\",\"转职规则详细描述\",\"\")")
+            @10 ShowChoice()
+            @11 GetChoice($C)
+            @12 if ($C == 1) {
+                @13 say("万八卦", "转职后将使所有已学技能重置为未学习状态，你确定要转职为释家吗？", portrait = "\\Head\\城镇\\老爷\\013.img", id = "f97e2bafd108e527843ab3dc")
+                @14 prompt_choice(speaker = "转职释家", portrait = "主角", id = "13b42dcd2351503176847e07", [1 => ("1434529c8a8bafd19e9698c1", "我确定要花费20万仙币转职为释家"), 2 => ("60add8e274ac973273650e53", "让我再考虑一下")], args = ["主角", "转职释家", "我确定要花费20万仙币转职为释家", "让我再考虑一下", ""])
+                @15 read_choice($s)
+                @16 if ($s == 1) {
+                    @17 run_task("\\task\\活动\\转职释家.txt", target = "task\\活动\\转职释家.txt", resolution = "resolved")
+                    @18 return
+                } @19
+                @20 say("万八卦", "你再好好考虑一下吧", portrait = "\\Head\\城镇\\老爷\\013.img", id = "90f775ec288a561604f04f54")
+                @21 return
+            } @22
+            @23 if ($C == 2) {
+                @24 say("万八卦", "转职后将使所有已学技能重置为未学习状态，你确定要转职为儒家吗？", portrait = "\\Head\\城镇\\老爷\\013.img", id = "ce6d8926c56e6b76f34fd0fa")
+                @25 prompt_choice(speaker = "转职儒家", portrait = "主角", id = "83f08bfca671bdbe90b71148", [1 => ("062871ce9b113ac91ef757da", "我确定要花费20万仙币转职为儒家"), 2 => ("5ed963158a8d0af136f197ee", "让我再考虑一下")], args = ["主角", "转职儒家", "我确定要花费20万仙币转职为儒家", "让我再考虑一下", ""])
+                @26 read_choice($s)
+                @27 if ($s == 1) {
+                    @28 run_task("\\task\\活动\\转职儒家.txt", target = "task\\活动\\转职儒家.txt", resolution = "resolved")
+                    @29 return
+                } @30
+                @31 say("万八卦", "你再好好考虑一下吧", portrait = "\\Head\\城镇\\老爷\\013.img", id = "19c87f726eec43050a27a82c")
+                @32 return
+            } @33
+            @34 if ($C == 3) {
+                @35 say("万八卦", "转职后将使所有已学技能重置为未学习状态，你确定要转职为道家吗？", portrait = "\\Head\\城镇\\老爷\\013.img", id = "a43a62b78c726bcb094bc3a3")
+                @36 prompt_choice(speaker = "转职道家", portrait = "主角", id = "51677f91121c17e35a3ead3e", [1 => ("c7cd111189a811823d67efcc", "我确定要花费20万仙币转职为道家"), 2 => ("ceb858ad00a64aa1cb9388b7", "让我再考虑一下")], args = ["主角", "转职道家", "我确定要花费20万仙币转职为道家", "让我再考虑一下", ""])
+                @37 read_choice($s)
+                @38 if ($s == 1) {
+                    @39 run_task("\\task\\活动\\转职道家.txt", target = "task\\活动\\转职道家.txt", resolution = "resolved")
+                    @40 return
+                } @41
+                @42 say("万八卦", "你再好好考虑一下吧", portrait = "\\Head\\城镇\\老爷\\013.img", id = "cfda2daa55538e0e135802cd")
+                @43 return
+            } @44
+            @46 if ($C == 4) {
+                @47 call JS
+                @48 return
+            } @49
+            @51 return
+        } @52
+        @104 if ($S == 2) {
+            @105 call JS
+            @106 return
+        } @107
+    } @109
+    @111 proc JS {
+        @112 prompt_choice(speaker = "主角", portrait = "主角", id = "541d18cdc80ea9cc630b1413", [1 => ("827108ab0c3e52eeeaae0b1d", "装备转换规则介绍"), 2 => ("547f6d3a36a163c54a299fe4", "转职介绍")], args = ["主角", "主角", "装备转换规则介绍", "转职介绍", ""])
+        @113 read_choice($S)
+        @114 if ($S == 1) {
+            @115 say("万八卦", "装备不能转换成别的职业。", portrait = "\\Head\\城镇\\老爷\\013.img", id = "df93db85bcf3b67af51634af")
+            @121 return
+        } @122
+        @124 if ($S == 2) {
+            @125 say("万八卦", "自上次开放职业转换之后许多玩家反馈希望能继续转换，为了满足玩家的愿望，我们将在12月7日至12月18日更新前这段时间推出收费转换职业功能", portrait = "\\Head\\城镇\\老爷\\013.img", id = "db90e6dfb4419f4e6e6f46c8")
+            @126 say("万八卦", "在活动期间每转换一次职业需要收20万仙币", portrait = "\\Head\\城镇\\老爷\\013.img", id = "f27f4a89b2b8029b2c85f775")
+            @127 say("万八卦", "转职后，会洗掉玩家的战斗技能点、潜能点，请玩家慎重选择转职，转职后所有技能将处于未学习状态。", portrait = "\\Head\\城镇\\老爷\\013.img", id = "49de7f4d7ecf5ce7693d5c76")
+            @128 say("万八卦", "本活动结束后，玩家转换的职业不会取消，将保持您最后一次所转换的职业。", portrait = "\\Head\\城镇\\老爷\\013.img", id = "60751426f3bf83e6474edcb1")
+            @130 return
+        } @131
+    } @132
+}

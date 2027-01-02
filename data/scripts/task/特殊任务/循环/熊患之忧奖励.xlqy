@@ -1,0 +1,58 @@
+// Migrated from task\特殊任务\循环\熊患之忧奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/熊患之忧奖励.txt", sha256 = "17c2788d8000053b46365d0ae9ddb4d3210368c72e48b1dcbdf97e56d1c54999", bytes = 1033, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\特殊任务\\循环\\熊患之忧奖励.txt" vpath "\\Task\\特殊任务\\循环\\熊患之忧奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskValue("Day", "循环活动", $d)
+        @3 if ($d >= 10) {
+            @4 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+            @5 return
+        } @6
+        @7 DelTaskLog($熊患之忧奖励)
+        @8 GetTaskLog($熊患之忧)
+        @9 if ($熊患之忧 == 0) {
+            @10 GetKillNum($黑熊)
+            @11 GetKillNum($白熊)
+            @12 GetKillNum($灰熊)
+            @13 if ($黑熊 < 5) {
+                @14 return
+            } @15
+            @16 if ($白熊 < 5) {
+                @17 return
+            } @18
+            @19 if ($灰熊 < 5) {
+                @20 return
+            } @21
+            @22 GetClassLevel($cl)
+            @23 if ($cl < 2) {
+                @24 AddExp(16500)
+            } @25
+            @26 if ($cl == 2) {
+                @27 AddExp(33000)
+            } @28
+            @30 if ($cl == 3) {
+                @31 AddExp(49500)
+            } @32
+            @33 GiveGold(730)
+            @34 SetTaskVar($熊患之忧, 0)
+            @35 GetTaskValue("Day", "循环活动", $d)
+            @36 if ($d >= 10) {
+                @37 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+                @38 return
+            } @39
+            @40 if ($cl == 4) {
+                @41 AddExp(100000)
+            } @42
+            @44 AddTaskValue("Day", "循环活动", 1)
+            @45 DelKillNpc("黑熊")
+            @46 DelKillNpc("白熊")
+            @47 DelKillNpc("灰熊")
+            @48 DeleTaskLog($熊患之忧)
+            @49 DelTaskVar("熊患之忧")
+            @51 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @54 return
+        } @55
+        @56 return
+        @57 end_if
+    } @59
+}

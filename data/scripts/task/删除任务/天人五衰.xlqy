@@ -1,0 +1,17 @@
+// Migrated from task\删除任务\天人五衰.txt
+#[source(path = "Usr/GameServer/Task/删除任务/天人五衰.txt", sha256 = "25130220945c58641b4ec82eb2a53c80d31d0bef158b9383e3fe2f1495f28574", bytes = 340, encoding = "utf-8-sig")]
+script server "task\\删除任务\\天人五衰.txt" vpath "\\Task\\删除任务\\天人五衰.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($天人五衰)
+        @3 if ($天人五衰 < 11) {
+            @4 DeleTaskLog($天人五衰)
+            @5 DelKillNpc("柳青武")
+            @6 DelKillNpc("魔将")
+            @7 DelKillNpc("赤名")
+            @9 SendMsgToSpc("任务天人五衰已删除")
+            @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @12 return
+        } @13
+        @14 SendMsgToSpc("此任务已经完成")
+    } @15
+}

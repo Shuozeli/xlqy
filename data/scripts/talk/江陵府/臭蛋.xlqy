@@ -1,0 +1,11 @@
+// Migrated from talk\江陵府\臭蛋.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/臭蛋.txt", sha256 = "8365790d796b60fd819ad474622093237733bc7c407f453a81b5bed0b9cfdf93", bytes = 587, encoding = "utf-8-sig")]
+on_talk npc("江陵府/臭蛋") id "talk\\江陵府\\臭蛋.txt" vpath "\\Talk\\江陵府\\臭蛋.txt" {
+    @1 proc Main {
+        @2 say("臭蛋", "姐姐，姐姐，我们玩母亲和儿子的游戏好吗？", portrait = "\\head\\城镇\\小孩\\010.img", id = "ec35771e0f1da956bfd2d2b4")
+        @3 say("丑丫", "好啊，母亲和儿子的游戏怎么玩呢？", portrait = "\\head\\城镇\\小孩\\006.img", id = "496139010ffd42c5ae5e74cb")
+        @4 say("臭蛋", "你来当母亲，我来当孩子，你把好吃的东西喂给我吃就行了。", portrait = "\\head\\城镇\\小孩\\010.img", id = "ddc3105e006ed9196f517b08")
+        @5 say("丑丫", "那我们不如来玩父亲和女儿的游戏好了。", portrait = "\\head\\城镇\\小孩\\006.img", id = "538979283abad1df718b7193")
+        @6 say("臭蛋", "好吧，那我来当父亲，你去帮我拿好吃的东西过来就可以了。", portrait = "\\head\\城镇\\小孩\\010.img", id = "af8b760668c7dbc70b7c3551")
+    } @7
+}

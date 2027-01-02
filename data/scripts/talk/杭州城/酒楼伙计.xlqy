@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\酒楼伙计.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/酒楼伙计.txt", sha256 = "6988c2e20821cb45463fc9996f1769fc2cb28a679c36f356ede440399cd3ef02", bytes = 201, encoding = "utf-8-sig")]
+on_talk npc("杭州城/酒楼伙计") id "talk\\杭州城\\酒楼伙计.txt" vpath "\\Talk\\杭州城\\酒楼伙计.txt" {
+    @1 proc Main {
+        @2 say("酒楼伙计", "客官,您要点儿些什么?我们这儿的东西干净卫生，种类繁多,保您满意.", portrait = "\\head\\城镇\\伙计\\008.Img", id = "25bc4bc50baf23facfe64076")
+        @3 Shop("\\shop\\杭州城\\酒楼.txt")
+    } @4
+}

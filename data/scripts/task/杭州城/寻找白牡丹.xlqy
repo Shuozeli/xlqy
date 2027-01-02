@@ -1,0 +1,15 @@
+// Migrated from task\杭州城\寻找白牡丹.txt
+#[source(path = "Usr/GameServer/Task/杭州城/寻找白牡丹.txt", sha256 = "5d55150413c5717b42038d2d522922038c182b61e5e82d14520206b9bca11919", bytes = 225, encoding = "utf-8-sig")]
+script server "task\\杭州城\\寻找白牡丹.txt" vpath "\\Task\\杭州城\\寻找白牡丹.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 35) {
+            @4 return
+        } @5
+        @7 GetTaskLog($【八仙】白牡丹)
+        @9 if ($【八仙】白牡丹 == 0) {
+            @10 SetTaskLog($【八仙】白牡丹, 1)
+            @11 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        } @12
+    } @14
+}

@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\补毛衣传情.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补毛衣传情.txt", sha256 = "37acdaca8f8dcc631491a33473b12c75fa14cd6b53767f906ca51c77ecd71462", bytes = 43, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补毛衣传情.txt" vpath "\\Task\\杭州城\\补毛衣传情.txt" {
+    @1 proc Main {
+        @2 GiveItem("毛衣", 1)
+    } @3
+}

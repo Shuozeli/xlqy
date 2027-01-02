@@ -228,7 +228,7 @@ echo "PASS: app-only bundle has bin/ and client/ but no data/ or assets/"
 
 refuse_phase "$split_app" "$work/no-content.log" '未找到游戏内容'
 mkdir -p "$work/incomplete/data/tasks" "$work/incomplete/assets"
-: >"$work/incomplete/data/tasks/task_ir.json"
+: >"$work/incomplete/data/tasks/scripts.fbs"
 refuse_phase "$split_app" "$work/incomplete.log" '游戏内容目录不完整' --xlqy-content "$work/incomplete"
 
 # The launcher installs content beside the app; use a private copy (APFS

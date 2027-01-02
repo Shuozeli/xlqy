@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\奇怪的唐四.txt
+#[source(path = "Usr/GameServer/Task/删除任务/奇怪的唐四.txt", sha256 = "3d59bb9426b21f650172be249ba4d6c6a41a5aef4804d85ba66565757d6c5afd", bytes = 276, encoding = "utf-8-sig")]
+script server "task\\删除任务\\奇怪的唐四.txt" vpath "\\Task\\删除任务\\奇怪的唐四.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($奇怪的唐四)
+        @3 if ($奇怪的唐四 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($奇怪的唐四)
+        @9 SetTaskVar($奇怪唐四, 0)
+        @10 SendMsgToSpc("奇怪的唐四已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

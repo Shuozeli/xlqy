@@ -62,3 +62,26 @@ fn unframed_server_write_reads_as_an_outdated_protocol() {
     // Assert
     assert!(matches!(outcome, ProbeOutcome::Outdated(_)));
 }
+
+#[test]
+fn recheck_unlocks_state_outdated_and_recovers_to_ok() {
+    // Arrange: gate is stuck in STATE_OUTDATED (e.g. after transient maintenance).
+    mark_outdated("客户端版本已经过期，请更新客户端");
+    assert_eq!(current_state().0, STATE_OUTDATED);
+
+    // Act: explicit user recheck resets to STATE_CHECKING and clears reason.
+    let gen = reset_for_recheck();
+    let (state, _, reason) = current_state();
+    assert_eq!(state, STATE_CHECKING);
+    assert!(reason.is_empty());
+
+    // A stale probe generation from before recheck cannot clobber the state.
+    apply_probe_outcome(gen - 1, ProbeOutcome::Outdated("stale".into()));
+    assert_eq!(current_state().0, STATE_CHECKING);
+
+    // The current probe succeeds and unlocks the login screen.
+    apply_probe_outcome(gen, ProbeOutcome::Ok);
+
+    // Assert
+    assert_eq!(current_state().0, STATE_OK);
+}

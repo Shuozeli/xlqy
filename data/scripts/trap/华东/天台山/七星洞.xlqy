@@ -1,0 +1,13 @@
+// Migrated from trap\华东\天台山\七星洞.txt
+#[source(path = "Usr/GameServer/Trap/华东/天台山/七星洞.txt", sha256 = "67dad989d132c63846e155acb9bde5bab991310207ff5012393316c5fe7bf8df", bytes = 132, encoding = "utf-8-sig")]
+script server "trap\\华东\\天台山\\七星洞.txt" vpath "\\Trap\\华东\\天台山\\七星洞.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 LoadMap("\\map\\华东\\七星洞.map")
+        @7 Stand(1572, 860, 7)
+        @8 FadeIn()
+    } @9
+}

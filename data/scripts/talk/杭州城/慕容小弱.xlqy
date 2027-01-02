@@ -1,0 +1,38 @@
+// Migrated from talk\杭州城\慕容小弱.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\慕容小弱.txt", sha256 = "26e4b8e0ac2cf1a6b6161f203cbeeb3af3ed53fe27afe6c109519adc52c612ab", bytes = 1268, encoding = "gb18030")]
+on_talk npc("杭州城/慕容小弱") id "talk\\杭州城\\慕容小弱.txt" vpath "\\Talk\\杭州城\\慕容小弱.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("远离毒品", $tmp)
+        @3 if ($tmp == 1) {
+            @4 GetItem("济民粮草", 1, $jmlc)
+            @5 if ($jmlc < 1) {
+                @6 say("主角", "济民粮草怎么不见了？快找找别弄丢了，毁我一世英名。", portrait = "主角", id = "515f12b5da8a0dd581917d2b")
+                @7 return
+            } @8
+            @9 say("主角", "你就是小弱吧，这是小强给你的货。他受了重伤，委托我把这些东西给你。快去救济灾民吧！", portrait = "主角", id = "9889e3df4cc4d8eb2e376360")
+            @10 run_task("\\task\\活动\\禁毒奖励.txt", target = "task\\活动\\禁毒奖励.txt", resolution = "missing")
+            @11 return
+        } @12
+        @13 if ($tmp == 2) {
+            @14 say("慕容小弱", "这个废物耽误了这么长时间才送来，耽误了烟民欲仙欲死。", portrait = "\\Head\\邪派\\弟子\\001.img", id = "b810256fb5475bfa898af8ec")
+            @15 say("主角", "你说什么？ 这是什么东西？", portrait = "主角", id = "b52dd872e9658354525754e7")
+            @16 say("慕容小弱", "哈哈，多谢侠士了，这些是鸦片，幸亏你及时送到，才没耽误我们的生意。", portrait = "\\Head\\邪派\\弟子\\001.img", id = "e6d0b5dbd8f90edd88705409")
+            @17 say("主角", "你们这些败类，照顾好我七舅姥爷，我要为民除害，哇呀呀！！！", portrait = "主角", id = "6e9124604556ec692f452753")
+            @18 run_task("\\task\\活动\\禁毒奖励.txt", target = "task\\活动\\禁毒奖励.txt", resolution = "missing")
+            @19 return
+        } @20
+        @21 if ($tmp == 3) {
+            @22 if ($烟馆打手 >= 1) {
+                @23 say("慕容小弱", "大侠饶命,我以后再也不敢了！", portrait = "\\Head\\邪派\\弟子\\001.img", id = "899c4adfc3a74d03f94e0cbf")
+                @24 say("主角", "哼，你们一个都跑不了，我这就去找缉毒官抓你入狱.", portrait = "主角", id = "e435495a8aefcbe6739a2827")
+                @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @26 run_task("\\task\\活动\\禁毒奖励.txt", target = "task\\活动\\禁毒奖励.txt", resolution = "missing")
+                @27 return
+            } @28
+            @29 say("慕容小弱", "小瘪三还敢跟我斗！尝尝小爷我的厉害！", portrait = "\\Head\\邪派\\弟子\\001.img", id = "adfe34789c94be93bf9f8146")
+            @30 run_task("\\task\\活动\\禁毒奖励.txt", target = "task\\活动\\禁毒奖励.txt", resolution = "missing")
+            @31 return
+        } @32
+        @33 say("慕容小弱", "一边去！正烦呢！小心大爷我揍你！", portrait = "\\Head\\邪派\\弟子\\001.img", id = "fd220f1244ccec37051d6c27")
+    } @34
+}

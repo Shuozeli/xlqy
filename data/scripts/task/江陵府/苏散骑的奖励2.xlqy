@@ -1,0 +1,25 @@
+// Migrated from task\江陵府\苏散骑的奖励2.txt
+#[source(path = "Usr/GameServer/Task/江陵府/苏散骑的奖励2.txt", sha256 = "8714bd3bd4ef345b76726f61963be53aa93c98f164b55263def4c265de9791d8", bytes = 362, encoding = "utf-8-sig")]
+script server "task\\江陵府\\苏散骑的奖励2.txt" vpath "\\Task\\江陵府\\苏散骑的奖励2.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 53) {
+            @4 return
+        } @5
+        @6 GetTaskLog($假作真时)
+        @7 if ($假作真时 == 0) {
+            @8 GetItem("碧血宝玉", 1, $bxby)
+            @9 if ($bxby < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("碧血宝玉", 1)
+            @13 GiveGold(200)
+            @14 AddExp(46500)
+            @15 AddFame(1)
+            @16 SetTaskLog($假作真时, 1)
+            @17 SetTaskVar($假作真时, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @19 return
+        } @20
+    } @21
+}

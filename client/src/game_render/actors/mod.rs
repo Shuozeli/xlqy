@@ -658,6 +658,9 @@ pub fn spawn(
     let local_actor_id = format!("entity/player/{}", world.char.name);
     let viewer_find_hide = walker.control.finding_hidden() || world.control.find_hide_seconds > 0;
     let npc_deaths = crate::runtime::inbox::take_npc_deaths();
+    for crit_id in crate::runtime::inbox::take_critical_hits() {
+        combat.0.mark_critical(&crit_id);
+    }
     remote_action::apply_outcomes(&mut registry.one_shot_clips, &local_actor_id, &world.entities, now_ms);
     registry.forget_absent_actors(&world.entities);
     for (index, (entity, position)) in world.entities.iter().zip(positions).enumerate() {
@@ -938,7 +941,7 @@ pub fn spawn(
     combat.0.retain_actors(|id| {
         id == "player.local" || world.entities.iter().any(|entity| entity.id == id)
     });
-    super::hurt_numbers::draw(commands, assets, &combat.0, render_camera, scale, registry);
+    super::hurt_numbers::draw(commands, assets, font, &combat.0, render_camera, scale, registry);
 }
 
 fn actor_name_visible(

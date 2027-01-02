@@ -1,0 +1,42 @@
+// Migrated from task\江陵府\李龙极奖励4.txt
+#[source(path = "Usr/GameServer/Task/江陵府/李龙极奖励4.txt", sha256 = "617340ae7d7458953271b280564d0ce3def00c645bfcc7dcad5e02b259189db0", bytes = 687, encoding = "utf-8-sig")]
+script server "task\\江陵府\\李龙极奖励4.txt" vpath "\\Task\\江陵府\\李龙极奖励4.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 59) {
+            @4 return
+        } @5
+        @6 GetTaskLog($连理难依)
+        @7 if ($连理难依 == 0) {
+            @8 GetItem("巨爪熊怪之发", 10, $tf)
+            @9 GetItem("石锤象魔的拂尘", 4, $fc)
+            @10 GetItem("巨斧牛魔的斧头", 6, $ft)
+            @11 if ($tf < 10) {
+                @12 return
+            } @13
+            @14 if ($fc < 4) {
+                @15 return
+            } @16
+            @17 if ($ft < 6) {
+                @18 return
+            } @19
+            @20 TakeItem("巨爪熊怪之发", 10)
+            @21 TakeItem("石锤象魔的拂尘", 4)
+            @22 TakeItem("巨斧牛魔的斧头", 6)
+            @23 SetTaskLog($连理难依, 1)
+            @24 SetTaskVar($连理难依, 2)
+            @25 return
+        } @26
+        @28 if ($连理难依 == 1) {
+            @29 GetItem("灵符", 1, $lf)
+            @30 if ($lf < 1) {
+                @31 return
+            } @32
+            @33 TakeItem("灵符", 1)
+            @34 GiveItem("地行符", 1)
+            @35 SetTaskLog($连理难依, 2)
+            @36 SetTaskVar($连理难依, 3)
+            @37 return
+        } @38
+    } @39
+}

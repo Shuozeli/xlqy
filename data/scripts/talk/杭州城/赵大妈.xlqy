@@ -1,0 +1,45 @@
+// Migrated from talk\杭州城\赵大妈.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/赵大妈.txt", sha256 = "648783a464712b904bcc7c57abf282f90711f8c7cb3bdf8c02a1ec631c727d1b", bytes = 1787, encoding = "utf-8-sig")]
+on_talk npc("杭州城/赵大妈") id "talk\\杭州城\\赵大妈.txt" vpath "\\Talk\\杭州城\\赵大妈.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 36) {
+            @4 say("赵大妈", "人老了不中用了......", portrait = "\\Head\\城镇\\夫人\\007.img", id = "ccb430b303735c217054a3b1")
+            @5 return
+        } @6
+        @8 if ($刑部尚书 < 2) {
+            @9 say("赵大妈", "还是年轻好啊......", portrait = "\\Head\\城镇\\夫人\\007.img", id = "f8153e8264575e8ce6480552")
+            @10 return
+        } @11
+        @13 if ($刑部尚书 == 2) {
+            @14 say("赵大妈", "咳~~~咳~~~", portrait = "\\Head\\城镇\\夫人\\007.img", id = "fb38034bfc50fff488fe9240")
+            @15 say("主角", "听说你身子不太好!", portrait = "主角", id = "fec59da6ca66fc8034e8c05c")
+            @16 say("赵大妈", "是啊，我这哮喘病是越来越重了，家里又只有我一个老太婆，上一次听黄大夫说一定要1棵<color=255,128,64>千年人参</color>和1棵<color=255,128,64>千年雪莲</color>才可以医得好，可我一个穷老太婆，怎么找得到那么好的药啊。", portrait = "\\Head\\城镇\\夫人\\007.img", id = "c9659f832bd4e7d89f8f186a")
+            @17 say("主角", "赵大妈，你不要太担心了，我去帮你找吧!", portrait = "主角", id = "b9d219f5ae44b3830585f86e")
+            @18 run_task("\\Task\\杭州城\\赵大妈的药.txt", target = "task\\杭州城\\赵大妈的药.txt", resolution = "resolved")
+            @21 return
+        } @22
+        @24 if ($刑部尚书 == 3) {
+            @25 GetItem("千年人参", 1, $参)
+            @26 GetItem("千年雪莲", 1, $莲)
+            @27 if ($参 < 1) {
+                @28 say("赵大妈", "好像还差1棵<color=255,128,64>千年人参</color>...", portrait = "\\Head\\城镇\\夫人\\007.img", id = "f7f200b9ede7d2dbac68cc3f")
+                @29 return
+            } @30
+            @31 if ($莲 < 1) {
+                @32 say("赵大妈", "好像还差1棵<color=255,128,64>千年雪莲</color>...", portrait = "\\Head\\城镇\\夫人\\007.img", id = "b051f9543de3abaac998afc9")
+                @33 return
+            } @34
+            @35 say("主角", "赵大妈，这是你的药，放心吧!您会好起来的!", portrait = "主角", id = "1962509144e1310dd842a310")
+            @36 say("赵大妈", "这么珍贵的药材都找到了，真是谢谢你！", portrait = "\\Head\\城镇\\夫人\\007.img", id = "9b0585c04c4f2432574d6116")
+            @37 run_task("\\Task\\杭州城\\赵大妈的药.txt", target = "task\\杭州城\\赵大妈的药.txt", resolution = "resolved")
+            @40 AddTaskLog("【八仙】回复尚书")
+            @41 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @42 return
+        } @43
+        @45 if ($刑部尚书 >= 4) {
+            @46 say("赵大妈", "这回我的病可以根治了......", portrait = "\\Head\\城镇\\夫人\\007.img", id = "1d771531efcf84203baf4b7c")
+            @47 return
+        } @48
+    } @49
+}

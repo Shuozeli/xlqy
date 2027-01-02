@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\回魂符.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/回魂符.txt", sha256 = "f51b9822af709e81f7afed006edbba0cffb98c3c651ab0a3919b82e3d625a9db", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\回魂符.txt" vpath "\\Task\\技能\\战斗技能\\回魂符.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 20) {
+            @4 return
+        } @5
+        @6 TakeGold(20)
+        @9 AddSkill("\\Skill\\道家\\符术\\007.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

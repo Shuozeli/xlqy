@@ -1,0 +1,106 @@
+// Migrated from talk\武夷山秘道\血魔.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山秘道/血魔.txt", sha256 = "2b7fba1a04bc66348043bf0f9a5893e04d254a203cb4a475feb9b09f4d800a90", bytes = 5475, encoding = "utf-8-sig")]
+on_talk npc("武夷山秘道/血魔") id "talk\\武夷山秘道\\血魔.txt" vpath "\\Talk\\武夷山秘道\\血魔.txt" {
+    @1 proc Main {
+        @3 GetLevel($l)
+        @4 if ($l < 60) {
+            @5 say("血魔", "魔，独生于天地之外，操控世间万物。", portrait = "\\Head\\天宫\\062.Img", id = "14d13365288ab6e6b7deb253")
+            @6 return
+        } @7
+        @9 GetClassLevel($cl)
+        @10 if ($cl >= 1) {
+            @11 say("血魔", "魔，独生于天地之外，操控世间万物。", portrait = "\\Head\\天宫\\062.Img", id = "0b5f2c93500d2617ef1544ed")
+            @12 return
+        } @13
+        @16 if ($修魔 == 1) {
+            @18 if ($渡魔之法 == 0) {
+                @19 say("血魔", "魔，独生于天地之外，操控世间万物。本魔王看你有魔的资质，你可愿意加入修魔神的队伍。", portrait = "\\Head\\天宫\\062.Img", id = "93666f673e524bd0b7a6a137")
+                @20 say("主角", "是的，我就是为了这件事来找你的。", portrait = "主角", id = "27e6f4a7ee817a6b467d83df")
+                @21 say("血魔", "看你的修为已经达到了瓶颈，怕再难有所精进。", portrait = "\\Head\\天宫\\062.Img", id = "64e054ed1db98616f76fb1cb")
+                @22 say("主角", "还请魔主助我。", portrait = "主角", id = "b2ee094461fc0592246802fb")
+                @23 say("血魔", "哈哈，只要你愿意，我就帮你", portrait = "\\Head\\天宫\\062.Img", id = "79bf34a33c9b087e28a0a63d")
+                @24 say("主角", "不知道我接下来要怎么做才可以接着修练？", portrait = "主角", id = "2f6c29e4781b4bc5cf327505")
+                @25 say("血魔", "魔的修练，分作四个阶段，每一个阶段都会有魔劫应世。当你应过一劫之后你的修为便会更加加深一次。你现在需要做的就是魔劫，只要渡过魔劫，你便可以成为新的血魔。", portrait = "\\Head\\天宫\\062.Img", id = "ae0bd993f77f08e3ae842e1d")
+                @26 say("主角", "魔劫？", portrait = "主角", id = "9ebcaa8e6fc9ec155f8a8cc1")
+                @27 say("血魔", "是的，魔劫，是第一个修魔之人必经的过程。只是魔劫不是想要就要的，在此之前你得找一些东西。", portrait = "\\Head\\天宫\\062.Img", id = "474bb03f8e465f3f513cbf46")
+                @28 say("主角", "哦？那我要找些什么呢？", portrait = "主角", id = "4480272aa12ff5e7b087fbbc")
+                @29 say("血魔", "在这密道里，有一种叫做血井的地底泉。每隔一段时间血井会因为密道里地壳变动出现一次。血井里有一种叫做血灵食的滴状物，你要先收集十枚血灵食，我可以帮你做成血灵丹。", portrait = "\\Head\\天宫\\062.Img", id = "c93b085633c044c5a46747d2")
+                @30 prompt_choice(speaker = "主角", portrait = "主角", id = "1c676cd6a3c44b3bbee404c3", [1 => ("00a9ca08fc064ebf48d34889", "我当然愿意帮忙."), 2 => ("8c8a6271e008271eadca43d0", "还是算了吧.")], args = ["主角", "主角", "我当然愿意帮忙.", "还是算了吧.", ""])
+                @31 read_choice($s)
+                @32 if ($s == 1) {
+                    @33 say("主角", "是的，晚辈明白了，这就去找！", portrait = "主角", id = "b24b867b8172de2ba570a67f")
+                    @34 AddTaskLog("渡魔之法")
+                    @35 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @36 run_task("\\task\\飞升\\渡魔之法奖励.txt", target = "task\\飞升\\渡魔之法奖励.txt", resolution = "resolved")
+                    @37 return
+                } @38
+                @40 return
+            } @41
+            @43 if ($渡魔之法 == 1) {
+                @44 GetItem("血灵食", 10, $xls)
+                @45 if ($xls < 10) {
+                    @46 say("血魔", "魔亦须虔诚方能至远.", portrait = "\\Head\\天宫\\062.Img", id = "d27988be177c0218617a9b0a")
+                    @47 return
+                } @48
+                @49 say("主角", "我已经找齐了十枚血灵食，还请前辈帮我。", portrait = "主角", id = "2b10a9196ab2ad8a6b7299d6")
+                @50 say("血魔", "嗯，好，你要记住，这血灵丹，食用之后，会引来魔劫。所谓魔劫，是每个修练之人必须要经历的，当你能熬过魔劫，你的修为就会更精深一层，也才会可以继续修练。所谓诚魔之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才会可以继续修练。诚魔之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的暗灵恶骨和拾骨骷髅各30只。如果你完成了，你就可以真正的成为逍遥天地之外的无上魔神。", portrait = "\\Head\\天宫\\062.Img", id = "86ea5de7bca83d21cac7f3bf")
+                @51 say("主角", "我就知道了，多谢前辈。", portrait = "主角", id = "ffdfdfcd4cd222c4cc940bc7")
+                @52 say("血魔", "现在你准备好了吗？如果准备好了我就送你到武夷山密道.", portrait = "\\Head\\天宫\\062.Img", id = "73d09c53443f35c63ca3a29b")
+                @53 prompt_choice(speaker = "主角", portrait = "主角", id = "2342f3d8df7d3bb36e813d9c", [1 => ("b66b01ad22c2d2da351c1177", "是的我想开始经受考验。"), 2 => ("a8779e21080beccbf84c0307", "我还没准备好呢.")], args = ["主角", "主角", "是的我想开始经受考验。", "我还没准备好呢.", ""])
+                @54 read_choice($s)
+                @55 if ($s == 1) {
+                    @56 say("血魔", "赶快去吧.", portrait = "\\Head\\天宫\\062.Img", id = "4c250e185550ab572b6c1855")
+                    @57 GetCurrTime($T渡魔之法)
+                    @58 ResetKillNum($拾骨骷髅)
+                    @59 ResetKillNum($暗灵恶骨)
+                    @60 run_task("\\trap\\华东\\武夷山\\武夷山秘道.txt", target = "trap\\华东\\武夷山\\武夷山秘道.txt", resolution = "resolved")
+                    @61 run_task("\\task\\飞升\\渡魔之法奖励.txt", target = "task\\飞升\\渡魔之法奖励.txt", resolution = "resolved")
+                    @62 return
+                } @63
+                @64 return
+            } @65
+            @67 if ($渡魔之法 == 2) {
+                @68 GetPassTime($T渡魔之法, $P渡魔之法)
+                @69 if ($P渡魔之法 > 900) {
+                    @70 say("血魔", "对不起你超时了,没有通过考验.你愿意再次接受考验么？", portrait = "\\Head\\地府\\006.Img", id = "a990699d42a83129920727a2")
+                    @71 prompt_choice(speaker = "主角", portrait = "主角", id = "47a5902a07a0c724efa799e0", [1 => ("2cd1c255ee738cbbd7839c8d", "我愿意再次接受考验．"), 2 => ("31a0f6790aaf4207bd8d3bba", "算了，太难了。我放弃了。")], args = ["主角", "主角", "我愿意再次接受考验．", "算了，太难了。我放弃了。", ""])
+                    @72 read_choice($s)
+                    @73 if ($s == 1) {
+                        @74 say("血魔", "那就赶快去吧。", portrait = "\\Head\\地府\\006.Img", id = "85728ee23513993e2884f76c")
+                        @75 GetCurrTime($T渡魔之法)
+                        @76 ResetKillNum($拾骨骷髅)
+                        @77 ResetKillNum($暗灵恶骨)
+                        @78 run_task("\\trap\\华东\\武夷山\\武夷山秘道.txt", target = "trap\\华东\\武夷山\\武夷山秘道.txt", resolution = "resolved")
+                        @79 run_task("\\task\\飞升\\重修魔.txt", target = "task\\飞升\\重修魔.txt", resolution = "resolved")
+                    } @80
+                    @81 return
+                } @82
+                @84 if ($拾骨骷髅 < 30) {
+                    @85 say("血魔", "还没完成呢.赶快吧.", portrait = "\\Head\\天宫\\062.Img", id = "c9a97d16b24353038c777191")
+                    @86 return
+                } @87
+                @89 if ($暗灵恶骨 < 30) {
+                    @90 say("血魔", "还没完成呢.赶快吧.", portrait = "\\Head\\天宫\\062.Img", id = "3f6d1fea74144ef844ccc38f")
+                    @91 return
+                } @92
+                @94 GetItem("血灵丹", 1, $xld)
+                @95 if ($xld < 1) {
+                    @96 say("血魔", "血灵丹你怎么能弄丢了呢。如果想再试试看的话，重置任务后再来找我吧。", portrait = "\\Head\\天宫\\017.Img", id = "f8c8249c82cd156d511ba2d0")
+                    @97 return
+                } @98
+                @100 say("血魔", "你已经通过了考验，服下血灵丹即可飞升成魔。但是飞升之后，等级会变为1级，战斗技能也会忘记，你可要想清楚了。", portrait = "\\Head\\天宫\\017.Img", id = "236d42b0098ee29fabb2e9c1")
+                @101 prompt_choice(speaker = "主角", portrait = "主角", id = "6355060286a7b229cc54fe14", [1 => ("1234c1abf7f5728e38c6d3ad", "我考虑清楚了，为了修炼更高境界，我要飞升。"), 2 => ("483b37985196ad5f41f01758", "算了，我不飞升了，现在挺好。")], args = ["主角", "主角", "我考虑清楚了，为了修炼更高境界，我要飞升。", "算了，我不飞升了，现在挺好。", ""])
+                @102 read_choice($s)
+                @103 if ($s == 1) {
+                    @104 say("血魔", "既然你已经考虑清楚了，并且也通过了考验，服下血灵丹即可飞升。", portrait = "\\Head\\天宫\\017.Img", id = "dda367a2c820229a4ab71af9")
+                    @105 run_task("\\task\\飞升\\渡魔之法奖励.txt", target = "task\\飞升\\渡魔之法奖励.txt", resolution = "resolved")
+                    @106 return
+                } @107
+                @108 say("血魔", "飞升相当于重新投胎，你再好好考虑一下吧。", portrait = "\\Head\\天宫\\017.Img", id = "a96ddb168cd51a4eeb3450ef")
+                @109 return
+            } @110
+            @112 return
+        } @113
+        @115 say("血魔", "魔，独生于天地之外，操控世间万物。", portrait = "\\Head\\天宫\\062.Img", id = "eb10027f1c953ce5342cf353")
+    } @117
+}

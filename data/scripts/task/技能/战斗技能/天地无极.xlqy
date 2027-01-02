@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\天地无极.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/天地无极.txt", sha256 = "7a828f20abe368945a3a5c135efa2d41ab63312da835fe76615b57ae946543d1", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\天地无极.txt" vpath "\\Task\\技能\\战斗技能\\天地无极.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 160) {
+            @4 return
+        } @5
+        @6 TakeGold(160)
+        @8 AddSkill("\\Skill\\道家\\剑术\\014.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\殷翠翠.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/殷翠翠.txt", sha256 = "c576baf8f3991328c4589cb7b0208d2212ad3ade4c360e2e42a5c9dcdce7416a", bytes = 244, encoding = "utf-8-sig")]
+on_talk npc("杭州城/殷翠翠") id "talk\\杭州城\\殷翠翠.txt" vpath "\\Talk\\杭州城\\殷翠翠.txt" {
+    @1 proc Main {
+        @2 say("殷翠翠", "西湖好美啊……!难道你就不想说点什么?", portrait = "\\head\\城镇\\小姐\\015.Img", id = "a484a7b4a51a952db131aab3")
+        @3 say("游人男", "呃……咳……!西湖好美…………啊………………!", portrait = "\\head\\正派\\新增\\001.Img", id = "4816e3ae0ec5a38e2993e146")
+    } @4
+}

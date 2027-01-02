@@ -1,0 +1,32 @@
+// Migrated from talk\主角\系统提示.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\系统提示.txt", sha256 = "c34c810858eaa1bbd4a8927a3c04099283e1aa88c7d069eb02126416d89cb1cf", bytes = 576, encoding = "gb18030")]
+on_talk npc("主角/系统提示") id "talk\\主角\\系统提示.txt" vpath "\\Talk\\主角\\系统提示.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "cc9092812333e8227982e007", [1 => ("e488499c3cbe4b37ed993a78", "任务查询"), 2 => ("d402f66f4796e2d808367290", "活动查询")], args = ["主角", "主角", "任务查询", "活动查询", ""])
+        @3 read_choice($s)
+        @4 if ($s == 1) {
+            @5 call Dengji
+            @6 return
+        } @7
+        @8 if ($s == 2) {
+            @9 run_script("\\Talk\\主角\\活动小精灵.txt", target = "talk\\主角\\活动小精灵.txt", resolution = "resolved")
+            @10 return
+        } @11
+    } @12
+    @15 proc Dengji {
+        @16 GetLevel($L)
+        @17 if ($L <= 10) {
+            @18 run_script("\\Talk\\主角\\提示_10级.txt", target = "talk\\主角\\提示_10级.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @22 if ($L <= 30) {
+            @23 run_script("\\Talk\\主角\\提示_30级.txt", target = "talk\\主角\\提示_30级.txt", resolution = "resolved")
+            @24 return
+        } @25
+        @27 if ($L <= 60) {
+            @28 run_script("\\Talk\\主角\\提示_60级.txt", target = "talk\\主角\\提示_60级.txt", resolution = "resolved")
+            @29 return
+        } @30
+        @31 say("主角", "您现在可以在故事老人处领取主线任务，或者在新手指导员处查询您感兴趣的活动", portrait = "主角", id = "f3f511503bce28a81eb3ba2f")
+    } @32
+}

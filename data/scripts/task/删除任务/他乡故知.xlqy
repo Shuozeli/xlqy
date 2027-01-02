@@ -1,0 +1,25 @@
+// Migrated from task\删除任务\他乡故知.txt
+#[source(path = "Usr/GameServer/Task/删除任务/他乡故知.txt", sha256 = "1dbadfe241bd7e51ca6a6cb9737036ce171833d7a6b5ccb399790cf8a226ab4d", bytes = 545, encoding = "utf-8-sig")]
+script server "task\\删除任务\\他乡故知.txt" vpath "\\Task\\删除任务\\他乡故知.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($神归仙界)
+        @3 if ($神归仙界 >= 3) {
+            @4 SendMsgToSpc("任务【飞飞仙女－仙】已完成")
+            @5 return
+        } @6
+        @7 SetTaskVar($凡尘仙女, 0)
+        @8 SetTaskVar($虎煞淫威, 0)
+        @9 SetTaskVar($他乡故知, 0)
+        @10 SetTaskVar($往日重现, 0)
+        @11 SetTaskVar($神归仙界, 0)
+        @12 DeleTaskLog($凡尘仙女)
+        @13 DeleTaskLog($虎煞淫威)
+        @14 DeleTaskLog($他乡故知)
+        @15 DeleTaskLog($往日重现)
+        @16 DeleTaskLog($神归仙界)
+        @17 DelKillNpc("夜叉")
+        @18 DelKillNpc("九尾狐")
+        @19 DelKillNpc("刀隼")
+        @20 SendMsgToSpc("任务【他乡故知】已删除")
+    } @21
+}

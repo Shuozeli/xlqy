@@ -1,0 +1,12 @@
+// Migrated from talk\杭州城\郑铁口.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/郑铁口.txt", sha256 = "11505227f969022dba75e54e7521f9f99a4de6a9c42709d3567142681c84bbe3", bytes = 594, encoding = "utf-8-sig")]
+on_talk npc("杭州城/郑铁口") id "talk\\杭州城\\郑铁口.txt" vpath "\\Talk\\杭州城\\郑铁口.txt" {
+    @1 proc Main {
+        @2 say("郑铁口", "铁口直断,不灵不要钱.", portrait = "head\\城镇\\特色\\016.Img", id = "05b0c154f720c896ff90a789")
+        @3 say("吴阿三", "先生帮我看看我的财运如何?", portrait = "\\head\\城镇\\路人\\003.Img", id = "3a60ad3ae7b0d84a829aff0a")
+        @4 say("郑铁口", "男子手如绵,身边有余钱,妇女手如姜,财物堆满箱.", portrait = "head\\城镇\\特色\\016.Img", id = "125002f77e235185045c48ae")
+        @5 say("吴阿三", "太好了,我的老婆的手就是像生姜啊!", portrait = "\\head\\城镇\\路人\\003.Img", id = "f412063a0fa57ef4bbb9e7ed")
+        @6 say("主角", "为什么说你老婆的手象生姜?", portrait = "主角", id = "a413ee5ccfc896430723d1d7")
+        @7 say("吴阿三", "我昨天被她打了一个嘴巴,到现在还火辣辣的呢!", portrait = "\\head\\城镇\\路人\\003.Img", id = "cadecd8565af4ce2c5c31be2")
+    } @8
+}

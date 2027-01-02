@@ -1,0 +1,14 @@
+// Migrated from task\洗点\生活\武器.txt
+#[source(path = "Usr/GameServer/Task/洗点/生活/武器.txt", sha256 = "02df7cad671528897dd96eac2714d3c3fa20b6f1cf6572c6cf2291018e105781", bytes = 230, encoding = "utf-8-sig")]
+script server "task\\洗点\\生活\\武器.txt" vpath "\\Task\\洗点\\生活\\武器.txt" {
+    @1 proc Main {
+        @2 GetItem("卧龙习心经", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("你没有[卧龙习心经]")
+            @5 return
+        } @6
+        @7 TakeItem("卧龙习心经", 1)
+        @8 ResetLivePoint("造武器")
+        @9 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @10
+}

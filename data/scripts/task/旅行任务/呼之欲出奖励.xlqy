@@ -1,0 +1,40 @@
+// Migrated from task\旅行任务\呼之欲出奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/呼之欲出奖励.txt", sha256 = "11c5c3125aafb912d512324286151ce035364e51d0d9f52775a5c8e33d2ad7ef", bytes = 719, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\呼之欲出奖励.txt" vpath "\\Task\\旅行任务\\呼之欲出奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($呼之欲出)
+        @6 if ($L < 10) {
+            @7 return
+        } @8
+        @10 if ($人数 != 2) {
+            @11 return
+        } @12
+        @14 if ($呼之欲出 == 0) {
+            @16 AddTeamLog($呼之欲出)
+            @17 SetTeamVar($呼之欲出, 1)
+            @18 SetTeamLog($呼之欲出, 1)
+            @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @20 return
+        } @21
+        @23 GetTaskVar($呼之欲出)
+        @24 if ($呼之欲出 == 1) {
+            @25 GetItem("依兰檀香木", 1, $tmp)
+            @26 if ($tmp < 1) {
+                @27 return
+            } @28
+            @29 TakeItem("依兰檀香木", 1)
+            @30 SetTeamVar($呼之欲出, 2)
+        } @31
+        @33 if ($呼之欲出 == 2) {
+            @34 GiveItem("比翼双飞符", 2)
+            @35 GiveItem("白玫瑰", 5)
+            @36 GiveGold(20)
+            @37 SetTaskVar($呼之欲出, 3)
+            @38 SetTaskLog($呼之欲出, 2)
+            @39 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @41 return
+        } @42
+    } @44
+}

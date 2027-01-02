@@ -1,0 +1,57 @@
+// Migrated from talk\杭州城\唐天极.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\唐天极.txt", sha256 = "12fee56cf5ad9fc8edb73564d3be6c3c659402baf48c1d370b9b8e90840d4591", bytes = 3015, encoding = "gb18030")]
+on_talk npc("杭州城/唐天极") id "talk\\杭州城\\唐天极.txt" vpath "\\Talk\\杭州城\\唐天极.txt" {
+    @1 proc Main {
+        @2 say("唐天极", "天下风云出我辈，一入江湖岁月催；皇图霸业谈笑间，不胜人生一场醉。提剑跨骑挥鬼雨，白骨如山鸟惊飞。尘事如潮人如水，只叹江湖几人回。", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "5bfa55c1ba48f1fc95b8f305")
+        @3 say("唐天极", "江湖如此之大，各帮各派如此之多，哪家才是江湖中最有实力的？当天下豪侠齐聚一堂，斩妖除魔，刀光剑影，群雄逐鹿之时，方显英雄本色！", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "5cec901bca1fc660dd6a0d82")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "5c453b2e3a7496d9e637dd45", [1 => ("d623c66ebbc53ba5bab68a20", "我想参加除魔英雄会"), 2 => ("8619bacfd2076f483cda7eeb", "我想参加个人比武大赛")], args = ["主角", "主角", "我想参加除魔英雄会", "我想参加个人比武大赛", ""])
+        @5 read_choice($S)
+        @6 if ($S == 2) {
+            @7 call A
+            @8 return
+        } @9
+        @10 if ($S == 1) {
+            @11 say("主角", "前辈，听说『除魔英雄大会』即将召开，可否介绍一下这个活动呢？", portrait = "主角", id = "68fb383e02a13b2569c561c8")
+            @12 say("唐天极", "好吧，我就大致说给你听听。", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "161ac7c9f4b0f1ff8d5f98ce")
+            @13 say("唐天极", "<color=255,128,0>除魔英雄会</color>活动，意在通过斩妖除魔，选出当今武林中各个阶段最具有实力的帮派。", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "483566c27396ab5cc50ac807")
+            @14 say("唐天极", "『除魔英雄会』活动开始后，哪个帮派最先杀死对应级别段的战魔，哪个帮派就是这个级别段的获胜者，并得到相应丰厚奖励。", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "fdbd9a50c91b708875091370")
+            @15 say("主角", "那么这个活动什么时间举办呢？", portrait = "主角", id = "5c2afef1b87f4759e982162a")
+            @16 say("唐天极", "这个活动目前每周举行三次，时间是每周五、六、日的19点至20点之间。", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "0c8bbb39cc5feeb198874b71")
+            @17 say("主角", "哦？听起来挺热闹的，那我要符合什么条件才能参加呢？", portrait = "主角", id = "947c2477eed87b8ae093f7db")
+            @18 say("唐天极", "只要你等级达到30级，并持有<color=255,128,0>英雄帖</color>即可参加活动。", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "d603a039f5d9cfc814bf7045")
+            @19 say("主角", "哦？怎么才能获得<color=255,128,0>英雄帖</color>呢？", portrait = "主角", id = "5b0adb586a2994389100b7f5")
+            @20 say("唐天极", "只要你交纳1万仙币的报名费用，并附带一个仙侣结，我就发你一张<color=255,128,0>英雄帖</color>，使用此帖便可传送到活动地点，<color=255,128,0>比武场平时是开放的，但只有活动正式开始后才可以向战魔发起挑战。</color>", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "08ad63850cc47cca7209ba9d")
+            @21 say("主角", "谢谢前辈，我明白了", portrait = "主角", id = "87e7e77758f4d9c970d3bed5")
+            @22 say("唐天极", "请问少侠是否要兑换<color=255,255,0>英雄帖</color>呢?", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "095ab4b796c59f7d0f6be695")
+            @23 prompt_choice(speaker = "主角", portrait = "主角", id = "fc99681555133acd94fa214d", [1 => ("041719da5afd82bc83a62856", "(1)我要用仙币和仙侣结兑换英雄帖"), 2 => ("ba047acc59ac143d97306003", "(2)我要去除神器碎片的认主"), 3 => ("cc2f77e9085fec746d0e19b0", "(3)我只是来看看您老人家的")])
+            @24 read_choice($Sel)
+            @25 if ($Sel == 1) {
+                @26 run_task("\\Task\\活动\\英雄帖.txt", target = "task\\活动\\英雄帖.txt", resolution = "resolved")
+                @27 return
+            } @28
+            @29 if ($Sel == 2) {
+                @30 say("唐天极", "你身上必须只携带认主的神器碎片才能解除，你确定吗？", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "aabb80229b43a43d6d8cfe32")
+                @31 prompt_choice(speaker = "主角", portrait = "主角", id = "117b6e9a79441cd16768e830", [1 => ("fb0ca20ba03edcd911e3f7e0", "我确定我身上带的只有认主的神器碎片."), 2 => ("7afc9639162f9cd839a46cc3", "让我再查看一下.")], args = ["主角", "主角", "我确定我身上带的只有认主的神器碎片.", "让我再查看一下.", ""])
+                @32 read_choice($S)
+                @33 if ($S == 1) {
+                    @34 run_task("\\Task\\活动\\去除绑定.txt", target = "task\\活动\\去除绑定.txt", resolution = "resolved")
+                    @35 return
+                } @36
+                @37 return
+            } @38
+            @39 return
+        } @40
+    } @41
+    @43 proc A {
+        @44 say("唐天极", "当今武林盛事——英雄会即将开始。蒙各位厚爱，让在下发放霸王帖。凡拥有霸王帖的人，都有争夺天下第一的权利。可武林之大，小小会场又岂能容得下？经商酌，一张霸王帖需要20000金钱来换取。你是来换霸王帖的吗？", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "9fd1c9e734325c173d94eac7")
+        @45 prompt_choice(speaker = "主角", portrait = "主角", id = "990a92865b4dd8321b274999", [1 => ("3fdc3f6eae165c172f7e791f", "我想兑换霸王帖"), 2 => ("8056d272a61eb17813a6048c", "让我考虑下看看吧")], args = ["主角", "主角", "我想兑换霸王帖", "让我考虑下看看吧", ""])
+        @46 read_choice($S)
+        @47 if ($S == 1) {
+            @48 say("唐天极", "既然要争夺霸位，我就跟你讲一下英雄会比武的规则。", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "57f0761c21ab48b04abe668a")
+            @49 say("唐天极", "比武开始前，右键使用霸王帖就会进入比武场。比武开始前比武场不可PK。比武开始后比武场不可进入。比武时间结束前场地所剩的最后一个就是胜者！", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "7de1c0867f49b2bf50bd360f")
+            @50 say("唐天极", "最后，祝你好运！", portrait = "\\Head\\城镇\\老爷\\002.Img", id = "6aa85d5f6d66427b56973ba6")
+            @51 run_task("\\Task\\活动\\霸王帖兑换新.txt", target = "task\\活动\\霸王帖兑换新.txt", resolution = "resolved")
+            @52 return
+        } @53
+    } @54
+}

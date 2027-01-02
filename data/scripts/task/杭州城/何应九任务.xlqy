@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\何应九任务.txt
+#[source(path = "Usr/GameServer/Task/杭州城/何应九任务.txt", sha256 = "cc3f724343027e1971d382ef06c8349a78fd7202fa798397ca2a826efa84dca5", bytes = 354, encoding = "utf-8-sig")]
+script server "task\\杭州城\\何应九任务.txt" vpath "\\Task\\杭州城\\何应九任务.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 20) {
+            @4 return
+        } @5
+        @6 GetTaskLog($修桥任务)
+        @7 if ($修桥 != 0) {
+            @8 return
+        } @9
+        @10 GetTaskLog($招集人手)
+        @11 if ($招集人手 == 0) {
+            @12 GetItem("招集牌", 1, $a)
+            @13 if ($a < 1) {
+                @14 return
+            } @15
+            @16 TakeItem("招集牌", 1)
+            @17 AddExp(500)
+            @18 SetTaskLog($任务名称, 1)
+            @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @21 return
+        } @22
+    } @23
+}

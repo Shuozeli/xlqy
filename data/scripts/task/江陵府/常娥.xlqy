@@ -1,0 +1,23 @@
+// Migrated from task\江陵府\常娥.txt
+#[source(path = "Usr/GameServer/Task/江陵府/常娥.txt", sha256 = "adc026de15def7aaf65963e6412ed950bc18b2c53bc4adbbba47ade24565a558", bytes = 322, encoding = "utf-8-sig")]
+script server "task\\江陵府\\常娥.txt" vpath "\\Task\\江陵府\\常娥.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 return
+        } @5
+        @7 GetTaskLog($碧海情天夜夜心)
+        @8 if ($碧海情天夜夜心 == 1) {
+            @9 if ($心魔 < 1) {
+                @10 return
+            } @11
+            @12 if ($心魔 == 1) {
+                @13 GiveItem("常娥的信", 1, $cedx)
+                @14 SetTaskLog($碧海情天夜夜心, 2)
+                @15 SetTaskVar($碧海情天夜夜心, 2)
+                @16 return
+            } @17
+            @18 return
+        } @19
+    } @20
+}

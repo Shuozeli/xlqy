@@ -1,0 +1,46 @@
+// Migrated from talk\主角\转职丹.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\转职丹.txt", sha256 = "af18ef0c48cb2ee0fe08d526f5c1b548c13e0d41b061e8c0db5d6b840c76dc2d", bytes = 1161, encoding = "gb18030")]
+on_talk npc("主角/转职丹") id "talk\\主角\\转职丹.txt" vpath "\\Talk\\主角\\转职丹.txt" {
+    @1 proc Main {
+        @2 say("系统", "欢迎使用转职丹，为了减少不必要的损失请详细阅读下面关于转职丹的说明", id = "f662724637633f76b1655f99")
+        @3 say("转职丹效果", "使用转职丹转职后，角色以前职业的装备将不能继续使用，需要自行更换新的职业装备。", id = "22cf73c88c6ed895c4e34b40")
+        @4 say("转职丹效果", "使用转职丹转职后，角色的属性点和潜能点将被重置，需要自行重新分配。", id = "4ebf0417b821491f4d78e4e8")
+        @5 say("转职丹效果", "使用转职丹转职后，原职业技能将被清空，生活技能保留。技能点将被重置，新职业的全部技能会自动学会1级，不花技能点。", id = "2e8511349fa7f2a794c3823c")
+        @6 prompt_choice(speaker = "主角", portrait = "主角", id = "30d6e64c85a5c4897971033a", [1 => ("739942642cfc5ab1ca0a68db", "我确定要进行转职"), 2 => ("b1584a190baffb70cc7a2dc1", "让我再考虑一下")], args = ["主角", "主角", "我确定要进行转职", "让我再考虑一下", ""])
+        @7 read_choice($s)
+        @8 if ($s == 2) {
+            @9 return
+        } @10
+        @11 say("系统", "请选择你要转职的职业：儒家，释家，道家？", id = "27d5a3ecc1ffe92f7bbc5dc0")
+        @12 prompt_choice(speaker = "主角", portrait = "主角", id = "78cef89a25a41a75a27379af", [1 => ("8838f0c18cb3553f9ed62868", "1）转职为儒家"), 2 => ("b8672218b4a8d7a9d979d797", "2）转职为释家"), 3 => ("e267ee8be9b25282b9bf1ffe", "3）转职为道家")])
+        @13 GetProfession($p)
+        @14 read_choice($s)
+        @15 if ($s == 1) {
+            @16 if ($p == 1) {
+                @17 say("系统", "你本儒家,如何能转职.", id = "b457523b17e7b9a098fae5d2")
+                @18 return
+            } @19
+            @20 SetTaskVar($转职选择, 1)
+            @21 run_task("\\task\\特殊道具\\转职丹.txt", target = "task\\特殊道具\\转职丹.txt", resolution = "resolved")
+            @22 return
+        } @23
+        @24 if ($s == 2) {
+            @25 if ($p == 0) {
+                @26 say("系统", "你本释家,如何能转职.", id = "508adfab225230e48727ed10")
+                @27 return
+            } @28
+            @29 SetTaskVar($转职选择, 2)
+            @30 run_task("\\task\\特殊道具\\转职丹.txt", target = "task\\特殊道具\\转职丹.txt", resolution = "resolved")
+            @31 return
+        } @32
+        @33 if ($s == 3) {
+            @34 if ($p == 2) {
+                @35 say("系统", "你本道家,如何能转职.", id = "bb57a50bf3fcb5c1d6e19349")
+                @36 return
+            } @37
+            @38 SetTaskVar($转职选择, 3)
+            @39 run_task("\\task\\特殊道具\\转职丹.txt", target = "task\\特殊道具\\转职丹.txt", resolution = "resolved")
+            @40 return
+        } @41
+    } @42
+}

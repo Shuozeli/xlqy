@@ -1,0 +1,14 @@
+// Migrated from talk\杭州城\荒废的农田.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\荒废的农田.txt", sha256 = "62e7eb1b973de474dba0d7cf2f50dbd9eeb836b5e692c627d5b3c65284a2b2b6", bytes = 335, encoding = "gb18030")]
+on_talk npc("杭州城/荒废的农田") id "talk\\杭州城\\荒废的农田.txt" vpath "\\Talk\\杭州城\\荒废的农田.txt" {
+    @1 proc Main {
+        @2 GetItem("五行显形符", 1, $wxxxf)
+        @3 if ($wxxxf < 1) {
+            @4 say("主角", "这是一块原本肥沃的田地，现在荒废了。", portrait = "主角", id = "13c85e4e9baf6aae3f4524d5")
+            @5 return
+        } @6
+        @7 say("主角", "果然看不到怪物，我得小心为妙。（从行囊取出五行显形符，顿时狂风大作，眼前出现一只怪物）", portrait = "主角", id = "0c25a0c0440039f8cca6873b")
+        @8 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @9 run_task("\\task\\活动\\护田出怪.txt", target = "task\\活动\\护田出怪.txt", resolution = "resolved")
+    } @10
+}

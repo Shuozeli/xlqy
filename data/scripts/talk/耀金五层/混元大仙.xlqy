@@ -1,0 +1,31 @@
+// Migrated from talk\耀金五层\混元大仙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\耀金五层\\混元大仙.txt", sha256 = "5b9c7f30b163ba5a02e06341ebff216177189efbf01d5208fd6c86a0be9901b2", bytes = 957, encoding = "gb18030")]
+on_talk npc("耀金五层/混元大仙") id "talk\\耀金五层\\混元大仙.txt" vpath "\\Talk\\耀金五层\\混元大仙.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("混沌五行", $tmp)
+        @5 if ($tmp == 160) {
+            @6 say("混元大仙", "少侠好身手！此地乃是金魔藏身之地。你去中间寻他吧。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "deb1c2012eb5cabe162005de")
+            @7 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @8 return
+        } @9
+        @11 if ($tmp == 191) {
+            @12 if ($金魔 < 1) {
+                @13 say("混元大仙", "你还没有打败金魔？去吧，他在中间。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "5ceae876d1fe1475847f6a45")
+                @14 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+                @15 return
+            } @16
+            @17 say("混元大仙", "少侠果非常人。少侠可愿陪老夫继续除魔？", portrait = "\\Head\\正派\\掌门\\009.Img", id = "cb213d3f6f52a201b972f1d3")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "cb7f1d7f480a6855d312fec0", [1 => ("850a2ba3a1f2900559bafc2e", "愿意"), 2 => ("c2e492a9534210453af3d45f", "我已受内伤，不可再战")], args = ["主角", "主角", "愿意", "我已受内伤，不可再战", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 2) {
+                @21 say("混元大仙", "如此就不勉强了。这是山下村民所赠，老夫无用，你拿去吧。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "5e54a206d3957c3d2e83d749")
+                @22 run_task("\\task\\活动\\混沌五行领奖励.txt", target = "task\\活动\\混沌五行领奖励.txt", resolution = "resolved")
+                @23 return
+            } @24
+            @25 say("混元大仙", "如此甚好。去吧，老夫在下面等你。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "d3f83708127b8a9a8fd9718e")
+            @26 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @27 return
+        } @28
+        @32 say("混元大仙", "学道之人理当除魔卫道！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "e6693c369def29fc3770d1f8")
+    } @34
+}

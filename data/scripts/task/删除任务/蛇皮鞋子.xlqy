@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\蛇皮鞋子.txt
+#[source(path = "Usr/GameServer/Task/删除任务/蛇皮鞋子.txt", sha256 = "40d39041e061b8301e23d1540237e7a994fb1d473bc2dc8f22661d1f408b806f", bytes = 318, encoding = "utf-8-sig")]
+script server "task\\删除任务\\蛇皮鞋子.txt" vpath "\\Task\\删除任务\\蛇皮鞋子.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($蛇皮鞋子)
+        @3 if ($蛇皮鞋子 < 2) {
+            @4 SendMsgToSpc("此任务尚未完成")
+            @5 DeleTaskLog($蛇皮鞋子)
+            @6 SetTaskVar($蛇皮鞋子, 0)
+            @7 SendMsgToSpc("蛇皮鞋子已删除")
+            @8 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @9 return
+        } @10
+        @11 SendMsgToSpc("此任务已经完成")
+    } @12
+}

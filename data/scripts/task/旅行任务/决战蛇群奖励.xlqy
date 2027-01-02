@@ -1,0 +1,43 @@
+// Migrated from task\旅行任务\决战蛇群奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/决战蛇群奖励.txt", sha256 = "a44af798bc6e3e9869e84b038a259c982970fa83b2d4b2bc69754ee088da9bb1", bytes = 854, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\决战蛇群奖励.txt" vpath "\\Task\\旅行任务\\决战蛇群奖励.txt" {
+    @1 proc Main {
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($决战蛇群)
+        @6 if ($人数 != 2) {
+            @7 return
+        } @8
+        @10 if ($决战蛇群 == 0) {
+            @12 AddTeamLog($决战蛇群)
+            @13 SetKillNum($蟒蛇王, 0)
+            @14 SetKillNum($竹叶青, 0)
+            @15 SetTeamVar($决战蛇群, 1)
+            @16 SetTeamLog($决战蛇群, 1)
+            @17 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @18 return
+        } @19
+        @20 GetTaskVar($决战蛇群)
+        @21 GetKillNum($蟒蛇王)
+        @22 GetKillNum($竹叶青)
+        @24 if ($决战蛇群 == 1) {
+            @25 GetItem("璇玑图", 1, $tmp)
+            @26 if ($蟒蛇王 < 20) {
+                @27 return
+            } @28
+            @29 if ($竹叶青 < 20) {
+                @30 return
+            } @31
+            @32 SetTeamVar($决战蛇群, 2)
+        } @33
+        @35 if ($决战蛇群 == 2) {
+            @36 GiveItem("比翼双飞符", 2)
+            @37 GiveItem("白玫瑰", 5)
+            @38 GiveGold(20)
+            @39 SetTaskVar($决战蛇群, 3)
+            @40 SetTaskLog($决战蛇群, 2)
+            @41 run_script("\\Talk\\测试\\旅行任务\\璇玑图（武夷山）\\窦滔.txt", target = "talk\\测试\\旅行任务\\璇玑图（武夷山）\\窦滔.txt", resolution = "missing")
+            @42 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @43 return
+        } @44
+    } @45
+}

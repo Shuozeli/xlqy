@@ -1,0 +1,8 @@
+// Migrated from trap\华中\江陵府\地坤\地坤水.txt
+#[source(path = "Usr/GameServer/Trap/华中/江陵府/地坤/地坤水.txt", sha256 = "03176637987cdec92968711efa30816b9995748314c876b28cea32354dc2b3e5", bytes = 87, encoding = "utf-8-sig")]
+script server "trap\\华中\\江陵府\\地坤\\地坤水.txt" vpath "\\Trap\\华中\\江陵府\\地坤\\地坤水.txt" {
+    @1 proc Main {
+        @2 SetTaskLog($迷宫传送, 173)
+        @3 run_task("\\Task\\活动\\迷宫活动.txt", target = "task\\活动\\迷宫活动.txt", resolution = "resolved")
+    } @4
+}

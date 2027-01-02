@@ -1,0 +1,51 @@
+// Migrated from talk\杭州城\施老头.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/施老头.txt", sha256 = "d9ed6653dd15264787ef8d574def2d2b0e0bb548dbf05bcacd933375d611147e", bytes = 2054, encoding = "utf-8-sig")]
+on_talk npc("杭州城/施老头") id "talk\\杭州城\\施老头.txt" vpath "\\Talk\\杭州城\\施老头.txt" {
+    @1 proc Main {
+        @2 if ($鳞片的奥秘 >= 2) {
+            @3 if ($消灭毒蛇 == 0) {
+                @4 say("施老头", "气喘吁吁，是找我有什么事吗？", portrait = "\\head\\城镇\\老人\\004.Img", id = "2712b4f39e2c040590e0956e")
+                @5 say("主角", "是胡大伯让我来找你的,并且让我把这个交给你。", portrait = "主角", id = "9fc1b0b919269d65cf1490d4")
+                @6 GetItem("蟒蛇鳞", 10, $蟒蛇鳞)
+                @7 if ($蟒蛇鳞 < 10) {
+                    @8 say("施老头", "需要10个蟒蛇鳞呢，还不赶紧去武夷山搜寻？", portrait = "\\head\\城镇\\老人\\004.Img", id = "20646ba5615d09ccbf499fde")
+                    @9 return
+                } @10
+                @11 say("施老头", "啊，原来武夷山的蟒蛇王，同代的居然有这么多？少侠看来你得帮我个大忙了，去消灭掉这些蛇，要不武夷山以后就是蛇山了。", portrait = "\\head\\城镇\\老人\\004.Img", id = "36ba53ed8cff5f9aab88e465")
+                @12 say("主角", "嗯，好吧。那我现在就去。", portrait = "主角", id = "1786c526863e282790c32e28")
+                @13 ResetKillNum($眼镜蛇)
+                @14 ResetKillNum($蝮蛇)
+                @15 ResetKillNum($竹叶青)
+                @16 ResetKillNum($蟒蛇王)
+                @17 run_task("\\task\\杭州城\\施老头的奖励.txt", target = "task\\杭州城\\施老头的奖励.txt", resolution = "resolved")
+                @18 AddTaskLog("消灭毒蛇")
+                @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @20 return
+            } @21
+            @22 if ($消灭毒蛇 == 1) {
+                @23 if ($眼镜蛇 < 30) {
+                    @24 say("施老头", "<color=255,128,0>眼睛蛇</color>的数量不够。", portrait = "\\head\\城镇\\老人\\004.Img", id = "88d6bb465b41502a1f4a8c00")
+                    @25 return
+                } @26
+                @27 if ($蝮蛇 < 20) {
+                    @28 say("施老头", "<color=255,128,0>蝮蛇</color>的数量不够。", portrait = "\\head\\城镇\\老人\\004.Img", id = "bdabcacee0099968e3e62475")
+                    @29 return
+                } @30
+                @31 if ($竹叶青 < 10) {
+                    @32 say("施老头", "<color=255,128,0>竹叶青</color>的数量不够。", portrait = "\\head\\城镇\\老人\\004.Img", id = "ba26c4787793530885c2b7bb")
+                    @33 return
+                } @34
+                @35 if ($蟒蛇王 < 3) {
+                    @36 say("施老头", "<color=255,128,0>蟒蛇王</color>的数量不够。", portrait = "\\head\\城镇\\老人\\004.Img", id = "fd0be6e09e91a2929e60865c")
+                    @37 return
+                } @38
+                @39 say("施老头", "辛苦你了。希望这下能恢复武夷山的现状。这些就做为你的奖励吧。", portrait = "\\head\\城镇\\老人\\004.Img", id = "d021c6becc1a5626f07a75fe")
+                @40 run_task("\\task\\杭州城\\施老头的奖励.txt", target = "task\\杭州城\\施老头的奖励.txt", resolution = "resolved")
+                @41 return
+            } @42
+            @43 say("施老头", "辛苦你了。希望这下能恢复武夷山的现状。", portrait = "\\head\\城镇\\老人\\004.Img", id = "2de4a4887fbb8fa1d490c806")
+            @44 return
+        } @45
+        @46 say("施老头", "最近胡老头老不来下棋了呢。", portrait = "\\head\\城镇\\老人\\004.Img", id = "bb2be8899d115085f252372d")
+    } @47
+}

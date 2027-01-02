@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\楚老伯的酒.txt
+#[source(path = "Usr/GameServer/Task/删除任务/楚老伯的酒.txt", sha256 = "8c9a764aab556ba86236f715fa91994b9b6a8e5cfbbb6e6fe582b5062b7de49c", bytes = 325, encoding = "utf-8-sig")]
+script server "task\\删除任务\\楚老伯的酒.txt" vpath "\\Task\\删除任务\\楚老伯的酒.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($楚老伯的酒)
+        @3 if ($楚老伯的酒 < 3) {
+            @4 SendMsgToSpc("此任务尚未完成")
+            @5 DeleTaskLog($楚老伯的酒)
+            @6 SetTaskVar($楚老伯的酒, 0)
+            @7 SendMsgToSpc("楚老伯的酒已删除")
+            @8 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @9 return
+        } @10
+        @11 SendMsgToSpc("此任务已经完成")
+    } @12
+}

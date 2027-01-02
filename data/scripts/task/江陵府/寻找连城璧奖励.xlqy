@@ -1,0 +1,32 @@
+// Migrated from task\江陵府\寻找连城璧奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/寻找连城璧奖励.txt", sha256 = "c97ee19684b516581c16f5e97f0d6366577727f662b6ef6c3cb299c6bc0646a7", bytes = 472, encoding = "utf-8-sig")]
+script server "task\\江陵府\\寻找连城璧奖励.txt" vpath "\\Task\\江陵府\\寻找连城璧奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 return
+        } @5
+        @7 GetTaskLog($寻找连城璧)
+        @8 if ($寻找连城璧 == 0) {
+            @9 GetKillNum($连城璧)
+            @10 if ($连城璧 < 1) {
+                @11 return
+            } @12
+            @13 GiveItem("连城璧佩剑", 1)
+            @14 SetTaskLog($寻找连城璧, 1)
+            @15 return
+        } @16
+        @18 if ($寻找连城璧 == 1) {
+            @19 GetItem("连城璧佩剑", 1, $tmp)
+            @20 if ($tmp < 1) {
+                @21 return
+            } @22
+            @23 TakeItem("连城璧佩剑", 1)
+            @24 AddExp(55000)
+            @25 GiveGold(700)
+            @26 AddFame(1)
+            @27 SetTaskLog($寻找连城璧, 2)
+            @28 return
+        } @29
+    } @30
+}

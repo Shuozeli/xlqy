@@ -1,0 +1,7 @@
+// Migrated from talk\江陵府\崔夫人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/崔夫人.txt", sha256 = "ca53b43853e0200e436332990f149dd2394f3c3c309c7efe1e7239cd025587f7", bytes = 130, encoding = "utf-8-sig")]
+on_talk npc("江陵府/崔夫人") id "talk\\江陵府\\崔夫人.txt" vpath "\\Talk\\江陵府\\崔夫人.txt" {
+    @1 proc Main {
+        @2 say("崔夫人", "哎，相公去京城赶考也不知道现在怎么样了！", portrait = "\\head\\城镇\\夫人\\016.img", id = "42283195be696966166ed4ef")
+    } @3
+}

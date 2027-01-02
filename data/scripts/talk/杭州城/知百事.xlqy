@@ -1,0 +1,784 @@
+// Migrated from talk\杭州城\知百事.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\知百事.txt", sha256 = "19dab0d1ad5ffd391e05fecf1342ee494e6f8491ec319c4d476a62c34cfe05b0", bytes = 23343, encoding = "gb18030")]
+on_talk npc("杭州城/知百事") id "talk\\杭州城\\知百事.txt" vpath "\\Talk\\杭州城\\知百事.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("千年之恋", $tmp)
+        @3 if ($tmp == 35) {
+            @4 say("知百事", "过去未来，天文地理，诗词歌赋，三教九流，无所不知，无所不精。", portrait = "\\Head\\正派\\掌门\\002.img", id = "2f39f2eda89ed7db5d071e4e")
+            @5 say("主角", "请问你可知五行伏魔阵法如何可破？", portrait = "主角", id = "405a57767fbc32fe2a862ad6")
+            @6 say("知百事", "老规矩，答对我两个问题我才会回答你的问题", portrait = "\\Head\\正派\\掌门\\002.img", id = "00567e31caa4aa5697d4a3ef")
+            @7 call QST
+            @8 return
+        } @9
+        @11 if ($tmp == 36) {
+            @12 say("知百事", "看不出来还有几分学识，我且告诉你，要破五行伏魔阵，一定要5个不同的五行属性，功力相同之人分别从相克的门而入攻打。而且五行阵五门随时间不停变化，甚是难找。必须精通此阵之人亲自观看，方可找出。", portrait = "\\Head\\正派\\掌门\\002.img", id = "b6cec9dec66c332340596f70")
+            @13 say("主角", "这也太麻烦了吧，可还有别的办法？", portrait = "主角", id = "96f6b21e948f4ee491a013b1")
+            @14 say("知百事", "还有一法，可用土遁符从地下进入阵中，主持阵法之人自然也无法发现你。入阵之后使用混沌一气符即可把阵中的魔头召唤出来，魔头一死，此阵必亡.", portrait = "\\Head\\正派\\掌门\\002.img", id = "667ed8885052033729f22f7e")
+            @15 say("主角", "此二符何处可得？", portrait = "主角", id = "5981a2d530118d4dbc9e84ac")
+            @16 say("知百事", "此二符我便有，可是耗费了我不少的心血，看你救人心切，学识又高，老夫送你便是了.", portrait = "\\Head\\正派\\掌门\\002.img", id = "31032655155729fc91dc1dd1")
+            @17 say("主角", "多谢前辈成全。", portrait = "主角", id = "08c750921f689a3130f3c531")
+            @18 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @21 if ($tmp == 37) {
+            @22 say("知百事", "我知道的都告诉你了，去找你要解救的吧。", portrait = "\\Head\\正派\\掌门\\002.img", id = "4c931e6e47461236782d4370")
+            @23 return
+        } @24
+    } @25
+    @27 proc QST {
+        @28 Random($r, 25)
+        @29 if ($r == 1) {
+            @30 say("知百事", "四角鹿是哪里的怪？", portrait = "\\Head\\正派\\掌门\\002.img", id = "46fb96b9d986743e9949501b")
+            @31 prompt_choice(speaker = "四角鹿是哪里的怪？", portrait = "主角", id = "fd6a4d44328710d7fc28007d", [1 => ("6d25d7d06390c3b09cfbb681", "1、天目山"), 2 => ("2560941a7f12f0dcbe182def", "2、雁荡山"), 3 => ("9ae0916ca05e5cdc13f33e8b", "3、巫山")], args = ["主角", "四角鹿是哪里的怪？", "1、天目山", "2、雁荡山", "3、巫山", ""])
+            @32 read_choice($s)
+            @33 if ($s != 1) {
+                @34 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "cc959a781a6501a3723a50ff")
+                @36 return
+            } @37
+            @38 if ($s == 1) {
+                @39 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "59c7948937ca5b9b1d8c57d7")
+                @40 call Q2
+                @41 return
+            } @42
+            @43 return
+        } @44
+        @45 if ($r == 2) {
+            @46 say("知百事", "相思藤是哪张地图的怪？", portrait = "\\Head\\正派\\掌门\\002.img", id = "ffaa2afc09b10115896d56c9")
+            @47 prompt_choice(speaker = "相思藤是哪张地图的怪？", portrait = "主角", id = "8728022999478179b8efe074", [1 => ("9d6d96f179d50accbf52866b", "1、仙霞岭"), 2 => ("289c207ecf9ad7388ab8c839", "2、奇石洞"), 3 => ("66d2e77500d2b4dfdae73966", "3、江陵府")], args = ["主角", "相思藤是哪张地图的怪？", "1、仙霞岭", "2、奇石洞", "3、江陵府", ""])
+            @48 read_choice($s)
+            @49 if ($s != 3) {
+                @50 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "896276921ce5f04f784a0d2e")
+                @52 return
+            } @53
+            @54 if ($s == 3) {
+                @55 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "ea66493c55bb62ec02a2cab0")
+                @56 call Q2
+                @57 return
+            } @58
+            @59 return
+        } @60
+        @61 if ($r == 3) {
+            @62 say("知百事", "龙女是哪张地图的怪？", portrait = "\\Head\\正派\\掌门\\002.img", id = "e2db96010c677418002e0e65")
+            @63 prompt_choice(speaker = "龙女是哪张地图的怪？", portrait = "主角", id = "666c6245f81bdb8778c4bb65", [1 => ("6fa7cbe310cd5d0933e0418b", "1、太湖"), 2 => ("9511a84b862097443e33464f", "2、太湖湖底"), 3 => ("4ffad12fa5f76c9aae2037c2", "3、洞庭湖湖底")], args = ["主角", "龙女是哪张地图的怪？", "1、太湖", "2、太湖湖底", "3、洞庭湖湖底", ""])
+            @64 read_choice($s)
+            @65 if ($s != 2) {
+                @66 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "bf9e6669e3674b845eaee005")
+                @68 return
+            } @69
+            @70 if ($s == 2) {
+                @71 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "130d2001e7cb74fb785f2fa2")
+                @72 call Q2
+                @73 return
+            } @74
+            @75 return
+        } @76
+        @77 if ($r == 4) {
+            @78 say("知百事", "巨斧强盗与吸血蝙蝠哪个怪物等级高些？", portrait = "\\Head\\正派\\掌门\\002.img", id = "22711724abd86577143b4bc7")
+            @79 prompt_choice(speaker = "巨斧强盗与吸血蝙蝠哪个怪物等级高些？", portrait = "主角", id = "9851724dcb27a2a6aa1db3d0", [1 => ("bbe45e970b3e52d0a6cdca02", "1、巨斧强盗"), 2 => ("cbb8649bd96d07a502a5a4fb", "2、吸血蝙蝠"), 3 => ("dfb0b5aa09a627315bb3e6f7", "3、一样高")], args = ["主角", "巨斧强盗与吸血蝙蝠哪个怪物等级高些？", "1、巨斧强盗", "2、吸血蝙蝠", "3、一样高", ""])
+            @80 read_choice($s)
+            @81 if ($s != 2) {
+                @82 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "9cb86357be547e7d8b56a6d1")
+                @84 return
+            } @85
+            @86 if ($s == 2) {
+                @87 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "96c8d88091763ca1d1966ab7")
+                @88 call Q2
+                @89 return
+            } @90
+            @91 return
+        } @92
+        @93 if ($r == 5) {
+            @94 say("知百事", "与天目山相邻的是天台山吗？", portrait = "\\Head\\正派\\掌门\\002.img", id = "8cd88fb0844ae50c13e569e5")
+            @95 prompt_choice(speaker = "与天目山相邻的是天台山吗？", portrait = "主角", id = "81f95aec7f771686a2e5062e", [1 => ("73ff377629e9b7d14f3c2031", "1、是"), 2 => ("171665a634599874aaf086b4", "2、不是")], args = ["主角", "与天目山相邻的是天台山吗？", "1、是", "2、不是", ""])
+            @96 read_choice($s)
+            @97 if ($s != 2) {
+                @98 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "e06fa90e26e56f2760766f8f")
+                @100 return
+            } @101
+            @102 if ($s == 2) {
+                @103 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "85043e3e664c3572f97fa357")
+                @104 call Q2
+                @105 return
+            } @106
+            @107 return
+        } @108
+        @109 if ($r == 6) {
+            @110 say("知百事", "游戏中太湖在杭州城哪边？", portrait = "\\Head\\正派\\掌门\\002.img", id = "c14c15567a8ec8d1591b45fa")
+            @111 prompt_choice(speaker = "游戏中太湖在杭州城哪边？", portrait = "主角", id = "217a475dee7472051bc22a0a", [1 => ("39dcb00ba56eec7506dead16", "1、东边"), 2 => ("bb6c233d334c8849520249ef", "2、西边"), 3 => ("3634a95ea28aab24405fd87b", "3、北边")], args = ["主角", "游戏中太湖在杭州城哪边？", "1、东边", "2、西边", "3、北边", ""])
+            @112 read_choice($s)
+            @113 if ($s != 3) {
+                @114 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "d07475d221042c51dd9abc07")
+                @116 return
+            } @117
+            @118 if ($s == 3) {
+                @119 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "3688858135874a25eb594904")
+                @120 call Q2
+                @121 return
+            } @122
+            @123 return
+        } @124
+        @125 if ($r == 7) {
+            @126 say("知百事", "七星洞在天台山吗？", portrait = "\\Head\\正派\\掌门\\002.img", id = "4d47064804a14d969d3461b0")
+            @127 prompt_choice(speaker = "七星洞在天台山吗？", portrait = "主角", id = "47e341668ab91cf412575ef5", [1 => ("cd9e83eb119134323cdb9d2f", "1、是的"), 2 => ("f8786545e24336e7ae04866f", "2、不是")], args = ["主角", "七星洞在天台山吗？", "1、是的", "2、不是", ""])
+            @128 read_choice($s)
+            @129 if ($s != 1) {
+                @130 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "e52bd1682980db3b09cd2c56")
+                @132 return
+            } @133
+            @134 if ($s == 1) {
+                @135 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "bad93ebc64440db810db413b")
+                @136 call Q2
+                @137 return
+            } @138
+            @139 return
+        } @140
+        @141 if ($r == 8) {
+            @142 say("知百事", "花雨洞在哪里？", portrait = "\\Head\\正派\\掌门\\002.img", id = "8e1212c8d0afab66867b1df2")
+            @143 prompt_choice(speaker = "花雨洞在哪里？", portrait = "主角", id = "47c2b7d71b28ff21db0bef9c", [1 => ("f27c7c6847bd08957b76d1a5", "1、天台山"), 2 => ("dd226adbcbf99db9adefb4cd", "2、天目山"), 3 => ("08271e6c9ab6be2902b9b1e5", "3、雁荡山")], args = ["主角", "花雨洞在哪里？", "1、天台山", "2、天目山", "3、雁荡山", ""])
+            @144 read_choice($s)
+            @145 if ($s != 2) {
+                @146 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "60296f16429fa5ca18ffa531")
+                @148 return
+            } @149
+            @150 if ($s == 2) {
+                @151 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "7760fb7f3fc117939c01c3e2")
+                @152 call Q2
+                @153 return
+            } @154
+            @155 return
+        } @156
+        @157 if ($r == 9) {
+            @158 say("知百事", "装备的类别由低到高依次是？", portrait = "\\Head\\正派\\掌门\\002.img", id = "6f6100a29f3276911ab9ea17")
+            @159 prompt_choice(speaker = "装备的类别由低到高依次是？", portrait = "主角", id = "bbce2e7a32ce4bb24cb878ca", [1 => ("bec8adc8b46c3654e787aedf", "1、凡、法、宝、神、仙"), 2 => ("f834ef5f819b2e99cfa94f39", "2、凡、法、仙、宝、神"), 3 => ("f5f233474d5ae43660ebe324", "3、凡、法、宝、仙、神")], args = ["主角", "装备的类别由低到高依次是？", "1、凡、法、宝、神、仙", "2、凡、法、仙、宝、神", "3、凡、法、宝、仙、神", ""])
+            @160 read_choice($s)
+            @161 if ($s != 3) {
+                @162 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "44b47de8c73334ad282cf9bf")
+                @164 return
+            } @165
+            @166 if ($s == 3) {
+                @167 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "a09cc96ab4fd9df3476a4562")
+                @168 call Q2
+                @169 return
+            } @170
+            @171 return
+        } @172
+        @173 if ($r == 10) {
+            @174 say("知百事", "加属性点时加力量会增加物理防御吗？", portrait = "\\Head\\正派\\掌门\\002.img", id = "6d5efd753f8630e9bdfb2a1e")
+            @175 prompt_choice(speaker = "加属性点时加力量会增加物理防御吗？", portrait = "主角", id = "daeb68a4d3e88e7f0d32dd25", [1 => ("fa0de916c12a1bf82ee47d01", "1、会"), 2 => ("841bbeb1b43f60636198960e", "2、不会")], args = ["主角", "加属性点时加力量会增加物理防御吗？", "1、会", "2、不会", ""])
+            @176 read_choice($s)
+            @177 if ($s != 1) {
+                @178 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "0d814924d95f47c00ef060c8")
+                @180 return
+            } @181
+            @182 if ($s == 1) {
+                @183 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "bd1ae4fcb9a51fd117060d0d")
+                @184 call Q2
+                @185 return
+            } @186
+            @187 return
+        } @188
+        @189 if ($r == 11) {
+            @190 say("知百事", "五行相克中，火克什么？", portrait = "\\Head\\正派\\掌门\\002.img", id = "be51bebcf83f3555fd13672e")
+            @191 prompt_choice(speaker = "五行相克中，火克什么？", portrait = "主角", id = "55889e6733e180fabaa67abc", [1 => ("0f44483953824329a43846de", "1、水"), 2 => ("f649678747c3b0ef9e98e37b", "2、木"), 3 => ("faa577c1aefe9d9b9b628ee9", "3、金")], args = ["主角", "五行相克中，火克什么？", "1、水", "2、木", "3、金", ""])
+            @192 read_choice($s)
+            @193 if ($s != 3) {
+                @194 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "8c1b8072fb0d29b55f63ba31")
+                @196 return
+            } @197
+            @198 if ($s == 3) {
+                @199 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "c817866e451cc879e69f9985")
+                @200 call Q2
+                @201 return
+            } @202
+            @203 return
+        } @204
+        @205 if ($r == 12) {
+            @206 say("知百事", "五行相克中，水克什么？", portrait = "\\Head\\正派\\掌门\\002.img", id = "7b034dc63b31f9f6b6e1fbd6")
+            @207 prompt_choice(speaker = "五行相克中，水克什么？", portrait = "主角", id = "a8f33c4109e5a8c1ab9053fc", [1 => ("34fc6900f081d34de86efbe5", "1、火"), 2 => ("a83f9f79f49556d78dfc9817", "2、木"), 3 => ("5893fdf2702d699b4f083878", "3、土")], args = ["主角", "五行相克中，水克什么？", "1、火", "2、木", "3、土", ""])
+            @208 read_choice($s)
+            @209 if ($s != 1) {
+                @210 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "a11e3c440f4ff3da12997052")
+                @212 return
+            } @213
+            @214 if ($s == 1) {
+                @215 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "a89ed29f0fbe94c57962f56a")
+                @216 call Q2
+                @217 return
+            } @218
+            @219 return
+        } @220
+        @221 if ($r == 13) {
+            @222 say("知百事", "五行相生中，什么生土？", portrait = "\\Head\\正派\\掌门\\002.img", id = "5b78fc2a191dee5884598874")
+            @223 prompt_choice(speaker = "五行相生中，什么生土？", portrait = "主角", id = "77992b5216da93cd15080498", [1 => ("f00abe559f2269201d54c96f", "1、火"), 2 => ("cb5e101ba34d69fb0d42c6d0", "2、木"), 3 => ("9365d7cc2ae7ce67f09f9bd8", "3、金")], args = ["主角", "五行相生中，什么生土？", "1、火", "2、木", "3、金", ""])
+            @224 read_choice($s)
+            @225 if ($s != 1) {
+                @226 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "28a42b5f3727f3aa6d2d28e3")
+                @228 return
+            } @229
+            @230 if ($s == 1) {
+                @231 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "a89911c2b8d6f7dcbc18017b")
+                @232 call Q2
+                @233 return
+            } @234
+            @235 return
+        } @236
+        @237 if ($r == 14) {
+            @238 say("知百事", "五行相生中，什么生金？", portrait = "\\Head\\正派\\掌门\\002.img", id = "7870821df73250dec477d28d")
+            @239 prompt_choice(speaker = "五行相生中，什么生金？", portrait = "主角", id = "8dfd082d19c947b93ae6fa69", [1 => ("0f09645edc1b2c820efaa0dc", "1、火"), 2 => ("90e8eaa233b75644cf1579e5", "2、木"), 3 => ("25e2c29760dde806c8ed3714", "3、土")], args = ["主角", "五行相生中，什么生金？", "1、火", "2、木", "3、土", ""])
+            @240 read_choice($s)
+            @241 if ($s != 3) {
+                @242 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "5e55bd377e1f76e85b07a887")
+                @244 return
+            } @245
+            @246 if ($s == 3) {
+                @247 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "caa988c62b139d0abc666266")
+                @248 call Q2
+                @249 return
+            } @250
+            @251 return
+        } @252
+        @253 if ($r == 15) {
+            @254 say("知百事", "与百草堂有关的NPC是？", portrait = "\\Head\\正派\\掌门\\002.img", id = "bc80104bee042ec2b3d551be")
+            @255 prompt_choice(speaker = "与百草堂有关的NPC是？", portrait = "主角", id = "61422db37081216f117afbb6", [1 => ("1fa894af176f5db9ffedbaeb", "1、章大夫"), 2 => ("8172dcd97c9bc14f12bfa414", "2、官府师爷"), 3 => ("5fa3926d954a598a288a367b", "3、白夫子")], args = ["主角", "与百草堂有关的NPC是？", "1、章大夫", "2、官府师爷", "3、白夫子", ""])
+            @256 read_choice($s)
+            @257 if ($s != 2) {
+                @258 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "71b50099012d147dfbeb8af1")
+                @260 return
+            } @261
+            @262 if ($s == 2) {
+                @263 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "7defcaa4150b86f98478aed9")
+                @264 call Q2
+                @265 return
+            } @266
+            @267 return
+        } @268
+        @269 if ($r == 16) {
+            @270 say("知百事", "千年之恋任务可以重复做吗？", portrait = "\\Head\\正派\\掌门\\002.img", id = "538b357648db9a976bd26f58")
+            @271 prompt_choice(speaker = "千年之恋任务可以重复做吗？", portrait = "主角", id = "c88aa09ea4dad03faf80cfd3", [1 => ("86c3a4bc64a2fdf26c66cdc4", "1、可以"), 2 => ("8e7c7943d0c822485d476f50", "2、不可以")], args = ["主角", "千年之恋任务可以重复做吗？", "1、可以", "2、不可以", ""])
+            @272 read_choice($s)
+            @273 if ($s != 1) {
+                @274 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "cb4ebc27bdeec9fd5ea25eb8")
+                @276 return
+            } @277
+            @278 if ($s == 1) {
+                @279 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "701c57430c7bc494d6632639")
+                @280 call Q2
+                @281 return
+            } @282
+            @283 return
+        } @284
+        @285 if ($r == 17) {
+            @286 say("知百事", "花雨洞二层可以随时进入吗？", portrait = "\\Head\\正派\\掌门\\002.img", id = "ca7d93faf56f117551ecf149")
+            @287 prompt_choice(speaker = "花雨洞二层可以随时进入吗？", portrait = "主角", id = "62b2c10032fdfb46e414426e", [1 => ("2a9827dd6103a97b5006cb0a", "1、可以"), 2 => ("2f776734005b269d9996f809", "2、不可以")], args = ["主角", "花雨洞二层可以随时进入吗？", "1、可以", "2、不可以", ""])
+            @288 read_choice($s)
+            @289 if ($s != 2) {
+                @290 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "22bac0880b09854955fd71da")
+                @292 return
+            } @293
+            @294 if ($s == 2) {
+                @295 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "c170b922f4afd89a8bdd3eea")
+                @296 call Q2
+                @297 return
+            } @298
+            @299 return
+        } @300
+        @301 if ($r == 18) {
+            @302 say("知百事", "送桂花糕的任务中是把桂花糕送给谁？", portrait = "\\Head\\正派\\掌门\\002.img", id = "ed36bf9ab6c1d824f84f232e")
+            @303 prompt_choice(speaker = "送桂花糕的任务中是把桂花糕送给谁？", portrait = "主角", id = "88b17a5d0e2e1f4e40956d55", [1 => ("e7b7752867c5fee5be276751", "1、丫鬟月娥"), 2 => ("e991f20f18eaf9f763e6af49", "2、丫鬟翠霞"), 3 => ("8453184b122b997099391dbc", "3、丫鬟翠玉")], args = ["主角", "送桂花糕的任务中是把桂花糕送给谁？", "1、丫鬟月娥", "2、丫鬟翠霞", "3、丫鬟翠玉", ""])
+            @304 read_choice($s)
+            @305 if ($s != 2) {
+                @306 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "4af862731e7f945bc10b45aa")
+                @308 return
+            } @309
+            @310 if ($s == 2) {
+                @311 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "a6db4c3530be410e993a5d08")
+                @312 call Q2
+                @313 return
+            } @314
+            @315 return
+        } @316
+        @317 if ($r == 19) {
+            @318 say("知百事", "送桂花糕的任务中是帮谁送桂花糕？", portrait = "\\Head\\正派\\掌门\\002.img", id = "095ddeb2387d9e8c0022f857")
+            @319 prompt_choice(speaker = "送桂花糕的任务中是帮谁送桂花糕？", portrait = "主角", id = "5018a777832d41938821031a", [1 => ("a72ddeac292a9821c888542d", "1、丫鬟月娥"), 2 => ("bbdbdda7f123f6199ca3461b", "2、丫鬟翠霞"), 3 => ("2c9557100ed48ea3e437e706", "3、丫鬟翠玉")], args = ["主角", "送桂花糕的任务中是帮谁送桂花糕？", "1、丫鬟月娥", "2、丫鬟翠霞", "3、丫鬟翠玉", ""])
+            @320 read_choice($s)
+            @321 if ($s != 1) {
+                @322 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "b200fa64b25207f984e97c94")
+                @324 return
+            } @325
+            @326 if ($s == 1) {
+                @327 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "a18622bfb93eb9a6e632d594")
+                @328 call Q2
+                @329 return
+            } @330
+            @331 return
+        } @332
+        @333 if ($r == 20) {
+            @334 say("知百事", "兄弟情深任务中，谁是哥哥？", portrait = "\\Head\\正派\\掌门\\002.img", id = "e7dba6b65e19572a9ef71daa")
+            @335 prompt_choice(speaker = "兄弟情深任务中，谁是哥哥？", portrait = "主角", id = "d5d902e7cea378fa1c7bec3b", [1 => ("3870b92b3fa6abb586eb1f83", "1、莫再讲"), 2 => ("6462340e1b2e612ec51f9e63", "2、莫再提")], args = ["主角", "兄弟情深任务中，谁是哥哥？", "1、莫再讲", "2、莫再提", ""])
+            @336 read_choice($s)
+            @337 if ($s != 2) {
+                @338 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "6c922154ed3678773ca79c5b")
+                @340 return
+            } @341
+            @342 if ($s == 2) {
+                @343 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "95e896718dda2b786b5ff4f1")
+                @344 call Q2
+                @345 return
+            } @346
+            @347 return
+        } @348
+        @349 if ($r == 21) {
+            @350 say("知百事", "仇恨东来的任务中，东来为什么仇恨狼群？", portrait = "\\Head\\正派\\掌门\\002.img", id = "de7864bb5a8682f71e75aa13")
+            @351 prompt_choice(speaker = "仇恨东来的任务中，东来为什么仇恨狼群？", portrait = "主角", id = "daf2383e68c348baf3cba7cf", [1 => ("b5719bd630bb6adb33ff9a3a", "1、狼群咬伤了自己"), 2 => ("3226ab1d776e0dbac7134033", "2、狼群咬死了表妹")], args = ["主角", "仇恨东来的任务中，东来为什么仇恨狼群？", "1、狼群咬伤了自己", "2、狼群咬死了表妹", ""])
+            @352 read_choice($s)
+            @353 if ($s != 2) {
+                @354 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "6252a3b2cc0736215cda5b21")
+                @356 return
+            } @357
+            @358 if ($s == 2) {
+                @359 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "2e7a1a71f0092e5d539dbe83")
+                @360 call Q2
+                @361 return
+            } @362
+            @363 return
+        } @364
+        @365 if ($r == 22) {
+            @366 say("知百事", "帮助凤仙的任务中，行脚商为什么换掉麝香？", portrait = "\\Head\\正派\\掌门\\002.img", id = "4b1e6bbdb1ad1f852e4aa211")
+            @367 prompt_choice(speaker = "帮助凤仙的任务中，行脚商为什么换掉麝香？", portrait = "主角", id = "d69d3f37c6730f21bf576b73", [1 => ("237fd118c08b9ffbcb4fae6b", "1、为了养家糊口"), 2 => ("89c7175893bbb71ca85f13e4", "2、被强盗所逼")], args = ["主角", "帮助凤仙的任务中，行脚商为什么换掉麝香？", "1、为了养家糊口", "2、被强盗所逼", ""])
+            @368 read_choice($s)
+            @369 if ($s != 2) {
+                @370 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "a42609ebc1a759e5572d771a")
+                @372 return
+            } @373
+            @374 if ($s == 2) {
+                @375 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "7907d1e38fe4654f871a99ec")
+                @376 call Q2
+                @377 return
+            } @378
+            @379 return
+        } @380
+        @381 if ($r == 23) {
+            @382 say("知百事", "孝感动天任务中，宝莲灯是从谁手里得到的？", portrait = "\\Head\\正派\\掌门\\002.img", id = "5d59a71aaff49baaf42e40c0")
+            @383 prompt_choice(speaker = "孝感动天任务中，宝莲灯是从谁手里得到的？", portrait = "主角", id = "ba623cf1b089e85be076a096", [1 => ("89d28bf302841ec78899dc42", "1、沉香"), 2 => ("74fd8797a0a9ad8f83491f01", "2、小九"), 3 => ("3b5346b1978447f1f571f965", "3、土地佬儿")], args = ["主角", "孝感动天任务中，宝莲灯是从谁手里得到的？", "1、沉香", "2、小九", "3、土地佬儿", ""])
+            @384 read_choice($s)
+            @385 if ($s != 3) {
+                @386 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "29b036d5721e00d8e7ac549a")
+                @388 return
+            } @389
+            @390 if ($s == 3) {
+                @391 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "1bc5ac4504a69d4f1c883ead")
+                @392 call Q2
+                @393 return
+            } @394
+            @395 return
+        } @396
+        @397 if ($r == 24) {
+            @398 say("知百事", "上下坐骑的快捷键是哪个键？", portrait = "\\Head\\正派\\掌门\\002.img", id = "e21af8334ceccc59fae17c8e")
+            @399 prompt_choice(speaker = "上下坐骑的快捷键是哪个键？", portrait = "主角", id = "6ba06c9dbe3e2f41f8e50ad4", [1 => ("bf9678e3ce94180205c426c2", "1、Q"), 2 => ("fd5f70ca18d8a9bffca5738d", "2、Z"), 3 => ("19da07cc811709d0abb2a244", "3、O")], args = ["主角", "上下坐骑的快捷键是哪个键？", "1、Q", "2、Z", "3、O", ""])
+            @400 read_choice($s)
+            @401 if ($s != 1) {
+                @402 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "1b450f24abccbabb997c922b")
+                @404 return
+            } @405
+            @406 if ($s == 1) {
+                @407 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "30a0598cb1f1ddfb48b70801")
+                @408 call Q2
+                @409 return
+            } @410
+            @411 return
+        } @412
+        @413 if ($r == 25) {
+            @414 say("知百事", "查看道具装备的快捷键是哪个？", portrait = "\\Head\\正派\\掌门\\002.img", id = "b5a6f02732584fdc4ed8bd13")
+            @415 prompt_choice(speaker = "查看道具装备的快捷键是哪个？", portrait = "主角", id = "ff1aa7dbd08b13d2f36a06af", [1 => ("7d7442f1386f6bfe5d9f8d55", "1、E"), 2 => ("6ad77b09f9f939d8e42f6871", "2、C"), 3 => ("7beb8b8e727604aea6e9f500", "3、I")], args = ["主角", "查看道具装备的快捷键是哪个？", "1、E", "2、C", "3、I", ""])
+            @416 read_choice($s)
+            @417 if ($s != 1) {
+                @418 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "0389267789cabea62e56bb4d")
+                @420 return
+            } @421
+            @422 if ($s == 1) {
+                @423 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "db23d89f4ffb88412a09d4d5")
+                @424 call Q2
+                @425 return
+            } @426
+            @427 return
+        } @428
+    } @429
+    @430 proc Q2 {
+        @431 Random($r, 25)
+        @432 if ($r == 1) {
+            @433 say("知百事", "端午节除了叫五毒节，还叫什么节？", portrait = "\\Head\\正派\\掌门\\002.img", id = "0c3fa61bfbb012bec99026e7")
+            @434 prompt_choice(speaker = "端午节除了叫五毒节，还叫什么节？", portrait = "主角", id = "de9051adcf72d8018cd10f6b", [1 => ("7bd197776f24e435f84e559a", "1、春忙节"), 2 => ("e0bc89eeec48ca417957188a", "2、娃娃节")], args = ["主角", "端午节除了叫五毒节，还叫什么节？", "1、春忙节", "2、娃娃节", ""])
+            @435 read_choice($s)
+            @436 if ($s != 2) {
+                @437 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "7ec2a26ebcba2104c800f39f")
+                @439 return
+            } @440
+            @441 if ($s == 2) {
+                @442 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "38d898207895745525d4e115")
+                @443 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @444 return
+            } @445
+            @446 return
+        } @447
+        @448 if ($r == 2) {
+            @449 say("知百事", "端午节是阴历哪天？", portrait = "\\Head\\正派\\掌门\\002.img", id = "234556e218f5f1b75816aad3")
+            @450 prompt_choice(speaker = "端午节是阴历哪天？", portrait = "主角", id = "c5028fa82d07d0b2544c2aff", [1 => ("390aa42f713bac6c979aa9d2", "1、五月一日"), 2 => ("83901e3e2383f2623f800c3d", "2、五月五日"), 3 => ("162b8cf2c509a8f0a994b929", "3、五月十五")], args = ["主角", "端午节是阴历哪天？", "1、五月一日", "2、五月五日", "3、五月十五", ""])
+            @451 read_choice($s)
+            @452 if ($s != 2) {
+                @453 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "542da3649f0bb52fdc36ff8e")
+                @455 return
+            } @456
+            @457 if ($s == 2) {
+                @458 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "5425a7617716535bbda93462")
+                @459 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @460 return
+            } @461
+            @462 return
+        } @463
+        @464 if ($r == 3) {
+            @465 say("知百事", "端午节是为了纪念谁？", portrait = "\\Head\\正派\\掌门\\002.img", id = "897447da8ecaa1cc05a20b81")
+            @466 prompt_choice(speaker = "端午节是为了纪念谁？", portrait = "主角", id = "8147f04944ad3e472ea9ada8", [1 => ("226f362a5be36f5c40cd9b08", "1、屈原"), 2 => ("669e51f555304fea5c30220c", "2、龙女"), 3 => ("eefa31dd30fdb93e3cf664ba", "3、关羽")], args = ["主角", "端午节是为了纪念谁？", "1、屈原", "2、龙女", "3、关羽", ""])
+            @467 read_choice($s)
+            @468 if ($s != 1) {
+                @469 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "fb2628984dbce85d65989108")
+                @471 return
+            } @472
+            @473 if ($s == 1) {
+                @474 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "0ca81dc77c5c3c49e5653b41")
+                @475 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @476 return
+            } @477
+            @478 return
+        } @479
+        @480 if ($r == 4) {
+            @481 say("知百事", "使用坐骑可以提升移动速度吗？", portrait = "\\Head\\正派\\掌门\\002.img", id = "7157443439e8b24a8afd782d")
+            @482 prompt_choice(speaker = "使用坐骑可以提升移动速度吗？", portrait = "主角", id = "1958ed0be2bff772e5e083aa", [1 => ("d0152d85426bd2a33a5d62ec", "1、是的"), 2 => ("590ab8d119fd98f05cafb95f", "2、不是")], args = ["主角", "使用坐骑可以提升移动速度吗？", "1、是的", "2、不是", ""])
+            @483 read_choice($s)
+            @484 if ($s != 1) {
+                @485 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "6c9d8bdf0effeab1d48c2e79")
+                @487 return
+            } @488
+            @489 if ($s == 1) {
+                @490 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "fba1408c63e67171236b7b76")
+                @491 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @492 return
+            } @493
+            @494 return
+        } @495
+        @496 if ($r == 5) {
+            @497 say("知百事", "坐骑可以增加人物属性吗？", portrait = "\\Head\\正派\\掌门\\002.img", id = "9680969ccac7daeafa303d48")
+            @498 prompt_choice(speaker = "坐骑可以增加人物属性吗？", portrait = "主角", id = "b6f1446ea17053ed5ffaf8f9", [1 => ("fd2b49f9988945e795a8427c", "1、是的"), 2 => ("ea91ffa24faacfbf5ac551d2", "2、不是")], args = ["主角", "坐骑可以增加人物属性吗？", "1、是的", "2、不是", ""])
+            @499 read_choice($s)
+            @500 if ($s != 1) {
+                @501 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "b257973252913cbe35b037a9")
+                @503 return
+            } @504
+            @505 if ($s == 1) {
+                @506 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "d1f776c3fc0abc47200a1c2d")
+                @507 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @508 return
+            } @509
+            @510 return
+        } @511
+        @512 if ($r == 6) {
+            @513 say("知百事", "不同职业的装备可以通用吗？", portrait = "\\Head\\正派\\掌门\\002.img", id = "3fae9529db11776f49919f44")
+            @514 prompt_choice(speaker = "不同职业的装备可以通用吗？", portrait = "主角", id = "03effcf2fe994f91dcd77cfe", [1 => ("f64ded6a3e10c7df0a77d705", "1、可以"), 2 => ("73f164392b1ca5be5d578244", "2、不可以")], args = ["主角", "不同职业的装备可以通用吗？", "1、可以", "2、不可以", ""])
+            @515 read_choice($s)
+            @516 if ($s != 2) {
+                @517 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "350c0a4c319a4893231b8f26")
+                @519 return
+            } @520
+            @521 if ($s == 2) {
+                @522 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "eec59837268345e731f0cca7")
+                @523 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @524 return
+            } @525
+            @526 return
+        } @527
+        @528 if ($r == 7) {
+            @529 say("知百事", "鞋店可以买到多少级以下的鞋？", portrait = "\\Head\\正派\\掌门\\002.img", id = "6f43d9450bd29d7fa72f7e98")
+            @530 prompt_choice(speaker = "鞋店可以买到多少级以下的鞋？", portrait = "主角", id = "7930edd664d29de67dc92588", [1 => ("6b0787c543e74fb1282dc14e", "1、50级以下"), 2 => ("e79a2fab8a2b09e13e396784", "2、40级以下"), 3 => ("d3db30802a1677e8783b7529", "3、30级以下")], args = ["主角", "鞋店可以买到多少级以下的鞋？", "1、50级以下", "2、40级以下", "3、30级以下", ""])
+            @531 read_choice($s)
+            @532 if ($s != 2) {
+                @533 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "dbf654f865fbf48b8af91d15")
+                @535 return
+            } @536
+            @537 if ($s == 2) {
+                @538 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "2bf5c0ffc5ebb7c7448d58d8")
+                @539 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @540 return
+            } @541
+            @542 return
+        } @543
+        @544 if ($r == 8) {
+            @545 say("知百事", "天一居士在杭州城什么位置？", portrait = "\\Head\\正派\\掌门\\002.img", id = "e59fc1c8bfc8eba43f42fb29")
+            @546 prompt_choice(speaker = "天一居士在杭州城什么位置？", portrait = "主角", id = "d944fc72aa7fe6103a661507", [1 => ("c667e31e295cccf1adc63b18", "1、城南"), 2 => ("70901f320c25d8b86c60330f", "2、城北"), 3 => ("c56b3ee8c8408aa70597a6e9", "3、四个城门都有")], args = ["主角", "天一居士在杭州城什么位置？", "1、城南", "2、城北", "3、四个城门都有", ""])
+            @547 read_choice($s)
+            @548 if ($s != 3) {
+                @549 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "b38594e67c1088de79b218fd")
+                @551 return
+            } @552
+            @553 if ($s == 3) {
+                @554 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "4375e6ea366f573f31389451")
+                @555 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @556 return
+            } @557
+            @558 return
+        } @559
+        @560 if ($r == 9) {
+            @561 say("知百事", "每升5级可到谁那里领取奖励？", portrait = "\\Head\\正派\\掌门\\002.img", id = "753baadb5d3010a8f18582cb")
+            @562 prompt_choice(speaker = "每升5级可到谁那里领取奖励？", portrait = "主角", id = "b8465a9bc0a8b2552b10e9f6", [1 => ("fbec28d50d52ff63bf0fcb14", "1、福星"), 2 => ("8ea04ed0117a8d22bb4b1ec5", "2、禄星"), 3 => ("410c36185fd317a33b3e3c15", "3、寿星")], args = ["主角", "每升5级可到谁那里领取奖励？", "1、福星", "2、禄星", "3、寿星", ""])
+            @563 read_choice($s)
+            @564 if ($s != 2) {
+                @565 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "e096d4addc4f10b9e58d7b73")
+                @567 return
+            } @568
+            @569 if ($s == 2) {
+                @570 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "844c5345e7afccd997b39551")
+                @571 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @572 return
+            } @573
+            @574 return
+        } @575
+        @576 if ($r == 10) {
+            @577 say("知百事", "在哪里兑换谪仙露？", portrait = "\\Head\\正派\\掌门\\002.img", id = "d76f1cd41215066ced8b5e86")
+            @578 prompt_choice(speaker = "在哪里兑换谪仙露？", portrait = "主角", id = "9c0700f11e080f55594fcf9c", [1 => ("02054687f75331f31561a6ba", "1、福星"), 2 => ("ea3a23a7d233936f775946b0", "2、禄星"), 3 => ("a71e13ce27ed7d3572c2bbbb", "3、寿星")], args = ["主角", "在哪里兑换谪仙露？", "1、福星", "2、禄星", "3、寿星", ""])
+            @579 read_choice($s)
+            @580 if ($s != 3) {
+                @581 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "0ef706ee460580143c1d96a7")
+                @583 return
+            } @584
+            @585 if ($s == 3) {
+                @586 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "b36fbdca3324857aef1a612f")
+                @587 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @588 return
+            } @589
+            @590 return
+        } @591
+        @592 if ($r == 11) {
+            @593 say("知百事", "用天兽令跟谁兑换宠物？", portrait = "\\Head\\正派\\掌门\\002.img", id = "cd71dfc0214e6e75ed43f38b")
+            @594 prompt_choice(speaker = "用天兽令跟谁兑换宠物？", portrait = "主角", id = "717ded5624d68b5453dae139", [1 => ("bb01e17fc7a385eb65eaaa0a", "1、福星"), 2 => ("4c9ff069d2dd12e200069c07", "2、禄星"), 3 => ("ab5bfcb28dd11b491841a913", "3、寿星")], args = ["主角", "用天兽令跟谁兑换宠物？", "1、福星", "2、禄星", "3、寿星", ""])
+            @595 read_choice($s)
+            @596 if ($s != 1) {
+                @597 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "d1c47d9295ef8afd11f7787f")
+                @599 return
+            } @600
+            @601 if ($s == 1) {
+                @602 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "f55e6135cbabe3b67c799da1")
+                @603 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @604 return
+            } @605
+            @606 return
+        } @607
+        @608 if ($r == 12) {
+            @609 say("知百事", "杂货店卖灵符吗？", portrait = "\\Head\\正派\\掌门\\002.img", id = "0a5d2ae179d3d6d20bcea636")
+            @610 prompt_choice(speaker = "杂货店卖灵符吗？", portrait = "主角", id = "cf866d14570c26181ba676dc", [1 => ("9978ca1534e3d6483f8818e3", "1、卖"), 2 => ("298f28a0f8d73503dc92a45f", "2、不卖")], args = ["主角", "杂货店卖灵符吗？", "1、卖", "2、不卖", ""])
+            @611 read_choice($s)
+            @612 if ($s != 1) {
+                @613 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "0dedea8200ff80d51d70f4e2")
+                @615 return
+            } @616
+            @617 if ($s == 1) {
+                @618 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "6ef0436985a2d17f40080320")
+                @619 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @620 return
+            } @621
+            @622 return
+        } @623
+        @624 if ($r == 13) {
+            @625 say("知百事", "仙霞岭有收货商人吗？", portrait = "\\Head\\正派\\掌门\\002.img", id = "f13270f1a3203974bf1d7a74")
+            @626 prompt_choice(speaker = "仙霞岭有收货商人吗？", portrait = "主角", id = "15fa21241d4c9e68d5e94d4d", [1 => ("f4807af4c9ba9fbc2a3a41a8", "1、有"), 2 => ("211b72179a6b8c21b1aecd2a", "2、没有")], args = ["主角", "仙霞岭有收货商人吗？", "1、有", "2、没有", ""])
+            @627 read_choice($s)
+            @628 if ($s != 1) {
+                @629 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "df282cc1d8f853b8586e6b38")
+                @631 return
+            } @632
+            @633 if ($s == 1) {
+                @634 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "7324a1a7aa6a97a02aa28e32")
+                @635 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @636 return
+            } @637
+            @638 return
+        } @639
+        @640 if ($r == 14) {
+            @641 say("知百事", "采集树木的时候用的是哪个生活技能？", portrait = "\\Head\\正派\\掌门\\002.img", id = "3aaade2013bcef3f8f47270f")
+            @642 prompt_choice(speaker = "采集树木的时候用的是哪个生活技能？", portrait = "主角", id = "a8d2bad59432c7b49903dfaa", [1 => ("734caf47fe031eefbbbd84da", "1、摘取"), 2 => ("b6a683dedcb2bbdaa963e3bd", "2、采矿"), 3 => ("b1c2b902f6347b9e06834504", "3、剥取")], args = ["主角", "采集树木的时候用的是哪个生活技能？", "1、摘取", "2、采矿", "3、剥取", ""])
+            @643 read_choice($s)
+            @644 if ($s != 1) {
+                @645 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "d54a69bda0895633caf3f259")
+                @647 return
+            } @648
+            @649 if ($s == 1) {
+                @650 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "205f4d16db692f67ca906629")
+                @651 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @652 return
+            } @653
+            @654 return
+        } @655
+        @656 if ($r == 15) {
+            @657 say("知百事", "要剥取武夷山的蛇皮，需要几级的剥取技能？", portrait = "\\Head\\正派\\掌门\\002.img", id = "dc8d2c46f8636b1381125204")
+            @658 prompt_choice(speaker = "要剥取武夷山的蛇皮，需要几级的剥取技能？", portrait = "主角", id = "da1c3537e23544811ccd4a99", [1 => ("37b6f912db8206ae8eb97920", "1、7级"), 2 => ("6b678c0f8a84594dd698fd77", "2、6级"), 3 => ("6df9635ed67348c38e8aa0f1", "3、5级")], args = ["主角", "要剥取武夷山的蛇皮，需要几级的剥取技能？", "1、7级", "2、6级", "3、5级", ""])
+            @659 read_choice($s)
+            @660 if ($s != 2) {
+                @661 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "f9f26a813877f5fb03a8ef16")
+                @663 return
+            } @664
+            @665 if ($s == 2) {
+                @666 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "72ece70c6f0735fb743b753f")
+                @667 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @668 return
+            } @669
+            @670 return
+        } @671
+        @674 if ($r == 16) {
+            @675 say("知百事", "兄弟情深任务中，谁是弟弟？", portrait = "\\Head\\正派\\掌门\\002.img", id = "d17695e0d4a8e9d29b95922f")
+            @676 prompt_choice(speaker = "兄弟情深任务中，谁是弟弟？", portrait = "主角", id = "7f015ad0fdc4d3787d4b178e", [1 => ("36d73d368bc22ee16d5eeb4a", "1、莫再讲"), 2 => ("9ac7ff37eb5704994d198db2", "2、莫再提")], args = ["主角", "兄弟情深任务中，谁是弟弟？", "1、莫再讲", "2、莫再提", ""])
+            @677 read_choice($s)
+            @678 if ($s != 1) {
+                @679 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "47a5a1b4cc5b2d57751b2649")
+                @681 return
+            } @682
+            @683 if ($s == 1) {
+                @684 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "bb3f04f6ae457dbd06738a38")
+                @685 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @686 return
+            } @687
+            @688 return
+        } @689
+        @690 if ($r == 17) {
+            @691 say("知百事", "今年的端午节是阳历哪天？", portrait = "\\Head\\正派\\掌门\\002.img", id = "4506009458ec71dd3284480d")
+            @692 prompt_choice(speaker = "今年的端午节是阳历哪天？", portrait = "主角", id = "4a0fb910a6b03ca964395f4a", [1 => ("e2352384f4f35d9ce0509d50", "1、五月一日"), 2 => ("b9dee36992396fd73c5dbcf5", "2、五月五日"), 3 => ("9d310fee94819b58fa41bc00", "3、六月十九")], args = ["主角", "今年的端午节是阳历哪天？", "1、五月一日", "2、五月五日", "3、六月十九", ""])
+            @693 read_choice($s)
+            @694 if ($s != 3) {
+                @695 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "13f4bf563f3b84b7608f102c")
+                @697 return
+            } @698
+            @699 if ($s == 3) {
+                @700 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "619b88c87d68891dc4a8972e")
+                @701 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @702 return
+            } @703
+            @704 return
+        } @705
+        @706 if ($r == 18) {
+            @707 say("知百事", "下面哪项不是端午节才吃的食品？", portrait = "\\Head\\正派\\掌门\\002.img", id = "366ea5cee03a9217aef60e63")
+            @708 prompt_choice(speaker = "下面哪项不是端午节才吃的食品？", portrait = "主角", id = "ffc8c45a88becfc69c8fd0e1", [1 => ("abf5880119624bc0e3218bd2", "1、粽子"), 2 => ("35a399453344c6920df0c747", "2、五毒饼"), 3 => ("44432c4196aa47befa6dc78d", "3、黄松糕")], args = ["主角", "下面哪项不是端午节才吃的食品？", "1、粽子", "2、五毒饼", "3、黄松糕", ""])
+            @709 read_choice($s)
+            @710 if ($s != 3) {
+                @711 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "1373aa011de85922421dc3ff")
+                @713 return
+            } @714
+            @715 if ($s == 3) {
+                @716 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "5952d58265752a33169e49a3")
+                @717 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @718 return
+            } @719
+            @720 return
+        } @721
+        @722 if ($r == 19) {
+            @723 say("知百事", "屈原是哪国人？", portrait = "\\Head\\正派\\掌门\\002.img", id = "b128a156a0d241ae37797d40")
+            @724 prompt_choice(speaker = "屈原是哪国人？", portrait = "主角", id = "eb562427b2ad696a6bd99417", [1 => ("c9182c810eccf1b915f4522a", "1、赵国"), 2 => ("a3a8c696576c65154f096a4d", "2、楚国"), 3 => ("17d2ee32df32a4d7612338e4", "3、燕国")], args = ["主角", "屈原是哪国人？", "1、赵国", "2、楚国", "3、燕国", ""])
+            @725 read_choice($s)
+            @726 if ($s != 2) {
+                @727 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "b2564895e65a0251cdcfd6f8")
+                @729 return
+            } @730
+            @731 if ($s == 2) {
+                @732 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "fece3d113880727f27fd9dc8")
+                @733 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @734 return
+            } @735
+            @736 return
+        } @737
+        @738 if ($r == 20) {
+            @739 say("知百事", "屈原曾做过什么官？", portrait = "\\Head\\正派\\掌门\\002.img", id = "4da8b350dcb8de966d116b6f")
+            @740 prompt_choice(speaker = "屈原曾做过什么官？", portrait = "主角", id = "db29d52739594c6ab4b241ea", [1 => ("e77ff1101b8caf9fb3ad7e29", "1、上大夫"), 2 => ("ddf0971596a3d8428d303fa9", "2、左徒"), 3 => ("c87dd905751708ccd20b0de6", "3、司马")], args = ["主角", "屈原曾做过什么官？", "1、上大夫", "2、左徒", "3、司马", ""])
+            @741 read_choice($s)
+            @742 if ($s != 2) {
+                @743 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "ddde3fd5f7a354b6cae47c66")
+                @745 return
+            } @746
+            @747 if ($s == 2) {
+                @748 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "92c3da0da77110c75c0a9e81")
+                @749 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @750 return
+            } @751
+            @752 return
+        } @753
+        @754 if ($r == 21) {
+            @755 say("知百事", "下面哪项运动是源自端午节？", portrait = "\\Head\\正派\\掌门\\002.img", id = "2f433235bf4830096656ef0e")
+            @756 prompt_choice(speaker = "下面哪项运动是源自端午节？", portrait = "主角", id = "d2464bc9f9c577a1fd5cbe56", [1 => ("2b48680cf84058079404a65e", "1、赛龙舟"), 2 => ("ecbbd5e4cf9227580b00e435", "2、橡皮艇")], args = ["主角", "下面哪项运动是源自端午节？", "1、赛龙舟", "2、橡皮艇", ""])
+            @757 read_choice($s)
+            @758 if ($s != 1) {
+                @759 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "a8cbe5a5f3c817d3e272b524")
+                @761 return
+            } @762
+            @763 if ($s == 1) {
+                @764 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "40b1c91ceecbdd905b65a827")
+                @765 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @766 return
+            } @767
+            @768 return
+        } @769
+        @770 if ($r == 22) {
+            @771 say("知百事", "屈原是在哪里自杀的？", portrait = "\\Head\\正派\\掌门\\002.img", id = "9175089c9331f4d083a420f2")
+            @772 prompt_choice(speaker = "屈原是在哪里自杀的？", portrait = "主角", id = "c86aeeca9c1022b825073640", [1 => ("ee3b0bee457763f865665a32", "1、太湖"), 2 => ("31d0d6e35bd19b64ac5ac231", "2、汩罗江"), 3 => ("5225e5db4f007f8a9bd89863", "2、洞庭湖")], args = ["主角", "屈原是在哪里自杀的？", "1、太湖", "2、汩罗江", "2、洞庭湖", ""])
+            @773 read_choice($s)
+            @774 if ($s != 2) {
+                @775 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "4527be77e80164b5ad52568f")
+                @777 return
+            } @778
+            @779 if ($s == 2) {
+                @780 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "03a05112b67fe98d3fc905f1")
+                @781 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @782 return
+            } @783
+            @784 return
+        } @785
+        @786 if ($r == 23) {
+            @787 say("知百事", "哪一种叶不是用来包粽子的？", portrait = "\\Head\\正派\\掌门\\002.img", id = "f35ea4e7398aa81d03172a3b")
+            @788 prompt_choice(speaker = "哪一种叶不是用来包粽子的？", portrait = "主角", id = "8572f72ec2041b039e557122", [1 => ("06417979af9b9ee45a74a06e", "1、艾叶"), 2 => ("6abe538feb5a674f8ee22989", "2、桑叶"), 3 => ("980eecfee58468dbaefc9923", "3、芦苇叶")], args = ["主角", "哪一种叶不是用来包粽子的？", "1、艾叶", "2、桑叶", "3、芦苇叶", ""])
+            @789 read_choice($s)
+            @790 if ($s != 2) {
+                @791 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "b842cf3b373e0ddd8450836b")
+                @793 return
+            } @794
+            @795 if ($s == 2) {
+                @796 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "946aa50ce3460c5f0990471e")
+                @797 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @798 return
+            } @799
+            @800 return
+        } @801
+        @802 if ($r == 24) {
+            @803 say("知百事", "为什么人们都喜欢用糯米或大黄米包粽子？", portrait = "\\Head\\正派\\掌门\\002.img", id = "c65144574644abbd0651ec4e")
+            @804 prompt_choice(speaker = "为什么人们都喜欢用糯米或大黄米包粽子？", portrait = "主角", id = "122dca2e2d5aa1948cc8c2ea", [1 => ("a85dd87521ff06ce77486ac2", "1、好吃"), 2 => ("ecb6d4d560e28ee0710bf8ca", "2、便宜"), 3 => ("4060e561a209c9bb1ccc564c", "3、这类米比较粘")], args = ["主角", "为什么人们都喜欢用糯米或大黄米包粽子？", "1、好吃", "2、便宜", "3、这类米比较粘", ""])
+            @805 read_choice($s)
+            @806 if ($s != 3) {
+                @807 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "86a34b0f2275900188fade9b")
+                @809 return
+            } @810
+            @811 if ($s == 3) {
+                @812 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "566f58b0cf2522384bf2faa4")
+                @813 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @814 return
+            } @815
+            @816 return
+        } @817
+        @818 if ($r == 25) {
+            @819 say("知百事", "与《以毒攻毒》任务有关的NPC是？", portrait = "\\Head\\正派\\掌门\\002.img", id = "f30527c9b3d94d5d5192d2b6")
+            @820 prompt_choice(speaker = "与《以毒攻毒》任务有关的NPC是？", portrait = "主角", id = "e0697de2691a82fb7879675b", [1 => ("54f9c625d109d955599dbd57", "1、章大夫"), 2 => ("941ffbea4b417338ede55cbf", "2、薛大夫"), 3 => ("58865cd4cd33fa126f0b9d6f", "3、白夫子")], args = ["主角", "与《以毒攻毒》任务有关的NPC是？", "1、章大夫", "2、薛大夫", "3、白夫子", ""])
+            @821 read_choice($s)
+            @822 if ($s != 2) {
+                @823 say("知百事", "大侠，你答错了，还是重新来过吧！", portrait = "\\Head\\正派\\掌门\\002.img", id = "855207ef319eae83134a6163")
+                @825 return
+            } @826
+            @827 if ($s == 2) {
+                @828 say("知百事", "嗯，答得不错。", portrait = "\\Head\\正派\\掌门\\002.img", id = "8df0c614e9009e6991434880")
+                @829 run_task("\\task\\活动\\千年答题正确.txt", target = "task\\活动\\千年答题正确.txt", resolution = "resolved")
+                @830 return
+            } @831
+            @832 return
+        } @833
+    } @834
+}

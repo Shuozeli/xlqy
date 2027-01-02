@@ -1,0 +1,321 @@
+// Migrated from talk\杭州城\白素贞.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\白素贞.txt", sha256 = "c1a4df287dad676906a34cbb134d0f02c0071e9081afa529c65f1df442207ba5", bytes = 10979, encoding = "gb18030")]
+on_talk npc("杭州城/白素贞") id "talk\\杭州城\\白素贞.txt" vpath "\\Talk\\杭州城\\白素贞.txt" {
+    @1 proc Main {
+        @2 GetItem("杨柳叶", 1, $yly)
+        @3 if ($yly < 1) {
+            @4 say("白素贞", "前世今生，姻缘何在？", portrait = "\\Head\\城镇\\小姐\\011.img", id = "ca38b57f816fdeb2da7b40cd")
+            @5 return
+        } @6
+        @8 GetTaskLog("千年之恋", $tmp)
+        @9 if ($tmp == 0) {
+            @10 say("主角", "冒昧问一句：可是白素贞白小姐？", portrait = "主角", id = "5a222157a740080707993d6a")
+            @11 say("白素贞", "奴家正是，你乃何人？", portrait = "\\Head\\城镇\\小姐\\011.img", id = "0d0314a58cb72ded628dccef")
+            @12 say("主角", "观音大士算出你有一番劫难，特着我前来化解。此处有杨柳叶一片，危机时可保你平安。", portrait = "主角", id = "e91e21810da0df806028ebfa")
+            @13 say("白素贞", "观音大士慈悲。只是大千世界，茫茫人海，我却往何处寻得有缘人。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "3315e64101084c4dd5913bbe")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "781e2922f26d4c1afc7136eb", [1 => ("55c79c106373d1a33cde0bda", "此事无妨，观音大士已告知我天机，我可代为寻之。"), 2 => ("6812cceb6a46463a7ecaddd2", "我只是随便感叹一下")], args = ["主角", "主角", "此事无妨，观音大士已告知我天机，我可代为寻之。", "我只是随便感叹一下", ""])
+            @15 read_choice($s)
+            @16 if ($s == 2) {
+                @17 return
+            } @18
+            @19 if ($s == 1) {
+                @20 say("主角", "自言自语：白蛇既与牧童今生有姻缘，自可去月老处查的.", portrait = "主角", id = "7b2ce9b246686b8d51b98775")
+                @21 AddTaskLog("千年之恋")
+                @22 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @23 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+                @24 return
+            } @25
+            @26 return
+        } @27
+        @29 if ($tmp == 1) {
+            @30 say("白素贞", "可有消息？", portrait = "\\Head\\城镇\\小姐\\011.img", id = "79c03cbf5d2f7fe8cc2f2ec2")
+            @31 return
+        } @32
+        @34 if ($tmp == 2) {
+            @35 say("白素贞", "可有消息？", portrait = "\\Head\\城镇\\小姐\\011.img", id = "6dd4adf5316deff79a806242")
+            @36 say("主角", "牧童今生转世名为许仙，你可去西湖转转，自有收获。", portrait = "主角", id = "4cf52fc71d6994b686cef977")
+            @37 say("白素贞", "多谢相告，我有一姐妹名为小青，正值修炼关键之时，我心乱如麻，帮不了她，不知可否援手一二？", portrait = "\\Head\\城镇\\小姐\\011.img", id = "2b4053ea51748d47688ce9a0")
+            @38 prompt_choice(speaker = "主角", portrait = "主角", id = "350712a0fb225117e5690ad1", [1 => ("11064ab407e816195411b991", "义不容辞"), 2 => ("4715ba7ab90c31b0d920e3c1", "要事在身，恕难从命")], args = ["主角", "主角", "义不容辞", "要事在身，恕难从命", ""])
+            @39 read_choice($s)
+            @40 if ($s == 2) {
+                @41 return
+            } @42
+            @43 say("主角", "好的，我这就去.", portrait = "主角", id = "25b1cbf64b5a3db222934547")
+            @44 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @45 return
+        } @46
+        @48 if ($tmp == 3) {
+            @49 say("白素贞", "难道你还没有去找小青吗?", portrait = "\\Head\\城镇\\小姐\\011.img", id = "82566d5d371e7c2838bcbca5")
+            @50 return
+        } @51
+        @53 if ($tmp == 4) {
+            @54 say("白素贞", "难道你还没有去找小青吗?", portrait = "\\Head\\城镇\\小姐\\011.img", id = "f9b7b0ca71fbfe889f0fe3b8")
+            @55 return
+        } @56
+        @58 if ($tmp == 5) {
+            @59 say("白素贞", "大恩大德，奴家与夫君还有小青铭记在心。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "5c8a8d8bc21b306d74610361")
+            @60 say("主角", "举手之劳，唔...夫君......？难道你已寻得当年牧童？", portrait = "主角", id = "c690e2d0155e5e5cf1c329c9")
+            @61 say("白素贞", "奴家按恩公指点已于西湖断桥寻得许仙，就是当年牧童，且一见钟情，结为夫妇。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "2105064a47d9c4d757970d9b")
+            @62 say("主角", "问世间情为何物？直叫人生死相许！天意啊。你二人以后有难处可找我帮忙。", portrait = "主角", id = "f5c2050bed3e223e6d0c6f1a")
+            @63 say("白素贞", "正有一事要麻烦恩公，我与相公欲开药铺，奈何资金不足，小青刚刚化形，不懂人情世故，欲去官府盗银，我拦之不住，可否麻烦恩公？", portrait = "\\Head\\城镇\\小姐\\011.img", id = "a85ce200fc9c2d4e10615aa2")
+            @64 prompt_choice(speaker = "主角", portrait = "主角", id = "692e7332cd55067563db2117", [1 => ("aac785c8d8353055782d0bf6", "行此不善，定有劫难，定要阻止"), 2 => ("c7932933086ce596ec3030d9", "天意如此不可违啊。")], args = ["主角", "主角", "行此不善，定有劫难，定要阻止", "天意如此不可违啊。", ""])
+            @65 read_choice($s)
+            @66 if ($s == 2) {
+                @67 return
+            } @68
+            @69 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @70 return
+        } @71
+        @73 if ($tmp == 6) {
+            @74 say("白素贞", "阻止小青盗取官银的事就麻烦少侠了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "dd1c57ecab74d0a0feb69a16")
+            @75 return
+        } @76
+        @77 if ($tmp == 7) {
+            @78 say("白素贞", "阻止小青盗取官银的事就麻烦少侠了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "25a0aeb0abc597e8b761ee94")
+            @79 return
+        } @80
+        @81 if ($tmp == 8) {
+            @82 say("白素贞", "阻止小青盗取官银的事就麻烦少侠了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "3ba17b15094aba21fce77939")
+            @83 return
+        } @84
+        @86 if ($tmp == 9) {
+            @87 say("白素贞", "阻止小青盗取官银的事就麻烦少侠了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "29c56219e847b67c66987d65")
+            @88 return
+        } @89
+        @91 if ($tmp == 10) {
+            @92 say("白素贞", "阻止小青盗取官银的事就麻烦少侠了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "a54d301a6d3b373f9270d0a6")
+            @93 return
+        } @94
+        @96 if ($tmp == 11) {
+            @97 say("白素贞", "阻止小青盗取官银的事就麻烦少侠了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "738777a15bcc0ffb564e5541")
+            @98 return
+        } @99
+        @101 if ($tmp == 12) {
+            @102 say("白素贞", "阻止小青盗取官银的事就麻烦少侠了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "cd0825c80b81662dfd62f4cf")
+            @103 return
+        } @104
+        @106 if ($tmp == 13) {
+            @107 say("白素贞", "阻止小青盗取官银的事就麻烦少侠了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "fcff5b9ebcdae7671b6a0d1f")
+            @108 return
+        } @109
+        @111 if ($tmp == 14) {
+            @112 say("白素贞", "阻止小青盗取官银的事就麻烦少侠了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "dd71c95820612d4180ca1da3")
+            @113 return
+        } @114
+        @116 if ($tmp == 15) {
+            @117 say("白素贞", "阻止小青盗取官银的事就麻烦少侠了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "7a182a720f444c4106d7a2a7")
+            @118 return
+        } @119
+        @121 if ($tmp == 18) {
+            @122 say("白素贞", "奴家昨日误饮雄黄酒，现出原形，惊死了相公，而今欲去王母处讨的仙草救命，烦请恩公去帮助我找一些物品护住相公肉身不腐。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "72473c507eaa5fc79c52222c")
+            @123 say("主角", "真是孽缘啊.不知道你需要什么物品呢？", portrait = "主角", id = "0baa40292fd0c4f832f5ef37")
+            @125 say("白素贞", "我听说有一宝名曰冰魄可保肉身，目前还缺少一些物品,少侠能帮我找来这些物品吗？", portrait = "\\Head\\城镇\\小姐\\011.img", id = "947fa46ddd52e0e4298996b5")
+            @126 prompt_choice(speaker = "主角", portrait = "主角", id = "4ba68abfb49aa58905454398", [1 => ("8bb34a3fee564ffdbc023645", "事不宜迟，我马上启程"), 2 => ("8640293ad6744be94ce771f2", "我另有急事。")], args = ["主角", "主角", "事不宜迟，我马上启程", "我另有急事。", ""])
+            @127 read_choice($s)
+            @128 if ($s == 2) {
+                @129 return
+            } @130
+            @131 if ($s == 1) {
+                @132 say("白素贞", "劳烦少侠了。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "99ee0c4541a0ebe96d111979")
+                @133 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+                @134 return
+            } @135
+            @136 return
+        } @137
+        @140 if ($tmp == 19) {
+            @141 GetItem("凝水石", 6, $ss)
+            @142 GetItem("无根水", 10, $wg)
+            @143 if ($ss < 6) {
+                @144 say("白素贞", "我要的物品还没有帮我找齐啊！", portrait = "\\Head\\城镇\\小姐\\011.img", id = "2fcebaf030b2e1d5c1a3276d")
+                @145 return
+            } @146
+            @147 if ($wg < 10) {
+                @148 say("白素贞", "我要的物品还没有帮我找齐啊！", portrait = "\\Head\\城镇\\小姐\\011.img", id = "9e80d0dae5225e112afb8e63")
+                @149 return
+            } @150
+            @151 say("白素贞", "这些正是我需要的材料，太感谢了，如此我可安心去了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "6c7d421ebfefd7d2b985fad9")
+            @152 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @153 return
+        } @154
+        @156 if ($tmp == 20) {
+            @157 GetItem("千年寒冰", 10, $sl)
+            @158 GetItem("无根水", 10, $wg)
+            @159 if ($sl < 10) {
+                @160 say("白素贞", "我要的物品还没有帮我找齐啊！", portrait = "\\Head\\城镇\\小姐\\011.img", id = "c0a6804b372101345fc06ddb")
+                @161 return
+            } @162
+            @163 if ($wg < 10) {
+                @164 say("白素贞", "我要的物品还没有帮我找齐啊！", portrait = "\\Head\\城镇\\小姐\\011.img", id = "b6e04860e4d44fe9aa0b0dd7")
+                @165 return
+            } @166
+            @167 say("白素贞", "这些正是我需要的材料，太感谢了，如此我可安心去了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "99714b1575d86aec7e4b9310")
+            @168 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @169 return
+        } @170
+        @172 if ($tmp == 21) {
+            @173 GetItem("晨露水", 10, $sl)
+            @174 GetItem("千年寒冰", 10, $wg)
+            @175 if ($sl < 10) {
+                @176 say("白素贞", "我要的物品还没有帮我找齐啊！", portrait = "\\Head\\城镇\\小姐\\011.img", id = "fd227404fe0c32db99f302fc")
+                @177 return
+            } @178
+            @179 if ($wg < 10) {
+                @180 say("白素贞", "我要的物品还没有帮我找齐啊！", portrait = "\\Head\\城镇\\小姐\\011.img", id = "6c14bf76a35bc597e04c596d")
+                @181 return
+            } @182
+            @183 say("白素贞", "这些正是我需要的材料，太感谢了，如此我可安心去了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "f2d416831ec422de7d95120f")
+            @184 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @185 return
+        } @186
+        @188 if ($tmp == 22) {
+            @189 GetItem("血灵食", 10, $sl)
+            @190 GetItem("千年寒冰", 10, $wg)
+            @191 if ($sl < 10) {
+                @192 say("白素贞", "我要的物品还没有帮我找齐啊！", portrait = "\\Head\\城镇\\小姐\\011.img", id = "faa983b2518eda2910785d44")
+                @193 return
+            } @194
+            @195 if ($wg < 10) {
+                @196 say("白素贞", "我要的物品还没有帮我找齐啊！", portrait = "\\Head\\城镇\\小姐\\011.img", id = "7655affc813923262e5d3eff")
+                @197 return
+            } @198
+            @199 say("白素贞", "这些正是我需要的材料，太感谢了，如此我可安心去了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "d35975d54694c84c232fcf94")
+            @200 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @201 return
+        } @202
+        @204 if ($tmp == 23) {
+            @205 GetItem("洛羽仙芝", 10, $sl)
+            @206 GetItem("千年寒冰", 10, $wg)
+            @207 if ($sl < 10) {
+                @208 say("白素贞", "我要的物品还没有帮我找齐啊！", portrait = "\\Head\\城镇\\小姐\\011.img", id = "1695d0513303925862bf4825")
+                @209 return
+            } @210
+            @211 if ($wg < 10) {
+                @212 say("白素贞", "我要的物品还没有帮我找齐啊！", portrait = "\\Head\\城镇\\小姐\\011.img", id = "206eb390a015891b4d56d980")
+                @213 return
+            } @214
+            @215 say("白素贞", "这些正是我需要的材料，太感谢了，如此我可安心去了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "f04f5cfe931239986c7839ba")
+            @216 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @217 return
+        } @218
+        @220 if ($tmp == 24) {
+            @221 say("白素贞", "多谢少侠,冰魄我已制作成功,此番可以安心前去求得仙草了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "d550c592ad83889456ba8013")
+            @222 return
+        } @223
+        @225 if ($tmp == 25) {
+            @226 say("白素贞", "多谢少侠,冰魄我已制作成功,此番可以安心前去求得仙草了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "c67d7172bce7103f815f9a88")
+        } @227
+        @229 if ($tmp == 26) {
+            @230 say("白素贞", "多谢少侠,冰魄我已制作成功,此番可以安心前去求得仙草了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "d13b6af01b979a0324fd50c0")
+            @231 return
+        } @232
+        @234 if ($tmp == 27) {
+            @235 say("白素贞", "多谢少侠,冰魄我已制作成功,此番可以安心前去求得仙草了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "83756b32f415ddf530a1630c")
+            @236 return
+        } @237
+        @239 if ($tmp == 28) {
+            @240 say("白素贞", "多谢少侠,冰魄我已制作成功,此番可以安心前去求得仙草了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "9526adb79725abe6d39cc024")
+            @241 return
+        } @242
+        @244 if ($tmp == 29) {
+            @245 say("白素贞", "多谢少侠,冰魄我已制作成功,此番可以安心前去求得仙草了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "7b862b27feaebbd7e2f83880")
+            @246 return
+        } @247
+        @249 if ($tmp == 30) {
+            @250 GetItem("仙草", 1, $xc)
+            @251 if ($xc < 1) {
+                @252 say("白素贞", "没有仙草还是无法救治相公啊！", portrait = "\\Head\\城镇\\小姐\\011.img", id = "af730eeaae1ae2723b400efa")
+                @253 return
+            } @254
+            @255 say("白素贞", "多谢恩公.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "bb50a9d5ab795bbba5d11817")
+            @256 say("主角", "这是王母娘娘赐下的仙草，切记以后不可冲动。", portrait = "主角", id = "7a0447c3eb2d8e4c5b410dbe")
+            @257 say("白素贞", "谨遵恩公教诲。只是相公已死多日，魂魄皆被地府勾走，我欲前往地府取回相公魂魄.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "a419f8019125533e90b5d699")
+            @258 say("主角", "怎可如此，阴阳有别，以生之身进死之地，凶险无比，纵使成功返回，也只剩三年寿命，何苦为之？", portrait = "主角", id = "980410bf89a115039e2d4408")
+            @259 say("白素贞", "相公因我而死，我岂能独活，纵使只有三年寿命，能救回相公一命，还能相依三年，我亦无悔。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "9e16217da104fc9612252b9b")
+            @260 say("主角", "既然如此我也只好帮人帮到底了，闻说有阴阳符。由男性执阳符，女性执阴符，点燃符纸可打开阴阳通道。只是许仙既然见你真身，可愿和你仍为夫妇？", portrait = "主角", id = "fc4688b84cf7f365eaf7d2a8")
+            @261 say("白素贞", "人妖殊途，纵是不愿，我也不会怪他，尽人事听天命而已。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "6316a664e0e2119b2abc23f4")
+            @262 say("主角", "哎。。。。。。我且去寻找阴符，阳符，你且做好准备。许仙还阳以后我会尽力劝他。", portrait = "主角", id = "4bd34e95863765a81e756d40")
+            @263 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @264 return
+        } @265
+        @271 if ($tmp == 31) {
+            @273 GetTeamNum($Num)
+            @274 if ($Num != 2) {
+                @275 say("白素贞", "你不是说要带着同伴一起给我送来阴符和阳符吗？", portrait = "\\Head\\城镇\\小姐\\011.img", id = "a7f7f01dbb4bf19a960e3136")
+                @276 return
+            } @277
+            @278 GetSex($Sex)
+            @279 if ($Sex == 1) {
+                @280 GetItem("阴符", 1, $yf)
+                @281 if ($yf < 1) {
+                    @282 say("白素贞", "你的阴符呢？准备好阴符再来找我吧。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "d96f109ddd19351f70812c2f")
+                    @283 return
+                } @284
+            } @285
+            @287 if ($Sex == 0) {
+                @288 GetItem("阳符", 1, $yff)
+                @289 if ($yff < 1) {
+                    @290 say("白素贞", "你的阳符呢？准备好阳符再来找我吧。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "92aed867a12fa6b1f6a522d4")
+                    @291 return
+                } @292
+            } @293
+            @294 say("白素贞", "你果然信守承诺。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "b743eea632d9d6bd5ab2254b")
+            @295 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @296 return
+        } @297
+        @299 if ($tmp == 32) {
+            @300 return
+        } @301
+        @302 if ($tmp == 33) {
+            @303 return
+        } @304
+        @305 if ($tmp == 34) {
+            @306 say("白素贞", "多谢恩公规劝相公，相公已不再以人妖为念，只是法海秃驴不知怎地发现我乃蛇妖，前来捉拿，我和小青幸好逃脱。法海恼羞成怒下，捉走了相公，想我和相公刚刚团聚，就遭此横祸，我定放那法海不过，定要水淹金山寺，逼迫法海放出相公。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "1222e925b8e5dda1626320cd")
+            @307 say("主角", "此事万万不得，水淹金山寺，万一水势失控，杭州百姓岂不遭殃？", portrait = "主角", id = "99bf8d90cd94f31b5b1859ab")
+            @308 say("白素贞", "法海已经在金山寺周围布下了五行伏魔阵法，甚是厉害，几次都不得其门而入。敢问恩公有何良策？", portrait = "\\Head\\城镇\\小姐\\011.img", id = "fd8570137fdda57f335c55da")
+            @309 say("主角", "这个。。。暂时没什么好方法。不过水淹金山寺，万万行不得。我们慢慢想别的办法。", portrait = "主角", id = "7cca433decab4bc402c456d8")
+            @310 say("白素贞", "相公日夜受苦，岂容得慢慢想办法，我和小青法力高深，岂会控制不了区区江水。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "9c5f1a2093c85cca0436cd6c")
+            @311 say("主角", "人妖结合，本遭天谴，多行善事，方可无忧。我观你有身孕在身，法力不能控制自如，万一祸及无辜，罪过甚大，必遭劫难，夫妇永无相见之日。", portrait = "主角", id = "b61ca6dbfe503b4060b466b2")
+            @312 say("白素贞", "那如之奈何，夫君被掳，我今心如刀绞，已无主意了。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "5a796b3932179c0140393e4a")
+            @313 say("白素贞", "我想起来了，城内有一老先生人称知百事，状元出身，喜吟诗作对，善五行八卦，知过去未来，通天文地理。我可去那里咨询一二。", portrait = "\\Head\\城镇\\小姐\\011.img", id = "3551d36f303a17bc75a468c7")
+            @314 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @315 return
+        } @316
+        @317 if ($tmp == 35) {
+            @318 return
+        } @319
+        @320 if ($tmp == 36) {
+            @321 return
+        } @322
+        @323 if ($tmp == 37) {
+            @324 GetItem("混沌一气符", 1, $hy)
+            @325 GetItem("土遁符", 1, $td)
+            @326 if ($hy < 1) {
+                @327 say("白素贞", "怎么样，有何方法？", portrait = "\\Head\\城镇\\小姐\\011.img", id = "4e73808c75d8ac88814ab40c")
+                @328 return
+            } @329
+            @330 if ($td < 1) {
+                @331 say("白素贞", "怎么样，有何方法？", portrait = "\\Head\\城镇\\小姐\\011.img", id = "fab37dec6a6600692db4490e")
+                @332 return
+            } @333
+            @335 say("白素贞", "怎么样，有何方法？", portrait = "\\Head\\城镇\\小姐\\011.img", id = "702b5f447fe45c3f9fd8cdc2")
+            @336 say("主角", "先生言,可带着混沌一气符、土遁符潜入五行伏魔阵中,使用混沌一气符召唤出法海的魔身,只要消灭法海魔身,就可救出许仙。请你在此处等待消息吧。", portrait = "主角", id = "4bac3473ce6a51d9a2642591")
+            @337 say("白素贞", "多谢恩公成全。只是魔身定法力高强少侠纵有身手，凭一人之力恐怕难以应付，还是多找些帮手来吧", portrait = "\\Head\\城镇\\小姐\\011.img", id = "556fc60b810f81d74e0c9c3d")
+            @338 say("主角", "我会小心的.", portrait = "主角", id = "0f66972606322be49cc1c9f9")
+            @339 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @340 return
+        } @341
+        @342 if ($tmp == 38) {
+            @343 say("白素贞", "少侠还没有帮我破掉阵法啊,如此我相公生还无望了.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "b8244ba42af7db56f29b30a2")
+            @344 return
+        } @345
+        @346 if ($tmp == 39) {
+            @347 if ($法海魔身 < 1) {
+                @348 say("白素贞", "少侠还没有帮我破掉阵法啊还是多找些帮手来吧.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "85b2ad1d751bb6d9da1348c6")
+                @349 return
+            } @350
+            @351 say("白素贞", "费尽千辛万苦，终于能和相公在一起，恩公大德，永世不忘。这是给你的酬劳，还请少侠笑纳.", portrait = "\\Head\\城镇\\小姐\\011.img", id = "222c816152ea96714d3ac9c8")
+            @352 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+            @353 return
+        } @354
+    } @355
+}

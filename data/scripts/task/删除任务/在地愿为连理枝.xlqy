@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\在地愿为连理枝.txt
+#[source(path = "Usr/GameServer/Task/删除任务/在地愿为连理枝.txt", sha256 = "ac37ea4fe713a8d46baeed186cc7704c19611bc570dcc3a6d86e98830a050503", bytes = 240, encoding = "utf-8-sig")]
+script server "task\\删除任务\\在地愿为连理枝.txt" vpath "\\Task\\删除任务\\在地愿为连理枝.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($在地愿为连理枝)
+        @3 if ($在地愿为连理枝 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($在地愿为连理枝)
+        @8 SetTaskVar($在地愿为连理枝, 0)
+        @9 SetTaskVar($五九, 3)
+    } @10
+}

@@ -1,0 +1,62 @@
+// Migrated from talk\杭州城\鲁南.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/鲁南.txt", sha256 = "c41167b4446f8239a194e93fbc44f70d69a0e89252657b5bcd8ff496700ed6b0", bytes = 2444, encoding = "utf-8-sig")]
+on_talk npc("杭州城/鲁南") id "talk\\杭州城\\鲁南.txt" vpath "\\Talk\\杭州城\\鲁南.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 29) {
+            @4 say("制造师鲁南", "有事吗？", portrait = "\\Head\\城镇\\路人\\015.Img", id = "e72bf835b62ac78fb0084346")
+            @5 return
+        } @6
+        @7 if ($制造师鲁南 == 0) {
+            @8 say("制造师鲁南", "我的师傅可是鲁班，什么都会做哦！不过前几天钱不花让我给他做一把蝙蝠扇，却把我难住了。", portrait = "\\Head\\城镇\\路人\\015.Img", id = "e752810306c91c977f085227")
+            @9 say("主角", "为什么？", portrait = "主角", id = "979e6fac518d97c765e358da")
+            @10 say("制造师鲁南", "做一把扇子并不是难事，可是要做出一把上好的蝙蝠扇就需要一些材料，而这些材料并不太好找，少侠你愿意帮我找这些材料吗？当然，找到后我是不会亏待你的。", portrait = "\\Head\\城镇\\路人\\015.Img", id = "8e5a36401095b1d66264c87d")
+            @11 prompt_choice(speaker = "主角", portrait = "主角", id = "538dc772e9dbdbb35c00b325", [1 => ("12986d81767f43dfe3de5e7d", "愿意"), 2 => ("21a0451eb236af7dc3729d82", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @12 read_choice($Sel)
+            @13 if ($Sel == 1) {
+                @14 say("主角", "不知道需要找些什么样的材料？", portrait = "主角", id = "93c52cbcee1a0498de2bb372")
+                @15 say("制造师鲁南", "你可以到<color=255,128,0>七星洞</color>去找<color=255,128,0>10个蝙蝠翼</color>和<color=255,128,0>10个蝙蝠骨</color>。", portrait = "\\Head\\城镇\\路人\\015.Img", id = "e7e42a45258dfd79195fccc5")
+                @16 say("主角", "好吧，我尽力去找就是了！", portrait = "主角", id = "4ee8894f109c075e51138556")
+                @17 say("制造师鲁南", "先谢谢你了！", portrait = "\\Head\\城镇\\路人\\015.Img", id = "fad0cfc19e36069038ff9c42")
+                @18 SetTaskVar($制造师鲁南, 1)
+                @19 AddTaskLog("制造师鲁南")
+                @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @21 return
+            } @22
+            @23 if ($Sel == 2) {
+                @24 say("主角", "我现在有要事在身，还是以后再说吧！", portrait = "主角", id = "643821551ad953837750d5df")
+                @25 return
+            } @26
+            @27 return
+        } @28
+        @29 if ($制造师鲁南 == 1) {
+            @30 GetItem("蝙蝠翼", 10, $win)
+            @31 GetItem("蝙蝠骨", 10, $bon)
+            @32 if ($win < 10) {
+                @33 say("制造师鲁南", "蝙蝠翼还不够啊，还要再多些！", portrait = "\\Head\\城镇\\路人\\015.Img", id = "6d44ca7f92b35ed8ff58bde7")
+                @34 return
+            } @35
+            @36 if ($win < 10) {
+                @37 say("制造师鲁南", "蝙蝠骨还不够啊，还要再多些！", portrait = "\\Head\\城镇\\路人\\015.Img", id = "9114dce386c0157375fb7592")
+                @38 return
+            } @39
+            @40 say("制造师鲁南", "你真的找到了，太好了，为了感谢你，我将我师傅最喜欢的雪里烧酒送给你吧！", portrait = "\\Head\\城镇\\路人\\015.Img", id = "87a539f834ab4ffb64b61d26")
+            @41 run_task("\\Task\\杭州城\\鲁南的奖励.txt", target = "task\\杭州城\\鲁南的奖励.txt", resolution = "resolved")
+            @42 return
+        } @43
+        @45 if ($鲁班的礼物 < 1) {
+            @46 if ($制造师鲁南 == 2) {
+                @47 GetItem("雪里烧", "1", $tmp)
+                @48 if ($tmp > 0) {
+                    @49 say("制造师鲁南", "快去找我师傅吧!", portrait = "\\Head\\城镇\\路人\\015.Img", id = "3090db9592d9880e05f3418f")
+                    @50 return
+                } @51
+                @52 say("制造师鲁南", "我将我师傅最喜欢的雪里烧酒送给你吧！", portrait = "\\Head\\城镇\\路人\\015.Img", id = "1bceef95c374529085bfd498")
+                @53 run_task("\\Task\\杭州城\\补雪里烧.txt", target = "task\\杭州城\\补雪里烧.txt", resolution = "resolved")
+                @54 return
+            } @55
+            @56 return
+        } @57
+        @58 say("制造师鲁南", "少侠还有事吗？", portrait = "\\Head\\城镇\\路人\\015.Img", id = "2bab7151b9f99e63aaf25c2d")
+    } @59
+}

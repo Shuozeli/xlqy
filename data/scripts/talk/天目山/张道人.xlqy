@@ -1,0 +1,74 @@
+// Migrated from talk\天目山\张道人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\天目山\\张道人.txt", sha256 = "a96d0a6c39c2300194fa473aa8a3aa6f6a1b74f4265aaca7820bdf2a7e130065", bytes = 2170, encoding = "gb18030")]
+on_talk npc("天目山/张道人") id "talk\\天目山\\张道人.txt" vpath "\\Talk\\天目山\\张道人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("狼来了", $tmp)
+        @4 if ($tmp == 34) {
+            @5 say("主角", "张道人，可否帮大壮算下他的爹娘后来的状况。", portrait = "主角", id = "4fca9152946b3a6168c6020f")
+            @6 say("", "这个倒是不难，可我最近我施法用的符纸和道具都快用完了，你得去给我弄一些才好。符卷，桃木符卷，画魂符卷各10捆.最重要的还是一把避邪剑，只有武陵源的火狼精身上才出.", id = "f995f66b604e55d46bfcff0b")
+            @7 say("主角", "好，我这就去.", portrait = "主角", id = "ce2d602cbbfd6ec85f87ec54")
+            @8 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+            @9 return
+        } @10
+        @12 if ($tmp == 35) {
+            @13 GetItem("符卷", 10, $fj)
+            @14 GetItem("桃木符卷", 10, $tm)
+            @15 GetItem("画魂符卷", 10, $hh)
+            @16 GetItem("避邪剑", 1, $bx)
+            @17 if ($fj < 10) {
+                @18 say("", "符卷不足.", id = "479856d061d0219b32e990fe")
+                @19 return
+            } @20
+            @21 if ($tm < 10) {
+                @22 say("", "桃木符卷不足.", id = "b43cc146e1e9a5c56dd94b16")
+                @23 return
+            } @24
+            @25 if ($hh < 10) {
+                @26 say("", "画魂符卷不足.", id = "4ef0402fd5c74aaeff747f13")
+                @27 return
+            } @28
+            @29 if ($hh < 1) {
+                @30 say("", "避邪剑不足.", id = "30cd5e7d4458cdc5f95cefb3")
+                @31 return
+            } @32
+            @33 say("", "很好，贫道这就施法.", id = "c588cff142009b939be70d56")
+            @34 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+            @35 return
+        } @36
+        @39 if ($tmp == 36) {
+            @40 say("主角", "怎么样？可有结果？", portrait = "主角", id = "9a159b9307389e5849103671")
+            @41 say("", "嗯............他爹娘在他死后非常思念他，后来忧郁而病，先后病死了。", id = "2c52ae9576afb4e9714103d5")
+            @42 say("主角", "这…这….我还是回去告诉他一下吧", portrait = "主角", id = "c5474da59a27ae6a0b6427a7")
+            @43 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+            @44 return
+        } @45
+        @47 if ($tmp == 37) {
+            @48 say("", "近来事情真是多啊", id = "c345cd8d85457e8be983ca57")
+            @49 return
+        } @50
+        @52 if ($tmp == 38) {
+            @53 say("", "怎么又是你？", id = "2ce4c31ad6427b8328efc942")
+            @54 say("主角", "大师见谅，前番您提过，可以做法事帮大壮与爹娘再续前缘的..", portrait = "主角", id = "6e69afe7b9b77d7c2bb85cf8")
+            @55 say("", "这….哎，都怪我多嘴，泄露天机，可是要遭天谴的，不过这孩子确实挺可怜的，也罢，贫道就圆了他的愿望.", id = "b632f1956e7b10b7f564de9c")
+            @56 say("主角", "如此多谢大师了，有什么需要照应的请大师吩咐.", portrait = "主角", id = "bebefa0ead299e1db0571a17")
+            @57 say("", "还真需要你帮忙，这是大法事，需要准备很多东西的。一般的东西我自己来准备，不过，有样东西希望你来帮忙，前段时间太上老君途径此地，留给我一个玉符。里面的千年藤妖在死亡后会释放一股真气，我要借助这股真气施法。你只需要消灭它就可以了.", id = "0c041fe608963099d02152e2")
+            @58 say("主角", "谨遵道长吩咐.", portrait = "主角", id = "f0f9bf6a3944a0f88c9ff43a")
+            @59 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+            @60 return
+        } @61
+        @63 if ($tmp == 39) {
+            @64 if ($藤树怪 < 1) {
+                @65 say("", "只有杀死藤树怪，我才能借助它释放出来的真气做法.", id = "2fbbf4ed7514f4420bf18467")
+                @66 return
+            } @67
+            @68 FadeOut()
+            @69 say("", "好，我来做法.", id = "993605dcdf03a37c9ac25d30")
+            @70 FadeIn()
+            @71 say("", "这是转世粒子，让大壮带在身上便可去投胎了，下辈子，他和他爹娘一定还是一家人", id = "11921559679d8671646d683d")
+            @72 say("主角", "多谢大师。我这就回去告诉大壮.", portrait = "主角", id = "56b6f69c91a27d4900fcac4b")
+            @73 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+            @74 return
+        } @75
+        @76 say("", "泄漏天机，恐怕要折老夫的阳寿啊~", id = "2804a00e2dc02041a9ef9d0b")
+    } @77
+}

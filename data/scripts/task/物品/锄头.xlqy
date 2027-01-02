@@ -9,6 +9,7 @@ on_use item("锄头") id "task\\物品\\锄头.txt" vpath "\\Task\\物品\\锄�
             @5 GetNpcNum("天目山农田", $r)
             @6 if ($r < 1) {
                 @7 SendMsgToSpc("您的身边没有天目山农田")
+                @8 UseItem(0)
                 @8 return
             } @9
             @10 GiveItem("锄头", 1)
@@ -20,6 +21,7 @@ on_use item("锄头") id "task\\物品\\锄头.txt" vpath "\\Task\\物品\\锄�
             @16 GetNpcNum("天台山农田", $r)
             @17 if ($r < 1) {
                 @18 SendMsgToSpc("您的身边没有天台山农田")
+                @19 UseItem(0)
                 @19 return
             } @20
             @21 GiveItem("锄头", 1)
@@ -31,6 +33,7 @@ on_use item("锄头") id "task\\物品\\锄头.txt" vpath "\\Task\\物品\\锄�
             @27 GetNpcNum("仙霞岭农田", $r)
             @28 if ($r < 1) {
                 @29 SendMsgToSpc("您的身边没有仙霞岭农田")
+                @30 UseItem(0)
                 @30 return
             } @31
             @32 GiveItem("锄头", 1)
@@ -38,5 +41,6 @@ on_use item("锄头") id "task\\物品\\锄头.txt" vpath "\\Task\\物品\\锄�
             @34 SetTaskLog($天道酬勤, 26)
             @35 return
         } @36
+        @37 UseItem(0)
     } @37
 }

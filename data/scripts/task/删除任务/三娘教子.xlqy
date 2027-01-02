@@ -1,0 +1,16 @@
+// Migrated from task\删除任务\三娘教子.txt
+#[source(path = "Usr/GameServer/Task/删除任务/三娘教子.txt", sha256 = "f14852918eee764477de8ec553461c8d75adbeff7c910742c8887006b61a5f39", bytes = 284, encoding = "utf-8-sig")]
+script server "task\\删除任务\\三娘教子.txt" vpath "\\Task\\删除任务\\三娘教子.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($三娘教子)
+        @3 if ($三娘教子 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($三娘教子)
+        @9 DeleTaskLog($帮助倚哥)
+        @10 SetTaskVar($三娘教子, 0)
+        @11 SetTaskVar($帮助倚哥, 0)
+        @13 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @14
+}

@@ -1,0 +1,25 @@
+// Migrated from task\杭州城\帮助王难姑奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/帮助王难姑奖励.txt", sha256 = "23f51cc06d05b2a95ba4e4bdfb49958b62deccceff40c7c4f6d942a18b905880", bytes = 390, encoding = "utf-8-sig")]
+script server "task\\杭州城\\帮助王难姑奖励.txt" vpath "\\Task\\杭州城\\帮助王难姑奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 26) {
+            @4 return
+        } @5
+        @7 GetTaskLog("帮助王难姑")
+        @9 if ($帮助王难姑 == 0) {
+            @10 GetItem("金雀灵甲", 1, $jqlj)
+            @11 if ($jqlj < 1) {
+                @12 return
+            } @13
+            @14 TakeItem("金雀灵甲", 1)
+            @15 AddExp(9650)
+            @17 AddFame(1)
+            @18 GiveItem("红升散", 6)
+            @19 SetTaskLog($帮助王难姑, 1)
+            @20 SetTaskVar($帮助王难姑, 2)
+            @21 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @22 return
+        } @23
+    } @24
+}

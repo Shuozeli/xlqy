@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\血衣迷踪.txt
+#[source(path = "Usr/GameServer/Task/删除任务/血衣迷踪.txt", sha256 = "a4ab3a75c8fe8d53eafaeacd119c4eda3702718cf0fe016adccfb2dbdb2ac827", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\血衣迷踪.txt" vpath "\\Task\\删除任务\\血衣迷踪.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($血衣迷踪)
+        @3 if ($血衣迷踪 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($血衣迷踪)
+        @8 SetTaskVar($血衣迷踪, 0)
+        @9 SendMsgToSpc("血衣迷踪已删除")
+    } @10
+}

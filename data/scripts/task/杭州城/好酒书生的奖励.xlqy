@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\好酒书生的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/好酒书生的奖励.txt", sha256 = "30d2ffb2483b48e9e9f178903d097cc0b973d807b08dcd2ef2a5b51773a3407a", bytes = 386, encoding = "utf-8-sig")]
+script server "task\\杭州城\\好酒书生的奖励.txt" vpath "\\Task\\杭州城\\好酒书生的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 33) {
+            @4 return
+        } @5
+        @6 GetTaskLog($好酒如狂)
+        @7 if ($好酒如狂 == 0) {
+            @8 GetItem("天仙壶", 1, $txh)
+            @9 if ($txh < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("天仙壶", 1)
+            @13 GiveGold(230)
+            @14 AddExp(13750)
+            @15 AddFame(1)
+            @16 SetTaskLog($好酒如狂, 1)
+            @17 SetTaskVar($好酒如狂, 2)
+            @18 DelTaskVar("好酒如狂")
+            @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @20 return
+        } @21
+    } @23
+}

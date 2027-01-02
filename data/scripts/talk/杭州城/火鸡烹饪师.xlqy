@@ -1,0 +1,21 @@
+// Migrated from talk\杭州城\火鸡烹饪师.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\火鸡烹饪师.txt", sha256 = "4887e4134c2a5cf4ad3b83734f99ad84987b8d9d820c1187ac6de5dd0fa1257e", bytes = 431, encoding = "gb18030")]
+on_talk npc("杭州城/火鸡烹饪师") id "talk\\杭州城\\火鸡烹饪师.txt" vpath "\\Talk\\杭州城\\火鸡烹饪师.txt" {
+    @1 proc Main {
+        @2 say("火鸡烹饪师", "美味的烤火鸡啊，只要能找到火鸡肉我就可以帮你烹饪美味的烤火鸡啊！", portrait = "\\Head\\城镇\\伙计\\008.img", id = "dc5715424473912094feca2d")
+        @3 ChoiceTitle("烹饪火鸡") @raw("ChoiceTitle(\"烹饪火鸡\")")
+        @4 AddChoice("烹饪种类", "所需材料", "数量") @raw("AddChoice(\"烹饪种类\",\"所需材料\",\"数量\")")
+        @5 AddChoice("烤火鸡", "火鸡肉", "1") @raw("AddChoice(\"烤火鸡\",\"火鸡肉\",\"1\")")
+        @6 AddChoice("特级烤火鸡", "优质火鸡肉", "1") @raw("AddChoice(\"特级烤火鸡\",\"优质火鸡肉\",\"1\")")
+        @7 ShowChoice()
+        @8 GetChoice($G)
+        @9 if ($G == 2) {
+            @10 run_task("\\Task\\活动\\火鸡烹饪.txt", target = "task\\活动\\火鸡烹饪.txt", resolution = "missing")
+            @11 return
+        } @12
+        @13 if ($G == 3) {
+            @14 run_task("\\Task\\活动\\特级火鸡烹饪.txt", target = "task\\活动\\特级火鸡烹饪.txt", resolution = "missing")
+            @15 return
+        } @16
+    } @17
+}

@@ -1,0 +1,7 @@
+// Migrated from talk\主角\主角死亡.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\主角死亡.txt", sha256 = "aa1bb72eb6a351d813b2f57e1b3e74f469b73e85b7de28c3c396de0efdb6095a", bytes = 58, encoding = "gb18030")]
+on_talk npc("主角/主角死亡") id "talk\\主角\\主角死亡.txt" vpath "\\Talk\\主角\\主角死亡.txt" {
+    @1 proc Main {
+        @3 run_task("\\Task\\活动\\复活判断.txt", target = "task\\活动\\复活判断.txt", resolution = "resolved")
+    } @5
+}

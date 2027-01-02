@@ -1,0 +1,34 @@
+// Migrated from talk\杭州城\唐鸣凰.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\唐鸣凰.txt", sha256 = "81182a2b652e5916f44fe759de6473688528da1452f57cf565d5c3e2557c0807", bytes = 1218, encoding = "gb18030")]
+on_talk npc("杭州城/唐鸣凰") id "talk\\杭州城\\唐鸣凰.txt" vpath "\\Talk\\杭州城\\唐鸣凰.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("欢欢喜喜做元宵", $tmp)
+        @4 if ($tmp == 8) {
+            @5 say("主角", "老板，糖怎么卖的？", portrait = "主角", id = "7cf975139f0d5fbd7fe0a6c7")
+            @6 say("唐鸣凰", "不好意思，我唐家世代做糖，从来都是先下订单第二天才可以买糖。今天的已经卖光了，你还是明天再来吧。", portrait = "\\Head\\城镇\\老板\\020.Img", id = "9ce56863035f1eff3ea0524d")
+            @7 say("主角", "你这不是耍我吗？我大老远的跑来你跟我说下订单？", portrait = "主角", id = "c83da6120fb155c9b166571f")
+            @8 say("唐鸣凰", "大侠息怒，大侠息怒。其实我这还有点，不过你得拿蜂蜜来换才行。", portrait = "\\Head\\城镇\\老板\\020.Img", id = "54d22a210deb486ba154cd4f")
+            @9 say("主角", "蜂蜜？用蜂蜜换糖？你要蜂蜜干什么？", portrait = "主角", id = "cb63eed2606bb49a4e0d04d9")
+            @10 say("唐鸣凰", "这你就不用管了，只须拿10份蜂蜜来，我自会把糖交与大侠。决不食言。", portrait = "\\Head\\城镇\\老板\\020.Img", id = "2f056ae0d7d6bee97a086a38")
+            @11 say("主角", "好，那你等着。", portrait = "主角", id = "51fdbbd1104abec71a9fabae")
+            @12 run_task("\\Task\\活动\\做元宵奖励.txt", target = "task\\活动\\做元宵奖励.txt", resolution = "missing")
+            @13 return
+        } @14
+        @16 if ($tmp == 9) {
+            @17 GetItem("蜂蜜", 10, $fm)
+            @19 if ($fm < 10) {
+                @20 say("唐鸣凰", "天台山那些蜂子身上有蜂蜜，不过你得采集才行。", portrait = "\\Head\\城镇\\老板\\020.Img", id = "463381d2c3ddfcb1baf2434f")
+                @21 return
+            } @22
+            @24 if ($fm >= 10) {
+                @25 say("唐鸣凰", "有劳大侠，这是你的10份糖。", portrait = "\\Head\\城镇\\老板\\020.Img", id = "2970ba5eaae5b19ddf1c785f")
+                @26 say("主角", "不与你计较了，我得赶快回去了。", portrait = "主角", id = "c92b4c128bd0b7d28b1c4ba2")
+                @27 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @28 run_task("\\Task\\活动\\做元宵奖励.txt", target = "task\\活动\\做元宵奖励.txt", resolution = "missing")
+                @29 return
+            } @30
+            @32 return
+        } @33
+        @34 say("唐鸣凰", "钱是赚了不少，可内人的病……哎！如果有蜂蜜就好了。", portrait = "\\Head\\城镇\\老板\\020.Img", id = "1f9be4789e1ee26bc26d7c11")
+    } @35
+}

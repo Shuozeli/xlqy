@@ -1,0 +1,6 @@
+// Migrated from trap\五行山\五行山关卡\五行山洞三层下.txt
+#[source(path = "Usr/GameServer/Trap/五行山/五行山关卡/五行山洞三层下.txt", sha256 = "8092d6c6c861e059e01e1af3a1f9a82c7f7daa4808764f1ef1f28d60b229a2d3", bytes = 17, encoding = "utf-8-sig")]
+script server "trap\\五行山\\五行山关卡\\五行山洞三层下.txt" vpath "\\Trap\\五行山\\五行山关卡\\五行山洞三层下.txt" {
+    @1 proc Main {
+    } @3
+}

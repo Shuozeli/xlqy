@@ -1,0 +1,26 @@
+// Migrated from talk\杭州城\穷鬼.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/穷鬼.txt", sha256 = "9c7f24eb83955dad1281fab29c7845476cc92dc7a3ec3a7cee53c77764d223fc", bytes = 1116, encoding = "utf-8-sig")]
+on_talk npc("杭州城/穷鬼") id "talk\\杭州城\\穷鬼.txt" vpath "\\Talk\\杭州城\\穷鬼.txt" {
+    @1 proc Main {
+        @2 GetBodyChange($kind, $file)
+        @3 if ($kind != 2) {
+            @4 say("穷鬼", "￥％&@#！", id = "8aac94007d5f0f50d87b4061")
+            @5 return
+        } @6
+        @7 if ($file != 4 @raw("004")) {
+            @8 say("穷鬼", "￥％&@#！", id = "cd84026733a51f822221a67f")
+            @9 return
+        } @10
+        @11 GetGold($G)
+        @12 if ($G < 20) {
+            @13 say("穷鬼", "可怜，可怜我吧。可怜，可怜我吧。啊，你也是身无分文的穷鬼，连20仙币都没有。", id = "268deeff2c7d73a3f1f37637")
+            @14 return
+        } @15
+        @16 say("穷鬼", "可怜，可怜我吧。可怜，可怜我吧。", id = "0b738a95fa8966ab248c029b")
+        @17 say("主角", "啊，你怎么了？", portrait = "主角", id = "6d42e417240db66e83c95d4a")
+        @18 say("穷鬼", "我当年是本地财主家的管家，丢失20纹银账目因此出错。老奴工作十几年，账目从未出过半点差错，就因此事我想不开投河自尽了。哎！我无法再次投胎转世，救救我吧。", id = "a0b7c7afd6067f314955b0c6")
+        @19 say("主角", "啊，就为了区区20纹银？你也太想不开了吧，用自己的工钱弥补下不就好了吗？来我这有20仙币，送与你吧，补齐你账目好了。", portrait = "主角", id = "c25251878cb8d24e509e8830")
+        @20 say("穷鬼", "啊，谢谢你啊。这下账目正确，我也可以再次投胎转世了，哈哈哈哈。这些东西就当是礼物送给你吧。", id = "10c6ee4df5a15d58b32ce508")
+        @21 run_task("\\task\\活动\\穷鬼奖励.txt", target = "task\\活动\\穷鬼奖励.txt", resolution = "missing")
+    } @22
+}

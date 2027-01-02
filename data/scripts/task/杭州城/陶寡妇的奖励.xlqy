@@ -1,0 +1,43 @@
+// Migrated from task\杭州城\陶寡妇的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/陶寡妇的奖励.txt", sha256 = "86e9958eb1c7158c543773a24e19cf117a039aaa42a064f8181e561febd421d3", bytes = 699, encoding = "utf-8-sig")]
+script server "task\\杭州城\\陶寡妇的奖励.txt" vpath "\\Task\\杭州城\\陶寡妇的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 return
+        } @5
+        @6 GetTaskLog($除恶逞凶)
+        @7 if ($除恶逞凶 == 2) {
+            @8 AddExp(16500)
+            @9 AddFame(1)
+            @10 GetSex($S)
+            @11 GetProfession($P)
+            @12 if ($S == 0) {
+                @13 if ($P == 1) {
+                    @14 GiveTaskItem("卧龙护手", 1, 2, 1048577)
+                } @15
+                @16 if ($P == 2) {
+                    @17 GiveTaskItem("钢织护腕", 1, 2, 1048577)
+                } @18
+                @19 if ($P == 0) {
+                    @20 GiveTaskItem("古铜护腕", 1, 2, 1048577)
+                } @21
+            } @22
+            @23 if ($S == 1) {
+                @24 if ($P == 1) {
+                    @25 GiveTaskItem("无双手镯", 1, 2, 1048577)
+                } @26
+                @27 if ($P == 2) {
+                    @28 GiveTaskItem("红颜手镯", 1, 2, 1048577)
+                } @29
+                @30 if ($P == 0) {
+                    @31 GiveTaskItem("忘忧镯", 1, 2, 1048577)
+                } @32
+            } @33
+            @34 SetTaskLog($除恶逞凶, 3)
+            @35 SetTaskVar($除恶逞凶, 4)
+            @36 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @37 return
+        } @38
+    } @39
+}

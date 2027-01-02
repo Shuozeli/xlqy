@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\退魔真火.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/退魔真火.txt", sha256 = "b9c6359225c8eb1c8c9e75e6686cf39254e188c9cbfcc629f271dbe955f2fba4", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\退魔真火.txt" vpath "\\Task\\技能\\战斗技能\\退魔真火.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 10) {
+            @5 return
+        } @6
+        @7 TakeGold(10)
+        @9 AddSkill("\\Skill\\释家\\武道\\002.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

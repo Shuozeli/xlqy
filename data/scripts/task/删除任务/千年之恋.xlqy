@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\千年之恋.txt
+#[source(path = "Usr/GameServer/Task/删除任务/千年之恋.txt", sha256 = "a1ee3de001d9803a7805e5de32bcc12277413070736b28db203191df463d2e41", bytes = 236, encoding = "utf-8-sig")]
+script server "task\\删除任务\\千年之恋.txt" vpath "\\Task\\删除任务\\千年之恋.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($千年之恋)
+        @3 if ($千年之恋 >= 40) {
+            @4 SendMsgToSpc("完成任务『千年之恋』")
+            @5 return
+        } @6
+        @7 DeleTaskLog($千年物品)
+        @8 DeleTaskLog($千年之恋)
+        @10 SendMsgToSpc("已经删除『千年之恋』")
+    } @11
+}

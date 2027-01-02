@@ -1,0 +1,23 @@
+// Migrated from task\杭州城\小丫的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/小丫的奖励.txt", sha256 = "d29c2ba5d946b1921061dcedf301c25955583afa3929e0cefd85f665bd1e991f", bytes = 339, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\杭州城\\小丫的奖励.txt" vpath "\\Task\\杭州城\\小丫的奖励.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 if ($L < 34) {
+        @4 return
+    } @5
+    @6 GetTaskLog($女为乐己者容)
+    @7 if_open ($女为乐己者容 == 0)
+    @8 GetItem("火焰精魄", 10, $hyjp)
+    @9 if ($hyjp < 10) {
+        @10 return
+    } @11
+    @12 TakeItem("火焰精魄", 10)
+    @13 AddExp(28700)
+    @14 AddFame(1)
+    @15 GiveGold(270)
+    @16 SetTaskLog($女为乐己者容, 1)
+    @17 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    @18 end_proc
+}

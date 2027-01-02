@@ -9,6 +9,11 @@ on_use item("特制爆竹") id "task\\物品\\特制爆竹.txt" vpath "\\Task\\�
             @6 SendMsgToSpc("您的等级不足30级，不能参与此活动。")
             @7 return
         } @8
+        @10 AskDaily("年兽", 1)
+        @10 if ($DailyRefused == 1) {
+            @5 UseItem(0)
+            @10 return
+        } @10
         @10 GetNpcNum("年兽", $jfs)
         @11 if ($jfs < 1) {
             @12 UseItem(0)
@@ -39,11 +44,6 @@ on_use item("特制爆竹") id "task\\物品\\特制爆竹.txt" vpath "\\Task\\�
         @41 SendMsgToSpc("年兽受到惊吓跑到另一边！")
     } @42
     @44 proc A {
-        @45 GetTaskValue("Day", "年兽", $Tmp)
-        @46 if ($Tmp >= 100) {
-            @47 SendMsgToSpc("您已经驱赶了100次年兽，不能获得奖励")
-            @48 return
-        } @49
         @50 AddTaskValue("Day", "年兽", 1)
         @51 GiveItem("春节小礼包", 1)
         @52 GetClassLevel($cl)

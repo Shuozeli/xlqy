@@ -1,0 +1,53 @@
+// Migrated from talk\杭州城\贩夫.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/贩夫.txt", sha256 = "ef9a84469f592d54bf4207065d423e540c42fa1c6430acb278c9f8f30e74ad2e", bytes = 1937, encoding = "utf-8-sig")]
+on_talk npc("杭州城/贩夫") id "talk\\杭州城\\贩夫.txt" vpath "\\Talk\\杭州城\\贩夫.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 17) {
+            @4 say("贩夫", "客官要点什么？", portrait = "\\Head\\城镇\\老板\\005.Img", id = "df1899e5b75ae7ce3f3c9813")
+            @5 return
+        } @6
+        @7 if ($商人的烦恼 < 1) {
+            @8 say("贩夫", "客官要点什么？", portrait = "\\Head\\城镇\\老板\\005.Img", id = "ae82e90577d925118ec628e2")
+            @9 return
+        } @10
+        @11 if ($商人的烦恼 == 1) {
+            @12 say("贩夫", "噫，这位客官，你想买点什么，我这里零落百货，日常用品，什么都有，你要不要看看?", portrait = "\\Head\\城镇\\老板\\005.Img", id = "3e1e481c6860442b9bce0557")
+            @13 say("主角", "我不是来向你买东西的，我是来让你加入沈三万的商业行会的！", portrait = "主角", id = "658a3a9a29d6a4bd20ee32f8")
+            @14 say("贩夫", "这……这客官，你这不是强迫我们吗？", portrait = "\\Head\\城镇\\老板\\005.Img", id = "1a37789ccb5d4eed8dd2365c")
+            @15 say("主角", "那你是加还是不加？", portrait = "主角", id = "e695ed39778b41ec04a31042")
+            @16 say("贩夫", "我看这样吧！要是客官能帮我找够<color=255,128,0>10个桃木</color>、<color=255,128,0>10个蚕丝</color>的话，我就加入。", portrait = "\\Head\\城镇\\老板\\005.Img", id = "8f8eca0ed8dbf920836bf8d9")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "947457630ae53e875e1e75ea", [1 => ("1140cbc28b73c5a575cbc4ff", "愿意"), 2 => ("9cb2a1fbe8c4a47df662fe1d", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("主角", "那好，你在这里等着我！", portrait = "主角", id = "6f05ec417e0b386f5d010f9d")
+                @21 SetTaskVar($商人的烦恼, 2)
+                @22 AddTaskLog("贩夫的要求")
+                @23 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @24 SetTaskVar($贩夫的要求, 1)
+                @25 return
+            } @26
+            @27 say("主角", "我还有事，帮不了你！", portrait = "主角", id = "eba975dff97c6c906a5b2ec2")
+            @28 return
+        } @29
+        @30 if ($贩夫的要求 == 1) {
+            @31 GetItem("桃木", 1, $tm)
+            @32 GetItem("蚕丝", 1, $cs)
+            @33 if ($tm < 10) {
+                @34 say("贩夫", "桃木还不够！", portrait = "\\Head\\城镇\\老板\\005.Img", id = "6d8ea95fe6408ee44117dc99")
+                @35 return
+            } @36
+            @37 if ($cs < 10) {
+                @38 say("贩夫", "蚕丝还不够！", portrait = "\\Head\\城镇\\老板\\005.Img", id = "663bb6b2543a2f02c1b30286")
+                @39 return
+            } @40
+            @41 say("贩夫", "好吧，既然这样，我就答应你，你回去和沈三万说一声吧！", portrait = "\\Head\\城镇\\老板\\005.Img", id = "1cae9e314f064234704a222b")
+            @43 run_task("\\Task\\杭州城\\贩夫的要求.txt", target = "task\\杭州城\\贩夫的要求.txt", resolution = "resolved")
+            @44 return
+        } @45
+        @46 if ($商人的烦恼 >= 2) {
+            @47 say("贩夫", "和沈三万说了吗？", portrait = "\\Head\\城镇\\老板\\005.Img", id = "b2e27d076a3b770b72ed044c")
+            @48 return
+        } @49
+    } @50
+}

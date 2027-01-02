@@ -1,0 +1,7 @@
+// Migrated from talk\江陵府\肉铺掌柜.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/肉铺掌柜.txt", sha256 = "b37d34283162eee32d90bf8ba91b135435d87dc47b7946880a57df001714c199", bytes = 122, encoding = "utf-8-sig")]
+on_talk npc("江陵府/肉铺掌柜") id "talk\\江陵府\\肉铺掌柜.txt" vpath "\\Talk\\江陵府\\肉铺掌柜.txt" {
+    @1 proc Main {
+        @2 say("肉铺掌柜", "今天的肉都卖完了，明天再来吧...", portrait = "\\head\\城镇\\路人\\038.Img", id = "45928d86379a4b2c2fe69959")
+    } @4
+}

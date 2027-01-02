@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\夺取火狼髓.txt
+#[source(path = "Usr/GameServer/Task/删除任务/夺取火狼髓.txt", sha256 = "e3666e357819a172acac391215ea5827edecadec46d4903e2bf0928e7d21ccd2", bytes = 240, encoding = "utf-8-sig")]
+script server "task\\删除任务\\夺取火狼髓.txt" vpath "\\Task\\删除任务\\夺取火狼髓.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($夺取火狼髓)
+        @3 if ($夺取火狼髓 == 0) {
+            @4 SetTaskVar($夺取火狼髓, 0)
+            @5 DeleTaskLog($夺取火狼髓)
+            @6 SendMsgToSpc("夺取火狼髓已删除")
+            @7 return
+        } @8
+        @9 SendMsgToSpc("夺取火狼髓已经完成")
+    } @10
+}

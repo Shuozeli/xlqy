@@ -1,0 +1,109 @@
+// Migrated from talk\武陵源\华大猛.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/华大猛.txt", sha256 = "d7cfa39ffcc96036055df750065759d6bd5a8467d6167b77e119e137011eb34d", bytes = 5369, encoding = "utf-8-sig")]
+on_talk npc("武陵源/华大猛") id "talk\\武陵源\\华大猛.txt" vpath "\\Talk\\武陵源\\华大猛.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @4 if ($ct == 0) {
+            @5 say("华大猛", "啊,啊,啊,别碰我,疼着呢!", portrait = "\\Head\\城镇\\伙计\\009.img", id = "4d4ab62626232c1275ca75b9")
+            @6 return
+        } @7
+        @10 if ($ct == 1) {
+            @11 call A
+            @12 return
+        } @13
+        @15 if ($ct == 2) {
+            @16 say("华大猛", "啊,啊,啊,别碰我,疼着呢!", portrait = "\\Head\\城镇\\伙计\\009.img", id = "706e167b09741b8ab9f5fb8f")
+            @17 return
+        } @18
+    } @19
+    @21 proc A {
+        @22 if ($绿野仙踪 == 3) {
+            @23 say("主角", "哇！你不要突然说话好不好？吓死我了！你不是被杀了吗？", portrait = "主角", id = "c015c541c613e4853885199f")
+            @24 say("华大猛", "被砍伤了，还没有死，这得多谢这位女侠相助。", portrait = "\\Head\\城镇\\伙计\\009.img", id = "fa10b429c6db87fc505829a5")
+            @25 say("主角", "这……这到底是怎么回事？", portrait = "主角", id = "258d2cfb190f316d9cfde9ec")
+            @26 say("华大猛", "我们是江陵府华大官人药铺的伙计，来武陵源运药材的。谁知昨天突然遭到一群马贼的袭击，药物被抢劫一空。马贼才走了没多久，又有一群魔物来抢药材车，发现药材车是空的后，这群魔物非常愤怒，要杀掉我们。这时这位女侠及时出现，才救了我们几个的命。", portrait = "\\Head\\城镇\\伙计\\009.img", id = "4d1938e6471a656276816573")
+            @27 say("主角", "这么说，我错怪她了", portrait = "主角", id = "b99ac8eab8a611253d3feadc")
+            @28 run_task("\\Task\\主线任务\\绿野仙踪.txt", target = "task\\主线任务\\绿野仙踪.txt", resolution = "resolved")
+            @29 return
+        } @30
+        @31 if ($绿野仙踪 == 4) {
+            @32 say("华大猛", "唉，赶紧给侠女道歉去吧～", portrait = "\\Head\\城镇\\伙计\\009.img", id = "79fd16ab9436151c4849c8dc")
+            @33 return
+        } @34
+        @35 if ($绿野仙踪 < 5) {
+            @36 return
+        } @37
+        @38 if ($荒原护法 == 0) {
+            @39 say("华大猛", "那些魔物很厉害，刚才这位女侠为了救我和二牛，替我俩挡了一下，被一个蝎子精刺中了腿，还中了几个魔物的一些毒烟，再加上你刚才那一顿劈头盖脸不知所谓不分青红皂白的招呼……", portrait = "\\Head\\城镇\\伙计\\009.img", id = "0aca14dfdda3bc0df3da7a11")
+            @40 say("主角", "好了，不要说了，我知道错了。你身上这么长一个刀口子，居然还能喋喋不休，真是服了。", portrait = "主角", id = "c3410da921c1d3014f988ddc")
+            @41 say("华大猛", "女侠已经给我们止血了，一时三刻死不了的。倒是壮士你，难道就这么不负责任想要一走了之？", portrait = "\\Head\\城镇\\伙计\\009.img", id = "a735ff81dc30b45309cef270")
+            @42 say("主角", "你这是什么意思？我怎么不负责任？", portrait = "主角", id = "b15695df3f93159c32ed29ab")
+            @43 say("华大猛", "这里荒郊野外，万一来了马贼或是魔物，女侠和我们岂不是性命不保？", portrait = "\\Head\\城镇\\伙计\\009.img", id = "ad2801d1159b7d9cbd5e6790")
+            @45 say("主角", "你这是什么意思？我怎么不负责任？", portrait = "主角", id = "4f2e93bc9e2bdce359d29c53")
+            @46 say("华大猛", "这里荒郊野外，万一来了马贼或是魔物，女侠和我们岂不是性命不保？", portrait = "\\Head\\城镇\\伙计\\009.img", id = "a449a9e99b181707c517dbf2")
+            @47 prompt_choice(speaker = "主角", portrait = "主角", id = "6d10c4d76e676b62f26f6559", [1 => ("0a4392883206ce91a6547d8c", "好吧，我来给你们当护法。"), 2 => ("2de47ed859391da1c991d0f9", "这就不关我的事了。")], args = ["主角", "主角", "好吧，我来给你们当护法。", "这就不关我的事了。", ""])
+            @48 read_choice($Sel)
+            @49 if ($Sel == 1) {
+                @50 ResetKillNum($魔物)
+                @51 ResetKillNum($马贼)
+                @52 AddTaskLog("荒原护法")
+                @53 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @54 run_task("\\Task\\主线任务\\荒原护法.txt", target = "task\\主线任务\\荒原护法.txt", resolution = "resolved")
+                @55 say("华大猛", "在这附近帮我消灭15个魔物和15个马贼,不过你可小心点,别挂了!", portrait = "\\Head\\城镇\\伙计\\009.img", id = "c5a78a635f9c971f695833a2")
+                @56 say("主角", "你还真是个乌鸦嘴！", portrait = "主角", id = "fe0650de8bf4c9418e850f86")
+                @57 return
+            } @58
+            @59 if ($Sel == 2) {
+                @60 say("华大猛", "这样的话你也说得出口？你还是不是大侠啊！小人！卑鄙！哎哟，不行了，我的伤口！谁来救救我们啊！", portrait = "\\Head\\城镇\\伙计\\009.img", id = "dbdbd47461f68dd05e81207c")
+                @61 say("主角", "行了！吵死我了！", portrait = "主角", id = "ee0eae6b354f116a3b8818d4")
+                @62 return
+            } @63
+            @64 return
+        } @65
+        @67 if ($荒原护法 == 1) {
+            @68 if ($魔物 < 15) {
+                @69 say("华大猛", "你怎么护法的,魔物就要走到我们身边了!", portrait = "\\Head\\城镇\\伙计\\009.img", id = "8f3b2b63109863797b1ede9d")
+                @70 return
+            } @71
+            @72 if ($马贼 < 15) {
+                @73 say("华大猛", "你怎么护法的,马贼就要走到我们身边了!", portrait = "\\Head\\城镇\\伙计\\009.img", id = "ff69e385811662a1dca3603e")
+                @74 return
+            } @75
+            @77 say("华大猛", "壮士好厉害啊！真不愧是我看好的大侠！", portrait = "\\Head\\城镇\\伙计\\009.img", id = "3c69a459dfd51e5c9863a1f4")
+            @78 say("主角", "刚才你可不是这么说的。", portrait = "主角", id = "cd45053d468c7fb66e3ff5a9")
+            @79 run_task("\\Task\\主线任务\\荒原护法.txt", target = "task\\主线任务\\荒原护法.txt", resolution = "resolved")
+            @80 return
+        } @81
+        @82 if ($荒原护法 < 2) {
+            @83 return
+        } @84
+        @85 if ($尽释前嫌 == 0) {
+            @86 say("华大猛", "我现在基本上缓过劲来了，二牛他们好像问题也不大。壮士你刚刚教训了那些魔物和马贼，一时半会他们也还不会杀来，女侠这边似乎也没什么大碍……", portrait = "\\Head\\城镇\\伙计\\009.img", id = "af8ac7962e4f0216197a72e7")
+            @87 say("主角", "你到底想说什么？", portrait = "主角", id = "026177a9e8c878b9bd9a732c")
+            @88 say("华大猛", "进入正题吧！壮士你帮我们去江陵府搬救兵，把这张标示着我们位置的图交给华大官人，让他派人来救我们。", portrait = "\\Head\\城镇\\伙计\\009.img", id = "005e9be8d926679d88e1cd72")
+            @89 prompt_choice(speaker = "主角", portrait = "主角", id = "f4184c0dbe1f72002b4a7f57", [1 => ("94518252ab39a7f4bab26b3c", "好吧，你们伤得这么重，不治疗可不行"), 2 => ("a5c3b98071384e4bcc70cd59", "我可没有闲功夫管你们。")], args = ["主角", "主角", "好吧，你们伤得这么重，不治疗可不行", "我可没有闲功夫管你们。", ""])
+            @90 read_choice($Sel)
+            @91 if ($Sel == 1) {
+                @92 AddTaskLog("尽释前嫌")
+                @93 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @94 run_task("\\Task\\主线任务\\给武陵图略.txt", target = "task\\主线任务\\给武陵图略.txt", resolution = "resolved")
+                @95 say("华大猛", "你可千万快一点，我们撑不了几个时辰。该坐马车走驿站的就别省着钱自己溜达，我们几个人的命可比钱重要……", portrait = "\\Head\\城镇\\伙计\\009.img", id = "cdf3a8511a638e467cee1f77")
+                @96 say("主角", "好了，好了！我这就去。（真是啰嗦，没见过这样当伙计的！）", portrait = "主角", id = "1376220bf53eece7befe3a20")
+                @97 return
+            } @98
+            @99 if ($Sel == 2) {
+                @100 say("华大猛", "所以说我从一开始就不看好你！你这个伪君子！", portrait = "\\Head\\城镇\\伙计\\009.img", id = "c5b9c161ab663311e0f368d2")
+                @101 return
+            } @102
+            @103 return
+        } @104
+        @105 if ($尽释前嫌 == 1) {
+            @106 say("华大猛", "赶快带着图回江陵府找华大官人帮我搬救兵吧!", portrait = "\\Head\\城镇\\伙计\\009.img", id = "e318027b3a63b1d4891670c8")
+            @107 return
+        } @108
+        @109 if ($尽释前嫌 > 1) {
+            @110 say("华大猛", "疼死我了,郎中怎么还不到啊!", portrait = "\\Head\\城镇\\伙计\\009.img", id = "a452b6be6713cdbfe7924390")
+            @111 return
+        } @112
+    } @113
+}

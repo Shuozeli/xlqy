@@ -1,0 +1,17 @@
+// Migrated from talk\比武场\仓库管理员.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\比武场\\仓库管理员.txt", sha256 = "a99e6138320439b4e2d112b11c0a9c34eac12bbfeff02f1f3929e7b85785f5dd", bytes = 354, encoding = "gb18030")]
+on_talk npc("比武场/仓库管理员") id "talk\\比武场\\仓库管理员.txt" vpath "\\Talk\\比武场\\仓库管理员.txt" {
+    @1 proc Main {
+        @3 say("仓库管理员", "现在才发现，老夫的存在是非常必要的，就在比武场里也有老夫的用武之地。至于老夫的信誉，那自是不用说了", portrait = "\\head\\正派\\掌门\\003.Img", id = "e69538408057aacd5ff300b2")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "ed21fec0f3a241823d6fbd22", [1 => ("1bf03490c445ab154576a21c", "打开仓库"), 2 => ("ea39af3a508550c4bdaea48e", "打开藏珍阁")], args = ["主角", "主角", "打开仓库", "打开藏珍阁", ""])
+        @5 read_choice($Sel)
+        @7 if ($Sel == 1) {
+            @8 Store()
+            @9 return
+        } @10
+        @12 if ($Sel == 2) {
+            @13 run_script("\\Talk\\主角\\藏珍阁.txt", target = "talk\\主角\\藏珍阁.txt", resolution = "resolved")
+            @14 return
+        } @15
+    } @17
+}

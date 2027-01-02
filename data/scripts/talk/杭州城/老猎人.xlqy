@@ -1,0 +1,40 @@
+// Migrated from talk\杭州城\老猎人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/老猎人.txt", sha256 = "129d87c013bfe38095dbadc2134b92d0d9c471f42202582a84ef607e3ae0be39", bytes = 1565, encoding = "utf-8-sig")]
+on_talk npc("杭州城/老猎人") id "talk\\杭州城\\老猎人.txt" vpath "\\Talk\\杭州城\\老猎人.txt" {
+    @1 proc Main {
+        @2 if ($帮助凤仙 == 2) {
+            @3 if ($寻找虎骨 == 0) {
+                @4 say("主角", "请问您这里可有虎骨?我的一个朋友病了,非常需要这副药!", portrait = "主角", id = "4d7dea0df3b9b20ccdfdcb68")
+                @5 say("老猎人", "哎,好可惜呀,最近老虎是越来越少了,我已经很长时间没有看到了!", portrait = "\\Head\\城镇\\老人\\005.Img", id = "ca680bdc3f184f97c2ae7dec")
+                @6 say("主角", "难道就真的没有办法了吗?", portrait = "主角", id = "b9009be701125bd767c2187d")
+                @7 say("老猎人", "那倒也不是,听说仙霞岭上出现了一只<color=255,128,0>吊睛斑额虎</color>,这只虎吃了几个人,已经成了一大害,少侠可以考虑降住这只虎,虎骨由我来帮你做!", portrait = "\\Head\\城镇\\老人\\005.Img", id = "7f37a61573410b3b50b330fa")
+                @8 prompt_choice(speaker = "主角", portrait = "主角", id = "36548be693acd9670ed5cb2f", [1 => ("69dbf89239b8bd9e0f291e3a", "接受"), 2 => ("f01c286744ec65c8b4e7a325", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+                @9 read_choice($Sel)
+                @10 if ($Sel == 1) {
+                    @11 say("老猎人", "好的,那我就去试试了!", portrait = "\\Head\\城镇\\老人\\005.Img", id = "fe6ce6e21a1367d3cb931613")
+                    @12 AddTaskLog("寻找虎骨")
+                    @13 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @14 SetTaskVar($寻找虎骨, 1)
+                    @15 return
+                } @16
+                @17 return
+            } @18
+            @19 if ($寻找虎骨 == 1) {
+                @20 GetItem("吊睛斑额虎", 1, $mh)
+                @21 if ($mh < 1) {
+                    @22 say("老猎人", "只要能打死那只老虎,我就可以帮你从它身体里取出虎骨!要知道取虎骨可不是一般人能取的!", portrait = "\\Head\\城镇\\老人\\005.Img", id = "ad9d09c9161befdb225fd2d8")
+                    @23 return
+                } @24
+                @25 say("老猎人", "嗯,你真的打死了,我这就去把虎骨取出来!你稍等!!", portrait = "\\Head\\城镇\\老人\\005.Img", id = "3a3d1ed18fec7026e7ec0e7f")
+                @26 run_task("\\Task\\杭州城\\获得虎骨.txt", target = "task\\杭州城\\获得虎骨.txt", resolution = "resolved")
+                @27 return
+            } @28
+            @30 if ($寻找虎骨 == 2) {
+                @31 say("老猎人", "年轻人很有胆识！", portrait = "\\Head\\城镇\\老人\\005.Img", id = "6460b78b198f96ff61d5d48d")
+                @33 return
+            } @34
+            @35 return
+        } @36
+        @37 say("老猎人", "我以打猎为生50年了啊!", portrait = "\\Head\\城镇\\老人\\005.Img", id = "ededf7f7d1e8084589ea02bf")
+    } @38
+}

@@ -1,0 +1,14 @@
+// Migrated from talk\主角\通灵恢复丹.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/主角/通灵恢复丹.txt", sha256 = "a38035db03f6d14218492a6762c904596ba9b65af8a2f98418be12198f258170", bytes = 209, encoding = "utf-8-sig")]
+on_talk npc("主角/通灵恢复丹") id "talk\\主角\\通灵恢复丹.txt" vpath "\\Talk\\主角\\通灵恢复丹.txt" {
+    @1 proc Main {
+        @2 InputValue("输入恢复角色名称", 16)
+        @3 GetInput($Name)
+        @4 CompString($Name, "", $null)
+        @5 if ($null == 0) {
+            @6 return
+        } @7
+        @8 SetTaskStr($Name)
+        @9 run_task("\\Task\\特殊道具\\通灵恢复丹.txt", target = "task\\特殊道具\\通灵恢复丹.txt", resolution = "resolved")
+    } @10
+}

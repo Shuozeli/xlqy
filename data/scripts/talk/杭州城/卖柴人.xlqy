@@ -1,0 +1,10 @@
+// Migrated from talk\杭州城\卖柴人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/卖柴人.txt", sha256 = "2905bfd7244ae7247b13615170a27c2b84aaf31246c852956ffd6d4f3aae1ed8", bytes = 355, encoding = "utf-8-sig")]
+on_talk npc("杭州城/卖柴人") id "talk\\杭州城\\卖柴人.txt" vpath "\\Talk\\杭州城\\卖柴人.txt" {
+    @1 proc Main {
+        @2 say("卖柴人", "最近柴可真不好砍!", portrait = "\\head\\城镇\\路人\\031.Img", id = "e61b3e5820c464ded5eaa1a4")
+        @3 say("主角", "怎么了?", portrait = "主角", id = "27901003f938f3ad1d36230b")
+        @4 say("卖柴人", "山上突然多了很多野兽,不小心就会被吃掉.已经有好几个柴夫被咬伤了.", portrait = "\\head\\城镇\\路人\\031.Img", id = "617499c668e7be8e0990f7b9")
+        @5 say("主角", "有这样的事?上山以后要小心了.", portrait = "主角", id = "fe6e611c43caca91fb94da1d")
+    } @6
+}

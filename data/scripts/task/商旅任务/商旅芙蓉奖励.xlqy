@@ -1,0 +1,530 @@
+// Migrated from task\商旅任务\商旅芙蓉奖励.txt
+#[source(path = "Usr/GameServer/Task/商旅任务/商旅芙蓉奖励.txt", sha256 = "6f6cb6bc8fbc8560e0e233ebfb02fdbd48408a9def4d47dd9ad9042ab9d9e7ff", bytes = 6945, encoding = "utf-8-sig")]
+script server "task\\商旅任务\\商旅芙蓉奖励.txt" vpath "\\Task\\商旅任务\\商旅芙蓉奖励.txt" {
+    @1 proc Main {
+        @4 DelTaskLog($商旅芙蓉奖励)
+        @8 GetTaskLog($商旅芙蓉)
+        @9 if ($商旅芙蓉 == 0) {
+            @10 GetNpcNum("发货商人", $N)
+            @11 if ($N == 0) {
+                @12 SendMsgToSpc("没有发货商人")
+                @13 return
+            } @14
+            @15 GetGold($Gold)
+            @16 if ($Gold < 400) {
+                @17 return
+            } @18
+            @19 TakeGold(400)
+            @20 GiveItem("雪芙蓉", 1)
+            @21 SetTaskLog($商旅芙蓉, 1)
+            @22 SetTaskVar($商旅, 1)
+            @23 return
+        } @24
+        @31 if ($商旅芙蓉 == 1) {
+            @32 GetNpcNum("收货商人", $N)
+            @33 if ($N == 0) {
+                @34 SendMsgToSpc("没有收货商人")
+                @35 return
+            } @36
+            @37 GetItem("雪芙蓉", 1, $xfr)
+            @38 if ($xfr >= 1) {
+                @39 TakeItem("雪芙蓉", 1)
+                @40 CountTaskVar($Count, 1)
+                @43 GetLevel($l)
+                @44 if ($l < 20) {
+                    @45 Random($tmp, 2)
+                    @46 if ($tmp == 1) {
+                        @47 call C1
+                        @48 return
+                    } @49
+                    @50 if ($tmp == 2) {
+                        @51 call C2
+                        @52 return
+                    } @53
+                    @54 return
+                } @55
+                @57 Random($tmp, 3)
+                @58 if ($tmp == 1) {
+                    @59 call C
+                    @60 return
+                } @61
+                @62 if ($tmp == 2) {
+                    @63 call C3
+                    @64 return
+                } @65
+                @66 if ($tmp == 3) {
+                    @67 call C4
+                    @68 return
+                } @69
+                @71 return
+            } @72
+            @73 return
+        } @74
+    } @75
+    @80 proc C {
+        @81 Random($tmp, 100)
+        @83 if ($tmp == 1) {
+            @84 call C1
+            @85 return
+        } @86
+        @87 if ($tmp == 2) {
+            @88 call C1
+            @89 return
+        } @90
+        @91 if ($tmp == 3) {
+            @92 call C1
+            @93 return
+        } @94
+        @95 if ($tmp == 4) {
+            @96 call C1
+            @97 return
+        } @98
+        @99 if ($tmp == 5) {
+            @100 call C1
+            @101 return
+        } @102
+        @103 if ($tmp == 6) {
+            @104 call C1
+            @105 return
+        } @106
+        @107 if ($tmp == 7) {
+            @108 call C1
+            @109 return
+        } @110
+        @111 if ($tmp == 8) {
+            @112 call C1
+            @113 return
+        } @114
+        @115 if ($tmp == 9) {
+            @116 call C1
+            @117 return
+        } @118
+        @119 if ($tmp == 10) {
+            @120 call C1
+            @121 return
+        } @122
+        @124 if ($tmp == 11) {
+            @125 call C2
+            @126 return
+        } @127
+        @128 if ($tmp == 12) {
+            @129 call C2
+            @130 return
+        } @131
+        @132 if ($tmp == 13) {
+            @133 call C2
+            @134 return
+        } @135
+        @136 if ($tmp == 14) {
+            @137 call C2
+            @138 return
+        } @139
+        @140 if ($tmp == 15) {
+            @141 call C2
+            @142 return
+        } @143
+        @144 if ($tmp == 16) {
+            @145 call C2
+            @146 return
+        } @147
+        @148 if ($tmp == 17) {
+            @149 call C2
+            @150 return
+        } @151
+        @152 if ($tmp == 18) {
+            @153 call C2
+            @154 return
+        } @155
+        @156 if ($tmp == 19) {
+            @157 call C2
+            @158 return
+        } @159
+        @160 if ($tmp == 20) {
+            @161 call C2
+            @162 return
+        } @163
+        @165 if ($tmp == 21) {
+            @166 call C3
+            @167 return
+        } @168
+        @169 if ($tmp == 22) {
+            @170 call C3
+            @171 return
+        } @172
+        @173 if ($tmp == 23) {
+            @174 call C3
+            @175 return
+        } @176
+        @177 if ($tmp == 24) {
+            @178 call C3
+            @179 return
+        } @180
+        @181 if ($tmp == 25) {
+            @182 call C3
+            @183 return
+        } @184
+        @185 if ($tmp == 26) {
+            @186 call C3
+            @187 return
+        } @188
+        @189 if ($tmp == 27) {
+            @190 call C3
+            @191 return
+        } @192
+        @193 if ($tmp == 28) {
+            @194 call C3
+            @195 return
+        } @196
+        @197 if ($tmp == 29) {
+            @198 call C3
+            @199 return
+        } @200
+        @201 if ($tmp == 30) {
+            @202 call C3
+            @203 return
+        } @204
+        @206 if ($tmp == 31) {
+            @207 call C4
+            @208 return
+        } @209
+        @210 if ($tmp == 32) {
+            @211 call C4
+            @212 return
+        } @213
+        @214 if ($tmp == 33) {
+            @215 call C4
+            @216 return
+        } @217
+        @218 if ($tmp == 34) {
+            @219 call C4
+            @220 return
+        } @221
+        @222 if ($tmp == 35) {
+            @223 call C4
+            @224 return
+        } @225
+        @226 if ($tmp == 36) {
+            @227 call C4
+            @228 return
+        } @229
+        @230 if ($tmp == 37) {
+            @231 call C4
+            @232 return
+        } @233
+        @234 if ($tmp == 38) {
+            @235 call C4
+            @236 return
+        } @237
+        @238 if ($tmp == 39) {
+            @239 call C4
+            @240 return
+        } @241
+        @242 if ($tmp == 40) {
+            @243 call C4
+            @244 return
+        } @245
+        @246 if ($tmp == 41) {
+            @247 call C4
+            @248 return
+        } @249
+        @250 if ($tmp == 42) {
+            @251 call C4
+            @252 return
+        } @253
+        @254 if ($tmp == 43) {
+            @255 call C4
+            @256 return
+        } @257
+        @258 if ($tmp == 44) {
+            @259 call C4
+            @260 return
+        } @261
+        @262 if ($tmp == 45) {
+            @263 call C4
+            @264 return
+        } @265
+        @267 if ($tmp == 46) {
+            @268 call C5
+            @269 return
+        } @270
+        @271 if ($tmp == 47) {
+            @272 call C5
+            @273 return
+        } @274
+        @275 if ($tmp == 48) {
+            @276 call C5
+            @277 return
+        } @278
+        @279 if ($tmp == 49) {
+            @280 call C5
+            @281 return
+        } @282
+        @284 if ($tmp == 50) {
+            @285 call C6
+            @286 return
+        } @287
+        @290 if ($tmp == 51) {
+            @291 call C1
+            @292 return
+        } @293
+        @294 if ($tmp == 52) {
+            @295 call C1
+            @296 return
+        } @297
+        @298 if ($tmp == 53) {
+            @299 call C1
+            @300 return
+        } @301
+        @302 if ($tmp == 54) {
+            @303 call C1
+            @304 return
+        } @305
+        @306 if ($tmp == 55) {
+            @307 call C1
+            @308 return
+        } @309
+        @310 if ($tmp == 56) {
+            @311 call C1
+            @312 return
+        } @313
+        @314 if ($tmp == 57) {
+            @315 call C1
+            @316 return
+        } @317
+        @318 if ($tmp == 58) {
+            @319 call C1
+            @320 return
+        } @321
+        @322 if ($tmp == 59) {
+            @323 call C1
+            @324 return
+        } @325
+        @326 if ($tmp == 60) {
+            @327 call C1
+            @328 return
+        } @329
+        @331 if ($tmp == 61) {
+            @332 call C2
+            @333 return
+        } @334
+        @335 if ($tmp == 62) {
+            @336 call C2
+            @337 return
+        } @338
+        @339 if ($tmp == 63) {
+            @340 call C2
+            @341 return
+        } @342
+        @343 if ($tmp == 64) {
+            @344 call C2
+            @345 return
+        } @346
+        @347 if ($tmp == 65) {
+            @348 call C2
+            @349 return
+        } @350
+        @351 if ($tmp == 66) {
+            @352 call C2
+            @353 return
+        } @354
+        @355 if ($tmp == 67) {
+            @356 call C2
+            @357 return
+        } @358
+        @359 if ($tmp == 68) {
+            @360 call C2
+            @361 return
+        } @362
+        @363 if ($tmp == 69) {
+            @364 call C2
+            @365 return
+        } @366
+        @367 if ($tmp == 70) {
+            @368 call C2
+            @369 return
+        } @370
+        @372 if ($tmp == 71) {
+            @373 call C3
+            @374 return
+        } @375
+        @376 if ($tmp == 72) {
+            @377 call C3
+            @378 return
+        } @379
+        @380 if ($tmp == 73) {
+            @381 call C3
+            @382 return
+        } @383
+        @384 if ($tmp == 74) {
+            @385 call C3
+            @386 return
+        } @387
+        @388 if ($tmp == 75) {
+            @389 call C3
+            @390 return
+        } @391
+        @392 if ($tmp == 76) {
+            @393 call C3
+            @394 return
+        } @395
+        @396 if ($tmp == 77) {
+            @397 call C3
+            @398 return
+        } @399
+        @400 if ($tmp == 78) {
+            @401 call C3
+            @402 return
+        } @403
+        @404 if ($tmp == 79) {
+            @405 call C3
+            @406 return
+        } @407
+        @408 if ($tmp == 80) {
+            @409 call C3
+            @410 return
+        } @411
+        @412 if ($tmp == 81) {
+            @413 call C3
+            @414 return
+        } @415
+        @416 if ($tmp == 82) {
+            @417 call C3
+            @418 return
+        } @419
+        @420 if ($tmp == 83) {
+            @421 call C3
+            @422 return
+        } @423
+        @424 if ($tmp == 84) {
+            @425 call C3
+            @426 return
+        } @427
+        @428 if ($tmp == 85) {
+            @429 call C3
+            @430 return
+        } @431
+        @432 if ($tmp == 86) {
+            @433 call C3
+            @434 return
+        } @435
+        @436 if ($tmp == 87) {
+            @437 call C3
+            @438 return
+        } @439
+        @440 if ($tmp == 88) {
+            @441 call C3
+            @442 return
+        } @443
+        @444 if ($tmp == 89) {
+            @445 call C3
+            @446 return
+        } @447
+        @448 if ($tmp == 90) {
+            @449 call C3
+            @450 return
+        } @451
+        @453 if ($tmp == 91) {
+            @454 call C4
+            @455 return
+        } @456
+        @457 if ($tmp == 92) {
+            @458 call C4
+            @459 return
+        } @460
+        @461 if ($tmp == 93) {
+            @462 call C4
+            @463 return
+        } @464
+        @465 if ($tmp == 94) {
+            @466 call C4
+            @467 return
+        } @468
+        @469 if ($tmp == 95) {
+            @470 call C4
+            @471 return
+        } @472
+        @473 if ($tmp == 96) {
+            @474 call C4
+            @475 return
+        } @476
+        @477 if ($tmp == 97) {
+            @478 call C4
+            @479 return
+        } @480
+        @481 if ($tmp == 98) {
+            @482 call C4
+            @483 return
+        } @484
+        @485 if ($tmp == 99) {
+            @486 call C4
+            @487 return
+        } @488
+        @489 if ($tmp == 100) {
+            @490 call C4
+            @491 return
+        } @492
+    } @497
+    @499 proc C1 {
+        @500 GiveGold(200)
+        @501 SetTaskLog($商旅芙蓉, 2)
+        @502 DeleTaskLog($商旅芙蓉)
+        @503 SetTaskVar($商旅, 0)
+        @504 if ($Count == 10) {
+            @505 GetCurrTime($Time)
+            @506 return
+        } @507
+    } @508
+    @510 proc C2 {
+        @511 GiveGold(300)
+        @512 SetTaskLog($商旅芙蓉, 2)
+        @513 DeleTaskLog($商旅芙蓉)
+        @514 SetTaskVar($商旅, 0)
+        @515 if ($Count == 10) {
+            @516 GetCurrTime($Time)
+            @517 return
+        } @518
+    } @519
+    @521 proc C3 {
+        @522 GiveGold(400)
+        @523 SetTaskLog($商旅芙蓉, 2)
+        @524 DeleTaskLog($商旅芙蓉)
+        @525 SetTaskVar($商旅, 0)
+        @526 if ($Count == 10) {
+            @527 GetCurrTime($Time)
+            @528 return
+        } @529
+    } @530
+    @532 proc C4 {
+        @533 GiveGold(500)
+        @534 SendMsgToSpc("恭喜你获得500仙币。")
+        @535 SetTaskLog($商旅芙蓉, 2)
+        @536 DeleTaskLog($商旅芙蓉)
+        @537 SetTaskVar($商旅, 0)
+        @538 if ($Count == 10) {
+            @539 GetCurrTime($Time)
+            @540 return
+        } @541
+    } @542
+    @544 proc C5 {
+        @545 GiveGold(2500)
+        @546 SendMsgToSpc("恭喜你获得2500仙币。")
+        @547 SetTaskLog($商旅芙蓉, 2)
+        @548 DeleTaskLog($商旅芙蓉)
+        @549 SetTaskVar($商旅, 0)
+        @550 if ($Count == 10) {
+            @551 GetCurrTime($Time)
+            @552 return
+        } @553
+    } @554
+    @556 proc C6 {
+        @557 GiveGold(30000)
+        @558 SendMsgToWorld("恭喜『%s』赚取30000仙币。")
+        @559 SetTaskLog($商旅芙蓉, 2)
+        @560 DeleTaskLog($商旅芙蓉)
+        @561 SetTaskVar($商旅, 0)
+        @562 if ($Count == 10) {
+            @563 GetCurrTime($Time)
+            @564 return
+        } @565
+    } @566
+}

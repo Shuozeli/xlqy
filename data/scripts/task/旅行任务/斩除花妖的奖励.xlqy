@@ -1,0 +1,35 @@
+// Migrated from task\旅行任务\斩除花妖的奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/斩除花妖的奖励.txt", sha256 = "b34bec2e84fc44cbf5254043c54cec5a29e0412d88b30ca3244fa25490e41f1e", bytes = 617, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\斩除花妖的奖励.txt" vpath "\\Task\\旅行任务\\斩除花妖的奖励.txt" {
+    @1 proc Main {
+        @2 GetTeamNum($人数)
+        @3 if ($人数 != 2) {
+            @4 return
+        } @5
+        @7 GetTaskLog($斩除花妖)
+        @9 if ($斩除花妖 == 0) {
+            @10 AddTeamLog($斩除花妖)
+            @11 SetTeamVar($斩除花妖, 1)
+            @12 SetTeamLog($斩除花妖, 1)
+            @13 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @14 return
+        } @15
+        @17 GetTaskVar($斩除花妖)
+        @19 if ($斩除花妖 == 1) {
+            @20 GetItem("重玄晶", "1", "$hmg")
+            @21 if ($hmg < 1) {
+                @22 return
+            } @23
+            @24 TakeItem("重玄晶", 1)
+            @25 SetTeamVar($斩除花妖, 2)
+            @26 return
+        } @27
+        @29 if ($斩除花妖 == 2) {
+            @30 AddFavor(100)
+            @31 SetTaskVar($斩除花妖, 3)
+            @32 SetTaskLog($斩除花妖, 2)
+            @33 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @35 return
+        } @36
+    } @37
+}

@@ -1,0 +1,12 @@
+// Migrated from task\杭州城\山羊.txt
+#[source(path = "Usr/GameServer/Task/杭州城/山羊.txt", sha256 = "138e88855454dbf57091c8f545accb1adf4d5e971b4e22f0197b8080d1dffc0f", bytes = 139, encoding = "utf-8-sig")]
+script server "task\\杭州城\\山羊.txt" vpath "\\Task\\杭州城\\山羊.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($亡羊补牢)
+        @3 if ($亡羊补牢 == 1) {
+            @4 RandomNpcPos("山羊")
+            @5 GiveItem("山羊", 1)
+            @6 return
+        } @7
+    } @8
+}

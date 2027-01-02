@@ -1,0 +1,50 @@
+// Migrated from talk\杭州城\齐云.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/齐云.txt", sha256 = "a846dd8dec93b7bc325abdaf512f559d954f6053d9e9e778ae4f9770aa8a91b2", bytes = 1490, encoding = "utf-8-sig")]
+on_talk npc("杭州城/齐云") id "talk\\杭州城\\齐云.txt" vpath "\\Talk\\杭州城\\齐云.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 33) {
+            @4 say("齐云", "", id = "fdd3a95b94c8f0f713cc2aa2")
+            @5 return
+        } @6
+        @8 if ($齐云涉水 == 0) {
+            @9 say("齐云", "我和哥哥是从很远的地方不远千里而来，打算在这里收购一些物品，带回我们那儿，你身上有我需要的物品吗？", id = "19a285bcb1e1f6edf871390a")
+            @10 say("主角", "那，也不知道你到底需要什么东西？", portrait = "主角", id = "a33e42565150351593653fc1")
+            @11 say("齐云", "嗯，我需要寒铁矿和天青石。怎么样，你能帮我找一些来吗？", id = "8208300d3a9bc6061e4d939c")
+            @12 prompt_choice(speaker = "主角", portrait = "主角", id = "cbf4cf8d6252733496ead7cf", [1 => ("c5d6e78bc9136264e7968524", "好，你大老远的来这里一趟，我就帮你找找吧！"), 2 => ("ab457331f8c77f2a0bdebfee", "我现在还有事在身，帮不了你啊！")], args = ["主角", "主角", "好，你大老远的来这里一趟，我就帮你找找吧！", "我现在还有事在身，帮不了你啊！", ""])
+            @13 read_choice($Sel)
+            @14 if ($Sel == 1) {
+                @15 say("齐云", "那真是太好了！谢谢你！", id = "5284db6d1eaf3ee2840f9e4d")
+                @16 say("主角", "你需要多少这些东西？", portrait = "主角", id = "fe5b80c04036dc63f52a8be4")
+                @17 say("齐云", "各10块就行了！", id = "33175364aa8b4c0d40022c57")
+                @18 AddTaskLog("齐云涉水")
+                @19 SetTaskVar($齐云涉水, 1)
+                @20 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @21 return
+            } @22
+            @23 if ($Sel == 2) {
+                @24 say("齐云", "那下次再见！", id = "0fe5f2e7a5c68eeef09aa71d")
+                @25 return
+            } @26
+            @27 return
+        } @28
+        @30 if ($齐云涉水 == 1) {
+            @31 GetItem("寒铁矿", 10, $tmp)
+            @32 GetItem("天青石", 10, $amp)
+            @33 if ($tmp < 10) {
+                @34 say("齐云", "寒铁矿还不够呢！", id = "9025f50c96d27ad70d886abb")
+                @35 return
+            } @36
+            @38 if ($amp < 10) {
+                @39 say("齐云", "天青石还不够呢！", id = "4f0c755be2c533f19bdefc15")
+                @40 return
+            } @41
+            @43 say("齐云", "已经够了哎，谢谢你了！", id = "b8bee4441f8cefc95e4772e7")
+            @44 run_task("\\Task\\杭州城\\齐雨拔山奖励.txt", target = "task\\杭州城\\齐雨拔山奖励.txt", resolution = "resolved")
+            @45 SetTaskVar($齐云涉水, 2)
+            @46 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @47 return
+        } @48
+        @50 say("齐云", "已经够了哎，谢谢你了！", id = "4b3dba00cdb62431e226070f")
+    } @51
+}

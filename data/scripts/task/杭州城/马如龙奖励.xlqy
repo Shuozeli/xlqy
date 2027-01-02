@@ -1,0 +1,31 @@
+// Migrated from task\杭州城\马如龙奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/马如龙奖励.txt", sha256 = "3d87f720cb8a2db1af793bbdf597264f7fade2ed5203af2a32a4329e6544d1c2", bytes = 471, encoding = "utf-8-sig")]
+script server "task\\杭州城\\马如龙奖励.txt" vpath "\\Task\\杭州城\\马如龙奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 34) {
+            @4 return
+        } @5
+        @6 GetTaskLog($为害一方)
+        @7 if ($为害一方 == 0) {
+            @8 SetKillNum($影狼, 0)
+            @9 SetTaskLog($为害一方, 1)
+            @10 return
+        } @11
+        @13 GetKillNum($影狼)
+        @14 if ($为害一方 == 1) {
+            @15 if ($影狼 < 30) {
+                @16 return
+            } @17
+            @18 GiveGold(255)
+            @19 AddExp(15050)
+            @20 AddFame(1)
+            @21 SetTaskLog($为害一方, 2)
+            @22 SetTaskVar($为害一方, 2)
+            @23 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @24 DelKillNpc("影狼")
+            @25 DelTaskVar("为害一方")
+            @26 return
+        } @27
+    } @29
+}

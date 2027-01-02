@@ -7,6 +7,7 @@ script server "task\\主线任务\\杜十娘奖励2.txt" vpath "\\Task\\主线�
         } @4
         @6 GetTeamNum($人数)
         @7 if ($人数 != 2) {
+            @8 TellTwoPersonQuest()
             @8 return
         } @9
         @12 GetTeamTaskVar($月色五香)

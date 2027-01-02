@@ -1,0 +1,305 @@
+// Migrated from talk\天目山\大愚先生.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\天目山\\大愚先生.txt", sha256 = "dcb230766224fd10cd86df8d523a3358785b40b97c7f83fd71e085e7d876d206", bytes = 10460, encoding = "gb18030")]
+on_talk npc("天目山/大愚先生") id "talk\\天目山\\大愚先生.txt" vpath "\\Talk\\天目山\\大愚先生.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "7937f1af79c126d4dc94a5ee", [1 => ("3172b4d3d0c898a311df194b", "我的修为达到了瓶颈，请老先生给些指点"), 2 => ("767e46fa9fb8359871c46676", "听闻幽冥界正妄图进攻人界，特来帮忙。"), 3 => ("430e9e8c02a26bd3c03f02ce", "我找到了五行原石和碎片")])
+        @3 read_choice($S)
+        @4 if ($S == 1) {
+            @5 call A
+            @6 return
+        } @7
+        @8 if ($S == 2) {
+            @9 call C
+            @10 return
+        } @11
+        @12 if ($S == 3) {
+            @13 call B
+            @14 return
+        } @15
+    } @17
+    @19 proc C {
+        @20 GetTaskLog("幽冥界再袭", $tmp)
+        @21 if ($tmp == 1) {
+            @22 say("大愚先生", "人间大祸将至啊。", portrait = "\\Head\\天宫\\017.Img", id = "ccfbff6de7eab86eca20d455")
+            @23 say("主角", "我刚刚闻听此事，特来相助前辈。", portrait = "主角", id = "0478f68df2c2d30bf961677d")
+            @24 say("大愚先生", "太好了。你来的真是及时。幽冥界正妄图进攻人界，不过因此缺口尚小，只能一人进出，我自己尚能抵挡。不过在我发现此缺口之前已经有少许幽冥界的妖魔潜入了人间界。他们用密法控制了一些人界的妖物，内外夹攻。我已经快抵挡不住了。你快去帮我把那些被控制的妖物杀掉。", portrait = "\\Head\\天宫\\017.Img", id = "b6e3eed9ba27041253f597f5")
+            @25 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @26 return
+        } @27
+        @28 if ($tmp == 2) {
+            @29 if ($幽冥蚂蚁 < 10) {
+                @30 say("大愚先生", "幽冥蚂蚁还没有消灭掉", portrait = "\\Head\\天宫\\017.Img", id = "e3fe8ec6e6907243fcbf7c49")
+                @31 return
+            } @32
+            @33 if ($幽冥狂牛 < 10) {
+                @34 say("大愚先生", "幽冥狂牛还没有消灭掉", portrait = "\\Head\\天宫\\017.Img", id = "3c017201fef39fe044f6279c")
+                @35 return
+            } @36
+            @37 say("大愚先生", "现在轻松多了，我们必须想办法将洞口修补上。只是幽冥界那边不停冲击洞口，我们必须先派人抵挡住幽冥界那边的攻击，才能开始修补洞口。", portrait = "\\Head\\天宫\\017.Img", id = "232a80707939f3fe50c7eb23")
+            @38 say("主角", "那我过去那边先抵挡一阵吧。", portrait = "主角", id = "b04c5c8cbe26cb3ba0458c87")
+            @39 say("大愚先生", "此事万万不可。你去往幽冥界也会丧失大部分修为，必定抵挡不住。", portrait = "\\Head\\天宫\\017.Img", id = "eef80b5e20621f2cd9a6aa11")
+            @40 say("主角", "那如何是好。", portrait = "主角", id = "206518d282c03f044ec516cc")
+            @41 say("大愚先生", "为今之计，只好我用密法召唤护法金刚来暂时抵挡一阵了。你去帮我收集做法材料来。", portrait = "\\Head\\天宫\\017.Img", id = "ee9519b82b68f46695d726ad")
+            @42 say("主角", "不知都需要些什么？", portrait = "主角", id = "123ec18429ececbc9447856a")
+            @43 say("大愚先生", "通灵宝剑一把、金刚符纸十张、机关木人十个。通灵剑据说是城内白铁匠的收藏品；金刚符纸你可以去向符纸商人问问看；机关木人前一段时间杂货铺卖过，不知道现在还有没有。", portrait = "\\Head\\天宫\\017.Img", id = "7b7c3227089e9a90defaa263")
+            @44 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @45 return
+        } @46
+        @48 if ($tmp == 27) {
+            @49 GetItem("机关木人", 10, $jgmr)
+            @50 if ($jgmr < 10) {
+                @51 say("大愚先生", "机关木人还没有找够", portrait = "\\Head\\天宫\\017.Img", id = "a1eaed494e551a630f0cf0e5")
+                @52 return
+            } @53
+            @54 GetItem("金刚符纸", 10, $jgfz)
+            @55 if ($jgfz < 10) {
+                @56 say("大愚先生", "金刚符纸还没有找够", portrait = "\\Head\\天宫\\017.Img", id = "6f81c4d69c912aa9f2c5b3b0")
+                @57 return
+            } @58
+            @59 GetItem("通灵宝剑", 1, $tlbj)
+            @60 if ($tlbj < 1) {
+                @61 say("大愚先生", "通灵宝剑还没有找到", portrait = "\\Head\\天宫\\017.Img", id = "44e350a4d002c12ff4fc18de")
+                @62 return
+            } @63
+            @64 say("大愚先生", "嗯，做法道具是齐了。不过为了保证召唤出来的护法金刚能抵挡足够长的时间，还需请来我的老搭档多智老人和我一起做法。", portrait = "\\Head\\天宫\\017.Img", id = "468a994d9ca6e969be1b47d3")
+            @65 say("主角", "多智老人？他在何处？", portrait = "主角", id = "bbfcc07705512c92c8256295")
+            @66 say("大愚先生", "他前一段时间在衡山。你可以去那里找找。把这封信交给他。", portrait = "\\Head\\天宫\\017.Img", id = "607c67eca0da5593f418c5dd")
+            @67 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @68 return
+        } @69
+        @71 if ($tmp == 34) {
+            @72 say("大愚先生", "多亏你通知多智来帮忙，现在幽冥界那边已经基本抵挡住了。只是这缺口比我想象中的要难以修补。看来必须要大量五行原石才可以修补。", portrait = "\\Head\\天宫\\017.Img", id = "1c6eff6f7e56de9c7cf3e997")
+            @73 say("主角", "五行原石？", portrait = "主角", id = "080fe2d5ddc2cfcdfbce3e17")
+            @74 say("大愚先生", "即为金木水火土五种原石，乃是秉天地间至纯之五行之气而生。", portrait = "\\Head\\天宫\\017.Img", id = "f49aec4cb943544e12c0442b")
+            @75 say("主角", "五行原石哪里可以寻的？", portrait = "主角", id = "48208027f41bc08d28bc4570")
+            @76 say("大愚先生", "五行原石天然产生的少之又少。不过一些修炼有成的纯属性怪物体内一般存在五行原石碎片。", portrait = "\\Head\\天宫\\017.Img", id = "2953fb37499f1234c253be4a")
+            @77 say("主角", "可有什么具体的线索？", portrait = "主角", id = "c68abfce19b7efd5c8422d7f")
+            @78 say("大愚先生", "待我想想，只是五行原石需求量巨大，我给你些召集令发给你的朋友们来帮忙寻找吧，你去找鲁班让他来帮忙复原原石。", portrait = "\\Head\\天宫\\017.Img", id = "8ddb4639115c991455a2a6e4")
+            @79 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @80 return
+        } @81
+        @83 if ($tmp == 40) {
+            @84 GetItem("侠客令", 1, $tys)
+            @85 if ($tys < 1) {
+                @86 say("大愚先生", "还缺少侠客令", portrait = "\\Head\\天宫\\017.Img", id = "eeec6df8f54a84101764310f")
+                @87 return
+            } @88
+            @89 say("大愚先生", "事情进展怎么样了？", portrait = "\\Head\\天宫\\017.Img", id = "ca0fb5a37b2edbeff1b8165a")
+            @90 say("主角", "鲁班答应来帮忙了", portrait = "主角", id = "9d4ad302976dddd5d2ef8394")
+            @91 say("大愚先生", "太好了，五行原石的问题一解决，缺口就可以修补上了。一场大难终于要化解了，真是多亏了你们的努力啊。", portrait = "\\Head\\天宫\\017.Img", id = "ff603ccc5c087d8aa3e7efab")
+            @92 say("主角", "这是应该做的。", portrait = "主角", id = "74f0d21bf5a51653dc5afcc6")
+            @93 say("大愚先生", "年轻人成大事还能如此谦虚，很好很好，那就让我帮你提高一下修行吧，如果发现了先前潜入人间界的妖魔，也请少侠带人一并消灭掉吧", portrait = "\\Head\\天宫\\017.Img", id = "c4bbedc9e6decd64946876fa")
+            @94 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @95 return
+        } @96
+    } @97
+    @101 proc B {
+        @102 GetTaskLog("幽冥界再袭", $tmp)
+        @103 if ($tmp == 41) {
+            @104 say("大愚先生", "快去寻找金原石碎片吧", portrait = "\\Head\\天宫\\017.Img", id = "e03c8d7e8d993d5ea32b95ac")
+            @105 return
+        } @106
+        @107 if ($tmp == 42) {
+            @108 say("大愚先生", "快去寻找木原石碎片吧", portrait = "\\Head\\天宫\\017.Img", id = "a379f1845d8818acffd80967")
+            @109 return
+        } @110
+        @111 if ($tmp == 43) {
+            @112 say("大愚先生", "快去寻找水原石碎片吧", portrait = "\\Head\\天宫\\017.Img", id = "fcbd72822ab7840618ea20b1")
+            @113 return
+        } @114
+        @115 if ($tmp == 44) {
+            @116 say("大愚先生", "快去寻找火原石碎片吧", portrait = "\\Head\\天宫\\017.Img", id = "05cffe5869414d82eb56b242")
+            @117 return
+        } @118
+        @119 if ($tmp == 45) {
+            @120 say("大愚先生", "快去寻找土原石碎片吧", portrait = "\\Head\\天宫\\017.Img", id = "3e529021ace4357645871b39")
+            @121 return
+        } @122
+        @123 if ($tmp == 46) {
+            @124 say("大愚先生", "快去寻找金原石核心吧", portrait = "\\Head\\天宫\\017.Img", id = "6659a2cae5fb847e75149f6c")
+            @125 return
+        } @126
+        @127 if ($tmp == 47) {
+            @128 say("大愚先生", "快去寻找木原石核心吧", portrait = "\\Head\\天宫\\017.Img", id = "9bbe57972f658b90672c3fff")
+            @129 return
+        } @130
+        @131 if ($tmp == 48) {
+            @132 say("大愚先生", "快去寻找水原石核心吧", portrait = "\\Head\\天宫\\017.Img", id = "9a120af43f20958d4a478410")
+            @133 return
+        } @134
+        @135 if ($tmp == 49) {
+            @136 say("大愚先生", "快去寻找火原石核心吧", portrait = "\\Head\\天宫\\017.Img", id = "2d56ab84f6bf3d1321896437")
+            @137 return
+        } @138
+        @139 if ($tmp == 50) {
+            @140 say("大愚先生", "快去寻找土原石核心吧", portrait = "\\Head\\天宫\\017.Img", id = "5b786c112c8d3dc94ab6d94f")
+            @141 return
+        } @142
+        @143 if ($tmp == 51) {
+            @144 GetItem("金原石核心", 1, $jhx)
+            @145 if ($jhx < 1) {
+                @146 say("大愚先生", "缺少金原石核心", portrait = "\\Head\\天宫\\017.Img", id = "aa1a2014dd76197bab22a298")
+                @147 return
+            } @148
+            @149 GetItem("金原石碎片", 1, $jsp)
+            @150 if ($jsp < 1) {
+                @151 say("大愚先生", "缺少金原石碎片", portrait = "\\Head\\天宫\\017.Img", id = "940f0778a176c04322e76872")
+                @152 return
+            } @153
+            @154 say("大愚先生", "终于找到原石碎片和核心了，辛苦你了！", portrait = "\\Head\\天宫\\017.Img", id = "93745a8dc9add49a2f1915df")
+            @155 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @156 return
+        } @157
+        @159 if ($tmp == 52) {
+            @160 GetItem("木原石核心", 1, $mhx)
+            @161 if ($mhx < 1) {
+                @162 say("大愚先生", "缺少木原石核心", portrait = "\\Head\\天宫\\017.Img", id = "149509339ea4027b5303243c")
+                @163 return
+            } @164
+            @165 GetItem("木原石碎片", 1, $msp)
+            @166 if ($msp < 1) {
+                @167 say("大愚先生", "缺少木原石碎片", portrait = "\\Head\\天宫\\017.Img", id = "3f75e851808e3d1894aadd58")
+                @168 return
+            } @169
+            @170 say("大愚先生", "终于找到原石碎片和核心了，辛苦你了！", portrait = "\\Head\\天宫\\017.Img", id = "ed4eb2882145c85ef659f223")
+            @171 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @172 return
+        } @173
+        @174 if ($tmp == 53) {
+            @175 GetItem("水原石核心", 1, $shx)
+            @176 if ($shx < 1) {
+                @177 say("大愚先生", "缺少水原石核心", portrait = "\\Head\\天宫\\017.Img", id = "adb64a25ea058a41f87c9691")
+                @178 return
+            } @179
+            @180 GetItem("水原石碎片", 1, $ssp)
+            @181 if ($ssp < 1) {
+                @182 say("大愚先生", "缺少水原石碎片", portrait = "\\Head\\天宫\\017.Img", id = "40fdd9dde52385ce1c23b5c2")
+                @183 return
+            } @184
+            @185 say("大愚先生", "终于找到原石碎片和核心了，辛苦你了！", portrait = "\\Head\\天宫\\017.Img", id = "7f9c8c942945420467f619bc")
+            @186 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @187 return
+        } @188
+        @189 if ($tmp == 54) {
+            @190 GetItem("火原石核心", 1, $hhx)
+            @191 if ($hhx < 1) {
+                @192 say("大愚先生", "缺少火原石核心", portrait = "\\Head\\天宫\\017.Img", id = "e71869c04f0dde36354f85eb")
+                @193 return
+            } @194
+            @195 GetItem("火原石碎片", 1, $hsp)
+            @196 if ($hsp < 1) {
+                @197 say("大愚先生", "缺少火原石碎片", portrait = "\\Head\\天宫\\017.Img", id = "98c6f37a37c8e6e2dca1a60b")
+                @198 return
+            } @199
+            @200 say("大愚先生", "终于找到原石碎片和核心了，辛苦你了！", portrait = "\\Head\\天宫\\017.Img", id = "f6d645bb8ba3a43f67810070")
+            @201 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @202 return
+        } @203
+        @204 if ($tmp == 55) {
+            @205 GetItem("土原石核心", 1, $thx)
+            @206 if ($thx < 1) {
+                @207 say("大愚先生", "缺少土原石核心", portrait = "\\Head\\天宫\\017.Img", id = "cccb628c92a4e22e21938608")
+                @208 return
+            } @209
+            @210 GetItem("土原石碎片", 1, $tsp)
+            @211 if ($tsp < 1) {
+                @212 say("大愚先生", "缺少土原石碎片", portrait = "\\Head\\天宫\\017.Img", id = "7cd2ad4a5a35a09f3586e82c")
+                @213 return
+            } @214
+            @215 say("大愚先生", "终于找到原石碎片和核心了，辛苦你了！", portrait = "\\Head\\天宫\\017.Img", id = "c4fc3541fcae5a4c55b4ece3")
+            @216 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @217 return
+        } @218
+    } @219
+    @222 proc A {
+        @223 GetLevel($l)
+        @224 if ($l < 60) {
+            @225 say("大愚先生", "修为若到瓶颈，怕再难有所精进。", portrait = "\\Head\\天宫\\017.Img", id = "a8a2cb9242beefed43c8b92d")
+            @226 return
+        } @227
+        @229 GetClassLevel($cl)
+        @230 if ($cl >= 1) {
+            @231 say("大愚先生", "修为若到瓶颈，怕再难有所精进。", portrait = "\\Head\\天宫\\017.Img", id = "b6b7c376215cd9860b9cc4ef")
+            @232 return
+        } @233
+        @236 if ($修仙 == 1) {
+            @238 if ($渡仙之法 == 0) {
+                @239 say("大愚先生", "你的修为已经达到了瓶颈，怕再难有所精进。", portrait = "\\Head\\天宫\\017.Img", id = "cbc2ab7a4bfaa5b876484710")
+                @240 say("主角", "还让先生指点！", portrait = "主角", id = "4585a1f657119b5a37c66baf")
+                @241 say("大愚先生", "既然你已经找到了我，便是缘分所至。我可以教你成仙之法，渡你成仙，只是能不能真的成为与天地齐寿的大罗金仙，就要看你自己了。俗话说师傅领进门，修行在个人。你自己好自为之。", portrait = "\\Head\\天宫\\017.Img", id = "b252bcd77970963d0aa56f81")
+                @242 say("主角", "多谢前辈，还请前辈明示。", portrait = "主角", id = "57f152f2ad37932b8cd9d089")
+                @243 say("大愚先生", "嗯，好，在天目山上，有一种叫做灭寂树的天地奇宝，此树生有一种果食，叫做灭寂果，你去找10颗来，我可以帮你做出渡劫飞升的灭寂丹。", portrait = "\\Head\\天宫\\017.Img", id = "4125145c1b10edc13802c4e0")
+                @244 AddTaskLog("渡仙之法")
+                @245 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @246 run_task("\\task\\飞升\\渡仙之法奖励.txt", target = "task\\飞升\\渡仙之法奖励.txt", resolution = "resolved")
+                @247 return
+            } @248
+            @251 if ($渡仙之法 == 1) {
+                @252 GetItem("灭寂果", 10, $mjg)
+                @253 if ($mjg < 10) {
+                    @254 say("大愚先生", "心不诚怎么能成仙呢。", portrait = "\\Head\\天宫\\017.Img", id = "7d6096b54ea720249f87b559")
+                    @255 return
+                } @256
+                @257 say("主角", "已经找来了，还请前辈出手相助！", portrait = "主角", id = "e3fa5cd7973fab09ab5a5e01")
+                @258 say("大愚先生", "嗯，好，你要记住，这灭寂丹，食用之后，会引来天劫。天劫，是每个修练之人必须要经历的，当你能熬过天劫，你的修为就会更精深一层，也才会可以继续修练。所谓诚仙之劫，是每个修练之人必须要经历的，如果能通过，你的修为就会更精深一层，也才可以继续修练。诚仙之劫其实主要还是在于诚心和能力，为了考验你的诚意和能力。需要你在15分钟内杀掉武夷山密道里的鬼火骷髅和流星骷髅各30只。如果你能完成,你就可以真正的成为逍遥天地之外的大罗金仙。", portrait = "\\Head\\天宫\\017.Img", id = "c1b633cd0444d599df784933")
+                @259 say("主角", "这我就知道了，多谢前辈。", portrait = "主角", id = "fffaefe0eb088ff967cf7179")
+                @260 say("大愚先生", "现在你准备好了吗？如果准备好了我就送你到武夷山密道.", portrait = "\\Head\\天宫\\017.Img", id = "5cfcf299e5cfe701514e74f3")
+                @261 prompt_choice(speaker = "主角", portrait = "主角", id = "10c7b6bc1460720c48296416", [1 => ("c6dc405fd16b9b7994987a00", "我已经准备了."), 2 => ("dbf9a2bfa9c7e69140c8dd9c", "我再考虑考虑。")], args = ["主角", "主角", "我已经准备了.", "我再考虑考虑。", ""])
+                @262 read_choice($s)
+                @263 if ($s == 1) {
+                    @264 say("大愚先生", "赶快去吧，时间不等人啊.", portrait = "\\Head\\天宫\\017.Img", id = "5b8de586c56d83de7257e2c2")
+                    @265 GetCurrTime($T渡仙之法)
+                    @266 ResetKillNum($流星骷髅)
+                    @267 ResetKillNum($鬼火骷髅)
+                    @268 run_task("\\trap\\华东\\武夷山\\武夷山秘道2.txt", target = "trap\\华东\\武夷山\\武夷山秘道2.txt", resolution = "resolved")
+                    @269 run_task("\\task\\飞升\\渡仙之法奖励.txt", target = "task\\飞升\\渡仙之法奖励.txt", resolution = "resolved")
+                    @270 return
+                } @271
+                @272 return
+            } @273
+            @275 if ($渡仙之法 == 2) {
+                @276 GetPassTime($T渡仙之法, $P渡仙之法)
+                @277 if ($P渡仙之法 > 900) {
+                    @278 say("大愚先生", "对不起你超时了,没有通过考验.你愿意再次接受考验么？", portrait = "\\Head\\天宫\\017.Img", id = "a721fa05228ed08681764bc6")
+                    @279 prompt_choice(speaker = "主角", portrait = "主角", id = "33f810138252fd4ccf44578d", [1 => ("b9e0210cd95474aa3b7f8575", "我愿意再次接受考验．"), 2 => ("cf41492e8b47304cd55d3c4a", "算了，太难了。我放弃了。")], args = ["主角", "主角", "我愿意再次接受考验．", "算了，太难了。我放弃了。", ""])
+                    @280 read_choice($s)
+                    @281 if ($s == 1) {
+                        @282 say("大愚先生", "那就赶快去吧。", portrait = "\\Head\\天宫\\017.Img", id = "8a26c8d425e920d177d79a1c")
+                        @283 GetCurrTime($T渡仙之法)
+                        @284 ResetKillNum($流星骷髅)
+                        @285 ResetKillNum($鬼火骷髅)
+                        @286 run_task("\\trap\\华东\\武夷山\\武夷山秘道2.txt", target = "trap\\华东\\武夷山\\武夷山秘道2.txt", resolution = "resolved")
+                        @287 run_task("\\task\\飞升\\重飞仙.txt", target = "task\\飞升\\重飞仙.txt", resolution = "resolved")
+                        @288 return
+                    } @289
+                    @290 return
+                } @291
+                @293 if ($流星骷髅 < 30) {
+                    @294 say("大愚先生", "别磨蹭了赶快去完成考验吧。", portrait = "\\Head\\天宫\\017.Img", id = "246abc7e422333747bc328ff")
+                    @295 return
+                } @296
+                @298 if ($鬼火骷髅 < 30) {
+                    @299 say("大愚先生", "别磨蹭了赶快去完成考验吧。", portrait = "\\Head\\天宫\\017.Img", id = "28797719daa04dff761f0e98")
+                    @300 return
+                } @301
+                @303 GetItem("灭寂丹", 1, $mjd)
+                @304 if ($mjd < 1) {
+                    @305 say("大愚先生", "灭寂丹你怎么能弄丢了呢。如果想再试试看的话，重置任务后再来找我吧。", portrait = "\\Head\\天宫\\017.Img", id = "ffc8d4290762b8f88812971f")
+                    @306 return
+                } @307
+                @309 say("大愚先生", "你已经通过了考验，服下灭寂丹即可飞升成仙。但是飞升之后，等级会变为1级，战斗技能也会忘记，你可要想清楚了。", portrait = "\\Head\\天宫\\017.Img", id = "28ac19041d9c0fb0b823d6a6")
+                @310 prompt_choice(speaker = "主角", portrait = "主角", id = "02ccb0fb57fb66206a8a97ae", [1 => ("5993015ee4df14d5898d0ac5", "我考虑清楚了，为了修炼更高境界，我要飞升。"), 2 => ("f8da6b191ee3fc93e66bce3d", "算了，我不飞升了，现在挺好。")], args = ["主角", "主角", "我考虑清楚了，为了修炼更高境界，我要飞升。", "算了，我不飞升了，现在挺好。", ""])
+                @311 read_choice($s)
+                @312 if ($s == 1) {
+                    @313 say("大愚先生", "既然你已经考虑清楚了，并且也通过了考验，服下灭寂丹即可飞升。", portrait = "\\Head\\天宫\\017.Img", id = "05a76dd9a1639891e7c431cb")
+                    @314 run_task("\\task\\飞升\\渡仙之法奖励.txt", target = "task\\飞升\\渡仙之法奖励.txt", resolution = "resolved")
+                    @315 return
+                } @316
+                @317 say("大愚先生", "那你再好好考虑一下吧。", portrait = "\\Head\\天宫\\017.Img", id = "2ac28f56fe321ebdefc6de5f")
+                @318 return
+            } @319
+            @321 return
+        } @322
+        @324 say("大愚先生", "修为若到瓶颈，怕再难有所精进。", portrait = "\\Head\\天宫\\017.Img", id = "aa12079ceee6804c9da68c18")
+    } @326
+}

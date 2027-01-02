@@ -1,0 +1,1347 @@
+// Migrated from talk\主角\提示_60级.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/主角/提示_60级.txt", sha256 = "fd159fabd849ad5c032cdccad063b1e37319a27c7ebddabdf73684f66c785ff4", bytes = 41305, encoding = "utf-8-sig")]
+on_talk npc("主角/提示_60级") id "talk\\主角\\提示_60级.txt" vpath "\\Talk\\主角\\提示_60级.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @4 if ($L == 31) {
+            @5 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @6 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @7 AddChoice("天目山寻药", "等级任务", "  白夫子") @raw("AddChoice(\"天目山寻药\",\"等级任务\",\"  白夫子\")")
+            @8 AddChoice("魂归故里", "等级任务", "  白夫子") @raw("AddChoice(\"魂归故里\",\"等级任务\",\"  白夫子\")")
+            @9 AddChoice("瘟疫的恐慌", "等级任务", "  婉秀") @raw("AddChoice(\"瘟疫的恐慌\",\"等级任务\",\"  婉秀\")")
+            @11 ShowChoice()
+            @12 GetChoice($S)
+            @13 if ($S == 1) {
+                @14 call Main
+                @15 return
+            } @16
+            @18 if ($S == 2) {
+                @19 if ($天目山寻药 == 0) {
+                    @20 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "7017f474bcaf8970a4825b97")
+                    @21 prompt_choice(speaker = "主角", portrait = "主角", id = "e6d93aca720b337aa3a8964e", [1 => ("f9e8e0014ab0bdbb33226423", "需要"), 2 => ("2367c3f57cc34c5785656800", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @22 read_choice($Sel)
+                    @23 if ($Sel == 1) {
+                        @24 run_task("\\trap\\华东\\杭州城\\等级\\白夫子.txt", target = "trap\\华东\\杭州城\\等级\\白夫子.txt", resolution = "resolved")
+                        @25 return
+                    } @26
+                    @28 return
+                } @29
+                @30 return
+            } @31
+            @33 if ($S == 3) {
+                @34 say("游戏指导员", "此任务为连续任务,完成天目山寻药,才能接到魂归故里任务。", portrait = "\\Head\\天宫\\008.img", id = "8b55e8ecb005aea84e8e0141")
+                @35 return
+            } @36
+            @38 if ($S == 4) {
+                @39 if ($瘟疫的恐慌 == 0) {
+                    @41 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "85eec336126032556d1ca734")
+                    @42 prompt_choice(speaker = "主角", portrait = "主角", id = "d856fe9cda21495b9aa945ed", [1 => ("2a63fa70b323dbd3950b6ac8", "需要"), 2 => ("6289c4e634bedd7951fdb541", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @43 read_choice($Sel)
+                    @44 if ($Sel == 1) {
+                        @45 run_task("\\trap\\华东\\杭州城\\等级\\婉秀.txt", target = "trap\\华东\\杭州城\\等级\\婉秀.txt", resolution = "resolved")
+                        @46 return
+                    } @47
+                    @49 return
+                } @50
+                @51 return
+            } @52
+            @53 return
+        } @54
+        @56 if ($L == 32) {
+            @57 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @58 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @59 AddChoice("天下好甲", "等级任务", "  小学徒") @raw("AddChoice(\"天下好甲\",\"等级任务\",\"  小学徒\")")
+            @60 AddChoice("再遇学徒", "等级任务", "  小学徒") @raw("AddChoice(\"再遇学徒\",\"等级任务\",\"  小学徒\")")
+            @61 AddChoice("以毒攻毒", "等级任务", "  薛大夫") @raw("AddChoice(\"以毒攻毒\",\"等级任务\",\"  薛大夫\")")
+            @63 ShowChoice()
+            @64 GetChoice($S)
+            @65 if ($S == 1) {
+                @66 call Main
+                @67 return
+            } @68
+            @70 if ($S == 2) {
+                @71 if ($天下好甲 == 0) {
+                    @72 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "76882aad46d661b02eb409f4")
+                    @73 prompt_choice(speaker = "主角", portrait = "主角", id = "a577e5b68bc6691219c78471", [1 => ("5e4eee4039085bc7f3934e1b", "需要"), 2 => ("7e1df84609b3ee0ca950b7de", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @74 read_choice($Sel)
+                    @75 if ($Sel == 1) {
+                        @76 run_task("\\trap\\华东\\杭州城\\等级\\小学徒.txt", target = "trap\\华东\\杭州城\\等级\\小学徒.txt", resolution = "resolved")
+                        @77 return
+                    } @78
+                    @80 return
+                } @81
+                @82 return
+            } @83
+            @85 if ($S == 3) {
+                @86 say("游戏指导员", "此任务为连续任务,完成天下好甲,才能接到再遇学徒任务。", portrait = "\\Head\\天宫\\008.img", id = "bd51d7b3b2eb77d0a1e19af4")
+                @87 return
+            } @88
+            @90 if ($S == 4) {
+                @91 if ($以毒攻毒 == 0) {
+                    @93 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "eb275e22d1afab1cf73bfb8c")
+                    @94 prompt_choice(speaker = "主角", portrait = "主角", id = "9ac7896c5a45b382644d7590", [1 => ("e182219fcfc2da7ae837fd92", "需要"), 2 => ("4910ef026d0fc616aa3d336a", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @95 read_choice($Sel)
+                    @96 if ($Sel == 1) {
+                        @97 run_task("\\trap\\华东\\杭州城\\等级\\薛大夫.txt", target = "trap\\华东\\杭州城\\等级\\薛大夫.txt", resolution = "resolved")
+                        @98 return
+                    } @99
+                    @101 return
+                } @102
+                @103 return
+            } @104
+            @105 return
+        } @106
+        @109 if ($L == 33) {
+            @110 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @111 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @112 AddChoice("好酒如狂", "等级任务", "  好酒书生") @raw("AddChoice(\"好酒如狂\",\"等级任务\",\"  好酒书生\")")
+            @113 AddChoice("齐云涉水", "等级任务", "  齐云") @raw("AddChoice(\"齐云涉水\",\"等级任务\",\"  齐云\")")
+            @114 AddChoice("齐雨拔山", "等级任务", "  齐雨") @raw("AddChoice(\"齐雨拔山\",\"等级任务\",\"  齐雨\")")
+            @116 ShowChoice()
+            @117 GetChoice($S)
+            @118 if ($S == 1) {
+                @119 call Main
+                @120 return
+            } @121
+            @123 if ($S == 2) {
+                @124 if ($好酒如狂 == 0) {
+                    @125 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "121b1049dfc66b498383e0ea")
+                    @126 prompt_choice(speaker = "主角", portrait = "主角", id = "f6009ea7cf83bb1d659c6392", [1 => ("3516fed5eb42794130a46a81", "需要"), 2 => ("88c1a7fe186cccf26fde14ea", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @127 read_choice($Sel)
+                    @128 if ($Sel == 1) {
+                        @129 run_task("\\trap\\华东\\杭州城\\等级\\好酒书生.txt", target = "trap\\华东\\杭州城\\等级\\好酒书生.txt", resolution = "resolved")
+                        @130 return
+                    } @131
+                    @133 return
+                } @134
+                @135 return
+            } @136
+            @138 if ($S == 3) {
+                @139 if ($齐云涉水 == 0) {
+                    @140 say("游戏指导员", "此NPC位于奇石洞.", portrait = "\\Head\\天宫\\008.img", id = "7be91b7c799c5d7cb26db6cd")
+                    @141 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "617bd19b5105481373a27d35")
+                    @142 prompt_choice(speaker = "主角", portrait = "主角", id = "142e3ef88584b84d12366177", [1 => ("9b0a8e70b67e4907890fb36c", "需要"), 2 => ("bf25a6539749a6f30e4391b6", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @143 read_choice($Sel)
+                    @144 if ($Sel == 1) {
+                        @145 run_task("\\trap\\华东\\杭州城\\等级\\齐云.txt", target = "trap\\华东\\杭州城\\等级\\齐云.txt", resolution = "resolved")
+                        @146 return
+                    } @147
+                    @149 return
+                } @150
+                @151 return
+            } @152
+            @154 if ($S == 4) {
+                @155 if ($齐雨拔山 == 0) {
+                    @156 say("游戏指导员", "此NPC位于奇石洞.", portrait = "\\Head\\天宫\\008.img", id = "d75f8bd8d753589370515261")
+                    @157 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "403b62fc1616defa43a8eaba")
+                    @158 prompt_choice(speaker = "主角", portrait = "主角", id = "66dcce323c4861cadafd5f87", [1 => ("10f2402d6cd762292d771cd5", "需要"), 2 => ("448a1a670ef1b2af8b5a6a3e", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @159 read_choice($Sel)
+                    @160 if ($Sel == 1) {
+                        @161 run_task("\\trap\\华东\\杭州城\\等级\\齐雨.txt", target = "trap\\华东\\杭州城\\等级\\齐雨.txt", resolution = "resolved")
+                        @162 return
+                    } @163
+                    @165 return
+                } @166
+                @167 return
+            } @168
+            @169 return
+        } @170
+        @172 if ($L == 34) {
+            @173 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @174 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @175 AddChoice("收集魔心", "等级任务", "  石痴张") @raw("AddChoice(\"收集魔心\",\"等级任务\",\"  石痴张\")")
+            @176 AddChoice("为害一方", "等级任务", "  马如龙") @raw("AddChoice(\"为害一方\",\"等级任务\",\"  马如龙\")")
+            @177 AddChoice("丧女之痛", "等级任务", "  采药人") @raw("AddChoice(\"丧女之痛\",\"等级任务\",\"  采药人\")")
+            @179 ShowChoice()
+            @180 GetChoice($S)
+            @181 if ($S == 1) {
+                @182 call Main
+                @183 return
+            } @184
+            @186 if ($S == 2) {
+                @187 if ($收集魔心 == 0) {
+                    @188 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "5d4c7d8d862bd80c5c5a5339")
+                    @189 prompt_choice(speaker = "主角", portrait = "主角", id = "552d7953956b6e227ff40952", [1 => ("a9dd72cbfb5972cb035291e9", "需要"), 2 => ("1c2783ec069866095438217f", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @190 read_choice($Sel)
+                    @191 if ($Sel == 1) {
+                        @192 run_task("\\trap\\华东\\杭州城\\等级\\石痴张.txt", target = "trap\\华东\\杭州城\\等级\\石痴张.txt", resolution = "resolved")
+                        @193 return
+                    } @194
+                    @196 return
+                } @197
+                @198 return
+            } @199
+            @201 if ($S == 3) {
+                @202 if ($为害一方 == 0) {
+                    @203 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "db4b6e28b138e4e93217b04b")
+                    @204 prompt_choice(speaker = "主角", portrait = "主角", id = "6bc45772c0b9cdac30f8853a", [1 => ("e62e38f26bf2a70bbf594322", "需要"), 2 => ("a0b9e327c8a6dc0832375223", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @205 read_choice($Sel)
+                    @206 if ($Sel == 1) {
+                        @207 run_task("\\trap\\华东\\杭州城\\等级\\马如龙.txt", target = "trap\\华东\\杭州城\\等级\\马如龙.txt", resolution = "resolved")
+                        @208 return
+                    } @209
+                    @211 return
+                } @212
+                @213 return
+            } @214
+            @216 if ($S == 4) {
+                @217 if ($丧女之痛 == 0) {
+                    @218 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "a5541b33dae48fda40af8732")
+                    @219 prompt_choice(speaker = "主角", portrait = "主角", id = "8b2d295449b63d810bb0a5d1", [1 => ("ec6fc1979116c91ccf0c3c57", "需要"), 2 => ("7c3053ad865ffd955e6bfe58", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @220 read_choice($Sel)
+                    @221 if ($Sel == 1) {
+                        @222 run_task("\\trap\\华东\\杭州城\\等级\\采药人.txt", target = "trap\\华东\\杭州城\\等级\\采药人.txt", resolution = "resolved")
+                        @223 return
+                    } @224
+                    @226 return
+                } @227
+                @228 return
+            } @229
+            @230 return
+        } @231
+        @233 if ($L == 35) {
+            @234 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @235 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @236 AddChoice("女为悦己者容", "等级任务", "  王晓丫") @raw("AddChoice(\"女为悦己者容\",\"等级任务\",\"  王晓丫\")")
+            @237 AddChoice("雪耻奇石洞", "等级任务", "  王晓丫") @raw("AddChoice(\"雪耻奇石洞\",\"等级任务\",\"  王晓丫\")")
+            @238 AddChoice("夺回宝经", "等级任务", "  贾真人") @raw("AddChoice(\"夺回宝经\",\"等级任务\",\"  贾真人\")")
+            @240 ShowChoice()
+            @241 GetChoice($S)
+            @242 if ($S == 1) {
+                @243 call Main
+                @244 return
+            } @245
+            @247 if ($S == 2) {
+                @248 if ($女为悦己者容 == 0) {
+                    @249 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "a0f4482dd800fc4652439ffa")
+                    @250 prompt_choice(speaker = "主角", portrait = "主角", id = "f718415943ba6845beb22412", [1 => ("4d3e35a1665f183b179fb6cb", "需要"), 2 => ("3aa0b557950986b725e6ea12", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @251 read_choice($Sel)
+                    @252 if ($Sel == 1) {
+                        @253 run_task("\\trap\\华东\\杭州城\\等级\\王晓丫.txt", target = "trap\\华东\\杭州城\\等级\\王晓丫.txt", resolution = "resolved")
+                        @254 return
+                    } @255
+                    @257 return
+                } @258
+                @259 return
+            } @260
+            @262 if ($S == 3) {
+                @263 say("游戏指导员", "此任务为连续任务,完成女为悦己者容,才能接到雪耻奇石洞任务。", portrait = "\\Head\\天宫\\008.img", id = "fcb1ac2cf1a293f448a2f041")
+                @264 return
+            } @265
+            @267 if ($S == 4) {
+                @268 if ($夺回宝经 == 0) {
+                    @269 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "2fa4f7a5e35aac006a24f100")
+                    @270 prompt_choice(speaker = "主角", portrait = "主角", id = "dba2620dea940dba2982abb8", [1 => ("762c80e85e7b18102b3d6a35", "需要"), 2 => ("3ff0722b5789936491e4805b", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @271 read_choice($Sel)
+                    @272 if ($Sel == 1) {
+                        @273 run_task("\\trap\\华东\\杭州城\\等级\\贾真人.txt", target = "trap\\华东\\杭州城\\等级\\贾真人.txt", resolution = "resolved")
+                        @274 return
+                    } @275
+                    @277 return
+                } @278
+                @279 return
+            } @280
+            @281 return
+        } @282
+        @284 if ($L == 36) {
+            @285 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @286 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @287 AddChoice("八仙元神", "特殊任务", "  启缘使者") @raw("AddChoice(\"八仙元神\",\"特殊任务\",\"  启缘使者\")")
+            @288 ShowChoice()
+            @289 GetChoice($S)
+            @290 if ($S == 1) {
+                @291 call Main
+                @292 return
+            } @293
+            @295 if ($S == 2) {
+                @296 if ($八仙元神 == 0) {
+                    @297 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "dc44b170037be4a040587e39")
+                    @298 prompt_choice(speaker = "主角", portrait = "主角", id = "6544963201ce5bc82a1856dd", [1 => ("c056f16f1a9d40911a20e0b5", "需要"), 2 => ("d3cfb010d876856997351834", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @299 read_choice($Sel)
+                    @300 if ($Sel == 1) {
+                        @301 run_task("\\trap\\华东\\杭州城\\等级\\启缘使者.txt", target = "trap\\华东\\杭州城\\等级\\启缘使者.txt", resolution = "resolved")
+                        @302 return
+                    } @303
+                    @305 return
+                } @306
+                @307 return
+            } @308
+            @309 return
+        } @310
+        @313 if ($L == 36) {
+            @314 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "23ea62411e1757f19fc7a615")
+            @315 return
+        } @316
+        @318 if ($L == 37) {
+            @319 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "54673be9b951ebe215c422e1")
+            @320 return
+        } @321
+        @323 if ($L == 38) {
+            @324 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "4c1e8a766428808d021eac75")
+            @325 return
+        } @326
+        @328 if ($L == 39) {
+            @329 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "eb81d51c2989956a3b9aef6c")
+            @330 return
+        } @331
+        @333 if ($L == 40) {
+            @334 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @335 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @336 AddChoice("【十步一杀】", "主线任务", "  释武尊") @raw("AddChoice(\"【十步一杀】\",\"主线任务\",\"  释武尊\")")
+            @337 ShowChoice()
+            @338 GetChoice($S)
+            @339 if ($S == 1) {
+                @340 call Main
+                @341 return
+            } @342
+            @344 if ($S == 2) {
+                @345 say("游戏指导员", "接到此篇任务的前提是完成主线任务第一章第四篇【纵横天下】", portrait = "\\Head\\天宫\\008.img", id = "742829f021ffda84ef392c8b")
+                @346 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "d360d4b17e404ceb628f61ce")
+                @347 prompt_choice(speaker = "主角", portrait = "主角", id = "c8c36f3ca9d3dd19125531f0", [1 => ("81604888e4a7e451d612f334", "需要"), 2 => ("b7341a77d9952fbee9b27d53", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @348 read_choice($Sel)
+                @349 if ($Sel == 1) {
+                    @350 run_task("\\trap\\华东\\杭州城\\等级\\释武尊.txt", target = "trap\\华东\\杭州城\\等级\\释武尊.txt", resolution = "resolved")
+                    @351 return
+                } @352
+                @353 return
+            } @354
+            @355 return
+        } @356
+        @358 if ($L == 41) {
+            @359 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @360 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @361 AddChoice("水草之患", "等级任务", "  胡人") @raw("AddChoice(\"水草之患\",\"等级任务\",\"  胡人\")")
+            @362 AddChoice("止咳药", "等级任务", "  小二") @raw("AddChoice(\"止咳药\",\"等级任务\",\"  小二\")")
+            @363 AddChoice("侠之大者", "等级任务", "  王子奇") @raw("AddChoice(\"侠之大者\",\"等级任务\",\"  王子奇\")")
+            @364 AddChoice("生死别恋", "等级任务", "  孙永福") @raw("AddChoice(\"生死别恋\",\"等级任务\",\"  孙永福\")")
+            @365 AddChoice("不肖之子", "等级任务", "  潘介") @raw("AddChoice(\"不肖之子\",\"等级任务\",\"  潘介\")")
+            @366 ShowChoice()
+            @367 GetChoice($S)
+            @368 if ($S == 1) {
+                @369 call Main
+                @370 return
+            } @371
+            @373 if ($S == 2) {
+                @374 if ($水草之患 == 0) {
+                    @375 say("游戏指导员", "此NPC位于太湖.", portrait = "\\Head\\天宫\\008.img", id = "bf9cdae2f7ae5707e8f5314c")
+                    @376 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "144a820b463b091c2ffd7b5c")
+                    @377 prompt_choice(speaker = "主角", portrait = "主角", id = "22fbbb7e01af44541ee301c7", [1 => ("4df348e82eeb0af58da079c8", "需要"), 2 => ("ff1f0e97424e1ac59e1e7f7e", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @378 read_choice($Sel)
+                    @379 if ($Sel == 1) {
+                        @380 run_task("\\trap\\华东\\杭州城\\等级\\胡人.txt", target = "trap\\华东\\杭州城\\等级\\胡人.txt", resolution = "resolved")
+                        @381 return
+                    } @382
+                    @384 return
+                } @385
+                @386 return
+            } @387
+            @389 if ($S == 3) {
+                @390 if ($止咳药 == 0) {
+                    @391 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "5038e5f5cd1492466004ebb7")
+                    @392 prompt_choice(speaker = "主角", portrait = "主角", id = "0bc812a2a36f6ecd7eabb1eb", [1 => ("63ad99f9b568f02d6253043b", "需要"), 2 => ("04ff8e1a984355c81471c137", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @393 read_choice($Sel)
+                    @394 if ($Sel == 1) {
+                        @395 run_task("\\trap\\华东\\杭州城\\等级\\小二.txt", target = "trap\\华东\\杭州城\\等级\\小二.txt", resolution = "resolved")
+                        @396 return
+                    } @397
+                    @399 return
+                } @400
+                @401 return
+            } @402
+            @404 if ($S == 4) {
+                @405 say("游戏指导员", "此NPC位于太湖.", portrait = "\\Head\\天宫\\008.img", id = "ae6caaea05003e87ca469e9e")
+                @406 if ($侠之大者 == 0) {
+                    @407 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "42bd12ae3c80c3ad56ab68e6")
+                    @408 prompt_choice(speaker = "主角", portrait = "主角", id = "2bfb07fed212fb3170e0f915", [1 => ("3cd06cbf19314649b6c79625", "需要"), 2 => ("0681ab86faf416dde70bf54d", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @409 read_choice($Sel)
+                    @410 if ($Sel == 1) {
+                        @411 run_task("\\trap\\华东\\杭州城\\等级\\王子奇.txt", target = "trap\\华东\\杭州城\\等级\\王子奇.txt", resolution = "resolved")
+                        @412 return
+                    } @413
+                    @415 return
+                } @416
+                @417 return
+            } @418
+            @420 if ($S == 5) {
+                @421 if ($生死别恋 == 0) {
+                    @422 say("游戏指导员", "此NPC位于太湖湖底.", portrait = "\\Head\\天宫\\008.img", id = "84b0ce3f1b7208842e30c5dd")
+                    @423 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "4f73c7ef8c7de841b31d0ba7")
+                    @424 prompt_choice(speaker = "主角", portrait = "主角", id = "cdbd30704aa488876709a92c", [1 => ("0b92e0412a7c8bef0cbc3275", "需要"), 2 => ("69338efb7d9d67d0f39cecd6", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @425 read_choice($Sel)
+                    @426 if ($Sel == 1) {
+                        @427 run_task("\\trap\\华东\\杭州城\\等级\\孙永福.txt", target = "trap\\华东\\杭州城\\等级\\孙永福.txt", resolution = "resolved")
+                        @428 return
+                    } @429
+                    @431 return
+                } @432
+                @433 return
+            } @434
+            @436 if ($S == 6) {
+                @437 if ($不肖之子 == 0) {
+                    @438 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "2f99b2408470d11032cbe859")
+                    @439 prompt_choice(speaker = "主角", portrait = "主角", id = "8a46acae395943734d2a2052", [1 => ("48f080de2d58ebd5efd7deba", "需要"), 2 => ("e3da2feb0ea2a5cabde6865a", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @440 read_choice($Sel)
+                    @441 if ($Sel == 1) {
+                        @442 run_task("\\trap\\华东\\杭州城\\等级\\潘介.txt", target = "trap\\华东\\杭州城\\等级\\潘介.txt", resolution = "resolved")
+                        @443 return
+                    } @444
+                    @446 return
+                } @447
+                @448 return
+            } @449
+            @451 return
+        } @452
+        @455 if ($L == 42) {
+            @456 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @457 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @458 AddChoice("浪子回头", "等级任务", "  潘介") @raw("AddChoice(\"浪子回头\",\"等级任务\",\"  潘介\")")
+            @459 AddChoice("神秘僧人", "等级任务", "  惠延") @raw("AddChoice(\"神秘僧人\",\"等级任务\",\"  惠延\")")
+            @460 AddChoice("湖底渔翁", "等级任务", "  垂钓翁") @raw("AddChoice(\"湖底渔翁\",\"等级任务\",\"  垂钓翁\")")
+            @461 AddChoice("英雄救美", "等级任务", "  崔晓莹") @raw("AddChoice(\"英雄救美\",\"等级任务\",\"  崔晓莹\")")
+            @462 AddChoice("白特之灾", "等级任务", "  葛玄") @raw("AddChoice(\"白特之灾\",\"等级任务\",\"  葛玄\")")
+            @464 ShowChoice()
+            @465 GetChoice($S)
+            @466 if ($S == 1) {
+                @467 call Main
+                @468 return
+            } @469
+            @471 if ($S == 2) {
+                @472 if ($浪子回头 == 0) {
+                    @473 say("游戏指导员", "此NPC位于太湖.接此任务前提是完成41级不肖之子的任务", portrait = "\\Head\\天宫\\008.img", id = "572d5fe91a706fcd345fd714")
+                    @474 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "1b82aa038657dca2a7bb958d")
+                    @475 prompt_choice(speaker = "主角", portrait = "主角", id = "531435753b524ef8e19d3f69", [1 => ("64720edeea27abc343778d0d", "需要"), 2 => ("b2e9632bcd84219c3aaec365", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @476 read_choice($Sel)
+                    @477 if ($Sel == 1) {
+                        @478 run_task("\\trap\\华东\\杭州城\\等级\\潘介.txt", target = "trap\\华东\\杭州城\\等级\\潘介.txt", resolution = "resolved")
+                        @479 return
+                    } @480
+                    @482 return
+                } @483
+                @484 return
+            } @485
+            @487 if ($S == 3) {
+                @488 if ($神秘僧人 == 0) {
+                    @489 say("游戏指导员", "此NPC位于太湖湖底", portrait = "\\Head\\天宫\\008.img", id = "6ed3b47538b3184e3e75ace3")
+                    @490 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "b6a2a4a3f3cac2a02f838774")
+                    @491 prompt_choice(speaker = "主角", portrait = "主角", id = "156d67e0f37ebce1700fc607", [1 => ("8683b03c144776e260d5a163", "需要"), 2 => ("8945cacbe5057ac6f15dfeaa", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @492 read_choice($Sel)
+                    @493 if ($Sel == 1) {
+                        @494 run_task("\\trap\\华东\\杭州城\\等级\\惠延.txt", target = "trap\\华东\\杭州城\\等级\\惠延.txt", resolution = "resolved")
+                        @495 return
+                    } @496
+                    @498 return
+                } @499
+                @500 return
+            } @501
+            @503 if ($S == 4) {
+                @504 if ($湖底渔翁 == 0) {
+                    @505 say("游戏指导员", "此NPC位于太湖湖底", portrait = "\\Head\\天宫\\008.img", id = "45e1bd93397725e297f9681a")
+                    @506 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "b8fe63bb33cab838b2036288")
+                    @507 prompt_choice(speaker = "主角", portrait = "主角", id = "644d760e5cbd512b0adf42bf", [1 => ("c2b93aefda8ea74f8f510aa7", "需要"), 2 => ("b5d3815283e0564ad94a0495", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @508 read_choice($Sel)
+                    @509 if ($Sel == 1) {
+                        @510 run_task("\\trap\\华东\\杭州城\\等级\\垂钓翁.txt", target = "trap\\华东\\杭州城\\等级\\垂钓翁.txt", resolution = "resolved")
+                        @511 return
+                    } @512
+                    @514 return
+                } @515
+                @516 return
+            } @517
+            @519 if ($S == 5) {
+                @520 if ($英雄救美 == 0) {
+                    @521 say("游戏指导员", "此NPC位于太湖湖底", portrait = "\\Head\\天宫\\008.img", id = "b1357145e01610336e21e257")
+                    @522 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "a5cf1d8701ba9164331e099e")
+                    @523 prompt_choice(speaker = "主角", portrait = "主角", id = "45ded47dd28c0144b80d7ba4", [1 => ("0011b354d969f142a63a372a", "需要"), 2 => ("9642c6ed17401aca65e7b9bd", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @524 read_choice($Sel)
+                    @525 if ($Sel == 1) {
+                        @526 run_task("\\trap\\华东\\杭州城\\等级\\崔晓莹.txt", target = "trap\\华东\\杭州城\\等级\\崔晓莹.txt", resolution = "resolved")
+                        @527 return
+                    } @528
+                    @530 return
+                } @531
+                @532 return
+            } @533
+            @535 if ($S == 6) {
+                @536 if ($白特之灾 == 0) {
+                    @537 say("游戏指导员", "此NPC位于太湖", portrait = "\\Head\\天宫\\008.img", id = "46db23e0ac4fae1c116edf08")
+                    @538 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "1b043addc7a5abe37d52954f")
+                    @539 prompt_choice(speaker = "主角", portrait = "主角", id = "709e1b8a0cd61dade7bb90ad", [1 => ("df93cef84730e81e1fedd925", "需要"), 2 => ("bc87a5e22a60d91b6dfa4929", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @540 read_choice($Sel)
+                    @541 if ($Sel == 1) {
+                        @542 run_task("\\trap\\华东\\杭州城\\等级\\葛玄.txt", target = "trap\\华东\\杭州城\\等级\\葛玄.txt", resolution = "resolved")
+                        @543 return
+                    } @544
+                    @546 return
+                } @547
+                @548 return
+            } @549
+            @550 return
+        } @551
+        @554 if ($L == 43) {
+            @556 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @557 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @558 AddChoice("吃在西湖", "等级任务", "  许季山") @raw("AddChoice(\"吃在西湖\",\"等级任务\",\"  许季山\")")
+            @559 AddChoice("千金换蟹", "等级任务", "  许季山") @raw("AddChoice(\"千金换蟹\",\"等级任务\",\"  许季山\")")
+            @560 AddChoice("无支祁", "等级任务", "  杨衡") @raw("AddChoice(\"无支祁\",\"等级任务\",\"  杨衡\")")
+            @561 AddChoice("失镜案", "等级任务", "  翟宣") @raw("AddChoice(\"失镜案\",\"等级任务\",\"  翟宣\")")
+            @562 AddChoice("怪事接连", "等级任务", "  翟宣") @raw("AddChoice(\"怪事接连\",\"等级任务\",\"  翟宣\")")
+            @564 ShowChoice()
+            @565 GetChoice($S)
+            @566 if ($S == 1) {
+                @567 call Main
+                @568 return
+            } @569
+            @571 if ($S == 2) {
+                @572 if ($吃在西湖 == 0) {
+                    @573 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "d878094bef105064efb5cd2c")
+                    @574 prompt_choice(speaker = "主角", portrait = "主角", id = "93ea80ef8c60741fc09189c9", [1 => ("bee6665bbf489ba20a26b9be", "需要"), 2 => ("e596902a9ff0eb31965ce475", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @575 read_choice($Sel)
+                    @576 if ($Sel == 1) {
+                        @577 run_task("\\trap\\华东\\杭州城\\等级\\许季山.txt", target = "trap\\华东\\杭州城\\等级\\许季山.txt", resolution = "resolved")
+                        @578 return
+                    } @579
+                    @581 return
+                } @582
+                @583 return
+            } @584
+            @586 if ($S == 3) {
+                @587 say("游戏指导员", "此任务为连续任务,完成吃在西湖,才能接到千金换蟹任务。", portrait = "\\Head\\天宫\\008.img", id = "0366e41fb35bbcaf4f0e0fee")
+                @588 return
+            } @589
+            @591 if ($S == 4) {
+                @592 if ($无支祁 == 0) {
+                    @593 say("游戏指导员", "此NPC位于太湖湖底", portrait = "\\Head\\天宫\\008.img", id = "2134cd39e7b41bf88a94200b")
+                    @594 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "222f78e7ddb24db3c742686c")
+                    @595 prompt_choice(speaker = "主角", portrait = "主角", id = "1e1636878a45b46e72b5cdb8", [1 => ("c1fd2b92520cc8b3a505d0dc", "需要"), 2 => ("895eb26ad872f3a1dca157cb", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @596 read_choice($Sel)
+                    @597 if ($Sel == 1) {
+                        @598 run_task("\\trap\\华东\\杭州城\\等级\\杨衡.txt", target = "trap\\华东\\杭州城\\等级\\杨衡.txt", resolution = "resolved")
+                        @599 return
+                    } @600
+                    @602 return
+                } @603
+                @604 return
+            } @605
+            @607 if ($S == 5) {
+                @608 if ($失镜案 == 0) {
+                    @609 say("游戏指导员", "此NPC位于太湖.", portrait = "\\Head\\天宫\\008.img", id = "8dee669fb1ecddad3d06b4b3")
+                    @610 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "89615c64f3d41672dddcd62e")
+                    @611 prompt_choice(speaker = "主角", portrait = "主角", id = "2ec4b94a283803c7a1c91f98", [1 => ("81bab992b234a9c4d1c34ad4", "需要"), 2 => ("2f781e5dc71aa7927a48aeaa", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @612 read_choice($Sel)
+                    @613 if ($Sel == 1) {
+                        @614 run_task("\\trap\\华东\\杭州城\\等级\\翟宣.txt", target = "trap\\华东\\杭州城\\等级\\翟宣.txt", resolution = "resolved")
+                        @615 return
+                    } @616
+                    @618 return
+                } @619
+                @620 return
+            } @621
+            @623 if ($S == 6) {
+                @624 say("游戏指导员", "此NPC位于太湖，此任务为连续任务,完成失镜案,才能接到怪事接连任务。", portrait = "\\Head\\天宫\\008.img", id = "ebad613f7697bc9c4a961c50")
+                @625 return
+            } @626
+            @627 return
+        } @628
+        @630 if ($L == 44) {
+            @631 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @632 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @633 AddChoice("红眼魅", "等级任务", "  张遗家人") @raw("AddChoice(\"红眼魅\",\"等级任务\",\"  张遗家人\")")
+            @634 AddChoice("市井无赖", "等级任务", "  张逞") @raw("AddChoice(\"市井无赖\",\"等级任务\",\"  张逞\")")
+            @635 AddChoice("除恶逞凶", "等级任务", "  张逞") @raw("AddChoice(\"除恶逞凶\",\"等级任务\",\"  张逞\")")
+            @636 AddChoice("屠龙记", "等级任务", "  裴母") @raw("AddChoice(\"屠龙记\",\"等级任务\",\"  裴母\")")
+            @637 AddChoice("龙女奇缘", "等级任务", "  太湖龙王") @raw("AddChoice(\"龙女奇缘\",\"等级任务\",\"  太湖龙王\")")
+            @639 ShowChoice()
+            @640 GetChoice($S)
+            @641 if ($S == 1) {
+                @642 call Main
+                @643 return
+            } @644
+            @646 if ($S == 2) {
+                @647 if ($红眼魅 == 0) {
+                    @648 say("游戏指导员", "此NPC位于太湖.", portrait = "\\Head\\天宫\\008.img", id = "688e2149f8f7db571197a512")
+                    @649 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "8fa9455c7dfd370b5b99b312")
+                    @650 prompt_choice(speaker = "主角", portrait = "主角", id = "a0c6463d89fec98780ba2766", [1 => ("5e580b82415fbc0504de4130", "需要"), 2 => ("1d8766ffbd0b316d63be470d", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @651 read_choice($Sel)
+                    @652 if ($Sel == 1) {
+                        @653 run_task("\\trap\\华东\\杭州城\\等级\\张遗家人.txt", target = "trap\\华东\\杭州城\\等级\\张遗家人.txt", resolution = "resolved")
+                        @654 return
+                    } @655
+                    @657 return
+                } @658
+                @659 return
+            } @660
+            @662 if ($S == 3) {
+                @663 if ($市井无赖 == 0) {
+                    @664 say("游戏指导员", "此NPC位于太湖.", portrait = "\\Head\\天宫\\008.img", id = "62557893a14a128dc14a1e02")
+                    @665 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "2f44e9995b5074046ffef39f")
+                    @666 prompt_choice(speaker = "主角", portrait = "主角", id = "ce0b3d24220e22aba72789f7", [1 => ("1a511a2ad914cc69650fc290", "需要"), 2 => ("33aac519360ebec5d812e8ce", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @667 read_choice($Sel)
+                    @668 if ($Sel == 1) {
+                        @669 run_task("\\trap\\华东\\杭州城\\等级\\张逞.txt", target = "trap\\华东\\杭州城\\等级\\张逞.txt", resolution = "resolved")
+                        @670 return
+                    } @671
+                    @673 return
+                } @674
+                @675 return
+            } @676
+            @678 if ($S == 4) {
+                @679 say("游戏指导员", "此NPC位于太湖.此任务为连续任务,完成市井无赖,才能接到除恶逞凶任务。", portrait = "\\Head\\天宫\\008.img", id = "65382cc0131e3cd0aa7a5f0f")
+                @680 return
+            } @681
+            @683 if ($S == 5) {
+                @684 if ($屠龙记 == 0) {
+                    @685 say("游戏指导员", "此NPC位于太湖.", portrait = "\\Head\\天宫\\008.img", id = "57aef9419ca69a7e75ee0393")
+                    @686 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "407e36b1ad0422ad561c4dba")
+                    @687 prompt_choice(speaker = "主角", portrait = "主角", id = "2ac974d90876a18170c56dbc", [1 => ("134e98babb4e982c7e7123e6", "需要"), 2 => ("06be2a5063332d947844d8ba", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @688 read_choice($Sel)
+                    @689 if ($Sel == 1) {
+                        @690 run_task("\\trap\\华东\\杭州城\\等级\\裴母.txt", target = "trap\\华东\\杭州城\\等级\\裴母.txt", resolution = "resolved")
+                        @691 return
+                    } @692
+                    @694 return
+                } @695
+                @696 return
+            } @697
+            @699 if ($S == 6) {
+                @700 say("游戏指导员", "此NPC位于太湖湖底.此任务为连续任务,完成屠龙记,才能接到龙女奇缘任务。", portrait = "\\Head\\天宫\\008.img", id = "0c2ecf7adb22b1f78bde9545")
+                @701 return
+            } @702
+            @703 return
+        } @704
+        @707 if ($L == 45) {
+            @708 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @709 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @710 AddChoice("手到病除", "等级任务", "  小五子") @raw("AddChoice(\"手到病除\",\"等级任务\",\"  小五子\")")
+            @711 AddChoice("楚老伯的酒", "等级任务", "  陈久") @raw("AddChoice(\"楚老伯的酒\",\"等级任务\",\"  陈久\")")
+            @713 ShowChoice()
+            @714 GetChoice($S)
+            @715 if ($S == 1) {
+                @716 call Main
+                @717 return
+            } @718
+            @720 if ($S == 2) {
+                @721 if ($手到病除 == 0) {
+                    @722 say("游戏指导员", "此NPC位于武夷山.", portrait = "\\Head\\天宫\\008.img", id = "a60623798029d84e96ee0a39")
+                    @723 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "7c621e0ef04058f30e6af8a7")
+                    @724 prompt_choice(speaker = "主角", portrait = "主角", id = "56eaf457eed56810bc905b1a", [1 => ("ca4dd6a3d65ca15e5e7b78e8", "需要"), 2 => ("8dc65e2c399f27dd8f263f6c", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @725 read_choice($Sel)
+                    @726 if ($Sel == 1) {
+                        @727 run_task("\\trap\\华东\\杭州城\\等级\\小五子.txt", target = "trap\\华东\\杭州城\\等级\\小五子.txt", resolution = "resolved")
+                        @728 return
+                    } @729
+                    @731 return
+                } @732
+                @733 return
+            } @734
+            @736 if ($S == 3) {
+                @737 if ($楚老伯的酒 == 0) {
+                    @739 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "2f4217b278bb8d5bcd771bf4")
+                    @740 prompt_choice(speaker = "主角", portrait = "主角", id = "43b6201eb4d0f8f44d0faedf", [1 => ("032a3e2101fcd9f8abd53978", "需要"), 2 => ("cde592678d1a787064c0f9ce", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @741 read_choice($Sel)
+                    @742 if ($Sel == 1) {
+                        @743 run_task("\\trap\\华东\\杭州城\\等级\\陈久.txt", target = "trap\\华东\\杭州城\\等级\\陈久.txt", resolution = "resolved")
+                        @744 return
+                    } @745
+                    @747 return
+                } @748
+                @749 return
+            } @750
+            @751 return
+        } @752
+        @755 if ($L == 46) {
+            @756 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @757 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @758 AddChoice("胡猎人的请求", "等级任务", "  胡猎头") @raw("AddChoice(\"胡猎人的请求\",\"等级任务\",\"  胡猎头\")")
+            @759 AddChoice("鳞片的奥秘", "等级任务", "  胡老汉") @raw("AddChoice(\"鳞片的奥秘\",\"等级任务\",\"  胡老汉\")")
+            @760 AddChoice("消灭毒蛇", "等级任务", "  施老头") @raw("AddChoice(\"消灭毒蛇\",\"等级任务\",\"  施老头\")")
+            @761 AddChoice("蛇之药材", "等级任务", "  薛神医") @raw("AddChoice(\"蛇之药材\",\"等级任务\",\"  薛神医\")")
+            @762 AddChoice("亡羊补牢", "等级任务", "  陆童") @raw("AddChoice(\"亡羊补牢\",\"等级任务\",\"  陆童\")")
+            @763 ShowChoice()
+            @764 GetChoice($S)
+            @765 if ($S == 1) {
+                @766 call Main
+                @767 return
+            } @768
+            @770 if ($S == 2) {
+                @771 if ($胡猎人的请求 == 0) {
+                    @772 say("游戏指导员", "此NPC位于武夷山.此任务为连续任务,完成顺序依次是：胡猎人的请求－鳞片的奥秘－消灭毒蛇", portrait = "\\Head\\天宫\\008.img", id = "70a819fe57b4e54c113d45be")
+                    @773 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "8c14fb835f673533ad803379")
+                    @774 prompt_choice(speaker = "主角", portrait = "主角", id = "31e835314e57bc59dea82a1f", [1 => ("f5c0ba96926ff888b9a2ed5d", "需要"), 2 => ("706c92f743b991f8cef954da", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @775 read_choice($Sel)
+                    @776 if ($Sel == 1) {
+                        @777 run_task("\\trap\\华东\\杭州城\\等级\\胡猎头.txt", target = "trap\\华东\\杭州城\\等级\\胡猎头.txt", resolution = "resolved")
+                        @778 return
+                    } @779
+                    @781 return
+                } @782
+                @783 return
+            } @784
+            @786 if ($S == 3) {
+                @787 say("游戏指导员", "此任务为连续任务,完成顺序依次是：胡猎人的请求－鳞片的奥秘－消灭毒蛇", portrait = "\\Head\\天宫\\008.img", id = "8c3101d8b1892d563d4258a2")
+                @788 return
+            } @789
+            @791 if ($S == 4) {
+                @792 say("游戏指导员", "此任务为连续任务,完成顺序依次是：胡猎人的请求－鳞片的奥秘－消灭毒蛇", portrait = "\\Head\\天宫\\008.img", id = "a0f2d8c5231c4436c5471053")
+                @793 return
+            } @794
+            @796 if ($S == 5) {
+                @797 if ($蛇之药材 == 0) {
+                    @798 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "7097d194b8225fa99b196d7f")
+                    @799 prompt_choice(speaker = "主角", portrait = "主角", id = "7cf2a0291beaa130124c6eac", [1 => ("9e557c453444a4ae56f2af6f", "需要"), 2 => ("58de320092dcc9f71a8196c1", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @800 read_choice($Sel)
+                    @801 if ($Sel == 1) {
+                        @802 run_task("\\trap\\华东\\杭州城\\等级\\薛神医.txt", target = "trap\\华东\\杭州城\\等级\\薛神医.txt", resolution = "resolved")
+                        @803 return
+                    } @804
+                    @806 return
+                } @807
+                @808 return
+            } @809
+            @811 if ($S == 6) {
+                @812 if ($亡羊补牢 == 0) {
+                    @813 say("游戏指导员", "此NPC位于武夷山.", portrait = "\\Head\\天宫\\008.img", id = "bd144783bdb8046c89f86964")
+                    @814 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "18a8ad8355ebc24932001611")
+                    @815 prompt_choice(speaker = "主角", portrait = "主角", id = "1d1b38060eaa7a5941d9bc64", [1 => ("cd4ea03a726b05432749899e", "需要"), 2 => ("d941eb9df781854632edc09e", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @816 read_choice($Sel)
+                    @817 if ($Sel == 1) {
+                        @818 run_task("\\trap\\华东\\杭州城\\等级\\陆童.txt", target = "trap\\华东\\杭州城\\等级\\陆童.txt", resolution = "resolved")
+                        @819 return
+                    } @820
+                    @822 return
+                } @823
+                @824 return
+            } @825
+            @827 return
+        } @828
+        @830 if ($L == 47) {
+            @831 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @832 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @833 AddChoice("武师的烦恼", "等级任务", "  武雄") @raw("AddChoice(\"武师的烦恼\",\"等级任务\",\"  武雄\")")
+            @834 AddChoice("蛇皮鞋子", "等级任务", "  徐老汉") @raw("AddChoice(\"蛇皮鞋子\",\"等级任务\",\"  徐老汉\")")
+            @836 ShowChoice()
+            @837 GetChoice($S)
+            @838 if ($S == 1) {
+                @839 call Main
+                @840 return
+            } @841
+            @843 if ($S == 2) {
+                @844 if ($武师的烦恼 == 0) {
+                    @846 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "24492cc4410900e88cc0136e")
+                    @847 prompt_choice(speaker = "主角", portrait = "主角", id = "e3a2aa907710117f122446ba", [1 => ("93d7899bc22f1ea6c8548b87", "需要"), 2 => ("92b6845f5b85333db3769979", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @848 read_choice($Sel)
+                    @849 if ($Sel == 1) {
+                        @850 run_task("\\trap\\华东\\杭州城\\等级\\武雄.txt", target = "trap\\华东\\杭州城\\等级\\武雄.txt", resolution = "resolved")
+                        @851 return
+                    } @852
+                    @854 return
+                } @855
+                @856 return
+            } @857
+            @859 if ($S == 3) {
+                @860 if ($蛇皮鞋子 == 0) {
+                    @861 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "4e8517dc2641c240eca2f28c")
+                    @862 prompt_choice(speaker = "主角", portrait = "主角", id = "aff4af4c0d0747e616a0887b", [1 => ("5cb73eb6e087cce4d4735c41", "需要"), 2 => ("989c26433dff7f0450e56cc0", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @863 read_choice($Sel)
+                    @864 if ($Sel == 1) {
+                        @865 run_task("\\trap\\华东\\杭州城\\等级\\徐老汉.txt", target = "trap\\华东\\杭州城\\等级\\徐老汉.txt", resolution = "resolved")
+                        @866 return
+                    } @867
+                    @869 return
+                } @870
+                @871 return
+            } @872
+            @874 return
+        } @875
+        @877 if ($L == 48) {
+            @879 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @880 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @881 AddChoice("死心彻底", "等级任务", "  刘香") @raw("AddChoice(\"死心彻底\",\"等级任务\",\"  刘香\")")
+            @882 AddChoice("美味的烤兔肉", "等级任务", "  李昆") @raw("AddChoice(\"美味的烤兔肉\",\"等级任务\",\"  李昆\")")
+            @884 ShowChoice()
+            @885 GetChoice($S)
+            @886 if ($S == 1) {
+                @887 call Main
+                @888 return
+            } @889
+            @891 if ($S == 2) {
+                @892 if ($死心彻底 == 0) {
+                    @893 say("游戏指导员", "该NPC位于武夷山.", portrait = "\\Head\\天宫\\008.img", id = "c6532af79f46a3cab9b0796c")
+                    @894 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "5e2800ffbbfabd1d3350d540")
+                    @895 prompt_choice(speaker = "主角", portrait = "主角", id = "c817f9210123979a4b4d1fd4", [1 => ("9667cb628d3f6d17c8f6307a", "需要"), 2 => ("839c709a25bad567412d9170", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @896 read_choice($Sel)
+                    @897 if ($Sel == 1) {
+                        @898 run_task("\\trap\\华东\\杭州城\\等级\\刘香.txt", target = "trap\\华东\\杭州城\\等级\\刘香.txt", resolution = "resolved")
+                        @899 return
+                    } @900
+                    @902 return
+                } @903
+                @904 return
+            } @905
+            @907 if ($S == 3) {
+                @908 if ($美味的烤兔肉 == 0) {
+                    @909 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "a57e49f7b533e8d581c1b438")
+                    @910 prompt_choice(speaker = "主角", portrait = "主角", id = "c7ffb424495268b3f5a17c3f", [1 => ("2a4c6c92efd5dd72aa55f64a", "需要"), 2 => ("b8397c4d9b679373edc4a6ba", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @911 read_choice($Sel)
+                    @912 if ($Sel == 1) {
+                        @913 run_task("\\trap\\华东\\杭州城\\等级\\李昆.txt", target = "trap\\华东\\杭州城\\等级\\李昆.txt", resolution = "resolved")
+                        @914 return
+                    } @915
+                    @917 return
+                } @918
+                @919 return
+            } @920
+            @922 return
+        } @923
+        @925 if ($L == 49) {
+            @927 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @928 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @929 AddChoice("白骨之患", "等级任务", "  李保正") @raw("AddChoice(\"白骨之患\",\"等级任务\",\"  李保正\")")
+            @930 AddChoice("秘道流骷", "等级任务", "  李保正") @raw("AddChoice(\"秘道流骷\",\"等级任务\",\"  李保正\")")
+            @931 AddChoice("荒窟鬼火", "等级任务", "  李保正") @raw("AddChoice(\"荒窟鬼火\",\"等级任务\",\"  李保正\")")
+            @932 AddChoice("忠效两全", "等级任务", "  杭州老妪") @raw("AddChoice(\"忠效两全\",\"等级任务\",\"  杭州老妪\")")
+            @934 ShowChoice()
+            @935 GetChoice($S)
+            @936 if ($S == 1) {
+                @937 call Main
+                @938 return
+            } @939
+            @941 if ($S == 2) {
+                @942 if ($白骨之患 == 0) {
+                    @943 say("游戏指导员", "该NPC位于武夷山秘道.", portrait = "\\Head\\天宫\\008.img", id = "c7786b8466ef85fbd464eea7")
+                    @944 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "60321df3101c5b5ccb2eb2ac")
+                    @945 prompt_choice(speaker = "主角", portrait = "主角", id = "c27864827076a68c96d559f6", [1 => ("73e4da568812b79a2e6fce31", "需要"), 2 => ("37229217efe5af7c477fa5ac", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @946 read_choice($Sel)
+                    @947 if ($Sel == 1) {
+                        @948 run_task("\\trap\\华东\\杭州城\\等级\\李保正.txt", target = "trap\\华东\\杭州城\\等级\\李保正.txt", resolution = "resolved")
+                        @949 return
+                    } @950
+                    @952 return
+                } @953
+                @954 return
+            } @955
+            @957 if ($S == 3) {
+                @958 say("游戏指导员", "该NPC位于武夷山秘道.前提是完成49级白骨之患任务.", portrait = "\\Head\\天宫\\008.img", id = "96d10ec25cba72d9dad0a9b9")
+                @959 return
+            } @960
+            @963 if ($S == 4) {
+                @964 say("游戏指导员", "该NPC位于武夷山秘道,前提是完成49级秘道流骷任务", portrait = "\\Head\\天宫\\008.img", id = "c520479cde503b5655655590")
+                @965 return
+            } @966
+            @968 if ($S == 5) {
+                @969 say("游戏指导员", "该NPC位于杭州城,前提是完成49级荒窟鬼火任务.", portrait = "\\Head\\天宫\\008.img", id = "c2ed30f2f7c389e5a92e6c6f")
+                @970 return
+            } @971
+            @973 return
+        } @974
+        @976 if ($L == 50) {
+            @977 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @978 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @979 AddChoice("【仙河饮马】", "主线任务", "  妙善") @raw("AddChoice(\"【仙河饮马】\",\"主线任务\",\"  妙善\")")
+            @980 AddChoice("镇妖之石", "等级任务", "  梁老伯") @raw("AddChoice(\"镇妖之石\",\"等级任务\",\"  梁老伯\")")
+            @981 AddChoice("云上仙人", "等级任务", "  梁老伯") @raw("AddChoice(\"云上仙人\",\"等级任务\",\"  梁老伯\")")
+            @982 AddChoice("厉鬼冤怨", "等级任务", "  崔六叔") @raw("AddChoice(\"厉鬼冤怨\",\"等级任务\",\"  崔六叔\")")
+            @983 AddChoice("血衣迷踪", "等级任务", "  万事通") @raw("AddChoice(\"血衣迷踪\",\"等级任务\",\"  万事通\")")
+            @984 ShowChoice()
+            @985 GetChoice($S)
+            @986 if ($S == 1) {
+                @987 call Main
+                @988 return
+            } @989
+            @991 if ($S == 2) {
+                @992 say("游戏指导员", "此任务NPC位于天台山，接到此篇任务的前提是完成主线任务第一章第五篇【十步一杀】", portrait = "\\Head\\天宫\\008.img", id = "09db2af020bdcb60c5c6eb3e")
+                @993 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "6a203d0981d4467946735e05")
+                @994 prompt_choice(speaker = "主角", portrait = "主角", id = "245e92adb522faf9bcd1fe6b", [1 => ("2468d2dd9eff13092aaf1213", "需要"), 2 => ("a359c2044c287b62c41f6492", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @995 read_choice($Sel)
+                @996 if ($Sel == 1) {
+                    @997 run_task("\\trap\\华东\\杭州城\\等级\\妙善.txt", target = "trap\\华东\\杭州城\\等级\\妙善.txt", resolution = "resolved")
+                    @998 return
+                } @999
+                @1000 return
+            } @1001
+            @1003 if ($S == 3) {
+                @1004 if ($镇妖之石 == 0) {
+                    @1005 say("游戏指导员", "此任务NPC位于杭州城", portrait = "\\Head\\天宫\\008.img", id = "a7c6c43ff17da1acd3ce8dda")
+                    @1006 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "b38b59d12d0c2a1c41ffb4be")
+                    @1007 prompt_choice(speaker = "主角", portrait = "主角", id = "e8a778ad48148e385e900505", [1 => ("f3264ded740baa919cad9d59", "需要"), 2 => ("69feb8b4ccf671f330b8bbca", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @1008 read_choice($Sel)
+                    @1009 if ($Sel == 1) {
+                        @1010 run_task("\\trap\\华东\\杭州城\\等级\\梁老伯.txt", target = "trap\\华东\\杭州城\\等级\\梁老伯.txt", resolution = "resolved")
+                        @1011 return
+                    } @1012
+                    @1014 return
+                } @1015
+                @1016 return
+            } @1017
+            @1019 if ($S == 4) {
+                @1020 say("游戏指导员", "此任务NPC位于杭州城,接到此任务需完成50级镇妖之石任务.", portrait = "\\Head\\天宫\\008.img", id = "b916dadc4bf6ad9491e69396")
+                @1021 return
+            } @1022
+            @1024 if ($S == 5) {
+                @1025 if ($厉鬼冤怨 == 0) {
+                    @1026 say("游戏指导员", "此任务NPC位于杭州城.", portrait = "\\Head\\天宫\\008.img", id = "d733ec5eb1733f37d272ae6a")
+                    @1027 say("游戏指导员", "是否需要系统免费传送呢？", portrait = "\\Head\\天宫\\008.img", id = "3cff8d2a6b24de0b104c8599")
+                    @1028 prompt_choice(speaker = "主角", portrait = "主角", id = "ada50734ec2db176fa355da2", [1 => ("10ea083bedb7b736f660275d", "需要"), 2 => ("3505acf37e346625a8dae295", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                    @1029 read_choice($Sel)
+                    @1030 if ($Sel == 1) {
+                        @1031 run_task("\\trap\\华东\\杭州城\\等级\\崔六叔.txt", target = "trap\\华东\\杭州城\\等级\\崔六叔.txt", resolution = "resolved")
+                        @1032 return
+                    } @1033
+                    @1035 return
+                } @1036
+                @1037 return
+            } @1038
+            @1040 if ($S == 6) {
+                @1041 say("游戏指导员", "此任务NPC位于杭州城.需完成50级厉鬼冤怨任务方可触发此任务.", portrait = "\\Head\\天宫\\008.img", id = "c9c1627ff6bada028e61be23")
+                @1042 return
+            } @1043
+            @1045 return
+        } @1046
+        @1048 if ($L == 51) {
+            @1049 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @1050 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @1051 AddChoice("恶鬼凶祠", "等级任务", "  庙祝") @raw("AddChoice(\"恶鬼凶祠\",\"等级任务\",\"  庙祝\")")
+            @1052 AddChoice("控尸妖法", "等级任务", "  庙祝") @raw("AddChoice(\"控尸妖法\",\"等级任务\",\"  庙祝\")")
+            @1053 AddChoice("水落石出", "等级任务", "  庙祝") @raw("AddChoice(\"水落石出\",\"等级任务\",\"  庙祝\")")
+            @1054 AddChoice("酒肉和尚", "等级任务", "  疯癫和尚") @raw("AddChoice(\"酒肉和尚\",\"等级任务\",\"  疯癫和尚\")")
+            @1055 AddChoice("礼尚往来", "等级任务", "  刘郎") @raw("AddChoice(\"礼尚往来\",\"等级任务\",\"  刘郎\")")
+            @1056 AddChoice("人头妖", "等级任务", "  庾谨") @raw("AddChoice(\"人头妖\",\"等级任务\",\"  庾谨\")")
+            @1057 ShowChoice()
+            @1058 GetChoice($S)
+            @1059 if ($S == 1) {
+                @1060 call Main
+                @1061 return
+            } @1062
+            @1064 if ($S == 2) {
+                @1065 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "5cada9d1b38faa20ca6cfd0e")
+                @1066 return
+            } @1067
+            @1069 if ($S == 3) {
+                @1070 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成51级控尸妖法任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "97e6819cb4c633c4ed9bb5c7")
+                @1071 return
+            } @1072
+            @1074 if ($S == 4) {
+                @1075 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成51级恶鬼凶祠任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "03692c1983b088dd004359ad")
+                @1076 return
+            } @1077
+            @1079 if ($S == 5) {
+                @1080 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "d4022cb8036ab7e58d48e7e4")
+                @1081 return
+            } @1082
+            @1084 if ($S == 6) {
+                @1085 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "b89295ed47d41e66adca8a0d")
+                @1086 return
+            } @1087
+            @1089 if ($S == 7) {
+                @1090 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "4385e360fa0d3a232761fa5c")
+                @1091 return
+            } @1092
+            @1093 return
+        } @1094
+        @1097 if ($L == 52) {
+            @1098 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @1099 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @1100 AddChoice("祸不单行", "等级任务", "  冯寡妇") @raw("AddChoice(\"祸不单行\",\"等级任务\",\"  冯寡妇\")")
+            @1101 AddChoice("案中之案", "等级任务", "  卖柴人") @raw("AddChoice(\"案中之案\",\"等级任务\",\"  卖柴人\")")
+            @1102 AddChoice("护院猛兽", "等级任务", "  公子禹") @raw("AddChoice(\"护院猛兽\",\"等级任务\",\"  公子禹\")")
+            @1103 AddChoice("失魂落魄", "等级任务", "  宋婶") @raw("AddChoice(\"失魂落魄\",\"等级任务\",\"  宋婶\")")
+            @1104 AddChoice("八字纯阳", "等级任务", "  铁卦真人") @raw("AddChoice(\"八字纯阳\",\"等级任务\",\"  铁卦真人\")")
+            @1105 AddChoice("忘恩负义", "等级任务", "  苏散骑") @raw("AddChoice(\"忘恩负义\",\"等级任务\",\"  苏散骑\")")
+            @1106 ShowChoice()
+            @1107 GetChoice($S)
+            @1108 if ($S == 1) {
+                @1109 call Main
+                @1110 return
+            } @1111
+            @1113 if ($S == 2) {
+                @1114 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "d77335cd0c62b4cb4636148b")
+                @1115 return
+            } @1116
+            @1118 if ($S == 3) {
+                @1119 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成52级祸不单行任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "abb108c8fb5d62f93587ce3f")
+                @1120 return
+            } @1121
+            @1123 if ($S == 4) {
+                @1124 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "85ed9cc795529f082fb1d82f")
+                @1125 return
+            } @1126
+            @1128 if ($S == 5) {
+                @1129 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "5a368bfec1de80078c6900b4")
+                @1130 return
+            } @1131
+            @1133 if ($S == 6) {
+                @1134 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成52级失魂落魄任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "2e8a23719a0b29200fc7b570")
+                @1135 return
+            } @1136
+            @1138 if ($S == 7) {
+                @1139 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "2f22db3be066415381781f1e")
+                @1140 return
+            } @1141
+            @1142 return
+        } @1143
+        @1146 if ($L == 53) {
+            @1147 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @1148 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @1149 AddChoice("假作真时", "等级任务", "  苏散骑") @raw("AddChoice(\"假作真时\",\"等级任务\",\"  苏散骑\")")
+            @1150 AddChoice("将功补过", "等级任务", "  虞定国") @raw("AddChoice(\"将功补过\",\"等级任务\",\"  虞定国\")")
+            @1151 AddChoice("豹之报", "等级任务", "  公子禹") @raw("AddChoice(\"豹之报\",\"等级任务\",\"  公子禹\")")
+            @1152 AddChoice("一牛两命", "等级任务", "  农夫胡谷") @raw("AddChoice(\"一牛两命\",\"等级任务\",\"  农夫胡谷\")")
+            @1153 AddChoice("蹊跷死因", "等级任务", "  农夫胡谷") @raw("AddChoice(\"蹊跷死因\",\"等级任务\",\"  农夫胡谷\")")
+            @1154 AddChoice("紫檀棺木", "等级任务", "  农夫胡谷") @raw("AddChoice(\"紫檀棺木\",\"等级任务\",\"  农夫胡谷\")")
+            @1155 ShowChoice()
+            @1156 GetChoice($S)
+            @1157 if ($S == 1) {
+                @1158 call Main
+                @1159 return
+            } @1160
+            @1162 if ($S == 2) {
+                @1163 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成52级忘恩负义任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "205e045ffa60a3d35f9d2cf7")
+                @1164 return
+            } @1165
+            @1167 if ($S == 3) {
+                @1168 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成53级假作真时任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "998c15c5797b817809bff0a5")
+                @1169 return
+            } @1170
+            @1172 if ($S == 4) {
+                @1173 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成52级护院猛兽任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "453ece2435b3c39e9e16d3e9")
+                @1174 return
+            } @1175
+            @1177 if ($S == 5) {
+                @1178 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "9f91151d9bb6daf3ea037da5")
+                @1179 return
+            } @1180
+            @1182 if ($S == 6) {
+                @1183 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成53级一牛两命任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "97f7afc3598e500a4dc2430f")
+                @1184 return
+            } @1185
+            @1187 if ($S == 7) {
+                @1188 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成53级蹊跷死因任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "8bd3f11220348b1e22bc9b9f")
+                @1189 return
+            } @1190
+            @1191 return
+        } @1192
+        @1194 if ($L == 54) {
+            @1195 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @1196 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @1197 AddChoice("幕后真凶", "等级任务", "  农夫胡谷") @raw("AddChoice(\"幕后真凶\",\"等级任务\",\"  农夫胡谷\")")
+            @1198 AddChoice("宝图之谜", "等级任务", "  仵作") @raw("AddChoice(\"宝图之谜\",\"等级任务\",\"  仵作\")")
+            @1199 AddChoice("前尘往事", "等级任务", "  雷啸") @raw("AddChoice(\"前尘往事\",\"等级任务\",\"  雷啸\")")
+            @1200 AddChoice("见面礼物", "等级任务", "  李绅") @raw("AddChoice(\"见面礼物\",\"等级任务\",\"  李绅\")")
+            @1201 AddChoice("无赖肥五", "等级任务", "  谷神农") @raw("AddChoice(\"无赖肥五\",\"等级任务\",\"  谷神农\")")
+            @1202 AddChoice("三株奇草", "等级任务", "  谷神农") @raw("AddChoice(\"三株奇草\",\"等级任务\",\"  谷神农\")")
+            @1203 ShowChoice()
+            @1204 GetChoice($S)
+            @1205 if ($S == 1) {
+                @1206 call Main
+                @1207 return
+            } @1208
+            @1210 if ($S == 2) {
+                @1211 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成53级紫檀棺木任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "c7080b1c52427d7ff7b97bde")
+                @1212 return
+            } @1213
+            @1215 if ($S == 3) {
+                @1216 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成53级幕后真凶任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "c53c871a6ea49941081215a3")
+                @1217 return
+            } @1218
+            @1220 if ($S == 4) {
+                @1221 say("游戏指导员", "此任务NPC位于巫山.此任务须完成53级宝图之谜任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "f272900318b92d56ceb07632")
+                @1222 return
+            } @1223
+            @1225 if ($S == 5) {
+                @1226 say("游戏指导员", "此任务NPC位于武陵源.此任务须完成53级前尘往事任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "26b56ed82dd4fc063b3e0625")
+                @1227 return
+            } @1228
+            @1230 if ($S == 6) {
+                @1231 say("游戏指导员", "此任务NPC位于武当山.此任务须完成53级见面礼物任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "745966417ac28050ff725d6b")
+                @1232 return
+            } @1233
+            @1235 if ($S == 7) {
+                @1236 say("游戏指导员", "此任务NPC位于武当山.此任务须完成53级无赖肥五任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "0f2015ea91ab2534c42e50fb")
+                @1237 return
+            } @1238
+            @1239 return
+        } @1240
+        @1242 if ($L == 55) {
+            @1243 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @1244 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @1245 AddChoice("忍死须臾", "等级任务", "  雷啸") @raw("AddChoice(\"忍死须臾\",\"等级任务\",\"  雷啸\")")
+            @1246 AddChoice("朽木之谜", "等级任务", "  李木") @raw("AddChoice(\"朽木之谜\",\"等级任务\",\"  李木\")")
+            @1247 AddChoice("衡山虫怪", "等级任务", "木材店伙计") @raw("AddChoice(\"衡山虫怪\",\"等级任务\",\"木材店伙计\")")
+            @1248 AddChoice("治标之方", "等级任务", "  李木") @raw("AddChoice(\"治标之方\",\"等级任务\",\"  李木\")")
+            @1249 AddChoice("五毒虫痴", "等级任务", "  五毒虫痴") @raw("AddChoice(\"五毒虫痴\",\"等级任务\",\"  五毒虫痴\")")
+            @1250 AddChoice("魔虫末日", "等级任务", "  五毒虫痴") @raw("AddChoice(\"魔虫末日\",\"等级任务\",\"  五毒虫痴\")")
+            @1251 ShowChoice()
+            @1252 GetChoice($S)
+            @1253 if ($S == 1) {
+                @1254 call Main
+                @1255 return
+            } @1256
+            @1258 if ($S == 2) {
+                @1259 say("游戏指导员", "此任务NPC位于巫山.此任务须完成54级三株奇草任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "dfce56c7140c6185f396d1b2")
+                @1260 return
+            } @1261
+            @1263 if ($S == 3) {
+                @1264 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "22bc2214768a31a8982294c7")
+                @1265 return
+            } @1266
+            @1268 if ($S == 4) {
+                @1269 say("游戏指导员", "此任务NPC位于衡山.此任务须完成55级朽木之谜任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "775821ff6275d4e7a55ae84e")
+                @1270 return
+            } @1271
+            @1273 if ($S == 5) {
+                @1274 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成55级衡山虫怪任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "4f935b28d34b799db900c54d")
+                @1275 return
+            } @1276
+            @1278 if ($S == 6) {
+                @1279 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成55级治标之方任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "a445a97d6274632c372b9051")
+                @1280 return
+            } @1281
+            @1283 if ($S == 7) {
+                @1284 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成55级五毒虫痴任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "5d62836076d17338adc391ee")
+                @1285 return
+            } @1286
+            @1287 return
+        } @1288
+        @1290 if ($L == 56) {
+            @1291 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @1292 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @1293 AddChoice("寻找连城璧", "等级任务", "  岳无瑕") @raw("AddChoice(\"寻找连城璧\",\"等级任务\",\"  岳无瑕\")")
+            @1294 AddChoice("往生之镜", "等级任务", "  辛可鉴") @raw("AddChoice(\"往生之镜\",\"等级任务\",\"  辛可鉴\")")
+            @1295 AddChoice("瑕璧重圆", "等级任务", "清瑶公主") @raw("AddChoice(\"瑕璧重圆\",\"等级任务\",\"清瑶公主\")")
+            @1296 AddChoice("道姑的请求", "等级任务", "  常娥道姑") @raw("AddChoice(\"道姑的请求\",\"等级任务\",\"  常娥道姑\")")
+            @1297 ShowChoice()
+            @1298 GetChoice($S)
+            @1299 if ($S == 1) {
+                @1300 call Main
+                @1301 return
+            } @1302
+            @1304 if ($S == 2) {
+                @1305 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "ddeaa8184cd1d3acd98a4b9e")
+                @1306 return
+            } @1307
+            @1309 if ($S == 3) {
+                @1310 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成56级寻找连城璧任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "cd71e3daf26abc5db87b3c26")
+                @1311 return
+            } @1312
+            @1314 if ($S == 4) {
+                @1315 say("游戏指导员", "此任务NPC位于洞庭湖底.此任务须完成56级瑕璧重圆任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "584f28a8fda43c1fa3bc9291")
+                @1316 return
+            } @1317
+            @1319 if ($S == 5) {
+                @1320 say("游戏指导员", "此任务NPC位于武当山.", portrait = "\\Head\\天宫\\008.img", id = "b9741960c95e24764660c698")
+                @1321 return
+            } @1322
+            @1323 return
+        } @1324
+        @1326 if ($L == 57) {
+            @1327 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @1328 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @1329 AddChoice("生死茫茫", "等级任务", "  苏石") @raw("AddChoice(\"生死茫茫\",\"等级任务\",\"  苏石\")")
+            @1330 AddChoice("幽梦还乡", "等级任务", "  苏石") @raw("AddChoice(\"幽梦还乡\",\"等级任务\",\"  苏石\")")
+            @1331 AddChoice("银鞍照白马", "等级任务", "魏信灵") @raw("AddChoice(\"银鞍照白马\",\"等级任务\",\"魏信灵\")")
+            @1332 AddChoice("脱剑膝前横", "等级任务", "  魏信灵") @raw("AddChoice(\"脱剑膝前横\",\"等级任务\",\"  魏信灵\")")
+            @1333 AddChoice("五岳倒为轻", "等级任务", "朱海") @raw("AddChoice(\"五岳倒为轻\",\"等级任务\",\"朱海\")")
+            @1334 AddChoice("意气素霓生", "等级任务", "  朱海") @raw("AddChoice(\"意气素霓生\",\"等级任务\",\"  朱海\")")
+            @1335 ShowChoice()
+            @1336 GetChoice($S)
+            @1337 if ($S == 1) {
+                @1338 call Main
+                @1339 return
+            } @1340
+            @1342 if ($S == 2) {
+                @1343 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "661188a2ae76e752cd65f04d")
+                @1344 return
+            } @1345
+            @1347 if ($S == 3) {
+                @1348 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成57级生死茫茫任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "bd74fa8b7f5abe5c0a658f1a")
+                @1349 return
+            } @1350
+            @1352 if ($S == 4) {
+                @1353 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "a54d23eb6342705b22f69690")
+                @1354 return
+            } @1355
+            @1357 if ($S == 5) {
+                @1358 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成57级银鞍照白马任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "06c0509ff490f6e695824474")
+                @1359 return
+            } @1360
+            @1362 if ($S == 6) {
+                @1363 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成57级脱剑膝前横任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "8244375948e9415f25363430")
+                @1364 return
+            } @1365
+            @1367 if ($S == 7) {
+                @1368 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成57级五岳倒为轻任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "85392e73b67cf24c3b570b3a")
+                @1369 return
+            } @1370
+            @1371 return
+        } @1372
+        @1374 if ($L == 58) {
+            @1375 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @1376 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @1377 AddChoice("遗宝端倪", "等级任务", "  仵作") @raw("AddChoice(\"遗宝端倪\",\"等级任务\",\"  仵作\")")
+            @1378 AddChoice("楚阁遗宝", "等级任务", "  仵作") @raw("AddChoice(\"楚阁遗宝\",\"等级任务\",\"  仵作\")")
+            @1379 AddChoice("为民除鳄", "等级任务", "渔夫老大") @raw("AddChoice(\"为民除鳄\",\"等级任务\",\"渔夫老大\")")
+            @1380 AddChoice("白熊的研究", "等级任务", "  王怪医") @raw("AddChoice(\"白熊的研究\",\"等级任务\",\"  王怪医\")")
+            @1381 AddChoice("猎人之子", "等级任务", "刘政雪") @raw("AddChoice(\"猎人之子\",\"等级任务\",\"刘政雪\")")
+            @1382 AddChoice("象魔的宝藏", "等级任务", "  路路通") @raw("AddChoice(\"象魔的宝藏\",\"等级任务\",\"  路路通\")")
+            @1383 ShowChoice()
+            @1384 GetChoice($S)
+            @1385 if ($S == 1) {
+                @1386 call Main
+                @1387 return
+            } @1388
+            @1390 if ($S == 2) {
+                @1391 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成55级忍死须臾任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "f1f97b2432a04b0f71e72a8d")
+                @1392 return
+            } @1393
+            @1395 if ($S == 3) {
+                @1396 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成57级遗宝端倪任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "a0fb74097ef2f9b31fbefa07")
+                @1397 return
+            } @1398
+            @1400 if ($S == 4) {
+                @1401 say("游戏指导员", "此任务NPC位于洞庭湖.", portrait = "\\Head\\天宫\\008.img", id = "719c6e6689228df25a3e548d")
+                @1402 return
+            } @1403
+            @1405 if ($S == 5) {
+                @1406 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "7ec710e0657d07349e9e23b6")
+                @1407 return
+            } @1408
+            @1410 if ($S == 6) {
+                @1411 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "a2cbed1d78c00a87484f1e19")
+                @1412 return
+            } @1413
+            @1415 if ($S == 7) {
+                @1416 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成58级猎人之子任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "ab271fd945fd95017701fc62")
+                @1417 return
+            } @1418
+            @1419 return
+        } @1420
+        @1422 if ($L == 59) {
+            @1423 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+            @1424 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+            @1425 AddChoice("长生故殿", "等级任务", "  李龙极") @raw("AddChoice(\"长生故殿\",\"等级任务\",\"  李龙极\")")
+            @1426 AddChoice("无人私语", "等级任务", "  李龙极") @raw("AddChoice(\"无人私语\",\"等级任务\",\"  李龙极\")")
+            @1427 AddChoice("比翼空愿", "等级任务", "李龙极") @raw("AddChoice(\"比翼空愿\",\"等级任务\",\"李龙极\")")
+            @1428 AddChoice("连理难依", "等级任务", "  李龙极") @raw("AddChoice(\"连理难依\",\"等级任务\",\"  李龙极\")")
+            @1429 AddChoice("天长有尽", "等级任务", "李龙极") @raw("AddChoice(\"天长有尽\",\"等级任务\",\"李龙极\")")
+            @1430 AddChoice("此恨无期", "等级任务", "  李龙极") @raw("AddChoice(\"此恨无期\",\"等级任务\",\"  李龙极\")")
+            @1431 ShowChoice()
+            @1432 GetChoice($S)
+            @1433 if ($S == 1) {
+                @1434 call Main
+                @1435 return
+            } @1436
+            @1438 if ($S == 2) {
+                @1439 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "f147b7e3165437893325597e")
+                @1440 return
+            } @1441
+            @1443 if ($S == 3) {
+                @1444 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成59级长生故殿任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "7a60ead06091bc7214170609")
+                @1445 return
+            } @1446
+            @1448 if ($S == 4) {
+                @1449 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成59级无人私语任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "02363ffa848fb8dfa5a89a9d")
+                @1450 return
+            } @1451
+            @1453 if ($S == 5) {
+                @1454 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成59级比翼空愿任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "2ac2a06b23ce56c427c6e080")
+                @1455 return
+            } @1456
+            @1458 if ($S == 6) {
+                @1459 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成59级连理难依任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "a389d000a0b404d7eae7d5d8")
+                @1460 return
+            } @1461
+            @1463 if ($S == 7) {
+                @1464 say("游戏指导员", "此任务NPC位于江陵府.此任务须完成59级天长有尽任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "05942031aa5a4fb399b518ac")
+                @1465 return
+            } @1466
+            @1467 return
+        } @1468
+        @1470 if ($L == 60) {
+            @1471 prompt_choice(speaker = "主角", portrait = "主角", id = "6a3b9dafe842dcfbc90f4394", [1 => ("3db02b97eecb5b4bc09f0d17", "查询飞升系统"), 2 => ("ac6c762359abf2f96cd20604", "查询等级任务"), 3 => ("3ff4d11d69dc30b088cea7b6", "不用了，谢谢")])
+            @1472 read_choice($Sel)
+            @1473 if ($Sel == 1) {
+                @1474 say("游戏指导员", "修行之路，难如登山，越是精深越是险阻重重。当修练到了一定的阶段便会因为自身的原因而使自己的修为停滞不前。这时往往需要借助自身之力来突破固有的瓶颈，才能一步一步的接近仙界的大门.", portrait = "\\Head\\天宫\\008.img", id = "9037372c83948a1b6d3df602")
+                @1475 say("飞升的条件", "当玩家达到<color=255,128,0>60级</color>，便可以找固定NPC.完成飞升任务之后，便可以进行飞升。", portrait = "\\Head\\天宫\\008.img", id = "968d859fa2c8a84c73a82c4f")
+                @1476 say("飞升的选择", "一为<color=255,128,0>修仙</color>，一为<color=255,128,0>修魔</color>。修仙修魔只是在修行的理念里存在着对立，并不代表修行本身是正义或是邪恶。两种修行路线会有两种不同的修行经历。也关系着即将开放的仙魔大战。", portrait = "\\Head\\天宫\\008.img", id = "4ac403450e65899d9f849ca5")
+                @1477 say("飞升的过程", "等级第一次达到60级的玩家，可以到武夷山找<color=255,128,0>诸葛一世</color>询问仙魔的区别。<BR>修仙的角色到天目山找大愚先生。<BR>修魔的人，则需到武夷山密道找血魔。完成各自任务后，系统会发出通告。", portrait = "\\Head\\天宫\\008.img", id = "aca4717b83a5c8bfd2b60e44")
+                @1478 say("飞升后角色变化", "在飞升之后，人物的等级会重新降到1级，重新开始修练。而此时人物等级上限为70级。", portrait = "\\Head\\天宫\\008.img", id = "afa256d5a36e9cdd5ec5fdb6")
+                @1479 say("飞升后的奖励", "人物升级属性点变为6点。<BR>奖励5点战斗技能点。", portrait = "\\Head\\天宫\\008.img", id = "0aa1430fb912306598ac60d3")
+                @1480 say("飞升称号", "修仙者会得到称号——剑仙<BR>修魔者会得到称号——剑魔", portrait = "\\Head\\天宫\\008.img", id = "1b3fc7a1b611f3e11f9ce97b")
+                @1481 say("游戏指导员", "是否需要系统免费传送到诸葛一世身边呢？", portrait = "\\Head\\天宫\\008.img", id = "401b565f066d12aec0a472ae")
+                @1482 prompt_choice(speaker = "主角", portrait = "主角", id = "8e50492db7908eeec20f55c1", [1 => ("2e1b2bfb387d4a1896b34345", "需要"), 2 => ("41188bbdeac5ebb116b623bc", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @1483 read_choice($Sel)
+                @1484 if ($Sel == 1) {
+                    @1485 run_task("\\trap\\华东\\杭州城\\等级\\诸葛一世.txt", target = "trap\\华东\\杭州城\\等级\\诸葛一世.txt", resolution = "resolved")
+                    @1486 return
+                } @1487
+                @1488 return
+            } @1489
+            @1491 if ($Sel == 2) {
+                @1492 ChoiceTitle("你可以接到的任务") @raw("ChoiceTitle(\"你可以接到的任务\");")
+                @1493 AddChoice("任务名称", "任务类型", "  触发人物") @raw("AddChoice(\"任务名称\",\"任务类型\",\"  触发人物\")")
+                @1494 AddChoice("江陵府悬赏", "等级任务", "  冷铁鸣") @raw("AddChoice(\"江陵府悬赏\",\"等级任务\",\"  冷铁鸣\")")
+                @1495 AddChoice("寻访鬼卜子", "等级任务", "  武梦回") @raw("AddChoice(\"寻访鬼卜子\",\"等级任务\",\"  武梦回\")")
+                @1496 AddChoice("寻找皇宇飞", "等级任务", "武梦回") @raw("AddChoice(\"寻找皇宇飞\",\"等级任务\",\"武梦回\")")
+                @1498 ShowChoice()
+                @1499 GetChoice($S)
+                @1500 if ($S == 1) {
+                    @1501 call Main
+                    @1502 return
+                } @1503
+                @1505 if ($S == 2) {
+                    @1506 say("游戏指导员", "此任务NPC位于江陵府.", portrait = "\\Head\\天宫\\008.img", id = "114445357b00e951f87230d5")
+                    @1507 return
+                } @1508
+                @1510 if ($S == 3) {
+                    @1511 say("游戏指导员", "此任务NPC位于武陵源.此任务须完成60级江陵府悬赏任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "cb49f1c77dc53a4e74072701")
+                    @1512 return
+                } @1513
+                @1515 if ($S == 4) {
+                    @1516 say("游戏指导员", "此任务NPC位于武陵源.此任务须完成60级寻访鬼卜子任务后才可触发.", portrait = "\\Head\\天宫\\008.img", id = "2f759265da84bcf00963fc40")
+                    @1517 return
+                } @1518
+                @1519 return
+            } @1520
+            @1522 return
+        } @1523
+        @1524 if ($L == 61) {
+            @1525 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "38bbadf7e091c9d8a2605d19")
+            @1526 return
+        } @1527
+        @1529 if ($L == 62) {
+            @1530 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "3c9c1d3369943ea621a8d67d")
+            @1531 return
+        } @1532
+        @1534 if ($L == 63) {
+            @1535 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "73863060546ef3b4f11c3242")
+            @1536 return
+        } @1537
+        @1539 if ($L == 64) {
+            @1540 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "c64a8ebce0e89cb5c11a4a1f")
+            @1541 return
+        } @1542
+        @1544 if ($L == 65) {
+            @1545 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "ae1c2379689b73c2c6908aff")
+            @1546 return
+        } @1547
+        @1549 if ($L == 66) {
+            @1550 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "131d82d4d2d60a423e8cf8e4")
+            @1551 return
+        } @1552
+        @1554 if ($L == 67) {
+            @1555 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "a2f8d3560d0f71f10eba54d2")
+            @1556 return
+        } @1557
+        @1559 if ($L == 68) {
+            @1560 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "e4d599c4564996115dd252ec")
+            @1561 return
+        } @1562
+        @1564 if ($L == 69) {
+            @1565 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "3b474a10329fb081fd56435b")
+            @1566 return
+        } @1567
+        @1569 if ($L == 70) {
+            @1570 say("游戏指导员", "该级别没有新任务！", portrait = "\\Head\\天宫\\008.img", id = "12444a6cb27a772da37198f3")
+            @1571 return
+        } @1572
+    } @1573
+}

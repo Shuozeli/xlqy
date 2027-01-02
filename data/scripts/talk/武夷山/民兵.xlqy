@@ -1,0 +1,31 @@
+// Migrated from talk\武夷山\民兵.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山/民兵.txt", sha256 = "fdab75ef132e9003f0ae1795164f399e5ffdc8d09621f8f258faa3cae6b096e4", bytes = 1254, encoding = "utf-8-sig")]
+on_talk npc("武夷山/民兵") id "talk\\武夷山\\民兵.txt" vpath "\\Talk\\武夷山\\民兵.txt" {
+    @1 proc Main {
+        @2 if ($忠孝两全 == 0) {
+            @3 say("民兵", "何日才能回家与我老母团聚啊.", portrait = "\\Head\\城镇\\路人\\038.Img", id = "2770501f681992a7add38772")
+            @4 say("主角", " 为民除害此乃男儿大任，但老母也很重要，难全啊.", portrait = "主角", id = "9420f28913a4877eadd43df5")
+            @5 return
+        } @6
+        @8 if ($忠孝两全 == 1) {
+            @9 say("民兵", "在下很是思念家中老母啊.", portrait = "\\Head\\城镇\\路人\\038.Img", id = "3bae97b8c140311e6fdbc03c")
+            @10 say("主角", "真是孝子啊，忠孝两全，你家里老母也很担心你呢！", portrait = "主角", id = "fef470964cc82769a3894466")
+            @11 say("民兵", "但愿老母身体安康?", portrait = "\\Head\\城镇\\路人\\038.Img", id = "1ddfc2de76e372c1a2215270")
+            @12 say("主角", "有你挂念在心，想必老人家肯定安康，而且还托我给你带来了一件东西.", portrait = "主角", id = "3ca7d066ae6a2a86518a5d1a")
+            @13 GetItem("护心镜", 1, $hxj)
+            @14 if ($hxj < 1) {
+                @15 say("民兵", "东西在哪里呢?", portrait = "\\Head\\城镇\\路人\\038.Img", id = "b3f206d6b2977a301358732d")
+                @16 return
+            } @17
+            @18 say("民兵", "见物如睹人,想必老母肯定健康,在下也就不担心了.", portrait = "\\Head\\城镇\\路人\\038.Img", id = "0e11ab3ce150467cc578772f")
+            @19 say("主角", "嗯,不必担心了.男儿当报国尽忠。家中老母也会为你高兴的。", portrait = "主角", id = "cfbfc865544364f8f80758c9")
+            @20 run_task("\\Task\\杭州城\\忠孝两全.txt", target = "task\\杭州城\\忠孝两全.txt", resolution = "resolved")
+            @21 return
+        } @22
+        @24 if ($忠孝两全 == 2) {
+            @25 say("民兵", "家里放心了,就能安心的在这里为民除害了.", portrait = "\\Head\\城镇\\路人\\038.Img", id = "4b8a69442dbb2fb761c3f351")
+            @26 say("主角", "加油吧,别让大伙失望!", portrait = "主角", id = "0503fcbb9745a0a69907ac68")
+            @27 return
+        } @28
+    } @29
+}

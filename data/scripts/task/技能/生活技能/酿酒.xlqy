@@ -1,0 +1,13 @@
+// Migrated from task\技能\生活技能\酿酒.txt
+#[source(path = "Usr/GameServer/Task/技能/生活技能/酿酒.txt", sha256 = "a8689a708eca998a3226431b8d54f890aec4d93356510f832ed24a0a0e9724ff", bytes = 162, encoding = "utf-8-sig")]
+script server "task\\技能\\生活技能\\酿酒.txt" vpath "\\Task\\技能\\生活技能\\酿酒.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 120) {
+            @5 return
+        } @6
+        @7 TakeGold(120)
+        @8 AddSkill("\\Skill\\生活\\酿酒.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @10
+}

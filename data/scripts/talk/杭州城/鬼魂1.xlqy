@@ -1,0 +1,10 @@
+// Migrated from talk\杭州城\鬼魂1.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/鬼魂1.txt", sha256 = "b773f7bf6b627380718a5bb333e7d90f203be7541074eb15c103b2f80c25cd52", bytes = 228, encoding = "utf-8-sig")]
+on_talk npc("杭州城/鬼魂1") id "talk\\杭州城\\鬼魂1.txt" vpath "\\Talk\\杭州城\\鬼魂1.txt" {
+    @1 proc Main {
+        @2 FadeIn()
+        @3 say("", "点燃柳叔交给自己的蜡烛，只觉得突然一阵阴风吹起。不由得打了一个寒颤", id = "21f2304dd7950cc3a536b6cf")
+        @4 say("", "没走几步就感觉眼前隐隐出现了一只鬼魂！", id = "04323ce1e78e753b8d7db361")
+        @5 FadeOut()
+    } @6
+}

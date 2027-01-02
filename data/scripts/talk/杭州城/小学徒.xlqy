@@ -1,0 +1,88 @@
+// Migrated from talk\杭州城\小学徒.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小学徒.txt", sha256 = "109f479d83dee921b6d181f051d0bd7060df420639c145c3ad825bbf66c5641c", bytes = 3810, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小学徒") id "talk\\杭州城\\小学徒.txt" vpath "\\Talk\\杭州城\\小学徒.txt" {
+    @1 proc Main {
+        @2 GetLevel($等级)
+        @3 if ($等级 < 32) {
+            @4 say("小学徒", "要是能打造出天下少有的铠甲，我就能出师了。", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "8235d7a20b262cc9e8500e0b")
+            @5 return
+        } @6
+        @8 if ($天下好甲 == 0) {
+            @9 say("小学徒", "听说用金甲魔蛛的皮可以炼制天下少有的铠甲，我愿意用我这两年的学徒工钱和你换<color=255,128,0>十张金甲魔蛛</color>的皮。", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "d590a4e5e94747b20ad5394f")
+            @10 prompt_choice(speaker = "主角", portrait = "主角", id = "3afc01969c7ef231ca84ac03", [1 => ("3106b9c879fcc409b1b45873", "接受"), 2 => ("af2318fa582aba6779ad5f8e", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @11 read_choice($Sel)
+            @12 if ($Sel == 1) {
+                @13 say("小学徒", "我就在这里静候少侠佳音了。", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "a230bae8a6ccc491147d0846")
+                @14 SetTaskVar($天下好甲, 1)
+                @15 AddTaskLog("天下好甲")
+                @16 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @17 return
+            } @18
+            @19 if ($Sel == 2) {
+                @20 return
+            } @21
+        } @22
+        @24 if ($天下好甲 == 1) {
+            @25 GetItem("金甲魔蛛的皮", 10, $jjmzdp)
+            @26 if ($jjmzdp < 10) {
+                @27 say("小学徒", "静候少侠佳音！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "c9ea96eaae1a37eabc28cf48")
+                @28 return
+            } @29
+            @30 say("小学徒", "你集齐了,多谢少侠帮我完成愿望。", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "8abbe567de2fbb835ceebad1")
+            @31 run_task("\\Task\\杭州城\\小学徒奖励.txt", target = "task\\杭州城\\小学徒奖励.txt", resolution = "resolved")
+            @32 return
+        } @33
+        @35 if ($天下好甲 == 2) {
+            @36 if ($再遇学徒 == 0) {
+                @37 say("小学徒", "哎，又是你啊！你来的正好！我有事找你呢！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "0dc6555f3eecd97d38daa0b7")
+                @38 say("主角", "什么事啊？", portrait = "主角", id = "02ac14211783a262f4362cf7")
+                @39 say("小学徒", "上次多亏了你帮我找金甲魔蛛的皮，让我打造出了平生第一件法器装备。所以师傅同意让我提前一年出师！真是太谢谢你了！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "ca74880e9ee068ff0ca557b9")
+                @40 say("主角", "没什么，举手之劳而已！", portrait = "主角", id = "1b493c1aaf613c1afe5dfe71")
+                @41 say("小学徒", "不过这次有一事相求！还请你无论如何再帮我一次！我一定会记得你的！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "7136e0972e5163878821067a")
+                @42 prompt_choice(speaker = "主角", portrait = "主角", id = "2385dc0a84dd473f1dc99e91", [1 => ("294eb632441ddffabba39aa3", "好啊，告诉我发生什么事了？"), 2 => ("1ef772471800444f890d9df6", "我现在很忙呢，下次有机会再帮你吧！")], args = ["主角", "主角", "好啊，告诉我发生什么事了？", "我现在很忙呢，下次有机会再帮你吧！", ""])
+                @43 read_choice($Sel)
+                @45 if ($Sel == 1) {
+                    @46 say("小学徒", "我家小玉病了，需要一些草药治病，而我最近又在忙着打造一件装备，需要一些材料，希望你可以帮到我！事成后，我送你一件你想不到的东西！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "4fff0a26340b671e56a03fc7")
+                    @47 say("主角", "放心吧，这件事就包在我身上了！不知道你需要我帮你找些什么东西？", portrait = "主角", id = "3e82ea524798a38f14d5a34c")
+                    @48 say("小学徒", "小玉的病需要五倍子和灵芝，而我打造的装备则需要金龙石和秋风碧露！五倍子和灵芝各需要5分，金龙石要2个，秋风碧露需要2个！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "740728c0da5df174469807a3")
+                    @49 say("主角", "好，记下了！", portrait = "主角", id = "5c18bb86a8a64ebde0947a3e")
+                    @50 AddTaskLog("再遇学徒")
+                    @51 SetTaskVar($再遇学徒, 1)
+                    @52 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @53 return
+                } @54
+                @56 if ($Sel == 2) {
+                    @57 say("小学徒", "哎呀！那没办法了，看来我得赶紧找别人帮我才可以了！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "d01123b8c0032c2bda607dbf")
+                    @58 return
+                } @59
+                @60 return
+            } @61
+        } @62
+        @64 if ($再遇学徒 == 1) {
+            @65 GetItem("五倍子", 5, $wbz)
+            @66 GetItem("灵芝", 5, $lz)
+            @67 GetItem("金龙石", 2, $jls)
+            @68 GetItem("秋风碧露", 2, $qfl)
+            @69 if ($wbz < 5) {
+                @70 say("小学徒", "还差几味五倍子没有收集到呀！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "9c52a9e196b5708930f00b2d")
+                @71 return
+            } @72
+            @73 if ($lz < 5) {
+                @74 say("小学徒", "还差几味灵芝没有收集到呀！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "fa89284d569896ae13082cf4")
+                @75 return
+            } @76
+            @77 if ($jls < 2) {
+                @78 say("小学徒", "还差金龙石没有收集到呀！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "7dcc1461e467db9325d2354d")
+                @79 return
+            } @80
+            @81 if ($qfl < 2) {
+                @82 say("小学徒", "还差秋风碧露没有收集到呀！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "b0754391161ff5cd8cc17f68")
+                @83 return
+            } @84
+            @85 say("小学徒", "太好了！已经收集齐，这次你可真是帮了我的大忙，前几天我无意中得到一颗宝石，听说嵌到装备里，可以让装备变得更厉害，送给你吧！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "e97ee88557277f91fb41a2b3")
+            @86 run_task("\\Task\\杭州城\\再遇学徒奖励.txt", target = "task\\杭州城\\再遇学徒奖励.txt", resolution = "resolved")
+            @88 return
+        } @89
+        @90 say("小学徒", "谢谢你！", portrait = "\\Head\\城镇\\铁匠\\005.Img", id = "d2f8e7d129e662aecc80e895")
+    } @91
+}

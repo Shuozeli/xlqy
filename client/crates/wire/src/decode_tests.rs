@@ -455,6 +455,7 @@ fn accepted_basic_attack_selects_the_typed_entity_for_followup_casts() {
             direction: 6,
             target_life: 1000,
             target_life_max: 1000,
+            critical: false,
             reason: String::new(),
         }),
     ));
@@ -2410,6 +2411,7 @@ fn assistant_observation_preserves_loadout_and_action_correlation() {
         direction: 3,
         target_life: 100,
         target_life_max: 100,
+        critical: false,
         reason: String::new(),
     });
     assert!(matches!(
@@ -3743,4 +3745,79 @@ fn a_skill_placement_moves_the_owner_but_never_back_to_a_previous_map() {
     world.char.x = 128;
     assert!(!apply_s2c_to_world(&mut world, &event));
     assert_eq!(world.char.x, 128);
+}
+
+#[test]
+fn action_result_critical_and_player_hit_is_crit_decode_from_wire() {
+    // 1. S2cActionResult with critical = true
+    let mut b = flatbuffers::FlatBufferBuilder::new();
+    let actor = b.create_string("entity/pet/wukong");
+    let target = b.create_string("v3_boss_wudang");
+    let inner = p::S2cActionResult::create(
+        &mut b,
+        &p::S2cActionResultArgs {
+            kind: p::ActionKind::BasicAttack,
+            result: p::ActionResult::Hit,
+            actor_id: Some(actor),
+            target_id: Some(target),
+            damage: 1_234,
+            critical: true,
+            target_life: 5_000,
+            target_life_max: 10_000,
+            ..Default::default()
+        },
+    );
+    let wrap = p::S2cWrapper::create(
+        &mut b,
+        &p::S2cWrapperArgs {
+            msg_type: p::AnyS2c::S2cActionResult,
+            msg: Some(inner.as_union_value()),
+        },
+    );
+    b.finish_size_prefixed(wrap, None);
+    match decode_s2c(b.finished_data()) {
+        S2cKind::ActionResult(outcome) => {
+            assert!(outcome.critical);
+            assert_eq!(outcome.actor_id, "entity/pet/wukong");
+            assert_eq!(outcome.target_id, "v3_boss_wudang");
+        }
+        _ => panic!("expected ActionResult"),
+    }
+
+    // 2. S2cPlayerHit with is_crit = true
+    let mut b = flatbuffers::FlatBufferBuilder::new();
+    let target = b.create_string("少侠");
+    let attacker = b.create_string("幽冥血王");
+    let inner = p::S2cPlayerHit::create(
+        &mut b,
+        &p::S2cPlayerHitArgs {
+            target_name: Some(target),
+            attacker_name: Some(attacker),
+            damage: 888,
+            is_crit: true,
+            ..Default::default()
+        },
+    );
+    let wrap = p::S2cWrapper::create(
+        &mut b,
+        &p::S2cWrapperArgs {
+            msg_type: p::AnyS2c::S2cPlayerHit,
+            msg: Some(inner.as_union_value()),
+        },
+    );
+    b.finish_size_prefixed(wrap, None);
+    match decode_s2c(b.finished_data()) {
+        S2cKind::PlayerHit {
+            target,
+            attacker,
+            damage,
+            is_crit,
+        } => {
+            assert_eq!(target, "少侠");
+            assert_eq!(attacker, "幽冥血王");
+            assert_eq!(damage, 888);
+            assert!(is_crit);
+        }
+        _ => panic!("expected PlayerHit"),
+    }
 }

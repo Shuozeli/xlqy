@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\为民除鳄.txt
+#[source(path = "Usr/GameServer/Task/删除任务/为民除鳄.txt", sha256 = "c7c9fe6236d4250d09d0d33c55eebaf3c550d5a6575d0b60b1d8f9543d8f6029", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\为民除鳄.txt" vpath "\\Task\\删除任务\\为民除鳄.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($为民除鳄)
+        @3 if ($为民除鳄 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($为民除鳄)
+        @8 SetTaskVar($为民除鳄, 0)
+        @9 SendMsgToSpc("为民除鳄已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

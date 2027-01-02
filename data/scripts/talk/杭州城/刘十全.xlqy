@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\刘十全.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/刘十全.txt", sha256 = "1461c1b9a61244ffa077ad8251523f7618ec02771bcd6d6f33ee1dc377751123", bytes = 125, encoding = "utf-8-sig")]
+on_talk npc("杭州城/刘十全") id "talk\\杭州城\\刘十全.txt" vpath "\\Talk\\杭州城\\刘十全.txt" {
+    @1 proc Main {
+        @2 say("刘十全", "我正忙着呢,你要买东西去找赵老大好了.", portrait = "\\head\\城镇\\铁匠\\004.Img", id = "144fdfe4f290363cff99d8f0")
+    } @3
+}

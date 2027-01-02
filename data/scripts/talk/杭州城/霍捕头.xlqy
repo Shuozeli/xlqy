@@ -1,0 +1,75 @@
+// Migrated from talk\杭州城\霍捕头.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\霍捕头.txt", sha256 = "f2363b820f28b51b9c845997f4183ccb42c37af7cfcc84c16d3416ae50d8f3be", bytes = 2013, encoding = "gb18030")]
+on_talk npc("杭州城/霍捕头") id "talk\\杭州城\\霍捕头.txt" vpath "\\Talk\\杭州城\\霍捕头.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("妖祸人间", $tmp)
+        @3 if ($tmp == 0) {
+            @4 say("主角", "霍捕头这么着急找我出什么事了？", portrait = "主角", id = "0d9f163b7a94adb9a305ba4e")
+            @5 say("霍捕头", "上次多亏大侠帮忙，我还没来得及谢您，现在又出来好多凶徒。", portrait = "\\head\\正派\\弟子\\005.Img", id = "4a9f6bcc4f022f3a4a8bc58c")
+            @6 say("霍捕头", "这如何是好？少侠可愿帮我？", portrait = "\\head\\正派\\弟子\\005.Img", id = "ea605d8a5abdc888cb3404eb")
+            @7 prompt_choice(speaker = "主角", portrait = "主角", id = "fb3f1f5e17779a8cb6aa407f", [1 => ("e5cd78a02ca4569e22d3fe7c", "自当尽心惩恶"), 2 => ("8890a74ab74ba92b0ce849cb", "我修为浅薄，你还是找别人吧")], args = ["主角", "主角", "自当尽心惩恶", "我修为浅薄，你还是找别人吧", ""])
+            @8 read_choice($s)
+            @9 if ($s == 2) {
+                @10 return
+            } @11
+            @12 say("霍捕头", "多谢少侠相助。刚又有一起命案发生，还请少侠前往缉拿凶手。", portrait = "\\head\\正派\\弟子\\005.Img", id = "2ab1f4f25d8abba4d979a688")
+            @13 run_task("\\Task\\活动\\霍捕头奖励.txt", target = "task\\活动\\霍捕头奖励.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @17 if ($tmp == 1) {
+            @18 if ($恶灵 < 1) {
+                @19 say("霍捕头", "凶徒就在天台山，劳烦少侠把凶犯缉拿归案。", portrait = "\\head\\正派\\弟子\\005.Img", id = "9991c96a6069b70f86d1b116")
+                @20 return
+            } @21
+            @22 say("霍捕头", "果然如此！多谢少侠了却我一桩心事，这是你的奖励。", portrait = "\\head\\正派\\弟子\\005.Img", id = "c75571030da9c71d31f98e9d")
+            @23 prompt_choice(speaker = "主角", portrait = "主角", id = "e0ce0fe86f813162eb571ad3", [1 => ("59f4d49590cf26ef2ba5102c", "经验奖励"), 2 => ("f866a722c351794b99ac178b", "元神奖励")], args = ["主角", "主角", "经验奖励", "元神奖励", ""])
+            @24 read_choice($s)
+            @25 if ($s == 1) {
+                @26 run_task("\\Task\\活动\\恶灵经验奖励.txt", target = "task\\活动\\恶灵经验奖励.txt", resolution = "resolved")
+                @27 return
+            } @28
+            @29 if ($s == 2) {
+                @30 run_task("\\Task\\活动\\恶灵元神奖励.txt", target = "task\\活动\\恶灵元神奖励.txt", resolution = "resolved")
+                @31 return
+            } @32
+            @33 return
+        } @34
+        @36 if ($tmp == 2) {
+            @37 if ($恶灵 < 1) {
+                @38 say("霍捕头", "凶徒就在天目山，劳烦少侠把凶犯缉拿归案。", portrait = "\\head\\正派\\弟子\\005.Img", id = "e9e3e6bdf39919fc71079ea8")
+                @39 return
+            } @40
+            @41 say("霍捕头", "果然如此！多谢少侠了却我一桩心事，这是你的奖励。", portrait = "\\head\\正派\\弟子\\005.Img", id = "e961fd507e3ae25f0decb696")
+            @42 prompt_choice(speaker = "主角", portrait = "主角", id = "e171f5aea63127b39d68c362", [1 => ("eee354949f843e8991fd9f52", "经验奖励"), 2 => ("9b24e6a747331ff234886abc", "元神奖励")], args = ["主角", "主角", "经验奖励", "元神奖励", ""])
+            @43 read_choice($s)
+            @44 if ($s == 1) {
+                @45 run_task("\\Task\\活动\\恶灵经验奖励.txt", target = "task\\活动\\恶灵经验奖励.txt", resolution = "resolved")
+                @46 return
+            } @47
+            @48 if ($s == 2) {
+                @49 run_task("\\Task\\活动\\恶灵元神奖励.txt", target = "task\\活动\\恶灵元神奖励.txt", resolution = "resolved")
+                @50 return
+            } @51
+            @52 return
+        } @53
+        @55 if ($tmp == 3) {
+            @56 if ($恶灵 < 1) {
+                @57 say("霍捕头", "凶徒就在雁荡山，劳烦少侠把凶犯缉拿归案。", portrait = "\\head\\正派\\弟子\\005.Img", id = "7271bbdb3982dc755e780a1d")
+                @58 return
+            } @59
+            @60 say("霍捕头", "果然如此！多谢少侠了却我一桩心事，这是你的奖励。", portrait = "\\head\\正派\\弟子\\005.Img", id = "6059504c45f054bc55d63f09")
+            @61 prompt_choice(speaker = "主角", portrait = "主角", id = "8c08d9cd6228cfcb1cf4b98a", [1 => ("d93d2f67e172dc87426d3b27", "经验奖励"), 2 => ("362a91c1872f8991e736f196", "元神奖励")], args = ["主角", "主角", "经验奖励", "元神奖励", ""])
+            @62 read_choice($s)
+            @63 if ($s == 1) {
+                @64 run_task("\\Task\\活动\\恶灵经验奖励.txt", target = "task\\活动\\恶灵经验奖励.txt", resolution = "resolved")
+                @65 return
+            } @66
+            @67 if ($s == 2) {
+                @68 run_task("\\Task\\活动\\恶灵元神奖励.txt", target = "task\\活动\\恶灵元神奖励.txt", resolution = "resolved")
+                @69 return
+            } @70
+            @71 return
+        } @72
+        @74 say("霍捕头", "最近经常发生诡异的命案，着实让人头疼。", portrait = "\\head\\正派\\弟子\\005.Img", id = "ea17e8389c3ea41dd886df0c")
+    } @76
+}

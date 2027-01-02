@@ -1,0 +1,53 @@
+// Migrated from talk\太湖湖底\张遗.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖湖底/张遗.txt", sha256 = "930cf69106ec18aa3f794d4707c15c4cd22fdbe45c40624822860de03351f35a", bytes = 1935, encoding = "utf-8-sig")]
+on_talk npc("太湖湖底/张遗") id "talk\\太湖湖底\\张遗.txt" vpath "\\Talk\\太湖湖底\\张遗.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 say("张遗", "我的头好痛!啊啊啊!", portrait = "\\Head\\城镇\\老爷\\013.Img", id = "73f70d42a7c08269fe1b3228")
+            @5 return
+        } @6
+        @7 if ($红眼魅 < 1) {
+            @8 say("张遗", "我的头好痛!啊啊啊!", portrait = "\\Head\\城镇\\老爷\\013.Img", id = "5c141180f6dcd445722a7569")
+            @9 return
+        } @10
+        @11 if ($红眼魅 == 1) {
+            @12 say("张遗", "我的头好痛!啊啊!妖怪!我杀了你!", portrait = "\\Head\\城镇\\老爷\\013.Img", id = "a0b59b06f2c3b7e05a87e325")
+            @13 run_task("\\Task\\杭州城\\张遗的奖励.txt", target = "task\\杭州城\\张遗的奖励.txt", resolution = "resolved")
+            @14 ResetKillNum($张遗)
+            @15 NpcAttack("张遗")
+            @16 return
+        } @17
+        @18 if ($红眼魅 == 2) {
+            @19 if ($张遗 < 1) {
+                @20 say("张遗", "妖怪!不要跑!我杀了你!", portrait = "\\Head\\城镇\\老爷\\013.Img", id = "d97d92f7790de2fc39f04c32")
+                @21 NpcAttack("张遗")
+                @22 return
+            } @23
+            @24 say("张遗", "我怎么会在这里?头好痛啊!", portrait = "\\Head\\城镇\\老爷\\013.Img", id = "9cc1bbdc91877eb443288b1e")
+            @25 say("主角", "你被妖怪抓到太湖湖底了,我是受你家人之托来找你的.一见面你就攻击我,不知道是中了什么妖法.", portrait = "主角", id = "a254eaf902c91f47d2a83a18")
+            @26 say("张遗", "是那个妖怪,红眼魅,少侠你要救我,你去杀了它!它就在湖底不远处!把它的眼珠带来,否则我会头痛致死的.", portrait = "\\Head\\城镇\\老爷\\013.Img", id = "994ce1625545d1d7cda3cd1e")
+            @27 say("主角", "你冷静些,我这就帮你.", portrait = "主角", id = "5a0d2d54d9ab0d4517af675f")
+            @28 run_task("\\Task\\杭州城\\张遗的奖励.txt", target = "task\\杭州城\\张遗的奖励.txt", resolution = "resolved")
+            @29 return
+        } @30
+        @31 if ($红眼魅 == 3) {
+            @32 GetItem("血红眼珠", 1, $hyz)
+            @33 if ($hyz < 1) {
+                @34 say("张遗", "我的头好痛!少侠还没有取来<color=255,128,0>血红眼珠</color>吗?", portrait = "\\Head\\城镇\\老爷\\013.Img", id = "b930a7fb6673e20b471f16be")
+                @35 return
+            } @36
+            @37 say("张遗", "就是这个眼珠,我看见它就毛骨悚然.现在头不痛了,我要休息一会,拜托你去通知我的家人来这里接我.", portrait = "\\Head\\城镇\\老爷\\013.Img", id = "2260c02d38464e2516eb2a3b")
+            @38 run_task("\\Task\\杭州城\\张遗的奖励.txt", target = "task\\杭州城\\张遗的奖励.txt", resolution = "resolved")
+            @39 return
+        } @40
+        @41 if ($红眼魅 == 4) {
+            @42 say("张遗", "你还没有通知到我的家人吗?快些,不要让老夫久等!", portrait = "\\Head\\城镇\\老爷\\013.Img", id = "d0be6aa80daabe11789fcfbd")
+            @43 return
+        } @44
+        @45 if ($红眼魅 > 4) {
+            @46 say("张遗", "这一次真把老夫折腾得够呛!不知造了什么孽,惹上这种妖怪!", portrait = "\\Head\\城镇\\老爷\\013.Img", id = "5f4db6f0fac5ac9b61da339c")
+            @47 return
+        } @48
+    } @49
+}

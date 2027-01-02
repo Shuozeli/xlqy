@@ -1,0 +1,9 @@
+// Migrated from talk\杭州城\小梅.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小梅.txt", sha256 = "043b63513a98038f1bccd480c03a2a427eaf386ef8919a8f837c572763c37a46", bytes = 352, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小梅") id "talk\\杭州城\\小梅.txt" vpath "\\Talk\\杭州城\\小梅.txt" {
+    @1 proc Main {
+        @2 say("小梅", "你知道什么是人生吗?", portrait = "\\head\\城镇\\小姐\\015.Img", id = "383bc44456a1b9c04db9da91")
+        @3 say("主角", "不清楚,你说来听听.", portrait = "主角", id = "b2b2926b1eddd6cef6990ab4")
+        @4 say("小梅", "人生如戏,戏如人生,唱戏就是把人生拖拖拉拉的痛苦直截了当地给演出来,不过戏演完了人生还是拖拖拉拉的痛苦.", portrait = "\\head\\城镇\\小姐\\015.Img", id = "9e6c8a186eca5b79bd49be8b")
+    } @5
+}

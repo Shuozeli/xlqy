@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\雷盟法杖.txt
+#[source(path = "Usr/GameServer/Task/删除任务/雷盟法杖.txt", sha256 = "2085248cf69f147961ef9f1198d1c58050175e70d34b59f7d1a97a6bd9592e56", bytes = 264, encoding = "utf-8-sig")]
+script server "task\\删除任务\\雷盟法杖.txt" vpath "\\Task\\删除任务\\雷盟法杖.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($雷盟法杖)
+        @3 if ($雷盟法杖 >= 4) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($雷盟法杖)
+        @9 SetTaskVar($雷盟法杖, 0)
+        @10 SendMsgToSpc("雷盟法杖已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

@@ -1,0 +1,17 @@
+// Migrated from task\江陵府\守护怪物.txt
+#[source(path = "Usr/GameServer/Task/江陵府/守护怪物.txt", sha256 = "d6f0654a5c5d3d2fff41231a000d25f5caabb4a481b35e75275dd26cbd62f484", bytes = 228, encoding = "utf-8-sig")]
+script server "task\\江陵府\\守护怪物.txt" vpath "\\Task\\江陵府\\守护怪物.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 return
+        } @5
+        @7 GetTaskLog($身无彩凤双飞翼)
+        @8 if ($身无彩凤双飞翼 == 1) {
+            @9 SetKillNum($巡湖虾兵, 0)
+            @10 DeleteNpc("巡湖虾兵")
+            @11 AddNpc("巡湖虾兵", 6)
+            @12 return
+        } @13
+    } @14
+}

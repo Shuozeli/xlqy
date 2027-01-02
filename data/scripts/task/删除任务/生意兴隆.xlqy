@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\生意兴隆.txt
+#[source(path = "Usr/GameServer/Task/删除任务/生意兴隆.txt", sha256 = "fdf21711dec40bd34a3589903ac540a63b32cb2043eb281dea9ca2310ee9eb32", bytes = 264, encoding = "utf-8-sig")]
+script server "task\\删除任务\\生意兴隆.txt" vpath "\\Task\\删除任务\\生意兴隆.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($生意兴隆)
+        @3 if ($生意兴隆 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($生意兴隆)
+        @9 SetTaskVar($生意兴隆, 0)
+        @10 SendMsgToSpc("生意兴隆已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

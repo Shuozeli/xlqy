@@ -1,0 +1,30 @@
+// Migrated from task\杭州城\蛇皮鞋子奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/蛇皮鞋子奖励.txt", sha256 = "6321368c6eac2686bcdabcc98107cb2be08076189fe8563ab3fb34fd871ae295", bytes = 525, encoding = "utf-8-sig")]
+script server "task\\杭州城\\蛇皮鞋子奖励.txt" vpath "\\Task\\杭州城\\蛇皮鞋子奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($蛇皮鞋子)
+        @3 if ($蛇皮鞋子 == 0) {
+            @4 GetItem("青蛇皮", 20, $青蛇皮)
+            @5 if ($青蛇皮 < 20) {
+                @6 return
+            } @7
+            @8 SetTaskLog($蛇皮鞋子, 1)
+            @9 return
+        } @10
+        @11 if ($蛇皮鞋子 == 2) {
+            @12 GetItem("青蛇皮鞋", 1, $青蛇皮鞋)
+            @13 if ($青蛇皮鞋 < 1) {
+                @14 return
+            } @15
+            @16 TakeItem("青蛇皮鞋", 1)
+            @17 GiveGold(500)
+            @18 AddExp(20000)
+            @19 AddFame(2)
+            @20 SetTaskLog($蛇皮鞋子, 3)
+            @21 SetTaskVar($蛇皮鞋子, 3)
+            @22 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @23 DelTaskVar("蛇皮鞋子")
+            @24 return
+        } @25
+    } @26
+}

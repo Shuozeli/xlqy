@@ -1,0 +1,19 @@
+// Migrated from task\杭州城\补紫檀定魂樽.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补紫檀定魂樽.txt", sha256 = "1d929aa3a14832888d5317a293fb4a028e301fbefd863c0c46d2272dcff59d57", bytes = 232, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补紫檀定魂樽.txt" vpath "\\Task\\杭州城\\补紫檀定魂樽.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 29) {
+            @4 return
+        } @5
+        @6 GetTaskLog($伯玉之泣)
+        @7 if ($伯玉之泣 == 1) {
+            @8 return
+        } @9
+        @11 GetTaskLog($鲁班的礼物)
+        @12 if ($鲁班的礼物 < 1) {
+            @13 return
+        } @14
+        @15 ReplaceQuestPiece("紫檀定魂樽", 1)
+    } @16
+}

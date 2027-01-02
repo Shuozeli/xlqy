@@ -1,7 +1,7 @@
 //! Mechanical decompiler from legacy `IrScript` to readable `.xlqy` source,
 //! with built-in 100% lossless round-trip parity verification.
 
-use crate::emit::{instruction_needs_raw, script_keep_all_raw};
+use crate::emit::{instruction_needs_raw, script_keep_all_raw, script_needs_raw_replay};
 use crate::input::{IrArgument, IrInstruction, IrOperand, IrScript};
 use anyhow::{bail, ensure, Result};
 use std::collections::HashMap;
@@ -48,6 +48,24 @@ fn format_cond_operand(op: &IrOperand) -> Result<String> {
     })
 }
 
+fn is_plain_ident(s: &str) -> bool {
+    let mut chars = s.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    let start_ok = first.is_alphabetic() || first == '_' || (!first.is_ascii() && !first.is_whitespace());
+    start_ok
+        && chars.all(|c| c.is_alphanumeric() || c == '_' || (!c.is_ascii() && !c.is_whitespace()))
+}
+
+fn format_name(name: &str) -> String {
+    if is_plain_ident(name) {
+        name.to_owned()
+    } else {
+        esc(name)
+    }
+}
+
 fn format_arg(arg: &IrArgument) -> Result<String> {
     let (base, canon) = match arg.kind.as_str() {
         "integer" => {
@@ -65,8 +83,17 @@ fn format_arg(arg: &IrArgument) -> Result<String> {
             (esc(s), Some(format!("\"{s}\"")))
         }
         "variable" => {
-            let s = format!("${}", arg.name);
-            (s.clone(), Some(s))
+            let canon = format!("${}", arg.name);
+            let valid_var = !arg.name.is_empty()
+                && arg.name.chars().all(|c| {
+                    c.is_alphanumeric() || c == '_' || (!c.is_ascii() && !c.is_whitespace())
+                });
+            let base = if valid_var {
+                canon.clone()
+            } else {
+                format!("var({})", esc(&arg.name))
+            };
+            (base, Some(canon))
         }
         "" | "empty" => ("_".to_owned(), Some(String::new())),
         "malformed-string" => {
@@ -145,18 +172,19 @@ fn is_default_handoff_args(ins: &IrInstruction) -> bool {
 }
 
 pub fn decompile_script(script: &IrScript) -> Result<String> {
+    let raw_replay = script_needs_raw_replay(script);
     let keep_all_raw = script_keep_all_raw(script);
     let kept: Vec<&IrInstruction> = script
         .instructions
         .iter()
-        .filter(|ins| ins.source_vm_reachable && (keep_all_raw || ins.op != "comment"))
+        .filter(|ins| ins.source_vm_reachable && (raw_replay || ins.op != "comment"))
         .collect();
 
     // Map old instruction index -> kept index, and recover proc/label names by kept index.
     let mut old_to_kept: Vec<Option<usize>> = vec![None; script.instructions.len()];
     let mut k_idx = 0usize;
     for (old, ins) in script.instructions.iter().enumerate() {
-        if ins.source_vm_reachable && (keep_all_raw || ins.op != "comment") {
+        if ins.source_vm_reachable && (raw_replay || ins.op != "comment") {
             old_to_kept[old] = Some(k_idx);
             k_idx += 1;
         }
@@ -210,10 +238,7 @@ pub fn decompile_script(script: &IrScript) -> Result<String> {
                 }
             }
             "unsupported" => has_unsupported = true,
-            "comment" => {
-                // Only kept for raw-replay scripts; shouldn't be migrated unless clean
-                bail!("raw-replay script with comments '{}' is skipped for Phase 2", script.id);
-            }
+            "comment" => {}
             _ => {}
         }
     }
@@ -257,6 +282,9 @@ pub fn decompile_script(script: &IrScript) -> Result<String> {
     }
     if keep_all_raw {
         writeln!(out, "#[keep_raw]")?;
+    }
+    if !kept.iter().any(|ins| ins.op == "proc") {
+        writeln!(out, "#[no_implicit_proc]")?;
     }
     let mut allows = Vec::new();
     if is_item_script {
@@ -357,9 +385,10 @@ fn emit_range(
                     .filter(|s| !s.is_empty())
                     .or_else(|| (!ins.name.is_empty()).then_some(ins.name.as_str()))
                     .unwrap_or("Main");
+                let name_tok = format_name(name);
                 if let Some(&close_idx) = proc_matches.get(&i) {
                     if close_idx < end {
-                        writeln!(out, "{indent}@{line} proc {name}{rs} {{")?;
+                        writeln!(out, "{indent}@{line} proc {name_tok}{rs} {{")?;
                         emit_range(
                             out,
                             kept,
@@ -379,7 +408,7 @@ fn emit_range(
                         continue;
                     }
                 }
-                writeln!(out, "{indent}@{line} proc_open {name}{rs}")?;
+                writeln!(out, "{indent}@{line} proc_open {name_tok}{rs}")?;
             }
             "end_proc" => {
                 writeln!(out, "{indent}@{line} end_proc{rs}")?;
@@ -390,7 +419,7 @@ fn emit_range(
                     .map(String::as_str)
                     .filter(|s| !s.is_empty())
                     .unwrap_or(ins.name.as_str());
-                writeln!(out, "{indent}@{line} label {name}:{rs}")?;
+                writeln!(out, "{indent}@{line} label {}:{rs}", format_name(name))?;
             }
             "let" => {
                 let t_raw = if !ins.target.raw.is_empty()
@@ -400,16 +429,9 @@ fn emit_range(
                 } else {
                     String::new()
                 };
-                let v_raw = if !ins.value.raw.is_empty()
-                    && ins.value.raw != ins.value.value.to_string()
-                {
-                    format!(" @raw({})", esc(&ins.value.raw))
-                } else {
-                    String::new()
-                };
                 writeln!(
                     out,
-                    "{indent}@{line} let ${}{t_raw} = {}{v_raw}{rs}",
+                    "{indent}@{line} let ${}{t_raw} = {}{rs}",
                     ins.target.name, ins.value.value
                 )?;
             }
@@ -445,20 +467,10 @@ fn emit_range(
                 writeln!(out, "{indent}@{line} end_if{rs}")?;
             }
             "call" => {
-                let tr = if !ins.target.raw.is_empty() && ins.target.raw != ins.target.name {
-                    format!(" @raw({})", esc(&ins.target.raw))
-                } else {
-                    String::new()
-                };
-                writeln!(out, "{indent}@{line} call {}{tr}{rs}", ins.target.name)?;
+                writeln!(out, "{indent}@{line} call {}{rs}", format_name(&ins.target.name))?;
             }
             "goto" => {
-                let tr = if !ins.target.raw.is_empty() && ins.target.raw != ins.target.name {
-                    format!(" @raw({})", esc(&ins.target.raw))
-                } else {
-                    String::new()
-                };
-                writeln!(out, "{indent}@{line} goto {}{tr}{rs}", ins.target.name)?;
+                writeln!(out, "{indent}@{line} goto {}{rs}", format_name(&ins.target.name))?;
             }
             "return" => {
                 writeln!(out, "{indent}@{line} return{rs}")?;
@@ -531,6 +543,9 @@ fn emit_range(
                 let args = format_args_list(&ins.arguments)?;
                 writeln!(out, "{indent}@{line} {}({args}){rs}", ins.host_name)?;
             }
+            "comment" => {
+                writeln!(out, "{indent}@{line} comment({})", esc(&ins.raw))?;
+            }
             "unsupported" => {
                 writeln!(
                     out,
@@ -549,6 +564,7 @@ fn emit_range(
 /// Asserts 100% lossless semantic parity between an original `IrScript` from
 /// `task_ir.json` and the re-compiled `IrScript` from `.xlqy`.
 pub fn verify_round_trip_parity(orig: &IrScript, compiled: &IrScript) -> Result<()> {
+    let raw_replay = script_needs_raw_replay(orig);
     let keep_all_raw = script_keep_all_raw(orig);
     ensure!(orig.id == compiled.id, "id mismatch");
     ensure!(orig.runtime == compiled.runtime, "runtime mismatch");
@@ -567,7 +583,7 @@ pub fn verify_round_trip_parity(orig: &IrScript, compiled: &IrScript) -> Result<
     let orig_exec: Vec<&IrInstruction> = orig
         .instructions
         .iter()
-        .filter(|ins| ins.source_vm_reachable && (keep_all_raw || ins.op != "comment"))
+        .filter(|ins| ins.source_vm_reachable && (raw_replay || ins.op != "comment"))
         .collect();
     ensure!(
         orig_exec.len() == compiled.instructions.len(),

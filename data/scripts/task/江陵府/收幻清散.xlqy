@@ -1,0 +1,16 @@
+// Migrated from task\江陵府\收幻清散.txt
+#[source(path = "Usr/GameServer/Task/江陵府/收幻清散.txt", sha256 = "91c05caae7e9424631e3c2325b60cc0bce32c901b08bc3294a66deb33ddae3c6", bytes = 187, encoding = "utf-8-sig")]
+script server "task\\江陵府\\收幻清散.txt" vpath "\\Task\\江陵府\\收幻清散.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 55) {
+            @4 return
+        } @5
+        @6 GetTaskLog($忍死须臾)
+        @7 if ($忍死须臾 == 0) {
+            @9 TakeItem("幻清散", 1)
+            @10 SetTaskVar($忍死须臾, 1)
+            @12 return
+        } @13
+    } @15
+}

@@ -1,0 +1,16 @@
+// Migrated from task\杭州城\补雷盟的法杖.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补雷盟的法杖.txt", sha256 = "f45090d319b5c22ea0cba8ac4885359742977d3da1e396372fa1ea7953f62154", bytes = 156, encoding = "utf-8-sig")]
+#[keep_raw]
+script server "task\\杭州城\\补雷盟的法杖.txt" vpath "\\Task\\杭州城\\补雷盟的法杖.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @2 GetLevel($L) @raw("GetLevel($L)")
+        @3 if ($L < 16) @raw("If($L << 16)") {
+            @4 return @raw("Return")
+        } @5 @raw("EndIf")
+        @6 GetTaskLog($雷盟法杖) @raw("GetTaskLog($雷盟法杖)")
+        @7 if ($雷盟法杖 > 4) @raw("If($雷盟法杖 >> 4)") {
+            @8 return @raw("Return")
+        } @9 @raw("EndIf")
+        @10 ReplaceQuestPiece("雷盟的法杖", 1) @raw("GiveItem(\"雷盟的法杖\",1)")
+    } @11 @raw("EndProc")
+}

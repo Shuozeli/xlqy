@@ -1,0 +1,25 @@
+// Migrated from talk\江陵府\莫道长.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\莫道长.txt", sha256 = "11b134a3fe581fcd6a64ebcbb232e65eb30e89e5fd679fc9009a3f1af38e7fb4", bytes = 719, encoding = "gb18030")]
+on_talk npc("江陵府/莫道长") id "talk\\江陵府\\莫道长.txt" vpath "\\Talk\\江陵府\\莫道长.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("试炼诀任务", $sljrw)
+        @4 if ($sljrw == 1) {
+            @5 say("主角", "你就是莫道长吧？试炼仙子让我来取一张空符纸。", portrait = "主角", id = "0b1b561f596450b93b39b128")
+            @6 say("莫道长", "既然是仙子派你前来，那我就半买半送，5万两一张。如何？", portrait = "\\head\\天宫\\001.Img", id = "bbf820f34a5a98b3331e4a7f")
+            @7 prompt_choice(speaker = "主角", portrait = "主角", id = "2227f978cfb3d856ad124fec", [1 => ("d57e830bde834a6ac3003b90", "不跟他浪费唇舌了，买就买吧"), 2 => ("a9483277c95bd2b1635fe09e", "你这是抢劫啊！！不要了！")], args = ["主角", "主角", "不跟他浪费唇舌了，买就买吧", "你这是抢劫啊！！不要了！", ""])
+            @8 read_choice($sa)
+            @9 if ($sa == 2) {
+                @10 return
+            } @11
+            @12 GetGold($temp)
+            @13 if ($temp < 50000) {
+                @14 say("莫道长", "没有钱还想来买符纸？去去去，别耽误我做生意。", portrait = "\\head\\天宫\\001.Img", id = "80e9e4dc543eb45c9ad41368")
+                @15 return
+            } @16
+            @17 say("主角", "你，这……哎……佩服佩服，给你钱。那我先去回复仙子，改日再来叨扰。", portrait = "主角", id = "4ea0c7fc800979c0a56688fd")
+            @18 run_task("\\task\\活动\\试炼诀任务奖励.txt", target = "task\\活动\\试炼诀任务奖励.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @22 say("莫道长", "捉鬼除妖，驱病纳福……", portrait = "\\head\\天宫\\001.Img", id = "7880511d02fe35b9f79165ee")
+    } @24
+}

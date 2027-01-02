@@ -1,0 +1,39 @@
+// Migrated from task\江陵府\常娥的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/常娥的奖励.txt", sha256 = "d5c1fe53940b43cbf93d7701ba8b230bb267e847db0285a703eb8a779d4aac8e", bytes = 652, encoding = "utf-8-sig")]
+script server "task\\江陵府\\常娥的奖励.txt" vpath "\\Task\\江陵府\\常娥的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 return
+        } @5
+        @7 GetTaskLog($嫦娥应悔偷灵药)
+        @8 if ($嫦娥应悔偷灵药 == 1) {
+            @9 GetItem("白虎骨", 1, $bhg)
+            @10 GetItem("猛鳄的舌头", 2, $mes)
+            @11 GetItem("百年人蛇胆", 4, $rsd)
+            @12 GetItem("黑鹰血", 8, $hyx)
+            @13 if ($bhg < 1) {
+                @14 return
+            } @15
+            @16 if ($mes < 2) {
+                @17 return
+            } @18
+            @19 if ($rsd < 4) {
+                @20 return
+            } @21
+            @22 if ($hyx < 8) {
+                @23 return
+            } @24
+            @25 TakeItem("白虎骨", 1)
+            @26 TakeItem("猛鳄的舌头", 2)
+            @27 TakeItem("百年人蛇胆", 4)
+            @28 TakeItem("黑鹰血", 8)
+            @29 AddExp(11350)
+            @30 AddFame(1)
+            @31 SetTaskLog($嫦娥应悔偷灵药, 2)
+            @32 SetTaskVar($嫦娥应悔偷灵药, 2)
+            @33 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @34 return
+        } @35
+    } @36
+}

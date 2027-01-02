@@ -1,0 +1,47 @@
+// Migrated from talk\江陵府\城门守卫.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/城门守卫.txt", sha256 = "e24cf9bd54f2cdb111bab1e1e279137327e79fb597da6e5c20bed3c4cc0004e0", bytes = 1741, encoding = "utf-8-sig")]
+on_talk npc("江陵府/城门守卫") id "talk\\江陵府\\城门守卫.txt" vpath "\\Talk\\江陵府\\城门守卫.txt" {
+    @1 proc Main {
+        @2 GetItem("迷魂酒", 1, $mhj)
+        @3 if ($爱财如命 == 5) {
+            @4 if ($mhj < 1) {
+                @5 call A
+                @6 return
+            } @7
+            @8 if ($mhj >= 1) {
+                @9 say("城门守卫", "站住！你手里拿的什么！", portrait = "\\head\\城镇\\特色\\024.Img", id = "bb31d954640bc99c306dc213")
+                @10 say("主角", "一坛薄酒，孝敬几位军爷的！", portrait = "主角", id = "85af6611715392e07a219f26")
+                @11 say("城门守卫", "没事献殷勤，你小子安的什么心！", portrait = "\\head\\城镇\\特色\\024.Img", id = "d6a206948c1c50922347012b")
+                @12 say("主角", "军爷，小的不敢，小的不敢！", portrait = "主角", id = "1ac56f0095507e62e8c16359")
+                @13 say("城门守卫", "别想贿赂我们，不然抓你进大牢。这次先饶了你，把酒放下，滚吧！", portrait = "\\head\\城镇\\特色\\024.Img", id = "ac7b72a86e23b396b6f86bf6")
+                @14 say("主角", "是，小人告退！（遇上兵痞了，不过正好，马上有你们好看的。）", portrait = "主角", id = "1adbb99b7ed70cb9968b29b2")
+                @15 say("城门守卫", "好酒！好酒！哈——欠——好困啊——", portrait = "\\head\\城镇\\特色\\024.Img", id = "53687cb983bb6dde2d5d436a")
+                @16 AddEffect("\\Skill\\效果\\任务\\001.txt")
+                @17 run_task("\\Task\\主线任务\\爱财如命.txt", target = "task\\主线任务\\爱财如命.txt", resolution = "resolved")
+                @18 return
+            } @19
+            @20 return
+        } @21
+        @22 if ($爱财如命 == 6) {
+            @23 say("城门守卫", "ZzzzzZzzzzZzzzzZzzzz", portrait = "\\head\\城镇\\特色\\024.Img", id = "caab22385a2f5751119e426b")
+            @24 return
+        } @25
+        @26 call A
+    } @27
+    @28 proc A {
+        @29 Random($守卫, 3)
+        @30 if ($守卫 == 1) {
+            @31 say("城门守卫", "城外有野兽出没,请注意安全!", portrait = "\\head\\城镇\\特色\\024.Img", id = "1c3ec0e93ff2a0b38e615b58")
+            @32 say("主角", "多谢提醒.", portrait = "主角", id = "1f8a40337caa7b59b265df4f")
+        } @33
+        @34 if ($守卫 == 2) {
+            @35 say("城门守卫", "江陵府的居民可能有些事情需要帮忙,还望加以援手.", portrait = "\\head\\城镇\\特色\\024.Img", id = "4cada6fbe7bbda82331ecbb2")
+            @36 say("主角", "助人乃快乐之根本,我会尽量帮忙的.", portrait = "主角", id = "6110bc5f9ea8a9b7f1a5977a")
+        } @37
+        @38 if ($守卫 == 3) {
+            @39 say("城门守卫", "城内有很多店铺,一般的必备物品,都可以买到.", portrait = "\\head\\城镇\\特色\\024.Img", id = "5ec173c8339c32a7dad14fd6")
+            @40 say("主角", "谢谢,我正打算去看看.", portrait = "主角", id = "0c847ceee42cc5573701ef28")
+        } @41
+        @42 return
+    } @43
+}

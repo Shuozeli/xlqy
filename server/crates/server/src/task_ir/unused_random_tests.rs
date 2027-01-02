@@ -15,6 +15,13 @@ struct Line {
     op: String,
     name: String,
     raw: String,
+    reads: Vec<String>,
+}
+
+impl Line {
+    fn mentions_var(&self, variable: &str) -> bool {
+        self.reads.iter().any(|r| r == variable) || mentions(&self.raw, variable)
+    }
 }
 
 /// Whether `raw` reads `$variable`, and not one that only begins like it.
@@ -58,7 +65,7 @@ fn fate(lines: &[Line], from: usize, variable: &str, inside: &mut Vec<String>) -
             _ if line.name == "Random" && drawn_variable(&line.raw) == variable => {
                 return Fate::Drawn
             }
-            _ if mentions(&line.raw, variable) => return Fate::Looked,
+            _ if line.mentions_var(variable) => return Fate::Looked,
             _ => {}
         }
     }
@@ -80,15 +87,32 @@ fn unused(lines: &[Line]) -> Vec<(u32, String)> {
 fn of_the_catalogue(script: &IrScript) -> Vec<Line> {
     let lines = script.instructions.iter();
     lines
-        .map(|line| Line {
-            number: line.source_line,
-            op: line.op.clone(),
-            name: match line.op.as_str() {
-                "call" => line.target.name.clone(),
-                "proc" => line.name.clone(),
-                _ => line.host_name.clone(),
-            },
-            raw: line.raw.clone(),
+        .map(|line| {
+            let mut reads = Vec::new();
+            for operand in [&line.left, &line.right, &line.value] {
+                if operand.kind == "variable" && !operand.name.is_empty() {
+                    reads.push(operand.name.clone());
+                }
+            }
+            if line.op != "let" && line.target.kind == "variable" && !line.target.name.is_empty() {
+                reads.push(line.target.name.clone());
+            }
+            for arg in &line.arguments {
+                if arg.kind == "variable" && !arg.name.is_empty() {
+                    reads.push(arg.name.clone());
+                }
+            }
+            Line {
+                number: line.source_line,
+                op: line.op.clone(),
+                name: match line.op.as_str() {
+                    "call" => line.target.name.clone(),
+                    "proc" => line.name.clone(),
+                    _ => line.host_name.clone(),
+                },
+                raw: line.raw.clone(),
+                reads,
+            }
         })
         .collect()
 }
@@ -100,8 +124,8 @@ fn data() -> std::path::PathBuf {
 #[test]
 fn no_script_draws_a_number_and_forgets_it() {
     // Arrange
-    // Audits verbatim source-line spacing of `Random(...)` calls in the raw archive.
-    let catalogue = TaskIrCatalogue::load_from_json(&data()).expect("task IR");
+    // Audits `Random(...)` calls across all compiled scripts in `scripts.fbs`.
+    let catalogue = TaskIrCatalogue::load(&data()).expect("task IR");
     let scripts: Vec<_> = catalogue
         .server_scripts
         .iter()
@@ -142,6 +166,7 @@ fn no_death_script_draws_a_number_and_forgets_it() {
                 op,
                 name,
                 raw,
+                reads: Vec::new(),
             });
             (id, lines.collect())
         })
@@ -170,6 +195,7 @@ fn a_forgotten_draw_is_found() {
         op: op.into(),
         name: name.into(),
         raw: raw.into(),
+        reads: Vec::new(),
     };
     let lines = [
         line(1, "proc", "Main", "ProcMain"),

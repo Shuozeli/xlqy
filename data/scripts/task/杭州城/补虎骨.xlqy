@@ -1,0 +1,15 @@
+// Migrated from task\杭州城\补虎骨.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补虎骨.txt", sha256 = "a01d4d715238ab481644823d94ca63564d4b8bfa103bee578b02e405fbba05fc", bytes = 148, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补虎骨.txt" vpath "\\Task\\杭州城\\补虎骨.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 14) {
+            @4 return
+        } @5
+        @6 GetTaskLog($寻找虎骨)
+        @7 if ($寻找虎骨 < 1) {
+            @8 return
+        } @9
+        @10 GiveItem("虎骨", 1)
+    } @11
+}

@@ -22,6 +22,10 @@ script server "task\\结婚\\发放兰请柬.txt" vpath "\\Task\\结婚\\发放�
             @19 SendMsgToSpc("你的金钱不够")
             @20 return
         } @21
+        @22 ClaimDaily("全服请柬", 1)
+        @22 if ($DailyRefused == 1) {
+            @22 return
+        } @22
         @22 TakeGold(10000)
         @23 GiveItemToAll("兰之柬", 1)
         @24 WeddingMsg("桃花岛")

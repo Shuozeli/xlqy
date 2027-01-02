@@ -1,0 +1,76 @@
+// Migrated from talk\杭州城\杜十娘.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/杜十娘.txt", sha256 = "198ba6ee22db73c2846717f15c3f89b6f0234f0ee13dc9f2c56b18dbd8d96630", bytes = 1919, encoding = "utf-8-sig")]
+on_talk npc("杭州城/杜十娘") id "talk\\杭州城\\杜十娘.txt" vpath "\\Talk\\杭州城\\杜十娘.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 return
+        } @5
+        @7 GetTeamNum($人数)
+        @8 if ($人数 != 2) {
+            @9 TellTwoPersonQuest("talk\\杭州城\\杜十娘.txt")
+            @9 return
+        } @10
+        @12 GetSex($性别)
+        @13 GetTeamSex($队友性别)
+        @15 if ($性别 != 0) {
+            @16 if ($队友性别 != 0) {
+                @17 say("杜十娘", "你的男伴呢？", portrait = "Head\\天宫\\002.img", id = "c09b4857fae469c9c443e6ba")
+            } @18
+        } @19
+        @21 if ($性别 != 1) {
+            @22 if ($队友性别 != 1) {
+                @23 say("杜十娘", "你的男伴呢？", portrait = "Head\\天宫\\002.img", id = "054619b839b34867396e6f43")
+            } @24
+        } @25
+        @27 if ($月色五香 == 1) {
+            @28 say("杜十娘", "你们想要做五香粉？好啊，只要你们能找到材料我就帮你们做。", portrait = "Head\\天宫\\002.img", id = "6018f2ad9939eee38d1dddd7")
+            @29 prompt_choice(speaker = "主角", portrait = "主角", id = "86b00fec86247d1c2c8290a4", [1 => ("020b2c1739bbd3c441eba5db", "嗯，给你东西!"), 2 => ("1950b5539c1bbd5c2d7a50d5", "我们还没找够，等等再说吧!")], args = ["主角", "主角", "嗯，给你东西!", "我们还没找够，等等再说吧!", ""])
+            @30 read_choice($Sel)
+            @32 if ($Sel == 1) {
+                @33 if ($性别 != 1) {
+                    @34 GetItem("闭香草", 1, $tmp)
+                    @35 GetItem("月色丁香", 1, $amp)
+                    @36 if ($tmp < 1) {
+                        @37 say("杜十娘", "你没有闭香草!!!", portrait = "Head\\天宫\\002.img", id = "2cfc0c839cfa6743d8b9239d")
+                        @38 return
+                    } @39
+                    @40 if ($amp < 1) {
+                        @41 say("杜十娘", "你没有月色丁香!!!", portrait = "Head\\天宫\\002.img", id = "b2e0551f1643118ba211ec23")
+                        @42 return
+                    } @43
+                    @44 say("杜十娘", "请稍等!!!", portrait = "Head\\天宫\\002.img", id = "c9f9d5ad9922853b45e7d08d")
+                    @45 run_task("\\Task\\主线任务\\杜十娘奖励.txt", target = "task\\主线任务\\杜十娘奖励.txt", resolution = "resolved")
+                    @46 return
+                } @47
+                @49 GetItem("紫罗兰蕊", 1, $smp)
+                @50 GetItem("幻梦晨露", 1, $dmp)
+                @51 if ($smp < 1) {
+                    @52 say("杜十娘", "你没有紫罗兰蕊!!!", portrait = "Head\\天宫\\002.img", id = "2b7ea331bb22ad8802ac6361")
+                    @53 return
+                } @54
+                @55 if ($dmp < 1) {
+                    @56 say("杜十娘", "你没有幻梦晨露!!!", portrait = "Head\\天宫\\002.img", id = "7022d35464dd949f95dd488f")
+                    @57 return
+                } @58
+                @59 say("杜十娘", "请稍等!!!", portrait = "Head\\天宫\\002.img", id = "d07e36371736e92ecbac35cd")
+                @60 run_task("\\Task\\主线任务\\杜十娘奖励1.txt", target = "task\\主线任务\\杜十娘奖励1.txt", resolution = "resolved")
+            } @61
+            @63 if ($Sel == 2) {
+                @64 say("杜十娘", "那你们找够了再说吧!", portrait = "Head\\天宫\\002.img", id = "64d320f863ca4713dc2d8c53")
+                @65 return
+            } @66
+            @68 return
+        } @69
+        @71 if ($月色五香 >= 2) {
+            @72 say("杜十娘", "好，东西给你，请收好!!!", portrait = "Head\\天宫\\002.img", id = "1ace84a581a7402db2ce9085")
+            @73 run_task("\\Task\\主线任务\\杜十娘奖励2.txt", target = "task\\主线任务\\杜十娘奖励2.txt", resolution = "resolved")
+            @74 GetItem("五香粉", 1, $tmp)
+            @75 if ($tmp < 1) {
+                @76 return
+            } @77
+            @78 say("主角", "（有了五香粉，现在应该可以去找渔翁，给他说声谢谢了！）!!!", portrait = "主角", id = "28e47d7d9714981a3299ffd7")
+            @79 return
+        } @80
+    } @81
+}

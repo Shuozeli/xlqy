@@ -1,0 +1,9 @@
+// Migrated from talk\江陵府\白小姐.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/白小姐.txt", sha256 = "0fc8fd3e79937f72a339383377a5d85cd8bb9f5c09ab8f0bf6c06fb85ce0b5bc", bytes = 345, encoding = "utf-8-sig")]
+on_talk npc("江陵府/白小姐") id "talk\\江陵府\\白小姐.txt" vpath "\\Talk\\江陵府\\白小姐.txt" {
+    @1 proc Main {
+        @2 say("吕公子", "我爱你，我离不开你，你是我的太阳，不，你是我的灯笼。", portrait = "\\head\\城镇\\公子\\024.img", id = "c1d926cbf60ae5d8b30b57aa")
+        @3 say("白小姐", "为什么不是太阳呢？", portrait = "\\head\\城镇\\小姐\\010.img", id = "a777ca221985c331d1a06bc1")
+        @4 say("吕公子", "太阳还会照到别的人，而我只希望你爱我一个人。", portrait = "\\head\\城镇\\公子\\024.img", id = "69d897ae858241ab3a213107")
+    } @5
+}

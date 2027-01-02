@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\脱剑膝前横.txt
+#[source(path = "Usr/GameServer/Task/删除任务/脱剑膝前横.txt", sha256 = "c485d1ea9d0e3ac4ec96a5ed4afb52f49875a8b62ad9f015764f3690e6235ea2", bytes = 225, encoding = "utf-8-sig")]
+script server "task\\删除任务\\脱剑膝前横.txt" vpath "\\Task\\删除任务\\脱剑膝前横.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($脱剑膝前横)
+        @3 if ($脱剑膝前横 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($脱剑膝前横)
+        @8 SetTaskVar($脱剑膝前横, 0)
+        @9 SetTaskVar($银鞍照白马, 2)
+    } @11
+}

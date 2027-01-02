@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\象魔的宝藏.txt
+#[source(path = "Usr/GameServer/Task/删除任务/象魔的宝藏.txt", sha256 = "9dc535d459dddb0007ffa81dfd3a80d8698c9fc92a164aa1e9e29579bf45208f", bytes = 277, encoding = "utf-8-sig")]
+script server "task\\删除任务\\象魔的宝藏.txt" vpath "\\Task\\删除任务\\象魔的宝藏.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($象魔的宝藏)
+        @3 if ($象魔的宝藏 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($象魔的宝藏)
+        @8 SetTaskVar($象魔的宝藏, 0)
+        @9 SendMsgToSpc("象魔的宝藏已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

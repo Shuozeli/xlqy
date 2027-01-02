@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\偷书窃玉.txt
+#[source(path = "Usr/GameServer/Task/删除任务/偷书窃玉.txt", sha256 = "6cdf7a585e1de2942e6254333fda1478a416db4e440b9b32bd301ab1f4a236bb", bytes = 263, encoding = "utf-8-sig")]
+script server "task\\删除任务\\偷书窃玉.txt" vpath "\\Task\\删除任务\\偷书窃玉.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($偷书窃玉)
+        @3 if ($偷书窃玉 == 0) {
+            @4 SendMsgToSpc("偷书窃玉已删除")
+            @5 SetTaskVar($偷书窃玉, 0)
+            @6 DeleTaskLog($偷书窃玉)
+            @7 return
+        } @8
+        @9 SendMsgToSpc("偷书窃玉已完成")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

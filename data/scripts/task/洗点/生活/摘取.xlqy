@@ -1,0 +1,14 @@
+// Migrated from task\洗点\生活\摘取.txt
+#[source(path = "Usr/GameServer/Task/洗点/生活/摘取.txt", sha256 = "59d67a7d857160311cfde428fa83a5dafc76d2da569b3afdc945695cde57605c", bytes = 227, encoding = "utf-8-sig")]
+script server "task\\洗点\\生活\\摘取.txt" vpath "\\Task\\洗点\\生活\\摘取.txt" {
+    @1 proc Main {
+        @2 GetItem("神农习心经", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("你没有[彭祖习心经]")
+            @5 return
+        } @6
+        @7 TakeItem("神农习心经", 1)
+        @8 ResetLivePoint("摘取")
+        @9 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @10
+}

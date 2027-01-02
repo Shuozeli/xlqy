@@ -1,0 +1,58 @@
+// Migrated from task\特殊任务\循环\超度亡灵奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/超度亡灵奖励.txt", sha256 = "cf170ccaf26d579c0c451f5a339e961dfe4c7ec16f0c6878bbea918a3fae0dfe", bytes = 1046, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\特殊任务\\循环\\超度亡灵奖励.txt" vpath "\\Task\\特殊任务\\循环\\超度亡灵奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskValue("Day", "循环活动", $d)
+        @3 if ($d >= 10) {
+            @4 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+            @5 return
+        } @6
+        @7 DelTaskLog($超度亡灵奖励)
+        @8 GetTaskLog($超度亡灵)
+        @9 if ($超度亡灵 == 0) {
+            @10 GetKillNum($游魂)
+            @11 GetKillNum($无头行尸)
+            @12 GetKillNum($石化僵尸)
+            @13 if ($游魂 < 5) {
+                @14 return
+            } @15
+            @16 if ($无头行尸 < 5) {
+                @17 return
+            } @18
+            @19 if ($石化僵尸 < 5) {
+                @20 return
+            } @21
+            @22 GetClassLevel($cl)
+            @23 if ($cl < 2) {
+                @24 AddExp(20550)
+            } @25
+            @26 if ($cl == 2) {
+                @27 AddExp(41100)
+            } @28
+            @29 if ($cl == 3) {
+                @30 AddExp(61650)
+            } @31
+            @32 GiveGold(810)
+            @33 SetTaskVar($超度亡灵, 0)
+            @34 GetTaskValue("Day", "循环活动", $d)
+            @35 if ($d >= 10) {
+                @36 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+                @37 return
+            } @38
+            @39 if ($cl == 4) {
+                @40 AddExp(90000)
+            } @41
+            @43 AddTaskValue("Day", "循环活动", 1)
+            @44 DelKillNpc("游魂")
+            @45 DelKillNpc("无头行尸")
+            @46 DelKillNpc("石化僵尸")
+            @47 DeleTaskLog($超度亡灵)
+            @48 DelTaskVar("超度亡灵")
+            @50 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @53 return
+        } @54
+        @55 return
+        @56 end_if
+    } @58
+}

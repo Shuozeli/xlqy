@@ -1,0 +1,42 @@
+// Migrated from talk\杭州城\杭州老妪.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/杭州老妪.txt", sha256 = "1d18a43b2ed35c03553d152a1818d812dd4c6b681d691452a32193587f94446c", bytes = 1698, encoding = "utf-8-sig")]
+on_talk npc("杭州城/杭州老妪") id "talk\\杭州城\\杭州老妪.txt" vpath "\\Talk\\杭州城\\杭州老妪.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 49) {
+            @4 say("杭州老妪", "我的儿啊,你什么时候才能回来?", portrait = "\\head\\城镇\\老板娘\\010.Img", id = "6c31f51b0bbf202aee127f75")
+            @5 say("主角", "老人家切莫悲伤,年轻人出去闯闯是好事.", portrait = "主角", id = "db93d6550d628cb972ed6aaf")
+            @6 return
+        } @7
+        @9 if ($荒窟鬼火 < 2) {
+            @10 say("杭州老妪", "我的儿啊,你什么时候才能回来?", portrait = "\\head\\城镇\\老板娘\\010.Img", id = "32c868b65a8dfdfb0ef8c583")
+            @11 return
+        } @12
+        @15 if ($忠孝两全 == 0) {
+            @16 say("杭州老妪", "我的儿啊,你什么时候才能回来?", portrait = "\\head\\城镇\\老板娘\\010.Img", id = "a953d2964da366ff99b3d0be")
+            @17 say("主角", "老人家切莫悲伤,能告诉我您的儿子干什么去了?", portrait = "主角", id = "f83b33ec25b8bf1975b56d50")
+            @18 say("杭州老妪", "听说武夷山那边出事了,我儿子被征到那里当兵去了?", portrait = "\\head\\城镇\\老板娘\\010.Img", id = "3a6b597ac694ab668b4de5af")
+            @19 say("主角", "当兵是光荣的事啊,老人家不用着急,您的儿子不会有事的!", portrait = "主角", id = "3ab5b46bf6c6a1f6aa661b93")
+            @20 say("杭州老妪", "能帮我带点东西给我儿子么?", portrait = "\\head\\城镇\\老板娘\\010.Img", id = "67f46ffc1a47d261bcf9ae74")
+            @21 prompt_choice(speaker = "主角", portrait = "主角", id = "f6d212d6e94e5c96b957b7b4", [1 => ("edbd264a73100431a58a37e4", "好,刚好我也要去那边办点事情."), 2 => ("694514d029e7d087907d8737", "我还有要事在身,你另请高明吧.")], args = ["主角", "主角", "好,刚好我也要去那边办点事情.", "我还有要事在身,你另请高明吧.", ""])
+            @22 read_choice($Sel)
+            @24 if ($Sel == 1) {
+                @25 say("杭州老妪", "多谢你了,我儿子应该在<color=255,128,0>武夷山密道附近</color>镇守,把护心镜交给<color=255,128,0>民兵</color>就行了.", portrait = "\\head\\城镇\\老板娘\\010.Img", id = "fb4442cbc78a28f2ea6cc0b7")
+                @26 say("主角", "包在我身上,放心好了.", portrait = "主角", id = "be9b038ece34a68a0d512e67")
+                @27 AddTaskLog("忠孝两全")
+                @28 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @29 run_task("\\Task\\杭州城\\忠孝两全.txt", target = "task\\杭州城\\忠孝两全.txt", resolution = "resolved")
+                @30 return
+            } @31
+            @33 if ($Sel == 2) {
+                @34 say("杭州老妪", "......", portrait = "\\head\\城镇\\老板娘\\010.Img", id = "a121bd976b26d37165de1609")
+                @35 return
+            } @36
+            @37 return
+        } @38
+        @39 if ($忠孝两全 == 1) {
+            @40 say("杭州老妪", "拜托大侠了.", portrait = "\\head\\城镇\\老板娘\\010.Img", id = "a8c31a67e498a8e8c8ec66b6")
+            @41 return
+        } @42
+    } @44
+}

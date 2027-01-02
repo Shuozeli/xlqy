@@ -1,0 +1,22 @@
+// Migrated from talk\奇石洞\古岩精的宝箱.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/奇石洞/古岩精的宝箱.txt", sha256 = "54295e838120a95453925d3b602fd263cf280fd01bbbafb361b64c3ac506286c", bytes = 361, encoding = "utf-8-sig")]
+on_talk npc("奇石洞/古岩精的宝箱") id "talk\\奇石洞\\古岩精的宝箱.txt" vpath "\\Talk\\奇石洞\\古岩精的宝箱.txt" {
+    @1 proc Main {
+        @2 if ($杀古岩精 == 0) {
+            @3 GetItem("炙热的金钥匙", 1, $tmp)
+            @4 if ($tmp < 1) {
+                @5 return
+            } @6
+            @7 run_task("\\Task\\杭州城\\古岩精的宝箱.txt", target = "task\\杭州城\\古岩精的宝箱.txt", resolution = "resolved")
+            @9 return
+        } @10
+        @11 if ($杀古岩精 == 1) {
+            @12 GetItem("张果老元神", 1, $tmp)
+            @13 if ($tmp < 1) {
+                @14 run_task("\\Task\\杭州城\\补张果老元神.txt", target = "task\\杭州城\\补张果老元神.txt", resolution = "resolved")
+                @15 return
+            } @16
+            @17 return
+        } @18
+    } @19
+}

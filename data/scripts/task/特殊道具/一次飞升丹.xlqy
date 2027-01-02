@@ -29,7 +29,6 @@ on_use item("一次飞升丹") id "task\\特殊道具\\一次飞升丹.txt" vpat
             @25 TakeItem("一次飞升丹", 1)
             @26 SetItemFlag(1)
             @27 SetItemDate(0)
-            @28 GiveItem("经验丹", 5, 1)
             @29 GiveItem("二次飞升丹", 1, 1)
             @30 return
         } @31
@@ -43,7 +42,6 @@ on_use item("一次飞升丹") id "task\\特殊道具\\一次飞升丹.txt" vpat
             @39 TakeItem("一次飞升丹", 1)
             @40 SetItemFlag(1)
             @41 SetItemDate(0)
-            @42 GiveItem("经验丹", 5, 1)
             @43 GiveItem("二次飞升丹", 1, 1)
             @44 return
         } @45

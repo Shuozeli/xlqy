@@ -1,0 +1,45 @@
+// Migrated from talk\江陵府\魔教妇人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\魔教妇人.txt", sha256 = "7e47eddbfce31a476df1d489233cc0f48d45c40b794f2bf00c66c64e05048637", bytes = 1229, encoding = "gb18030")]
+on_talk npc("江陵府/魔教妇人") id "talk\\江陵府\\魔教妇人.txt" vpath "\\Talk\\江陵府\\魔教妇人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("殊途同归之飞仙", $tmp)
+        @3 GetClassLevel($cl)
+        @4 if ($cl != 3) {
+            @5 return
+        } @6
+        @7 GetClassType($ct)
+        @8 if ($ct != 1) {
+            @9 return
+        } @10
+        @11 GetLevel($l)
+        @12 if ($l < 90) {
+            @13 return
+        } @14
+        @15 GetFame($f)
+        @16 if ($f < 500) {
+            @17 return
+        } @18
+        @19 GetNumen($原神)
+        @20 if ($原神 < 150000) {
+            @21 return
+        } @22
+        @23 if ($tmp == 2) {
+            @24 if ($天宫刀兵 < 2) {
+                @25 say("魔界妇人", "小心！", portrait = "\\Head\\城镇\\老板娘\\001.img", id = "721770bd42bb3255fae23ecd")
+                @26 say("仙将", "给我杀！", portrait = "\\Head\\天宫\\057.img", id = "7ac3a692195d58d0d2ee7583")
+                @27 say("主角", "你休想得逞！", portrait = "主角", id = "e0527d6c0c79541b66acd9a8")
+                @28 run_task("\\task\\飞升\\四飞飞仙.txt", target = "task\\飞升\\四飞飞仙.txt", resolution = "resolved")
+                @29 return
+            } @30
+            @31 say("主角", "作为仙人，却枉杀无辜，真是辱我仙界之名。", portrait = "主角", id = "444f69364bb1ed57647dbae7")
+            @32 say("仙将", "此乃天帝之命！宁错杀不放过！", portrait = "\\Head\\天宫\\057.img", id = "90093580cedfd85757da82af")
+            @33 say("主角", "啊！难道这仙界的本质竟似与魔界妖孽无异吗？真是可恨啊！我竟在仙界从命了这么多日。哎……", portrait = "主角", id = "eba9579c07cc331bf53800d5")
+            @34 say("魔界妇人", "多谢恩人搭救。不然我与阿囡必将死于非命。不知恩人为何叹气？", portrait = "\\Head\\城镇\\老板娘\\001.img", id = "52613c8edeb204bdbb499f85")
+            @35 say("主角", "行走世间，理应行侠仗义。刚才我叹气只是因为看清仙界的本质，但若不从仙界之命，道行却难以精进。", portrait = "主角", id = "367f86780a41d9350b1a0908")
+            @36 say("魔界妇人", "奴家听说在巫山有位神君，玄法通神，你或许可以问问他，请他指点迷津。", portrait = "\\Head\\城镇\\老板娘\\001.img", id = "2fec7b3b8b95f41dc1e6ff2f")
+            @37 say("主角", "这一界竟有神人下凡，看来我得去寻访一下以解心中之惑。那这位大婶，告辞了。", portrait = "主角", id = "4f91f458f4767363bf8382f8")
+            @38 run_task("\\task\\飞升\\四飞飞仙.txt", target = "task\\飞升\\四飞飞仙.txt", resolution = "resolved")
+            @39 return
+        } @40
+    } @41
+}

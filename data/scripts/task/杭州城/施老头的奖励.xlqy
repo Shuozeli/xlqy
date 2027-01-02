@@ -1,0 +1,57 @@
+// Migrated from task\杭州城\施老头的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/施老头的奖励.txt", sha256 = "83652bf5a8d4144b48a06d452a0d4f40f9c37400021d1edb7bf52d64024566a4", bytes = 1137, encoding = "utf-8-sig")]
+script server "task\\杭州城\\施老头的奖励.txt" vpath "\\Task\\杭州城\\施老头的奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($鳞片的奥秘)
+        @3 GetTaskLog($消灭毒蛇)
+        @4 if ($鳞片的奥秘 < 1) {
+            @5 return
+        } @6
+        @7 if ($消灭毒蛇 == 0) {
+            @8 GetItem("蟒蛇鳞", 10, $蟒蛇鳞)
+            @9 if ($蟒蛇鳞 < 10) {
+                @10 SendMsgToSpc("蟒蛇鳞数量不够")
+                @11 return
+            } @12
+            @13 TakeItem("蟒蛇鳞", 10)
+            @14 SetKillNum($眼镜蛇, 0)
+            @15 SetKillNum($蝮蛇, 0)
+            @16 SetKillNum($竹叶青, 0)
+            @17 SetKillNum($蟒蛇王, 0)
+            @18 SetTaskVar($消灭毒蛇, 1)
+            @19 SetTaskLog($消灭毒蛇, 1)
+            @20 SetTaskLog($鳞片的奥秘, 2)
+            @21 SetTaskVar($鳞片的奥秘, 3)
+            @22 return
+        } @23
+        @24 if ($消灭毒蛇 == 1) {
+            @25 GetKillNum($眼镜蛇)
+            @26 if ($眼镜蛇 < 30) {
+                @27 return
+            } @28
+            @29 GetKillNum($蝮蛇)
+            @30 if ($蝮蛇 < 20) {
+                @31 return
+            } @32
+            @33 GetKillNum($竹叶青)
+            @34 if ($竹叶青 < 10) {
+                @35 return
+            } @36
+            @37 GetKillNum($蟒蛇王)
+            @38 if ($蟒蛇王 < 3) {
+                @39 return
+            } @40
+            @41 AddExp(80000)
+            @42 GiveGold(600)
+            @43 SetTaskLog($消灭毒蛇, 2)
+            @44 SetTaskVar($消灭毒蛇, 2)
+            @45 AddFame(1)
+            @46 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @47 DelKillNpc("眼镜蛇")
+            @48 DelKillNpc("蝮蛇")
+            @49 DelKillNpc("竹叶青")
+            @50 DelKillNpc("蟒蛇王")
+            @51 return
+        } @52
+    } @53
+}

@@ -1,0 +1,21 @@
+// Migrated from task\杭州城\陈大嫂的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/陈大嫂的奖励.txt", sha256 = "d7a87db498699f59bcc85f4e9fa38d2a088585e9d06285521ed7cfbd0ce67876", bytes = 330, encoding = "utf-8-sig")]
+script server "task\\杭州城\\陈大嫂的奖励.txt" vpath "\\Task\\杭州城\\陈大嫂的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 21) {
+            @4 return
+        } @5
+        @6 GetTaskLog($黄老实的请求)
+        @7 if ($黄老实的请求 == 0) {
+            @8 GiveGold(95)
+            @9 AddExp(4600)
+            @10 AddFame(1)
+            @11 SetTaskLog($黄老实的请求, 1)
+            @12 SetTaskVar($黄老实的请求, 2)
+            @13 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @14 DelTaskVar("黄老实的请求")
+            @15 return
+        } @16
+    } @17
+}

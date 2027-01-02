@@ -1,0 +1,19 @@
+// Migrated from talk\天台山\陈阳.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\天台山\\陈阳.txt", sha256 = "08edb99680fd4b1a94ad437e8216dbcefaa08d537029ebdc43c35a683d76531d", bytes = 467, encoding = "gb18030")]
+on_talk npc("天台山/陈阳") id "talk\\天台山\\陈阳.txt" vpath "\\Talk\\天台山\\陈阳.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("帮助元宵商", $tmp)
+        @4 if ($tmp == 8) {
+            @5 GetItem("订做的元宵", 1, $fm)
+            @7 if ($fm >= 1) {
+                @8 say("主角", "你就是陈阳吧？这是你订的元宵。", portrait = "主角", id = "93feff935327a29a47df3916")
+                @9 say("陈阳", "谢谢你了，我从小就爱吃他做的元宵。也替我谢谢他。", portrait = "\\Head\\城镇\\公子\\022.Img", id = "afcad043c223475c76517c72")
+                @10 run_task("\\task\\活动\\帮助元宵商.txt", target = "task\\活动\\帮助元宵商.txt", resolution = "missing")
+                @11 return
+            } @12
+            @13 say("陈阳", "订做的元宵还没来啊？", portrait = "\\Head\\城镇\\公子\\022.Img", id = "bf7d080f1ce1ad26de0d2fcf")
+            @14 return
+        } @15
+        @17 say("陈阳", "又是一年冬去春来，又是一年……", portrait = "\\Head\\城镇\\公子\\022.Img", id = "67dd81ed5ad4eb2c7e2b6446")
+    } @18
+}

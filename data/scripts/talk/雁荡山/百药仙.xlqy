@@ -1,0 +1,20 @@
+// Migrated from talk\雁荡山\百药仙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\雁荡山\\百药仙.txt", sha256 = "96b2f9ec1a9b47761abdfd223ad17852383b53a0117db46691ce2865ecbf6963", bytes = 718, encoding = "gb18030")]
+on_talk npc("雁荡山/百药仙") id "talk\\雁荡山\\百药仙.txt" vpath "\\Talk\\雁荡山\\百药仙.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("杀虫王", $scw)
+        @4 if ($scw == 1) {
+            @5 GetItem("血书", 1, $xs)
+            @6 if ($xs < 1) {
+                @7 say("主角", "卢晓义的血书哪去了？丢了可就麻烦了！", portrait = "主角", id = "48f49e675844fd3da3629f93")
+                @8 return
+            } @9
+            @10 say("主角", "阁下可是百药仙？终于找到你了。这是卢晓义的血书，您看了就知道了。", portrait = "主角", id = "1379fdf5465be88ca8edc1fd")
+            @11 say("百药仙", "原来是这样……稍等……", portrait = "\\head\\天宫\\046.Img", id = "42f983f2155f45d406629313")
+            @12 say("百药仙", "这是药方，你拿好了。这张药方是关于解药的调配和使用的。需要甘草、防风和毒箭木和一只剧毒蜂。现在杭州城毒虫肆虐，还是得找出根源才行啊！不过眼前最要紧的是救人。事不宜迟，你还是快去寻药救人吧。", portrait = "\\head\\天宫\\046.Img", id = "cd0024ccf45d6856103875d1")
+            @13 run_task("\\task\\活动\\杀虫王奖励.txt", target = "task\\活动\\杀虫王奖励.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @17 say("百药仙", "万毒之王五毒虫王在杭州城附近现身了，不知是否与毒虫袭击人畜有关。", portrait = "\\head\\天宫\\046.Img", id = "51aa3b61a443657222d175a1")
+    } @19
+}

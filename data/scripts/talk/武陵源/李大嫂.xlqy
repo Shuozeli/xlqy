@@ -1,0 +1,7 @@
+// Migrated from talk\武陵源\李大嫂.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/李大嫂.txt", sha256 = "6c6995a219fa7ad8de9256eb8d92de7a5c27b0bcb080b693bf51bfc6eebc4491", bytes = 229, encoding = "utf-8-sig")]
+on_talk npc("武陵源/李大嫂") id "talk\\武陵源\\李大嫂.txt" vpath "\\Talk\\武陵源\\李大嫂.txt" {
+    @1 proc Main {
+        @2 say("李大嫂", "我家那口子去江陵府卖牛都好几天了，怎么还没回来呢？唉，眼看这批布就织完了，还得让他给我送去江陵府去卖呢。", portrait = "\\head\\城镇\\老板娘\\013.img", id = "5684c0fe1cd53bc1cb5c2004")
+    } @3
+}

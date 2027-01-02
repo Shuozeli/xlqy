@@ -1,0 +1,60 @@
+// Migrated from talk\杭州城\良缘.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\良缘.txt", sha256 = "e82aa5047636e3fea9f8b12b017630a97daefa99b0eaf999a309d03674b9b18d", bytes = 2078, encoding = "gb18030")]
+on_talk npc("杭州城/良缘") id "talk\\杭州城\\良缘.txt" vpath "\\Talk\\杭州城\\良缘.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("缘助有情人", $tmp)
+        @4 GetSex($性别)
+        @5 GetTeamSex($队友性别)
+        @6 GetTeamPartner($dyql)
+        @7 if ($dyql == 0) {
+            @8 say("良缘", "你们不是情侣吧？不是情侣怎知我现在的心情呢？", portrait = "\\Head\\城镇\\公子\\002.img", id = "a0e739e60c7ddc34fea2874b")
+            @9 return
+        } @10
+        @11 if ($tmp == 1) {
+            @12 say("良缘", "金玉……我怎能忘记你", portrait = "\\Head\\城镇\\公子\\002.img", id = "2fa748c1ac5e60ec4732bee2")
+            @13 say("主角", "仁兄为何如此苦恼？", portrait = "主角", id = "1091751faddf70a298466ab3")
+            @14 say("良缘", "我一心埋头苦读，只为他日考取功名。三年来不曾出得良府半步，近日母亲大人看我生活杂乱无章，请一婢女照看我起食，此女唤做金玉，通情达理、相貌娇好，照看我无微不至。我俩竟日久生情，彼此心意相通，再也分不开。谁知母亲知道后硬是辞退了金玉，我几次出门都被押了回来。本想寄书信前去，怎奈无人牵线，心下焦急，不知如何是好。", portrait = "\\Head\\城镇\\公子\\002.img", id = "5bec004ab9533dd5b7f662ef")
+            @15 say("主角", "我们帮你传递书信可好？", portrait = "主角", id = "5fa5e8485067b09e2fe009e1")
+            @16 say("良缘", "若能如此，两位实乃我们的大恩人。此事不可让家母知晓，烦劳二位替我寻几件事物，我方可修书。", portrait = "\\Head\\城镇\\公子\\002.img", id = "4dddfbe28a375fbce00a9754")
+            @17 say("主角", "良公子放心，我们去去就回。", portrait = "主角", id = "ba09b6d7c52a02bba2e89325")
+            @18 run_task("\\Task\\活动\\缘助有情人.txt", target = "task\\活动\\缘助有情人.txt", resolution = "missing")
+            @19 return
+        } @20
+        @21 if ($性别 == 0) {
+            @22 if ($tmp == 2) {
+                @23 GetItem("翠玉镯", 1, $sb)
+                @24 if ($sb <= 0) {
+                    @25 say("良缘", "公子不是去取订情信物了吗？怎么还没找到啊？", portrait = "\\Head\\城镇\\公子\\002.img", id = "c262dcccd07d4aac328fc6d9")
+                    @26 return
+                } @27
+                @28 say("良缘", "多谢公子，等我修书完毕还请二位转交给金玉。", portrait = "\\Head\\城镇\\公子\\002.img", id = "c577a4f9100cf31af2ddec27")
+                @29 run_task("\\Task\\活动\\缘助有情人.txt", target = "task\\活动\\缘助有情人.txt", resolution = "missing")
+                @30 return
+            } @31
+            @32 if ($tmp == 3) {
+                @33 say("良缘", "那就劳烦二位，将翠玉镯和这封书信交给金玉，只要我一息尚存，我们就一定会在一起。", portrait = "\\Head\\城镇\\公子\\002.img", id = "bfe2adbcce910df408b635b0")
+                @34 run_task("\\Task\\活动\\缘助有情人.txt", target = "task\\活动\\缘助有情人.txt", resolution = "missing")
+                @35 return
+            } @36
+            @37 return
+        } @38
+        @39 if ($性别 == 1) {
+            @40 if ($tmp == 2) {
+                @41 GetItem("文房四宝", 1, $sb)
+                @42 if ($sb <= 0) {
+                    @43 say("良缘", "姑娘不是去拿文房四宝了吗？怎么还没找到啊？", portrait = "\\Head\\城镇\\公子\\002.img", id = "65d5d660506df8924061ba6e")
+                    @44 return
+                } @45
+                @46 say("良缘", "多谢姑娘，等我修书完毕还请二位转交给金玉。", portrait = "\\Head\\城镇\\公子\\002.img", id = "7cbf438b9d8553777fab2817")
+                @47 run_task("\\Task\\活动\\缘助有情人.txt", target = "task\\活动\\缘助有情人.txt", resolution = "missing")
+                @48 return
+            } @49
+            @50 if ($tmp == 3) {
+                @51 say("良缘", "那就劳烦二位，将翠玉镯和这封书信交给金玉，只要我一息尚存，我们就一定会在一起。", portrait = "\\Head\\城镇\\公子\\002.img", id = "5ab9edf0ee8d47bb943c3060")
+                @52 run_task("\\Task\\活动\\缘助有情人.txt", target = "task\\活动\\缘助有情人.txt", resolution = "missing")
+                @53 return
+            } @54
+            @55 return
+        } @56
+    } @60
+}

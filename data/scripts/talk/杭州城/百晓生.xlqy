@@ -1,0 +1,23 @@
+// Migrated from talk\杭州城\百晓生.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/百晓生.txt", sha256 = "ef8a01c8b39bd998682c68745fb3377686bdd3232d9ad791c928c5082599115d", bytes = 945, encoding = "utf-8-sig")]
+on_talk npc("杭州城/百晓生") id "talk\\杭州城\\百晓生.txt" vpath "\\Talk\\杭州城\\百晓生.txt" {
+    @1 proc Main {
+        @2 say("百晓生", "天下事事皆通晓，人间百态合手知.", portrait = "\\head\\城镇\\公子\\005.Img", id = "90e5eb5545b2d194b78b54ed")
+        @4 say("主角", "既然你通晓万事，可知世间仅存的仙侣风云榜现存何处？", portrait = "主角", id = "0d85ac3a233da9d2ff3e4288")
+        @5 say("百晓生", "仙侣风云榜记载的乃当今江湖风云人物之排名，曾经由我手整理，我又岂能不知？", portrait = "\\head\\城镇\\公子\\005.Img", id = "bab63ffe704b585c4ae230f0")
+        @6 say("主角", "哦？真的吗？可否借我看一下？", portrait = "主角", id = "e7dbd4a186905e77958747ac")
+        @7 say("百晓生", "整理仙侣风云榜煞费时日，这样吧，付10个仙侣币便让你一览榜中当世豪杰。", portrait = "\\head\\城镇\\公子\\005.Img", id = "a7e0958721af7928ecf5530a")
+        @8 prompt_choice(speaker = "主角", portrait = "主角", id = "45b3967d28934f2f87ec65ae", [1 => ("ae0f2d876a32ad73739f7519", "1.好的，那就借来看一下。"), 2 => ("16b749b0769366ad67014b6c", "2.那我还是先不看了。")], args = ["主角", "主角", "1.好的，那就借来看一下。", "2.那我还是先不看了。", ""])
+        @9 read_choice($Sel)
+        @10 if ($Sel == 1) {
+            @11 GetGold($tmp)
+            @12 if ($tmp < 10) {
+                @13 say("百晓生", "等等，先给我10个仙侣币，我再借给你看。", portrait = "\\head\\城镇\\公子\\005.Img", id = "725a4ae6dea8052b14c46474")
+                @14 return
+            } @15
+            @16 TakeGold(10)
+            @17 ShowTopTen()
+            @18 return
+        } @19
+    } @21
+}

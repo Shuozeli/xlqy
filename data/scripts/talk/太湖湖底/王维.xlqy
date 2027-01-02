@@ -1,0 +1,16 @@
+// Migrated from talk\太湖湖底\王维.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖湖底/王维.txt", sha256 = "6109504c4a8d2de455a5f99a3969635b7f5b28286625486406cb998fb920af4b", bytes = 491, encoding = "utf-8-sig")]
+on_talk npc("太湖湖底/王维") id "talk\\太湖湖底\\王维.txt" vpath "\\Talk\\太湖湖底\\王维.txt" {
+    @1 proc Main {
+        @2 if ($秋风鸿雁 == 6) {
+            @3 say("主角", "请问你是王维吗？", portrait = "主角", id = "14df99be95daa6deab018bab")
+            @4 say("王维", "正是在下。请问有什么事吗？", portrait = "\\head\\城镇\\老板\\003.Img", id = "b225b99c11965470b503ad57")
+            @5 say("主角", "这是慧明方丈要我交给你的信。", portrait = "主角", id = "e9f89c6b1167a41534723919")
+            @6 say("王维", "哦，谢谢你啊。", portrait = "\\head\\城镇\\老板\\003.Img", id = "59d54fdf6631f9c370277d20")
+            @7 run_task("\\Task\\主线任务\\王维的奖励.txt", target = "task\\主线任务\\王维的奖励.txt", resolution = "resolved")
+            @8 Sleep(3)
+            @9 return
+        } @10
+        @11 say("王维", "这是学习闭气的好地方啊。", portrait = "\\head\\城镇\\老板\\003.Img", id = "7ad80db15d3c32e0a3dfe18c")
+    } @12
+}

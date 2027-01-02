@@ -1,0 +1,10 @@
+// Migrated from talk\杭州城\周大哥.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/周大哥.txt", sha256 = "875a6dcea11353e4ec00a1bf62d6c5742ed3d5a6a735a3b9b2b2487ecd0f7c73", bytes = 450, encoding = "utf-8-sig")]
+on_talk npc("杭州城/周大哥") id "talk\\杭州城\\周大哥.txt" vpath "\\Talk\\杭州城\\周大哥.txt" {
+    @1 proc Main {
+        @2 say("周大哥", "我家娘子去邻居赵家借米做饭,去了这么久怎么还不回来?", portrait = "\\head\\城镇\\路人\\027.Img", id = "d9fa5d031cd3df80c0430d17")
+        @3 say("主角", "我刚刚看到她了,好像没借到米.", portrait = "主角", id = "7692c4a75589f0c982a370bc")
+        @4 say("周大哥", "哼,那个该死不死的小气老赵头,连点儿米都舍不得,看来今天只能用自己家的米做饭了.", portrait = "\\head\\城镇\\路人\\027.Img", id = "626cddc9772fc8ea06050461")
+        @5 say("主角", "…………,到底是谁更小气?", portrait = "主角", id = "9e50e0d6942b088bf832d13c")
+    } @6
+}

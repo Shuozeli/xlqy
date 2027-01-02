@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\前尘往事.txt
+#[source(path = "Usr/GameServer/Task/删除任务/前尘往事.txt", sha256 = "f87cad65c51b88d7792d0d0262601f2d1fb8703d02d6e098c09181abada0aba4", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\前尘往事.txt" vpath "\\Task\\删除任务\\前尘往事.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($前尘往事)
+        @3 if ($前尘往事 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($前尘往事)
+        @8 SetTaskVar($前尘往事, 0)
+        @9 SendMsgToSpc("前尘往事已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @11
+}

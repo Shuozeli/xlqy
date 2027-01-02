@@ -1,0 +1,51 @@
+// Migrated from talk\武夷山\陆童.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山/陆童.txt", sha256 = "c27b48092d2998a6d38995792b45db17c31094462b4f6699a9647ed232ad862e", bytes = 2518, encoding = "utf-8-sig")]
+on_talk npc("武夷山/陆童") id "talk\\武夷山\\陆童.txt" vpath "\\Talk\\武夷山\\陆童.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("亡羊补牢", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("陆童", "我以后不会再贪玩了。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "f1eb47e7d5f978c5887170ae")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 46) {
+            @9 say("陆童", "哇哇哇～！我家的羊啊。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "76101e4a963fb7746f32f237")
+            @10 return
+        } @11
+        @12 if ($亡羊补牢 == 0) {
+            @13 say("陆童", "哇哇哇～！我家的羊啊。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "1d45a1fec88b9d0a18c2bf07")
+            @14 say("主角", "孩子乖乖不要哭，告诉我你家羊怎么了？", portrait = "主角", id = "635a97a711198c902c7fe4dc")
+            @15 say("陆童", "哇哇哇～～！妈妈叫我来放羊，结果我一时贪玩，没看好羊，羊都跑没了。山上这么多的蛇，要是我家的羊被山里的蛇吃掉怎么办啊！！", portrait = "\\head\\城镇\\小孩\\007.Img", id = "05358a02b51e7d491d7cb950")
+            @16 say("主角", "原来是这样啊，没关系，现在赶紧找找会把羊找回来的。", portrait = "主角", id = "7e87c467a0d0900a5da69ebc")
+            @17 say("陆童", "你帮我找吗？", portrait = "\\head\\城镇\\小孩\\007.Img", id = "244cf79f645469259776e517")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "d2dda24177c2fb755502067d", [1 => ("441792f5ceb9e96914904b7a", "1、看他这么可怜，我还是帮帮这个孩子吧。"), 2 => ("ddccf7c49a993f2970ac5837", "2、山上蛇太多，我还是不帮的好。")], args = ["主角", "主角", "1、看他这么可怜，我还是帮帮这个孩子吧。", "2、山上蛇太多，我还是不帮的好。", ""])
+            @19 read_choice($S)
+            @20 if ($S == 1) {
+                @21 say("主角", "好吧，你不要哭，在这里等我，我帮你把羊找回来。", portrait = "主角", id = "c3f183dfd36c215e24e26436")
+                @22 say("陆童", "好啊，说话可要算话啊，你帮我找回丢失的<color=255,128,0>5只山羊</color>,来我们拉钩，拉钩上吊，一百年不许赖。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "d9d70cfa786384d2b177052f")
+                @23 say("主角", "好拉钩上吊。我会很快帮你找到的。", portrait = "主角", id = "4ac5aea946fd0c7f0e81948a")
+                @24 AddTaskLog("亡羊补牢")
+                @25 run_task("\\Task\\杭州城\\亡羊补牢.txt", target = "task\\杭州城\\亡羊补牢.txt", resolution = "resolved")
+                @26 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @27 return
+            } @28
+            @29 say("主角", "我还有别的事，不能帮你找了，你自己好好找找吧。", portrait = "主角", id = "06c41d60ded217acf4e6943b")
+            @30 return
+        } @31
+        @32 if ($亡羊补牢 == 1) {
+            @33 GetItem("山羊", 5, $山羊)
+            @34 if ($山羊 < 5) {
+                @35 say("陆童", "我们都拉钩了，说好帮我找回5只，数量不够啊。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "d495ff3e358af28926628197")
+                @36 return
+            } @37
+            @38 say("陆童", "哇哇哇～！", portrait = "\\head\\城镇\\小孩\\007.Img", id = "6399315c02c347eaab829896")
+            @39 say("主角", "帮你找到了羊，你怎么还哭啊？", portrait = "主角", id = "7487bfbf96bcd89cccb5edd9")
+            @40 say("陆童", "哇哇哇～羊啊，终于都找回来了啊～，哇哇哇～！谢谢你啊。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "68a2d7257e765f2b6f13221b")
+            @41 say("主角", "以后一定要注意啊。别总贪玩要看好自己的羊啊。", portrait = "主角", id = "4255de06fdba7c6c71d5b4d2")
+            @42 say("陆童", "我记得了，不会再贪玩了。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "72a15ba4609c61320e2d990e")
+            @43 run_task("\\Task\\杭州城\\亡羊补牢.txt", target = "task\\杭州城\\亡羊补牢.txt", resolution = "resolved")
+            @44 return
+        } @45
+        @46 say("陆童", "我以后不会再贪玩了。", portrait = "\\head\\城镇\\小孩\\007.Img", id = "ab77bef6abba7feef8d6aca0")
+    } @47
+}

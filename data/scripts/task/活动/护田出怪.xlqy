@@ -11,6 +11,10 @@ script server "task\\活动\\护田出怪.txt" vpath "\\Task\\活动\\护田出�
             @9 return
         } @10
         @12 Random($l, 5)
+        @13 ClaimDaily("五行显形符", 1)
+        @13 if ($DailyRefused == 1) {
+            @13 return
+        } @13
         @13 TakeItem("五行显形符", 1)
         @14 HideNpc("荒废的农田")
         @16 if ($l == 1) {

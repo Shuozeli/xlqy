@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\龙女奇缘.txt
+#[source(path = "Usr/GameServer/Task/删除任务/龙女奇缘.txt", sha256 = "fb5cccd3da4be184b69a84ba5674864f6442ee782aa34cf77f67c4d0dd118fba", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\龙女奇缘.txt" vpath "\\Task\\删除任务\\龙女奇缘.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($龙女奇缘)
+        @3 if ($龙女奇缘 >= 7) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($龙女奇缘)
+        @8 SetTaskVar($龙女奇缘, 0)
+        @9 SendMsgToSpc("龙女奇缘已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

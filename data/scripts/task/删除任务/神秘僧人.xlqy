@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\神秘僧人.txt
+#[source(path = "Usr/GameServer/Task/删除任务/神秘僧人.txt", sha256 = "0bf10f6e6ab316b8da2099e6e11907548938a0557e4df9049d279dfd3d01034a", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\神秘僧人.txt" vpath "\\Task\\删除任务\\神秘僧人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($神秘僧人)
+        @3 if ($神秘僧人 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($神秘僧人)
+        @8 SetTaskVar($神秘僧人, 0)
+        @9 SendMsgToSpc("神秘僧人已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

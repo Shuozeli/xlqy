@@ -1,0 +1,12 @@
+// Migrated from task\删除任务\消灭恶蜂.txt
+#[source(path = "Usr/GameServer/Task/删除任务/消灭恶蜂.txt", sha256 = "1318d48249d6d2e9b4e30ef24dc3437b4b779eff92cce1f669ca394a5aebf9f3", bytes = 184, encoding = "utf-8-sig")]
+script server "task\\删除任务\\消灭恶蜂.txt" vpath "\\Task\\删除任务\\消灭恶蜂.txt" {
+    @1 proc Main {
+        @2 if ($消灭恶蜂 >= 0) {
+            @3 DeleTaskLog($消灭恶蜂)
+            @4 SetTaskVar($消灭恶蜂, 0)
+            @5 SendMsgToSpc("[消灭恶蜂]已删除")
+            @6 return
+        } @7
+    } @8
+}

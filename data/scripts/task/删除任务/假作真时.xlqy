@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\假作真时.txt
+#[source(path = "Usr/GameServer/Task/删除任务/假作真时.txt", sha256 = "6f543d93b5d5796d5c174b2685fec9413138fbe51f07d148d597bbebff2a43ca", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\假作真时.txt" vpath "\\Task\\删除任务\\假作真时.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($假作真时)
+        @3 if ($假作真时 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($假作真时)
+        @8 SetTaskVar($假作真时, 0)
+        @9 SendMsgToSpc("假作真时已删除")
+    } @10
+}

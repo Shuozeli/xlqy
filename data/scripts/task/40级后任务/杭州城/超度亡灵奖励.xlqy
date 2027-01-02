@@ -1,0 +1,30 @@
+// Migrated from task\40级后任务\杭州城\超度亡灵奖励.txt
+#[source(path = "Usr/GameServer/Task/40级后任务/杭州城/超度亡灵奖励.txt", sha256 = "7c10a77251fa4f4f8bbfbbbecc59f106edb57570b3eb9b5c87d9112db0104df5", bytes = 475, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\40级后任务\\杭州城\\超度亡灵奖励.txt" vpath "\\Task\\40级后任务\\杭州城\\超度亡灵奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l > 10) {
+            @4 return
+        } @5
+        @7 GetTaskLog($超度)
+        @9 if ($超度 == 0) {
+            @10 GiveItem("灵符", 1)
+            @11 SetTaskLog($超度, 1)
+            @12 return
+        } @13
+        @15 if ($超度 == 1) {
+            @16 GetItem("灵符", 1, $灵)
+            @17 if ($灵 < 1) {
+                @18 return
+            } @19
+            @20 TakeItem("灵符", 1)
+            @21 AddExp()
+            @22 GiveItem("", _)
+            @23 SetTaskLog($超度, 0)
+            @24 return
+        } @25
+        @26 return
+        @27 end_if
+    } @29
+}

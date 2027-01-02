@@ -1,0 +1,10 @@
+// Migrated from talk\七星洞\传送.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/七星洞/传送.txt", sha256 = "ef7e0036946cb13257c219ea4b6d68e91b5bbc2759224e774eceb7141c0fde98", bytes = 135, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 4)]
+#[allow(legacy_unbalanced, legacy_truncated)]
+on_talk npc("七星洞/传送") id "talk\\七星洞\\传送.txt" vpath "\\Talk\\七星洞\\传送.txt" {
+    @1 proc_open Main
+    @2 if_open ($魔种初踪 == 2)
+    @3 FadeOut()
+    @4 unsupported(token = "LoadMap", reason = "unregistered-command") @raw("LoadMap(\"\\Map\\华东\\七星洞.map\")")
+}

@@ -1,0 +1,9 @@
+// Migrated from talk\杭州城\谭公子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/谭公子.txt", sha256 = "191ffef44e9adda98de6825b5fbebd1ee67b406ac1b61c13ceb1328f75a2304e", bytes = 396, encoding = "utf-8-sig")]
+on_talk npc("杭州城/谭公子") id "talk\\杭州城\\谭公子.txt" vpath "\\Talk\\杭州城\\谭公子.txt" {
+    @1 proc Main {
+        @2 say("谭公子", "小生仰慕杭州才女柳如烟小姐已久,一直无缘相见,今天得知柳小姐游湖,特意赶来一睹芳容.", portrait = "\\head\\城镇\\公子\\023.Img", id = "91085adc18d5c42421ec858f")
+        @3 say("主角", "公子真是痴情得很呢,为何不过去与柳小姐一叙呢?", portrait = "主角", id = "195ad7c486151df429d4f1d8")
+        @4 say("谭公子", "贸然而来,只怕唐突了佳人,我还要考虑考虑.", portrait = "\\head\\城镇\\公子\\023.Img", id = "3b2c77d7c8d737acb1744c4c")
+    } @5
+}

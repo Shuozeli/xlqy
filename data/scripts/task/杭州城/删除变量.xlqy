@@ -1,0 +1,339 @@
+// Migrated from task\杭州城\删除变量.txt
+#[source(path = "Usr/GameServer/Task/杭州城/删除变量.txt", sha256 = "027f9c2d180ef5510cef0452893194289f8aef9b30ab7299f26937457bd825e6", bytes = 7865, encoding = "utf-8-sig")]
+script server "task\\杭州城\\删除变量.txt" vpath "\\Task\\杭州城\\删除变量.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】东施借镜)
+        @3 if ($【启缘篇】东施借镜 >= 2) {
+            @4 DelTaskVar("东施借镜")
+        } @5
+        @7 GetTaskLog($【启缘篇】消灭害虫)
+        @8 if ($【启缘篇】消灭害虫 >= 2) {
+            @9 DelTaskVar("消灭害虫")
+        } @10
+        @12 GetTaskLog($【启缘篇】送桂花糕)
+        @13 if ($【启缘篇】送桂花糕 >= 2) {
+            @14 DelTaskVar("送桂花糕")
+        } @15
+        @17 GetTaskLog($【启缘篇】红蚂蚁粉)
+        @18 if ($【启缘篇】红蚂蚁粉 >= 1) {
+            @19 DelTaskVar("收集红蚂蚁粉")
+        } @20
+        @22 GetTaskLog($【启缘篇】情定终生)
+        @23 if ($【启缘篇】情定终生 >= 3) {
+            @24 DelTaskVar("情定终生")
+        } @25
+        @27 GetTaskLog($【启缘篇】清除隐患)
+        @28 if ($【启缘篇】清除隐患 >= 1) {
+            @29 DelTaskVar("清除隐患")
+        } @30
+        @32 GetTaskLog($【启缘篇】救死扶伤)
+        @33 if ($【启缘篇】救死扶伤 >= 1) {
+            @34 DelTaskVar("救死扶伤")
+        } @35
+        @37 GetTaskLog($【启缘篇】失而复得)
+        @38 if ($【启缘篇】失而复得 >= 1) {
+            @39 DelTaskVar("失而复得")
+        } @40
+        @42 GetTaskLog($【启缘篇】毛衣传情)
+        @43 if ($【启缘篇】毛衣传情 >= 3) {
+            @44 DelTaskVar("搜集羊毛")
+        } @45
+        @47 GetTaskLog($【启缘篇】行侠仗义)
+        @48 if ($【启缘篇】行侠仗义 >= 3) {
+            @49 DelTaskVar("行侠仗义")
+        } @50
+        @52 GetTaskLog($【启缘篇】手足情深)
+        @53 if ($【启缘篇】手足情深 >= 2) {
+            @54 DelTaskVar("兄弟情深")
+        } @55
+        @57 GetTaskLog($妄想之症)
+        @58 if ($妄想之症 >= 1) {
+            @59 DelTaskVar("妄想之症")
+        } @60
+        @62 GetTaskLog($故事老人)
+        @63 if ($故事老人 >= 2) {
+            @64 DelTaskVar("故事老人")
+        } @65
+        @67 GetTaskLog($阿三的烦恼)
+        @68 if ($阿三的烦恼 >= 1) {
+            @69 DelTaskVar("阿三的烦恼")
+        } @70
+        @72 GetTaskLog($恶人刑无量)
+        @73 if ($恶人刑无量 >= 1) {
+            @74 DelTaskVar("恶人刑无量")
+        } @75
+        @77 GetTaskLog($赵举人的无奈)
+        @78 if ($赵举人的无奈 >= 1) {
+            @79 DelTaskVar("赵举人的无奈")
+        } @80
+        @82 GetTaskLog($厨师佐料)
+        @83 if ($厨师佐料 >= 1) {
+            @84 DelTaskVar("厨师佐料")
+        } @85
+        @87 GetTaskLog($晴文的嫁妆)
+        @88 if ($晴文的嫁妆 >= 1) {
+            @89 DelTaskVar("晴文的嫁妆")
+        } @90
+        @92 GetTaskLog($帮助凤仙)
+        @93 if ($帮助凤仙 >= 3) {
+            @94 DelTaskVar("帮助凤仙")
+            @95 DelTaskVar("寻找虎骨")
+            @96 DelTaskVar("行商艰难")
+        } @97
+        @99 GetTaskLog($寻找乐谱)
+        @100 if ($寻找乐谱 >= 3) {
+            @101 DelTaskVar("寻找乐谱")
+        } @102
+        @104 GetTaskLog($落难鸳鸯)
+        @105 if ($落难鸳鸯 >= 5) {
+            @106 DelTaskVar("落难鸳鸯")
+        } @107
+        @109 GetTaskLog($奇怪的唐四)
+        @110 if ($奇怪的唐四 >= 3) {
+            @111 DelTaskVar("奇怪唐四")
+        } @112
+        @114 GetTaskLog($丹家隐士)
+        @115 if ($丹家隐士 >= 1) {
+            @116 DelTaskVar("丹家隐士")
+        } @117
+        @119 GetTaskLog($雷盟法杖)
+        @120 if ($雷盟法杖 >= 4) {
+            @121 DelTaskVar("雷盟法杖")
+        } @122
+        @124 GetTaskLog($三娘教子)
+        @125 if ($三娘教子 >= 1) {
+            @126 DelTaskVar("三娘教子")
+            @127 DelTaskVar("帮助倚哥")
+        } @128
+        @130 GetTaskLog($生意兴隆)
+        @131 if ($生意兴隆 >= 1) {
+            @132 DelTaskVar("生意兴隆")
+        } @133
+        @135 GetTaskLog($孙婆婆的蜂蜜)
+        @136 if ($孙婆婆的蜂蜜 >= 1) {
+            @137 DelTaskVar("孙婆婆的蜂蜜")
+        } @138
+        @140 GetTaskLog($人小鬼大)
+        @141 if ($人小鬼大 >= 1) {
+            @142 DelTaskVar("人小鬼大")
+        } @143
+        @145 GetTaskLog($铁匠的烦恼)
+        @146 if ($铁匠的烦恼 >= 4) {
+            @147 DelTaskVar("铁匠的烦恼")
+        } @148
+        @150 GetTaskLog($万卷书)
+        @151 if ($万卷书 >= 1) {
+            @152 DelTaskVar("万卷书")
+        } @153
+        @155 GetTaskLog($消灭野蜂)
+        @156 if ($消灭野蜂 >= 2) {
+            @157 DelTaskVar("消灭野蜂")
+        } @158
+        @160 GetTaskLog($夺取火狼髓)
+        @161 if ($夺取火狼髓 >= 1) {
+            @162 DelTaskVar("夺取火狼髓")
+        } @163
+        @165 GetTaskLog($于季失信)
+        @166 if ($于季失信 >= 1) {
+            @167 DelTaskVar("于季失信")
+        } @168
+        @170 GetTaskLog($黄老实的请求)
+        @171 if ($黄老实的请求 >= 1) {
+            @172 DelTaskVar("黄老实的请求")
+        } @173
+        @175 GetTaskLog($仇恨东来)
+        @176 if ($仇恨东来 >= 2) {
+            @177 DelTaskVar("仇恨东来")
+        } @178
+        @179 GetTaskLog($马场风波)
+        @180 if ($马场风波 >= 1) {
+            @181 DelTaskVar("马场风波")
+        } @182
+        @183 GetTaskLog($三元日的筹备)
+        @184 if ($三元日的筹备 >= 1) {
+            @185 DelTaskVar("三元日的筹备")
+        } @186
+        @187 GetTaskLog($灭门血案)
+        @188 if ($灭门血案 >= 2) {
+            @189 DelTaskVar("灭门血案")
+        } @190
+        @191 GetTaskLog($噩梦醒来)
+        @192 if ($噩梦醒来 >= 2) {
+            @193 DelTaskVar("噩梦醒来")
+        } @194
+        @195 GetTaskLog($偷书窃玉)
+        @196 if ($偷书窃玉 >= 1) {
+            @197 DelTaskVar("偷书窃玉")
+        } @198
+        @199 GetTaskLog($徐二的婚礼)
+        @200 if ($徐二的婚礼 >= 1) {
+            @201 DelTaskVar("徐二的婚礼")
+        } @202
+        @203 GetTaskLog($有教无脚)
+        @204 if ($有教无脚 >= 1) {
+            @205 DelTaskVar("有教无脚")
+        } @206
+        @207 GetTaskLog($意外之喜)
+        @208 if ($意外之喜 >= 1) {
+            @209 DelTaskVar("意外之喜")
+            @210 DelTaskVar("金石先生")
+            @211 DelTaskVar("上当受骗")
+        } @212
+        @213 GetTaskLog($怪异的炼丹师)
+        @214 if ($怪异的炼丹师 >= 2) {
+            @215 DelTaskVar("怪异的炼丹师")
+        } @216
+        @217 GetTaskLog($天地之书)
+        @218 if ($天地之书 >= 3) {
+            @219 DelTaskVar("天地之书")
+        } @220
+        @221 GetTaskLog($猎人江大叔)
+        @222 if ($猎人江大叔 >= 2) {
+            @223 DelTaskVar("猎人江大叔")
+        } @224
+        @225 GetTaskLog($帮助王难姑)
+        @226 if ($帮助王难姑 >= 1) {
+            @227 DelTaskVar("归还金河图")
+            @228 DelTaskVar("帮助王难姑")
+            @229 DelTaskVar("棋鬼黑白子")
+        } @230
+        @231 GetTaskLog($刘岭的嗜好)
+        @232 if ($刘岭的嗜好 >= 1) {
+            @233 DelTaskVar("刘岭的嗜好")
+        } @234
+        @235 GetTaskLog($帮助图先)
+        @236 if ($帮助图先 >= 1) {
+            @237 DelTaskVar("帮助图先")
+        } @238
+        @239 GetTaskLog($鸿蒙老人)
+        @240 if ($鸿蒙老人 >= 1) {
+            @241 DelTaskVar("鸿蒙老人")
+        } @242
+        @245 GetTaskLog($伯玉之泣)
+        @246 if ($伯玉之泣 >= 1) {
+            @247 DelTaskVar("伯玉之泣")
+            @248 DelTaskVar("鲁班的礼物")
+            @249 DelTaskVar("制造师鲁南")
+        } @250
+        @251 GetTaskLog($村民的希望)
+        @252 if ($村民的希望 >= 1) {
+            @253 DelTaskVar("村民的希望")
+        } @254
+        @255 GetTaskLog($蛛患无穷)
+        @256 if ($蛛患无穷 >= 2) {
+            @257 DelTaskVar("蛛患无穷")
+        } @258
+        @259 GetTaskLog($寻找翻天印)
+        @260 if ($寻找翻天印 >= 1) {
+            @261 DelTaskVar("寻找翻天印")
+        } @262
+        @263 GetTaskLog($瘟疫的恐慌)
+        @264 if ($瘟疫的恐慌 >= 3) {
+            @265 DelTaskVar("瘟疫的恐慌")
+        } @266
+        @268 GetTaskLog($以毒攻毒)
+        @269 if ($以毒攻毒 >= 1) {
+            @270 DelTaskVar("以毒攻毒")
+        } @271
+        @272 GetTaskLog($好酒如狂)
+        @273 if ($好酒如狂 >= 1) {
+            @274 DelTaskVar("好酒如狂")
+        } @275
+        @276 GetTaskLog($齐云涉水)
+        @277 if ($齐云涉水 >= 1) {
+            @278 DelTaskVar("齐云涉水")
+        } @279
+        @280 GetTaskLog($齐雨拔山)
+        @281 if ($齐雨拔山 >= 1) {
+            @282 DelTaskVar("齐雨拔山")
+        } @283
+        @284 GetTaskLog($收集魔心)
+        @285 if ($收集魔心 >= 1) {
+            @286 DelTaskVar("收集魔心")
+        } @287
+        @288 GetTaskLog($为害一方)
+        @289 if ($为害一方 >= 2) {
+            @290 DelTaskVar("为害一方")
+        } @291
+        @292 GetTaskLog($丧女之痛)
+        @293 if ($丧女之痛 >= 2) {
+            @294 DelTaskVar("丧女之痛")
+        } @295
+        @297 GetTaskLog($夺回宝经)
+        @298 if ($夺回宝经 >= 1) {
+            @299 DelTaskVar("夺回宝经")
+        } @300
+        @302 GetTaskLog($水草之患)
+        @303 if ($水草之患 >= 2) {
+            @304 DelTaskVar("水草之患")
+        } @305
+        @306 GetTaskLog($止咳药)
+        @307 if ($止咳药 >= 1) {
+            @308 DelTaskVar("止咳药")
+        } @309
+        @310 GetTaskLog($侠之大者)
+        @311 if ($侠之大者 >= 1) {
+            @312 DelTaskVar("侠之大者")
+        } @313
+        @314 GetTaskLog($生别死恋)
+        @315 if ($生别死恋 >= 3) {
+            @316 DelTaskVar("生别死恋")
+        } @317
+        @319 GetTaskLog($神秘僧人)
+        @320 if ($神秘僧人 >= 1) {
+            @321 DelTaskVar("神秘僧人")
+        } @322
+        @323 GetTaskLog($湖底渔翁)
+        @324 if ($湖底渔翁 >= 2) {
+            @325 DelTaskVar("湖底渔翁")
+        } @326
+        @327 GetTaskLog($英雄救美)
+        @328 if ($英雄救美 >= 1) {
+            @329 DelTaskVar("英雄救美")
+        } @330
+        @331 GetTaskLog($白特之灾)
+        @332 if ($白特之灾 >= 1) {
+            @333 DelTaskVar("白特之灾")
+        } @334
+        @335 GetTaskLog($无支祁)
+        @336 if ($无支祁 >= 2) {
+            @337 DelTaskVar("无支祁")
+        } @338
+        @340 GetTaskLog($红眼魅)
+        @341 if ($红眼魅 >= 4) {
+            @342 DelTaskVar("红眼魅")
+        } @343
+        @344 GetTaskLog($手到病除)
+        @345 if ($手到病除 >= 3) {
+            @346 DelTaskVar("手到病除")
+        } @347
+        @348 GetTaskLog($楚老伯的酒)
+        @349 if ($楚老伯的酒 >= 3) {
+            @350 DelTaskVar("楚老伯的酒")
+        } @351
+        @352 GetTaskLog($蛇之药材)
+        @353 if ($蛇之药材 >= 1) {
+            @354 DelTaskVar("蛇之药材")
+        } @355
+        @357 GetTaskLog($亡羊补牢)
+        @358 if ($亡羊补牢 >= 2) {
+            @359 DelTaskVar("亡羊补牢")
+        } @360
+        @361 GetTaskLog($武师的烦恼)
+        @362 if ($武师的烦恼 >= 3) {
+            @363 DelTaskVar("武师的烦恼")
+        } @364
+        @365 GetTaskLog($蛇皮鞋子)
+        @366 if ($蛇皮鞋子 >= 3) {
+            @367 DelTaskVar("蛇皮鞋子")
+        } @368
+        @369 GetTaskLog($死心彻底)
+        @370 if ($死心彻底 >= 4) {
+            @371 DelTaskVar("死心彻底")
+        } @372
+        @374 GetTaskLog($美味的烤兔肉)
+        @375 if ($美味的烤兔肉 >= 2) {
+            @376 DelTaskVar("美味的烤兔肉")
+        } @377
+    } @379
+}

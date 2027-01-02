@@ -188,7 +188,7 @@ def test_lint_reports_a_decreasing_stat():
 def test_build_refuses_a_rule_that_does_not_reproduce_the_source_scripts():
     # Arrange
     catalogue = tool.load_json(tool.CATALOGUE)
-    task_ir = tool.load_json(tool.TASK_IR)
+    task_ir = tool.load_task_ir(tool.TASK_IR)
     script = next(s for s in task_ir["server_scripts"] if s["id"] == "task\\活动\\60级凡.txt")
     set_name = next(i for i in script["instructions"] if i.get("host_name") == "SetItemName")
     set_name["arguments"][0]["value"] = "金鳞刀"
@@ -201,7 +201,7 @@ def test_build_refuses_a_rule_that_does_not_reproduce_the_source_scripts():
 def test_production_rule_reproduces_all_102_original_mappings():
     # Arrange
     items = tool.equipment(tool.load_json(tool.CATALOGUE))
-    task_ir = tool.load_json(tool.TASK_IR)
+    task_ir = tool.load_task_ir(tool.TASK_IR)
 
     # Act
     reproduced = tool.assert_reproduces_source(items, task_ir)

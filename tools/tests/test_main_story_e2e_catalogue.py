@@ -88,11 +88,11 @@ class MainStoryE2eCatalogueTest(unittest.TestCase):
             {"天香毛囊": 1, "断龙之石": 1, "采集仙芝": 1},
         )
         self.assertEqual(
-            {dependency["evidence"][0]["raw"] for dependency in dependencies.values()},
+            {dependency["evidence"][0]["raw"].strip() for dependency in dependencies.values()},
             {
-                "\tIf($天香毛囊 != 1)",
-                "\tIf($断龙之石 != 2)",
-                "\tIf($采集仙芝 != 2)",
+                "If($天香毛囊 != 1)",
+                "If($断龙之石 != 2)",
+                "If($采集仙芝 != 2)",
             },
         )
         providers = {
@@ -106,9 +106,9 @@ class MainStoryE2eCatalogueTest(unittest.TestCase):
         )
         self.assertEqual(child_spawner["task_guards"], [])
         self.assertEqual(
-            [(write["value"], write["raw"])
+            [(write["value"], write["raw"].strip())
              for write in child_spawner["task_variable_writes"]],
-            [(2, "\tSetTaskVar($十方之墓,2)")],
+            [(2, "SetTaskVar($十方之墓,2)")],
         )
         final_spawner = next(
             link for link in providers["妙善"]["task_script_links"]

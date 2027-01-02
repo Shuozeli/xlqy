@@ -1,0 +1,23 @@
+// Migrated from talk\武夷山\岳老板.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\武夷山\\岳老板.txt", sha256 = "5ddca524f5adcb53a0bc37d88fef14851f852c2f83fc536e1c1a1cf79a10923a", bytes = 934, encoding = "gb18030")]
+on_talk npc("武夷山/岳老板") id "talk\\武夷山\\岳老板.txt" vpath "\\Talk\\武夷山\\岳老板.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("观音托梦", $tmp)
+        @3 if ($tmp == 11) {
+            @4 say("主角", "岳老板，好久不见。最近还做布匹生意吗？", portrait = "主角", id = "6bd7ab6c7cd2eb50e93e5d2a")
+            @5 say("岳老板", "呦！怎么在这遇见你了，好久不见。托您福，布庄生意还好。", portrait = "\\head\\城镇\\老板\\013.Img", id = "4e618641577c5fe243aae351")
+            @6 say("主角", "我有个朋友想找个繁华地带开酒楼，我正帮他物色房子呢，没想到在这里遇见你了。", portrait = "主角", id = "57f693c4c4bb29c0d38b98ba")
+            @7 say("岳老板", "我在街里有个门面空着呢，你不嫌弃就先用着。", portrait = "\\head\\城镇\\老板\\013.Img", id = "aab8d3f82bd4317a94cad1f7")
+            @8 prompt_choice(speaker = "主角", portrait = "主角", id = "dbac03d3f286d39f3da01954", [1 => ("8ff8a0aa1fab51acb745bfcc", "这怎么使得？这样我一个月给你2000"), 2 => ("8d2242d5f3059c1654b60083", "那怎么行？我还是去别的地方看看")], args = ["主角", "主角", "这怎么使得？这样我一个月给你2000", "那怎么行？我还是去别的地方看看", ""])
+            @9 read_choice($Sel)
+            @10 if ($Sel == 2) {
+                @11 return
+            } @12
+            @14 say("岳老板", "大侠说哪里话，当初要不是你从强盗手中拼死把我救出来，我哪里还有今日。这钱我万万要不得。", portrait = "\\head\\城镇\\老板\\013.Img", id = "9e12e5ea333f2be60931f01d")
+            @15 say("主角", "你要还把我当朋友，这钱就收下。就这么着了，我还有事，钱你收好，我先走了。", portrait = "主角", id = "cd77f30f7c7fa996051884cc")
+            @16 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @17 return
+        } @18
+        @19 say("岳老板", "这里虽然蛇虫颇多，可也不失为一处游玩胜地啊！", portrait = "\\head\\城镇\\老板\\013.Img", id = "cdadf1aa1c1ffd60badb1393")
+    } @20
+}

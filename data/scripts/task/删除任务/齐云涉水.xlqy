@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\齐云涉水.txt
+#[source(path = "Usr/GameServer/Task/删除任务/齐云涉水.txt", sha256 = "469ce6f7a720c3edb02e689a148f206a9ad184c206cd800d06deb19e698e5bb0", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\齐云涉水.txt" vpath "\\Task\\删除任务\\齐云涉水.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($齐云涉水)
+        @3 if ($齐云涉水 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($齐云涉水)
+        @8 SetTaskVar($齐云涉水, 0)
+        @9 SendMsgToSpc("齐云涉水已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

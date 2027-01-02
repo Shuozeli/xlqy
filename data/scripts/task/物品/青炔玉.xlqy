@@ -5,6 +5,7 @@ on_use item("青炔玉") id "task\\物品\\青炔玉.txt" vpath "\\Task\\物品\
     @1 proc Main {
         @2 GetNpc("火精", $tmp)
         @3 if ($tmp == 1) {
+            @4 UseItem(0)
             @4 return
         } @5
         @6 AddPosNpc("火精", 27277, 2144)

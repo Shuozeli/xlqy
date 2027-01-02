@@ -1,0 +1,61 @@
+// Migrated from talk\杭州城\良母.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\良母.txt", sha256 = "388fc6996b05a7e1af3991b05b09ec9c4b43b8494ada9af40d21adbe35c7d830", bytes = 2372, encoding = "gb18030")]
+on_talk npc("杭州城/良母") id "talk\\杭州城\\良母.txt" vpath "\\Talk\\杭州城\\良母.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("缘助有情人", $tmp)
+        @4 GetSex($性别)
+        @5 GetTeamSex($队友性别)
+        @6 GetTeamPartner($dyql)
+        @7 if ($dyql == 0) {
+            @8 say("良母", "你是谁？刚才不是和情侣一起来的吗？", portrait = "\\Head\\天宫\\034.img", id = "e0d9a41a07a286a556caa69f")
+            @9 return
+        } @10
+        @11 if ($tmp == 2) {
+            @12 say("主角", "良公子诗性大发，让我来跟您要文房四宝。", portrait = "主角", id = "cd0f14a8599a4f4b7bfe2179")
+            @13 say("良母", "他最近经常愁眉不展，多亏你们俩来看他，拿好，这是文房四宝。没事你们多陪陪他。", portrait = "\\Head\\天宫\\034.img", id = "bc3580f6aefc7608edf5ad51")
+            @14 run_task("\\Task\\活动\\缘助有情人.txt", target = "task\\活动\\缘助有情人.txt", resolution = "missing")
+            @15 return
+        } @16
+        @17 if ($tmp == 5) {
+            @18 say("良母", "二位又来看良缘吗？有二位陪伴，良缘这几天开朗多了。", portrait = "\\Head\\天宫\\034.img", id = "d3f04b39f948d77da3bf1a54")
+            @19 say("主角", "敢问良母可知良公子为何愁眉不展？", portrait = "主角", id = "5c044bb088446b8d856fb367")
+            @20 say("良母", "良缘是派你们来当说客的吧。他们的事难办啊……其实金玉进府的第一天我就喜欢上这孩子了，看良缘对她也有意，本想成全他们。那天带着他们的生辰八字找慧海大师算婚缘，大师说他们虽是金玉良缘，但命理不合，如果让他们结婚，轻则倾家荡产，众人疾病缠身。重则……", portrait = "\\Head\\天宫\\034.img", id = "026b8c12798f94e1a2357e43")
+            @21 say("主角", "啊？这么严重。所以你就找个借口把金玉赶出了良府，断了他们的念想。不过既然是慧海禅师说的，那就错不了，可这样就太可惜了。就没有解救的办法吗？", portrait = "主角", id = "9dadd890292bfaa0041c19ca")
+            @22 say("良母", "慧海禅师说只要有麒麟角、蛟龙鳞、凤凰丹就能让他们一辈子和和美美，结成金玉良缘。可那几件事物极其罕见，我一个妇道人家是不可能弄到的，所以就放弃了。", portrait = "\\Head\\天宫\\034.img", id = "5db7ceb36fbbf370ea6c9b21")
+            @23 say("主角", "良母请放宽心，找东西就包在我们身上。你去准备婚礼吧！", portrait = "主角", id = "4f9032c86062f0fc37620e6d")
+            @24 run_task("\\Task\\活动\\缘助有情人.txt", target = "task\\活动\\缘助有情人.txt", resolution = "missing")
+            @25 return
+        } @26
+        @27 if ($性别 == 0) {
+            @28 if ($tmp == 6) {
+                @29 GetItem("麒麟角", 1, $sb)
+                @30 if ($sb <= 0) {
+                    @31 say("良母", "麒麟角和蛟龙鳞是世间奇物，公子可去武夷山看看，听说有人在蟒蛇王那里看见过。", portrait = "\\Head\\天宫\\034.img", id = "0da20411ce2b097524788c06")
+                    @32 return
+                } @33
+                @34 GetItem("蛟龙鳞", 1, $sb)
+                @35 if ($sb <= 0) {
+                    @36 say("良母", "麒麟角和蛟龙鳞是世间奇物，公子可去武夷山看看，听说有人在蟒蛇王那里看见过。", portrait = "\\Head\\天宫\\034.img", id = "e22eb7baa8e2c30e0742a89b")
+                    @37 return
+                } @38
+                @39 say("良母", "真的找到了！吃了不少苦吧，太感谢你们了。我这就给他们准备婚礼，到时候两位大恩人一定要来啊！", portrait = "\\Head\\天宫\\034.img", id = "e347b6e8188d8873a1258f4f")
+                @40 run_task("\\Task\\活动\\缘助有情人.txt", target = "task\\活动\\缘助有情人.txt", resolution = "missing")
+                @41 return
+            } @42
+            @43 return
+        } @44
+        @45 if ($性别 == 1) {
+            @46 if ($tmp == 6) {
+                @47 GetItem("凤凰胆", 1, $sb)
+                @48 if ($sb <= 0) {
+                    @49 say("良母", "凤凰胆乃世间奇物，姑娘去武夷山蝮蛇那里看看或许有收获。", portrait = "\\Head\\天宫\\034.img", id = "2198e174460830bd2c995a7b")
+                    @50 return
+                } @51
+                @52 say("良母", "真的找到了！吃了不少苦吧，太感谢你们了。我这就给他们准备婚礼，到时候两位大恩人一定要来啊！", portrait = "\\Head\\天宫\\034.img", id = "d634502c7ee62108b40e8c52")
+                @53 run_task("\\Task\\活动\\缘助有情人.txt", target = "task\\活动\\缘助有情人.txt", resolution = "missing")
+                @54 return
+            } @55
+            @56 return
+        } @57
+    } @59
+}

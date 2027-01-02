@@ -1,0 +1,22 @@
+// Migrated from talk\杭州城\柳管家.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/柳管家.txt", sha256 = "e62b12d9b86ecf7a83678e428833fbd163df0b7377d663fff239cbb94496e67a", bytes = 572, encoding = "utf-8-sig")]
+on_talk npc("杭州城/柳管家") id "talk\\杭州城\\柳管家.txt" vpath "\\Talk\\杭州城\\柳管家.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 return
+        } @5
+        @7 if ($杭州画舫 == 2) {
+            @8 GetItem("柳府腰牌", 1, $tmp)
+            @9 if ($tmp < 1) {
+                @10 say("柳管家", "庄主正在此地休息，闲杂人等不得入内!", portrait = "\\head\\城镇\\老板\\032.Img", id = "f570751d340429db26d5840e")
+                @11 return
+            } @12
+            @14 say("柳管家", "哦，原来是这样，你等等，我去给你通报。", portrait = "\\head\\城镇\\老板\\032.Img", id = "1d31f637b4d13bc3606c3086")
+            @15 run_task("\\Task\\主线任务\\杭州画舫奖励.txt", target = "task\\主线任务\\杭州画舫奖励.txt", resolution = "resolved")
+            @16 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @17 return
+        } @18
+        @19 say("柳管家", "柳老爷在这里休息，外人不得打搅。", portrait = "\\head\\城镇\\老板\\032.Img", id = "965cbac2b14fcba342ccc15b")
+    } @20
+}

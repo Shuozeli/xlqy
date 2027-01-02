@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\【启缘篇】红蚂蚁粉.txt
+#[source(path = "Usr/GameServer/Task/删除任务/【启缘篇】红蚂蚁粉.txt", sha256 = "457132e2f87dffe69b96e48eafc2ad5eb9889557428544abf707c92ef02e0ce1", bytes = 328, encoding = "utf-8-sig")]
+script server "task\\删除任务\\【启缘篇】红蚂蚁粉.txt" vpath "\\Task\\删除任务\\【启缘篇】红蚂蚁粉.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】红蚂蚁粉)
+        @3 if ($【启缘篇】红蚂蚁粉 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($【启缘篇】红蚂蚁粉)
+        @8 SetTaskVar($收集红蚂蚁粉, 0)
+        @9 SendMsgToSpc("【启缘篇】红蚂蚁粉已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

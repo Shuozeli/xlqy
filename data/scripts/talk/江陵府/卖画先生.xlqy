@@ -1,0 +1,10 @@
+// Migrated from talk\江陵府\卖画先生.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/卖画先生.txt", sha256 = "9d157c8d3db9a8764df6c70eaa15128e4afcbd1c412b55bc727f7c83aee58b33", bytes = 553, encoding = "utf-8-sig")]
+on_talk npc("江陵府/卖画先生") id "talk\\江陵府\\卖画先生.txt" vpath "\\Talk\\江陵府\\卖画先生.txt" {
+    @1 proc Main {
+        @2 say("卖画先生", "卖字画了啊，全部都是真迹，绝无假货啊。", portrait = "\\head\\城镇\\老板\\001.img", id = "a219309228168136660b9f68")
+        @3 say("唐公子", "这副唐伯虎的画似乎是墨迹未干，刚刚画完的样子啊？", portrait = "\\head\\城镇\\公子\\014.img", id = "e2e6f4ee7882bd9c773bc994")
+        @4 say("卖画先生", "这是因为、因为、因为南方天气湿得过，所以才会象墨迹未干的样子，你买不买，不买的话不要乱碰啊。", portrait = "\\head\\城镇\\老板\\001.img", id = "2ab5ee8f46a5d968d1f47bb5")
+        @5 say("唐公子", "我怎么越看越不象是真的呢。。。。。。", portrait = "\\head\\城镇\\公子\\014.img", id = "603ee9eb77b3b72b375ccb05")
+    } @6
+}

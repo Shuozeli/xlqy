@@ -9,6 +9,7 @@ on_use item("出师礼包") id "task\\物品\\出师礼包.txt" vpath "\\Task\\�
             @5 GetLevel($L)
             @6 if ($L < 30) {
                 @7 SendMsgToSpc("30级以下不能获得师徒奖励")
+                @8 UseItem(0)
                 @8 return
             } @9
         } @10

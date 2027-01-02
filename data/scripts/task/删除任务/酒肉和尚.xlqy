@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\酒肉和尚.txt
+#[source(path = "Usr/GameServer/Task/删除任务/酒肉和尚.txt", sha256 = "1562dd3d1e9bd60a9fafd74cef714a15ced39de2420446ff0aa634b91d7630dd", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\酒肉和尚.txt" vpath "\\Task\\删除任务\\酒肉和尚.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($酒肉和尚)
+        @3 if ($酒肉和尚 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($酒肉和尚)
+        @8 SetTaskVar($酒肉和尚, 0)
+        @9 SendMsgToSpc("酒肉和尚已删除")
+    } @10
+}

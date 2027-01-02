@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\齐云.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/齐云.txt", sha256 = "91fd9ddf965004e3db2f69beb82acc10d82ff8ea066774a6fcd468e36342e71e", bytes = 131, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\齐云.txt" vpath "\\Trap\\华东\\杭州城\\等级\\齐云.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\奇石洞.map")
+        @4 Stand(955, 18065, 3)
+        @5 FadeIn()
+    } @6
+}

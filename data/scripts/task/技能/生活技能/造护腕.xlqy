@@ -1,0 +1,13 @@
+// Migrated from task\技能\生活技能\造护腕.txt
+#[source(path = "Usr/GameServer/Task/技能/生活技能/造护腕.txt", sha256 = "66bb52fea108e4fa4b943e704979f70fd647302a7db1b27d42908b3df4ca6272", bytes = 162, encoding = "utf-8-sig")]
+script server "task\\技能\\生活技能\\造护腕.txt" vpath "\\Task\\技能\\生活技能\\造护腕.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 120) {
+            @5 return
+        } @6
+        @7 TakeGold(120)
+        @8 AddSkill("\\Skill\\生活\\腕戴.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @10
+}

@@ -1,0 +1,25 @@
+// Migrated from task\飞升\重羽化.txt
+#[source(path = "Usr/GameServer/Task/飞升/重羽化.txt", sha256 = "d0fd296b4ea121de30eed9e079b7a5126c36dd8b8e2524089ba0ba4c7c7ff37b", bytes = 292, encoding = "utf-8-sig")]
+script server "task\\飞升\\重羽化.txt" vpath "\\Task\\飞升\\重羽化.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl != 1) {
+            @4 return
+        } @5
+        @6 GetClassType($ct)
+        @7 if ($ct != 1) {
+            @8 return
+        } @9
+        @10 GetLevel($l)
+        @11 if ($l < 70) {
+            @12 return
+        } @13
+        @14 GetTaskLog($羽化飞升)
+        @15 if ($羽化飞升 == 4) {
+            @16 GetCurrTime($t)
+            @17 SetTaskVar($羽化飞升, 4)
+            @18 SetTaskLog($羽化飞升, 4)
+            @19 return
+        } @20
+    } @21
+}

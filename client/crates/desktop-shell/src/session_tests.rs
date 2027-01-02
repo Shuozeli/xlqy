@@ -8,7 +8,7 @@ fn package(name: &str, server: &str) -> TemporaryDirectory {
     for directory in ["bin", "data/tasks", "assets"] {
         std::fs::create_dir_all(package.path().join(directory)).unwrap();
     }
-    for file in ["assets/asset-registry.json", "data/tasks/task_ir.json"] {
+    for file in ["assets/asset-registry.json", "data/tasks/scripts.fbs"] {
         std::fs::write(package.path().join(file), "{}").unwrap();
     }
     let program = package.path().join("bin/server");

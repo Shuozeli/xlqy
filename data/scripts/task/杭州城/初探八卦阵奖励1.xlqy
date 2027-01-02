@@ -1,0 +1,33 @@
+// Migrated from task\杭州城\初探八卦阵奖励1.txt
+#[source(path = "Usr/GameServer/Task/杭州城/初探八卦阵奖励1.txt", sha256 = "39433f80add0d3c6f3e2ed00286761fdfb73df7b9dd91029ba20b6c861d76222", bytes = 585, encoding = "utf-8-sig")]
+script server "task\\杭州城\\初探八卦阵奖励1.txt" vpath "\\Task\\杭州城\\初探八卦阵奖励1.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 40) {
+            @4 return
+        } @5
+        @7 if ($收集水晶 == 0) {
+            @8 GetItem("破碎火之水晶", 4, $tmp)
+            @9 GetItem("破碎冰之水晶", 4, $amp)
+            @10 GetItem("破碎雷之水晶", 4, $smp)
+            @11 if ($tmp < 4) {
+                @12 return
+            } @13
+            @14 if ($amp < 4) {
+                @15 return
+            } @16
+            @17 if ($smp < 4) {
+                @18 return
+            } @19
+            @21 TakeItem("破碎冰之水晶", 4)
+            @22 TakeItem("破碎火之水晶", 4)
+            @23 TakeItem("破碎雷之水晶", 4)
+            @24 GiveItem("完整的冰之水晶", 1)
+            @25 GiveItem("完整的火之水晶", 1)
+            @26 GiveItem("完整的雷之水晶", 1)
+            @27 SetTaskVar($收集水晶, 1)
+            @28 SetTaskVar($邪魔龙神现世, 2)
+            @29 return
+        } @30
+    } @31
+}

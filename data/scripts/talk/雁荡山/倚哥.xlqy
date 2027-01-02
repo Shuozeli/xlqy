@@ -1,0 +1,53 @@
+// Migrated from talk\雁荡山\倚哥.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/雁荡山/倚哥.txt", sha256 = "186eca3eb2f1f70e1d28b0d6696964108615ae378613defa4a130ce80d8f6bfc", bytes = 1913, encoding = "utf-8-sig")]
+on_talk npc("雁荡山/倚哥") id "talk\\雁荡山\\倚哥.txt" vpath "\\Talk\\雁荡山\\倚哥.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 17) {
+            @4 say("倚哥", "我不回去！", portrait = "\\Head\\城镇\\小孩\\004.Img", id = "b6b11d05b83e8c7025415b05")
+            @5 return
+        } @6
+        @7 if ($三娘教子 == 0) {
+            @8 say("倚哥", "我不回去！", portrait = "\\Head\\城镇\\小孩\\004.Img", id = "99e2cc0efa664ed26f331d68")
+            @9 return
+        } @10
+        @11 if ($三娘教子 == 1) {
+            @12 say("主角", "你娘很担心你！", portrait = "主角", id = "3ae0c62d152cc7f3bf629079")
+            @13 say("倚哥", "我不回去！", portrait = "\\Head\\城镇\\小孩\\004.Img", id = "02b0cee6f0df0f95b3b55a53")
+            @14 say("倚哥", "她不是我娘，我娘已经不要我了！", portrait = "\\Head\\城镇\\小孩\\004.Img", id = "84ec60a341aa9a7c6694c8d2")
+            @15 say("主角", "你怎么可以说这种话呢？你娘含辛茹苦把你养大，容易吗？你难道就这么对她？就算她不是你亲娘，可是对你如此，又与亲娘有什么差别？", portrait = "主角", id = "d9c90e132122703dfa6cf42b")
+            @16 say("倚哥", "……", portrait = "\\Head\\城镇\\小孩\\004.Img", id = "df68ce28579d4b733a5c2f33")
+            @17 say("倚哥", "好！要我跟你回去可以，不过我得要先找一些<color=255,128,0>金蚕丝</color>和<color=255,128,0>大毛料</color>，每样五份就够了，娘以织布为生。所以我想为她找一些，免得她太辛苦！", portrait = "\\Head\\城镇\\小孩\\004.Img", id = "287293f87f566e64eb99eadc")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "5e3eda9db28f2876d1f1902a", [1 => ("1370eac622bd678ac0d265dd", "接受"), 2 => ("22fc061a94b14be57d320638", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 say("主角", "我去帮你找吧！你一个小孩子，现在四处野兽那么多！不安全，你在这里等我！", portrait = "主角", id = "01b6289a7e87bbc7c8fef7d2")
+                @22 SetTaskVar($帮助倚哥, 1)
+                @23 SetTaskVar($三娘教子, 2)
+                @24 AddTaskLog("帮助倚哥")
+                @25 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @26 return
+            } @27
+            @28 return
+        } @29
+        @30 if ($帮助倚哥 == 1) {
+            @31 GetItem("金蚕丝", 5, $cs)
+            @32 GetItem("大毛料", 5, $ml)
+            @33 if ($cs < 5) {
+                @34 say("倚哥", "金蚕丝好像还不够！", portrait = "\\Head\\城镇\\小孩\\004.Img", id = "dba1bbf94fc8a69b201bb99d")
+                @35 return
+            } @36
+            @37 if ($ml < 5) {
+                @38 say("倚哥", "大毛料好像还不够！", portrait = "\\Head\\城镇\\小孩\\004.Img", id = "0983dca41a72a19538e432f9")
+                @39 return
+            } @40
+            @41 say("倚哥", "谢谢，我这就回家！", portrait = "\\Head\\城镇\\小孩\\004.Img", id = "b920ed15042c4baecb245711")
+            @42 run_task("\\Task\\杭州城\\倚哥奖励.txt", target = "task\\杭州城\\倚哥奖励.txt", resolution = "resolved")
+            @44 return
+        } @45
+        @46 if ($三娘教子 >= 3) {
+            @47 say("倚哥", "谢谢你！", portrait = "\\Head\\城镇\\小孩\\004.Img", id = "f308051f1c52bb4046b833f5")
+            @48 return
+        } @49
+    } @50
+}

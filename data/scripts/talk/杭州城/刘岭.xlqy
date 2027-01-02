@@ -1,0 +1,47 @@
+// Migrated from talk\杭州城\刘岭.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/刘岭.txt", sha256 = "376ea2cdefd094f9034e8d4c30ba74a2be1490d2147cf8642655169d626410a2", bytes = 1447, encoding = "utf-8-sig")]
+on_talk npc("杭州城/刘岭") id "talk\\杭州城\\刘岭.txt" vpath "\\Talk\\杭州城\\刘岭.txt" {
+    @1 proc Main {
+        @2 GetLevel($等级)
+        @3 if ($等级 < 27) {
+            @4 say("刘岭", "我平生最喜欢就是收集天妖图了!", portrait = "\\head\\城镇\\老板\\014.Img", id = "e8c21507b29d9f6cdc179b14")
+            @5 return
+        } @6
+        @7 GetTaskLog("刘岭的嗜好", $tmp)
+        @8 if ($tmp >= 1) {
+            @9 say("刘岭", "找我有什么事情么?", portrait = "\\head\\城镇\\老板\\014.Img", id = "483eb9aa6b0b62eef8aafcc0")
+            @10 return
+        } @11
+        @13 if ($刘岭 == 0) {
+            @14 say("刘岭", "我平生最喜欢就是收集<color=255,128,0>天妖图</color>了!天妖图是一些怪物身上掉落的类似于图片的东西。少侠你可以帮我收集天妖图吗?", portrait = "\\head\\城镇\\老板\\014.Img", id = "f843a63256bdccc1d9e67f96")
+            @15 prompt_choice(speaker = "刘岭", portrait = "\\head\\城镇\\老板\\014.Img", id = "cf5d0731d061f57d467038ee", [1 => ("32c5adda020b5a2d65e32862", "接受"), 2 => ("95ff9d062d8ff3385eab26f9", "不接受")], args = ["\\head\\城镇\\老板\\014.Img", "刘岭", "接受", "不接受", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("刘岭", "那好，就请少侠帮我收集<color=255,128,0>50张天妖图</color>吧!", portrait = "\\head\\城镇\\老板\\014.Img", id = "9771ac188f9235a2d99344c3")
+                @19 SetTaskVar($刘岭, 1)
+                @20 AddTaskLog("刘岭的嗜好")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 return
+            } @23
+            @24 if ($Sel == 2) {
+                @25 say("刘岭", "就知道你没这个胆量！", portrait = "\\head\\城镇\\老板\\014.Img", id = "634511b88d340390ef635bf9")
+                @26 return
+            } @27
+            @28 return
+        } @29
+        @30 if ($刘岭 == 1) {
+            @31 GetItem("天妖图", 50, $tyt)
+            @32 if ($tyt < 50) {
+                @33 say("刘岭", "少侠收集到50张后，直接来找我就行。", portrait = "\\head\\城镇\\老板\\014.Img", id = "eefd9512e616adc23d8d8d2d")
+                @34 return
+            } @35
+            @36 say("刘岭", "看来少侠已经都收集齐了!", portrait = "\\head\\城镇\\老板\\014.Img", id = "d483ba02192bf1be75011d2d")
+            @37 run_task("\\Task\\杭州城\\刘岭的嗜好奖励.txt", target = "task\\杭州城\\刘岭的嗜好奖励.txt", resolution = "resolved")
+            @39 return
+        } @40
+        @41 if ($刘岭 > 1) {
+            @42 say("刘岭", "谢谢少侠了。", portrait = "\\head\\城镇\\老板\\014.Img", id = "53dfc83cc557607e677181cc")
+            @43 return
+        } @44
+    } @45
+}

@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\仙道降龙.txt
+#[source(path = "Usr/GameServer/Task/删除任务/仙道降龙.txt", sha256 = "ca3154eaeee64bbca18d73042c7d7de3b759e45b93df7d9a819041e5ff62aaad", bytes = 197, encoding = "utf-8-sig")]
+script server "task\\删除任务\\仙道降龙.txt" vpath "\\Task\\删除任务\\仙道降龙.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($仙道降龙)
+        @3 if ($仙道降龙 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($仙道降龙)
+        @8 SendMsgToSpc("仙道降龙已删除")
+    } @9
+}

@@ -50,7 +50,7 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
             if crate::logic_update::retry()
                 && crate::version_gate::current_state().0 == crate::version_gate::STATE_OUTDATED
             {
-                crate::version_gate::start_probe();
+                crate::version_gate::recheck_probe();
             }
         }
         "session_switch_play_mode" => {

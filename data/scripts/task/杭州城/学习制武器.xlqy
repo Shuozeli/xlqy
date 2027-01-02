@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\学习制武器.txt
+#[source(path = "Usr/GameServer/Task/杭州城/学习制武器.txt", sha256 = "e282bf85804ad289fb4ab1102bd990c01ce3aa8538cbda684fd4736c003d1fa6", bytes = 58, encoding = "utf-8-sig")]
+script server "task\\杭州城\\学习制武器.txt" vpath "\\Task\\杭州城\\学习制武器.txt" {
+    @1 proc Main {
+        @2 AddSkill("\\Skill\\生活\\制武器.txt")
+    } @3
+}

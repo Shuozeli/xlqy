@@ -1,0 +1,22 @@
+// Migrated from task\杭州城\马贩卖马1.txt
+#[source(path = "Usr/GameServer/Task/杭州城/马贩卖马1.txt", sha256 = "29812d330d8d8e3b9d3b8823aa1e4146b6e1fbe14a8f2b83e796795d1d3c965c", bytes = 237, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\杭州城\\马贩卖马1.txt" vpath "\\Task\\杭州城\\马贩卖马1.txt" {
+    @1 proc_open Main
+    @2 GetGold($g)
+    @3 if ($g < 50) {
+        @4 return
+    } @5
+    @6 Random($N, 10)
+    @7 if ($N <= 1) {
+        @8 GiveItem("步景", 1)
+        @9 return
+    } @10
+    @11 Random($N, 10)
+    @12 if ($N <= 3) {
+        @13 GiveItem("飞香", 1)
+        @14 return
+    } @15
+    @16 GiveItem("玉逍遥", 1)
+    @17 end_if
+}

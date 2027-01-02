@@ -1,0 +1,11 @@
+// Migrated from trap\华东\七星洞\传送.txt
+#[source(path = "Usr/GameServer/Trap/华东/七星洞/传送.txt", sha256 = "6dc49170b522677e4db142e386b834ecfbf93075c972ed155e2b382cc6e15a70", bytes = 108, encoding = "utf-8-sig")]
+script server "trap\\华东\\七星洞\\传送.txt" vpath "\\Trap\\华东\\七星洞\\传送.txt" {
+    @1 proc Main {
+        @2 if ($魔种初踪 == 2) {
+            @3 LoadMap("\\map\\华东\\七星洞.map")
+            @4 Stand(1306, 7446, 3)
+            @5 return
+        } @6
+    } @7
+}

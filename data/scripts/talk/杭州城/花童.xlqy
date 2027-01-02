@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\花童.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/花童.txt", sha256 = "70d5acc0a3fe73c93d9f664094b5acf8afa618512477e8efd2518e12219bbac2", bytes = 105, encoding = "utf-8-sig")]
+on_talk npc("杭州城/花童") id "talk\\杭州城\\花童.txt" vpath "\\Talk\\杭州城\\花童.txt" {
+    @1 proc Main {
+        @3 say("花童", "欢迎进入仙侣II的世界！", portrait = "\\head\\城镇\\小孩\\001.Img", id = "346212259a50ae525b823451")
+    } @5
+}

@@ -1,0 +1,18 @@
+// Migrated from talk\杭州城\情缘仙子.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\情缘仙子.txt", sha256 = "32d9cb30d9dceb01dd9f7eee645c58cc935f4515855cfc435417a5979d3a990e", bytes = 543, encoding = "gb18030")]
+on_talk npc("杭州城/情缘仙子") id "talk\\杭州城\\情缘仙子.txt" vpath "\\Talk\\杭州城\\情缘仙子.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("情人节活动", $tmp)
+        @3 GetItem("佛佑结缘锁", 1, $jys)
+        @5 if ($tmp == 6) {
+            @6 if ($jys >= 1) {
+                @7 say("情缘仙子", "月上柳梢头，人约黄昏后。又是一年春暖花开人尽欢，人间处处见真情。", portrait = "\\Head\\主角\\女主角\\050.img", id = "fe7801789d964dffa1ddf136")
+                @8 say("情缘仙子", "我是来给情侣们送礼物的，愿大家过一个甜蜜的情人节。这是你们的，祝你们天长地久，永结同心。", portrait = "\\Head\\主角\\女主角\\050.img", id = "6a0937fad394aa740af6754e")
+                @9 run_task("\\task\\活动\\情人节活动.txt", target = "task\\活动\\情人节活动.txt", resolution = "missing")
+                @10 return
+            } @11
+            @12 return
+        } @13
+        @14 say("情缘仙子", "问世间，情是何物？直教生死相许。愿真情永住人间，有情人终成眷侣。", portrait = "\\Head\\主角\\女主角\\050.img", id = "75c8c7d3f261c32cda08118f")
+    } @16
+}

@@ -1,0 +1,34 @@
+// Migrated from task\江陵府\见面礼物.txt
+#[source(path = "Usr/GameServer/Task/江陵府/见面礼物.txt", sha256 = "52f2055b713d8ef6911be914b49bac31ef51330f087a8c4dce681209affe29b0", bytes = 526, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\江陵府\\见面礼物.txt" vpath "\\Task\\江陵府\\见面礼物.txt" {
+    @1 proc_open Main
+    @2 GetLevel($l)
+    @3 if ($l < 54) {
+        @4 return
+    } @5
+    @6 GetTaskLog($前尘往事)
+    @7 if ($前尘往事 < 2) {
+        @8 return
+    } @9
+    @11 GetTaskLog($见面礼物)
+    @12 if ($见面礼物 == 0) {
+        @13 TakeItem("密函", 1)
+        @14 SetTaskVar($见面礼物, 1)
+        @15 SetTaskLog($见面礼物, 1)
+        @16 return
+    } @17
+    @19 GetItem("麦苗", 10, $tmp)
+    @20 if_open ($见面礼物 == 1)
+    @21 if ($tmp < 10) {
+        @22 return
+    } @23
+    @24 TakeItem("麦苗", 10)
+    @25 GiveGold(800)
+    @26 AddExp(51000)
+    @27 AddFame(1)
+    @28 SetTaskLog($见面礼物, 2)
+    @29 SetTaskVar($见面礼物, 2)
+    @30 run_script("\\Talk\\武当山\\谷神农.txt", target = "talk\\武当山\\谷神农.txt", resolution = "resolved")
+    @31 end_proc
+}

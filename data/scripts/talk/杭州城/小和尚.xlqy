@@ -1,0 +1,22 @@
+// Migrated from talk\杭州城\小和尚.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小和尚.txt", sha256 = "d5bc97a7a35e19bd7e4e1692763f967c58508e1be7cfee3237aa1b2164d7c03b", bytes = 1202, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小和尚") id "talk\\杭州城\\小和尚.txt" vpath "\\Talk\\杭州城\\小和尚.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 10) {
+            @5 return
+        } @6
+        @8 if ($灵隐妖僧 == 1) {
+            @9 say("小和尚", "啊~啊~~~啊，我~我什么都不知道!", portrait = "\\head\\城镇\\特色\\028.Img", id = "7d95db3d4fde7066bf110d9a")
+            @10 say("主角", "听说你丢了一个瓶子在寺外？", portrait = "主角", id = "b11018dc2102a952fe1b36e4")
+            @11 say("小和尚", "我~~~~我什~什~~么都~~~都不知道啊？", portrait = "\\head\\城镇\\特色\\028.Img", id = "94baa4aea8c20f820453ef44")
+            @12 say("主角", "(心道，这和尚怎么结巴得这么厉害!)", portrait = "主角", id = "929df563a72cd3a84f705a43")
+            @13 say("主角", "你真的不知道吗？", portrait = "主角", id = "d9064661a82b1981bd4dc9ff")
+            @14 say("小和尚", "别…别打我，是…是…是<color=255,128,0>慧清</color>师叔，不…不是我。慧……慧清师叔用死人练……练法术，把…把生魂困…困在瓶子里，这……都不关我的事啊，我…..我也是偷偷看到的，那……那只花瓶是我……我从他…...房间里拿出来的，我…我….我听到瓶子里有哭声，所….以我丢到了寺外。", portrait = "\\head\\城镇\\特色\\028.Img", id = "d1d86cb8afeebe85e8801e8f")
+            @15 say("主角", "居然有这种事，看样子，这个慧清也不是什么好人。得找他当面对质才行。", portrait = "主角", id = "3240c6900ea64210a4cd5008")
+            @16 SetTaskVar($灵隐妖僧, 2)
+            @17 return
+        } @18
+        @19 say("小和尚", "啊~啊~~~啊，不~~~不关我的事啊!都是慧清师叔!", portrait = "\\head\\城镇\\特色\\028.Img", id = "14e5c53ce75d44d33710d096")
+    } @20
+}

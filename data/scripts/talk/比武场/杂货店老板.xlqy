@@ -1,0 +1,21 @@
+// Migrated from talk\比武场\杂货店老板.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\比武场\\杂货店老板.txt", sha256 = "b1f2f5ed0067a650cd20f891d8257bf865b80fc420c65e20321c9b76c75e8e39", bytes = 413, encoding = "gb18030")]
+on_talk npc("比武场/杂货店老板") id "talk\\比武场\\杂货店老板.txt" vpath "\\Talk\\比武场\\杂货店老板.txt" {
+    @1 proc Main {
+        @2 say("杂货店老板", "听说今年比武非常热闹，老夫也跑来看看，顺便出售各种补药，少侠随便看看吧！", portrait = "\\head\\城镇\\老板\\022.Img", id = "975452c93c204ccd32440b8e")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "8251987399ecad578f1f9826", [1 => ("affb25e06f46ae4b46d7f5fd", "购买生命药水"), 2 => ("240866721c2465e0b72755af", "购买体力药水"), 3 => ("9355644a45a7213cf5f9b725", "购买法力药水")])
+        @4 read_choice($Sel)
+        @5 if ($Sel == 1) {
+            @6 Shop("\\shop\\江陵府\\药铺.txt")
+            @7 return
+        } @8
+        @9 if ($Sel == 2) {
+            @10 Shop("\\shop\\江陵府\\客栈.txt")
+            @11 return
+        } @12
+        @13 if ($Sel == 3) {
+            @14 Shop("\\shop\\江陵府\\酒贩.txt")
+            @15 return
+        } @16
+    } @19
+}

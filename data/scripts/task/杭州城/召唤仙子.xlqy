@@ -1,0 +1,287 @@
+// Migrated from task\杭州城\召唤仙子.txt
+#[source(path = "Usr/GameServer/Task/杭州城/召唤仙子.txt", sha256 = "4487df843ee83d07fa9c87cca433e5ed51478a7d63438528acf9ec63eeafd21d", bytes = 5011, encoding = "utf-8-sig")]
+script server "task\\杭州城\\召唤仙子.txt" vpath "\\Task\\杭州城\\召唤仙子.txt" {
+    @1 proc Main {
+        @2 GetLevel($tmp)
+        @3 if ($tmp >= 82) {
+            @4 Random($Ran, 6)
+            @5 if ($Ran == 1) {
+                @6 Summon("\\Skill\\物品\\春灵幽梦.txt", 10)
+                @7 return
+            } @8
+            @9 if ($Ran == 2) {
+                @10 Summon("\\Skill\\物品\\夏灵花雨.txt", 10)
+                @11 return
+            } @12
+            @13 if ($Ran == 3) {
+                @14 Summon("\\Skill\\物品\\秋灵依岚.txt", 10)
+                @15 return
+            } @16
+            @17 if ($Ran == 4) {
+                @18 Summon("\\Skill\\物品\\冬灵霜华.txt", 10)
+                @19 return
+            } @20
+            @21 if ($Ran == 5) {
+                @22 Summon("\\Skill\\物品\\上灵启娴.txt", 10)
+                @23 return
+            } @24
+            @25 if ($Ran == 6) {
+                @26 Summon("\\Skill\\物品\\下灵冥芯.txt", 10)
+                @27 return
+            } @28
+            @29 return
+        } @30
+        @31 if ($tmp >= 76) {
+            @32 Random($Ran, 6)
+            @33 if ($Ran == 1) {
+                @34 Summon("\\Skill\\物品\\春灵幽梦.txt", 9)
+                @35 return
+            } @36
+            @37 if ($Ran == 2) {
+                @38 Summon("\\Skill\\物品\\夏灵花雨.txt", 9)
+                @39 return
+            } @40
+            @41 if ($Ran == 3) {
+                @42 Summon("\\Skill\\物品\\秋灵依岚.txt", 9)
+                @43 return
+            } @44
+            @45 if ($Ran == 4) {
+                @46 Summon("\\Skill\\物品\\冬灵霜华.txt", 9)
+                @47 return
+            } @48
+            @49 if ($Ran == 5) {
+                @50 Summon("\\Skill\\物品\\上灵启娴.txt", 9)
+                @51 return
+            } @52
+            @53 if ($Ran == 6) {
+                @54 Summon("\\Skill\\物品\\下灵冥芯.txt", 9)
+                @55 return
+            } @56
+            @57 return
+        } @58
+        @59 if ($tmp >= 68) {
+            @60 Random($Ran, 6)
+            @61 if ($Ran == 1) {
+                @62 Summon("\\Skill\\物品\\春灵幽梦.txt", 8)
+                @63 return
+            } @64
+            @65 if ($Ran == 2) {
+                @66 Summon("\\Skill\\物品\\夏灵花雨.txt", 8)
+                @67 return
+            } @68
+            @69 if ($Ran == 3) {
+                @70 Summon("\\Skill\\物品\\秋灵依岚.txt", 8)
+                @71 return
+            } @72
+            @73 if ($Ran == 4) {
+                @74 Summon("\\Skill\\物品\\冬灵霜华.txt", 8)
+                @75 return
+            } @76
+            @77 if ($Ran == 5) {
+                @78 Summon("\\Skill\\物品\\上灵启娴.txt", 8)
+                @79 return
+            } @80
+            @81 if ($Ran == 6) {
+                @82 Summon("\\Skill\\物品\\下灵冥芯.txt", 8)
+                @83 return
+            } @84
+            @85 return
+        } @86
+        @87 if ($tmp >= 60) {
+            @88 Random($Ran, 6)
+            @89 if ($Ran == 1) {
+                @90 Summon("\\Skill\\物品\\春灵幽梦.txt", 7)
+                @91 return
+            } @92
+            @93 if ($Ran == 2) {
+                @94 Summon("\\Skill\\物品\\夏灵花雨.txt", 7)
+                @95 return
+            } @96
+            @97 if ($Ran == 3) {
+                @98 Summon("\\Skill\\物品\\秋灵依岚.txt", 7)
+                @99 return
+            } @100
+            @101 if ($Ran == 4) {
+                @102 Summon("\\Skill\\物品\\冬灵霜华.txt", 7)
+                @103 return
+            } @104
+            @105 if ($Ran == 5) {
+                @106 Summon("\\Skill\\物品\\上灵启娴.txt", 7)
+                @107 return
+            } @108
+            @109 if ($Ran == 6) {
+                @110 Summon("\\Skill\\物品\\下灵冥芯.txt", 7)
+                @111 return
+            } @112
+            @113 return
+        } @114
+        @115 if ($tmp >= 52) {
+            @116 Random($Ran, 6)
+            @117 if ($Ran == 1) {
+                @118 Summon("\\Skill\\物品\\春灵幽梦.txt", 6)
+                @119 return
+            } @120
+            @121 if ($Ran == 2) {
+                @122 Summon("\\Skill\\物品\\夏灵花雨.txt", 6)
+                @123 return
+            } @124
+            @125 if ($Ran == 3) {
+                @126 Summon("\\Skill\\物品\\秋灵依岚.txt", 6)
+                @127 return
+            } @128
+            @129 if ($Ran == 4) {
+                @130 Summon("\\Skill\\物品\\冬灵霜华.txt", 6)
+                @131 return
+            } @132
+            @133 if ($Ran == 5) {
+                @134 Summon("\\Skill\\物品\\上灵启娴.txt", 6)
+                @135 return
+            } @136
+            @137 if ($Ran == 6) {
+                @138 Summon("\\Skill\\物品\\下灵冥芯.txt", 6)
+                @139 return
+            } @140
+            @141 return
+        } @142
+        @143 if ($tmp >= 44) {
+            @144 Random($Ran, 6)
+            @145 if ($Ran == 1) {
+                @146 Summon("\\Skill\\物品\\春灵幽梦.txt", 5)
+                @147 return
+            } @148
+            @149 if ($Ran == 2) {
+                @150 Summon("\\Skill\\物品\\夏灵花雨.txt", 5)
+                @151 return
+            } @152
+            @153 if ($Ran == 3) {
+                @154 Summon("\\Skill\\物品\\秋灵依岚.txt", 5)
+                @155 return
+            } @156
+            @157 if ($Ran == 4) {
+                @158 Summon("\\Skill\\物品\\冬灵霜华.txt", 5)
+                @159 return
+            } @160
+            @161 if ($Ran == 5) {
+                @162 Summon("\\Skill\\物品\\上灵启娴.txt", 5)
+                @163 return
+            } @164
+            @165 if ($Ran == 6) {
+                @166 Summon("\\Skill\\物品\\下灵冥芯.txt", 5)
+                @167 return
+            } @168
+            @169 return
+        } @170
+        @171 if ($tmp >= 36) {
+            @172 Random($Ran, 6)
+            @173 if ($Ran == 1) {
+                @174 Summon("\\Skill\\物品\\春灵幽梦.txt", 4)
+                @175 return
+            } @176
+            @177 if ($Ran == 2) {
+                @178 Summon("\\Skill\\物品\\夏灵花雨.txt", 4)
+                @179 return
+            } @180
+            @181 if ($Ran == 3) {
+                @182 Summon("\\Skill\\物品\\秋灵依岚.txt", 4)
+                @183 return
+            } @184
+            @185 if ($Ran == 4) {
+                @186 Summon("\\Skill\\物品\\冬灵霜华.txt", 4)
+                @187 return
+            } @188
+            @189 if ($Ran == 5) {
+                @190 Summon("\\Skill\\物品\\上灵启娴.txt", 4)
+                @191 return
+            } @192
+            @193 if ($Ran == 6) {
+                @194 Summon("\\Skill\\物品\\下灵冥芯.txt", 4)
+                @195 return
+            } @196
+            @197 return
+        } @198
+        @199 if ($tmp >= 28) {
+            @200 Random($Ran, 6)
+            @201 if ($Ran == 1) {
+                @202 Summon("\\Skill\\物品\\春灵幽梦.txt", 3)
+                @203 return
+            } @204
+            @205 if ($Ran == 2) {
+                @206 Summon("\\Skill\\物品\\夏灵花雨.txt", 3)
+                @207 return
+            } @208
+            @209 if ($Ran == 3) {
+                @210 Summon("\\Skill\\物品\\秋灵依岚.txt", 3)
+                @211 return
+            } @212
+            @213 if ($Ran == 4) {
+                @214 Summon("\\Skill\\物品\\冬灵霜华.txt", 3)
+                @215 return
+            } @216
+            @217 if ($Ran == 5) {
+                @218 Summon("\\Skill\\物品\\上灵启娴.txt", 3)
+                @219 return
+            } @220
+            @221 if ($Ran == 6) {
+                @222 Summon("\\Skill\\物品\\下灵冥芯.txt", 3)
+                @223 return
+            } @224
+            @225 return
+        } @226
+        @227 if ($tmp >= 20) {
+            @228 Random($Ran, 6)
+            @229 if ($Ran == 1) {
+                @230 Summon("\\Skill\\物品\\春灵幽梦.txt", 2)
+                @231 return
+            } @232
+            @233 if ($Ran == 2) {
+                @234 Summon("\\Skill\\物品\\夏灵花雨.txt", 2)
+                @235 return
+            } @236
+            @237 if ($Ran == 3) {
+                @238 Summon("\\Skill\\物品\\秋灵依岚.txt", 2)
+                @239 return
+            } @240
+            @241 if ($Ran == 4) {
+                @242 Summon("\\Skill\\物品\\冬灵霜华.txt", 2)
+                @243 return
+            } @244
+            @245 if ($Ran == 5) {
+                @246 Summon("\\Skill\\物品\\上灵启娴.txt", 2)
+                @247 return
+            } @248
+            @249 if ($Ran == 6) {
+                @250 Summon("\\Skill\\物品\\下灵冥芯.txt", 2)
+                @251 return
+            } @252
+            @253 return
+        } @254
+        @255 if ($tmp >= 12) {
+            @256 Random($Ran, 6)
+            @257 if ($Ran == 1) {
+                @258 Summon("\\Skill\\物品\\春灵幽梦.txt", 1)
+                @259 return
+            } @260
+            @261 if ($Ran == 2) {
+                @262 Summon("\\Skill\\物品\\夏灵花雨.txt", 1)
+                @263 return
+            } @264
+            @265 if ($Ran == 3) {
+                @266 Summon("\\Skill\\物品\\秋灵依岚.txt", 1)
+                @267 return
+            } @268
+            @269 if ($Ran == 4) {
+                @270 Summon("\\Skill\\物品\\冬灵霜华.txt", 1)
+                @271 return
+            } @272
+            @273 if ($Ran == 5) {
+                @274 Summon("\\Skill\\物品\\上灵启娴.txt", 1)
+                @275 return
+            } @276
+            @277 if ($Ran == 6) {
+                @278 Summon("\\Skill\\物品\\下灵冥芯.txt", 1)
+                @279 return
+            } @280
+            @281 return
+        } @282
+    } @284
+}

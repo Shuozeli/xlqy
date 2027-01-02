@@ -1,0 +1,25 @@
+// Migrated from task\杭州城\荒窟鬼火.txt
+#[source(path = "Usr/GameServer/Task/杭州城/荒窟鬼火.txt", sha256 = "9c9396014f17bc1ce3a30ab642a2b274a8747e13f2f312008209bdfc6637b8e5", bytes = 385, encoding = "utf-8-sig")]
+script server "task\\杭州城\\荒窟鬼火.txt" vpath "\\Task\\杭州城\\荒窟鬼火.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($秘道流骷)
+        @3 if ($秘道流骷 < 1) {
+            @4 return
+        } @5
+        @6 GetTaskLog($荒窟鬼火)
+        @7 if ($荒窟鬼火 == 0) {
+            @8 GetKillNum($鬼火骷髅)
+            @9 if ($鬼火骷髅 < 50) {
+                @10 return
+            } @11
+            @12 AddExp(40000)
+            @13 AddFame(1)
+            @14 GiveGold(400)
+            @15 SetTaskVar($荒窟鬼火, 2)
+            @16 SetTaskLog($荒窟鬼火, 1)
+            @17 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @18 DelKillNpc("鬼火骷髅")
+            @19 return
+        } @20
+    } @21
+}

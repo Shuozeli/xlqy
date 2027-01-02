@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\李四齐.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/李四齐.txt", sha256 = "27b629eab904534689df93a98abecf65cae608a87165d4b321f6677f07312c60", bytes = 289, encoding = "utf-8-sig")]
+on_talk npc("杭州城/李四齐") id "talk\\杭州城\\李四齐.txt" vpath "\\Talk\\杭州城\\李四齐.txt" {
+    @1 proc Main {
+        @2 say("陆人甲", "就这么几个米粒的一碗粥也要一两银子,你也太黑了吧", portrait = "\\head\\城镇\\路人\\014.Img", id = "aae0eb8ad7c8a290466acbe0")
+        @3 say("李四齐", "你不知道物以稀为贵么?粥越稀越贵,一两银子这么一大碗还便宜你了呢!", portrait = "\\head\\城镇\\路人\\032.Img", id = "0cc4964355be18c51ae177d8")
+    } @4
+}

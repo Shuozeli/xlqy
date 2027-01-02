@@ -67,7 +67,6 @@ pub fn tower_floor_reward(
 mod tests {
     use super::*;
     use crate::v3::config::V3ConfigBundle;
-    use crate::v3::currency::DEFAULT_MAX_MONEY;
     use std::path::PathBuf;
 
     fn load_cfg() -> V3ConfigBundle {

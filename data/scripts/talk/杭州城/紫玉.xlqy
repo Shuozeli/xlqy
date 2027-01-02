@@ -1,0 +1,32 @@
+// Migrated from talk\杭州城\紫玉.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/紫玉.txt", sha256 = "2a42d14983cfa7729a868bc90860b91144fe45cd8b493ea4bec73fe975dc6b1c", bytes = 1389, encoding = "utf-8-sig")]
+on_talk npc("杭州城/紫玉") id "talk\\杭州城\\紫玉.txt" vpath "\\Talk\\杭州城\\紫玉.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 41) {
+            @4 say("紫玉", "红太阳升东方,万里无云真晴朗.渔家姑娘在河畔,飞梭走线织鱼网.", portrait = "\\head\\城镇\\小姐\\030.Img", id = "fd5f7b3f1b8aa49f300ee41f")
+            @5 say("主角", "姑娘唱的真是好听.", portrait = "主角", id = "f99b0ab2374049310edbf206")
+            @6 return
+        } @7
+        @9 if ($生别死恋 < 2) {
+            @10 say("紫玉", "红太阳升东方,万里无云真晴朗.渔家姑娘在河畔,飞梭走线织鱼网.", portrait = "\\head\\城镇\\小姐\\030.Img", id = "bb236d8d5b1e5f37776689bd")
+            @11 say("主角", "姑娘唱的真是好听.", portrait = "主角", id = "8c2a918bec6704923f18901c")
+            @12 return
+        } @13
+        @15 if ($生别死恋 == 2) {
+            @16 GetItem("珍珠袋", 5, $zzd)
+            @17 if ($zzd < 5) {
+                @18 say("紫玉", "红太阳升东方,万里无云真晴朗.渔家姑娘在河畔,飞梭走线织鱼网.", portrait = "\\head\\城镇\\小姐\\030.Img", id = "880693de2532543f9048a96e")
+                @19 say("主角", "姑娘唱的真是好听.", portrait = "主角", id = "36e32d7424985b0578994f8d")
+                @20 return
+            } @21
+            @23 say("主角", "紫玉姑娘,这五个珍珠袋是孙永福托我带给你的.", portrait = "主角", id = "fd17f7b4ece45e2bd4af8ee2")
+            @24 say("紫玉", "孙永福?怎么可能呢?他确实是我未婚夫,但一年前采珍珠时就已经淹死在太湖里了.", portrait = "\\head\\城镇\\小姐\\030.Img", id = "1d8248b1e149b5243dc48a72")
+            @25 say("主角", "看来一直到死后他还惦记着你.", portrait = "主角", id = "71f6ee719a15ed9038d48b3e")
+            @26 say("紫玉", "他的恩情我不会忘的,这个手帕请你转交给他,我愿意和他来生再作夫妻.", portrait = "\\head\\城镇\\小姐\\030.Img", id = "dd030424b7a19ab4bd1e4065")
+            @27 run_task("\\Task\\杭州城\\紫玉的奖励.txt", target = "task\\杭州城\\紫玉的奖励.txt", resolution = "resolved")
+            @28 return
+        } @29
+        @31 say("紫玉", "孙永福,你的恩情我不会忘的,我们来生再作夫妻.", portrait = "\\head\\城镇\\小姐\\030.Img", id = "69a6cee1f65a8d56e9167d3a")
+    } @33
+}

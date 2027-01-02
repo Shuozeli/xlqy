@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\五岳倒为轻.txt
+#[source(path = "Usr/GameServer/Task/删除任务/五岳倒为轻.txt", sha256 = "a0fadbea851eec8aadc8d7db3d52e5238b0f26ae9210861bae465cdce4d77831", bytes = 225, encoding = "utf-8-sig")]
+script server "task\\删除任务\\五岳倒为轻.txt" vpath "\\Task\\删除任务\\五岳倒为轻.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($五岳倒为轻)
+        @3 if ($五岳倒为轻 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($五岳倒为轻)
+        @8 SetTaskVar($五岳倒为轻, 0)
+        @9 SetTaskVar($脱剑膝前横, 3)
+    } @11
+}

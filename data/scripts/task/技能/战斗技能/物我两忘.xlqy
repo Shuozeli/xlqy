@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\物我两忘.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/物我两忘.txt", sha256 = "bc32cff93a44469ca4c02dd79b42e1f3597c7041fca6d09b0f0a179385e44ab7", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\物我两忘.txt" vpath "\\Task\\技能\\战斗技能\\物我两忘.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 80) {
+            @4 return
+        } @5
+        @6 TakeGold(80)
+        @9 AddSkill("\\Skill\\道家\\剑术\\012.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

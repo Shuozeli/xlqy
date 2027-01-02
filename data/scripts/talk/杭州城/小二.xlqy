@@ -1,0 +1,56 @@
+// Migrated from talk\杭州城\小二.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小二.txt", sha256 = "3b9d1bf5acc5982dccd978e7aecca9510ca05bee7dd3e604c858f0533803a55b", bytes = 1838, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小二") id "talk\\杭州城\\小二.txt" vpath "\\Talk\\杭州城\\小二.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("止咳药", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("小二", "谢谢你,我爷爷已经没事了!", portrait = "\\Head\\城镇\\小孩\\007.Img", id = "f6f4a2888135ee3291bdaf8d")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 41) {
+            @9 say("小二", "我爷爷咳得越来越严重了.", portrait = "\\Head\\城镇\\小孩\\007.Img", id = "0bb467d4ac046a1203e1ac6c")
+            @10 return
+        } @11
+        @12 if ($止咳药 == 0) {
+            @13 GetSex($Sex)
+            @14 if ($Sex == 1) {
+                @15 say("小二", "大姐姐,帮我个忙好吗?", portrait = "\\Head\\城镇\\小孩\\007.Img", id = "3b3ff01ac5ce243b67921c4b")
+            } @16
+            @17 if ($Sex == 0) {
+                @18 say("小二", "大哥哥,帮我个忙好吗?", portrait = "\\Head\\城镇\\小孩\\007.Img", id = "ae658451afb4dbb4f15506f9")
+            } @19
+            @20 prompt_choice(speaker = "主角", portrait = "主角", id = "5ff4f1363598f26b968bdf57", [1 => ("a5831c4bc4152e886e4e237f", "当然可以."), 2 => ("07821a35ff6caf3e437c6e4d", "对不起啊,小弟弟,我现在有很重要的事要办，以后再帮你啊!")], args = ["主角", "主角", "当然可以.", "对不起啊,小弟弟,我现在有很重要的事要办，以后再帮你啊!", ""])
+            @21 read_choice($Sel)
+            @22 if ($Sel == 1) {
+                @23 say("主角", "什么事啊?小弟弟.", portrait = "主角", id = "48b45439329854ffb0bc864c")
+                @24 say("小二", "我爷爷的哮喘病又犯了,大夫说要水草粉才能配止咳散.现在药店里水草粉缺货,你能不能帮我去太湖湖底打些来啊?", portrait = "\\Head\\城镇\\小孩\\007.Img", id = "67280db1737e599c2f4c1e67")
+                @25 say("主角", "太湖湖底?这么远啊?看来大侠不是好当的.", portrait = "主角", id = "6ea0541dc0e790da5a5d3b9b")
+                @26 say("小二", "求你啦,去太湖湖底打水草就能得到,有8份就够啦.", portrait = "\\Head\\城镇\\小孩\\007.Img", id = "1922f132135eaaacd8215fb8")
+                @27 SetTaskVar($止咳药, 1)
+                @28 AddTaskLog("止咳药")
+                @29 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @30 return
+            } @31
+            @32 if ($Sel == 2) {
+                @33 say("小二", "哼!小气鬼!我才不用你帮呢!", portrait = "\\Head\\城镇\\小孩\\007.Img", id = "afb4bc6fbbd9382666c43612")
+                @34 return
+            } @35
+            @36 return
+        } @37
+        @39 if ($止咳药 == 1) {
+            @40 GetItem("水草粉", 8, $scf)
+            @41 if ($scf < 8) {
+                @42 say("小二", "水草粉还不够8份,拜托你快一些!", portrait = "\\Head\\城镇\\小孩\\007.Img", id = "e3c15ddf079b0d0702b77eae")
+                @43 return
+            } @44
+            @45 say("小二", "谢谢你,这块石头是我捡到的,送给你好啦.", portrait = "\\Head\\城镇\\小孩\\007.Img", id = "922ddf3c0d210fe6afed26f6")
+            @46 run_task("\\Task\\杭州城\\小二的奖励.txt", target = "task\\杭州城\\小二的奖励.txt", resolution = "resolved")
+            @47 return
+        } @48
+        @50 if ($止咳药 >= 2) {
+            @51 say("小二", "谢谢你,我爷爷已经没事了!", portrait = "\\Head\\城镇\\小孩\\007.Img", id = "0f989dff389a2dd2f2d6d2a6")
+            @52 return
+        } @53
+    } @55
+}

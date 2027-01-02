@@ -146,6 +146,7 @@ impl Parser {
             let name = self.expect_ident()?;
             match name.as_str() {
                 "keep_raw" => attrs.keep_raw = true,
+                "no_implicit_proc" => attrs.no_implicit_proc = true,
                 "allow" => {
                     self.expect(TokenKind::LParen)?;
                     loop {
@@ -351,12 +352,11 @@ impl Parser {
                 let target_raw = self.parse_opt_raw_tag()?;
                 self.expect(TokenKind::Eq)?;
                 let value = self.expect_int()?;
-                let value_raw = self.parse_opt_raw_tag()?;
                 DslStmtKind::Let {
                     var,
                     value,
                     target_raw,
-                    value_raw,
+                    value_raw: None,
                 }
             }
             "if" => return self.parse_if(line, false),
@@ -364,13 +364,17 @@ impl Parser {
             "end_if" => DslStmtKind::EndIf,
             "call" => {
                 let target = self.expect_name_or_int()?;
-                let target_raw = self.parse_opt_raw_tag()?;
-                DslStmtKind::Call { target, target_raw }
+                DslStmtKind::Call {
+                    target,
+                    target_raw: None,
+                }
             }
             "goto" => {
                 let target = self.expect_name_or_int()?;
-                let target_raw = self.parse_opt_raw_tag()?;
-                DslStmtKind::Goto { target, target_raw }
+                DslStmtKind::Goto {
+                    target,
+                    target_raw: None,
+                }
             }
             "return" => DslStmtKind::Return,
             "consume_self" => {
@@ -389,6 +393,12 @@ impl Parser {
             "read_choice" => self.parse_read_choice()?,
             "run_task" => self.parse_handoff("RunTask", "server")?,
             "run_script" => self.parse_handoff("RunScript", "client")?,
+            "comment" => {
+                self.expect(TokenKind::LParen)?;
+                let text = self.expect_str()?;
+                self.expect(TokenKind::RParen)?;
+                DslStmtKind::Comment(text)
+            }
             "unsupported" => self.parse_unsupported()?,
             other => {
                 self.expect(TokenKind::LParen)?;
@@ -812,6 +822,13 @@ impl Parser {
                 let value = self.expect_str()?;
                 self.expect(TokenKind::RParen)?;
                 DslArgKind::MalformedString(value)
+            }
+            TokenKind::Ident(ref id) if id == "var" => {
+                self.bump();
+                self.expect(TokenKind::LParen)?;
+                let value = self.expect_str()?;
+                self.expect(TokenKind::RParen)?;
+                DslArgKind::Var(value)
             }
             TokenKind::Ident(ref id) if id == "raw" => {
                 self.bump();

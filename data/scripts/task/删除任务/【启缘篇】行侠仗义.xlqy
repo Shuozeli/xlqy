@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\【启缘篇】行侠仗义.txt
+#[source(path = "Usr/GameServer/Task/删除任务/【启缘篇】行侠仗义.txt", sha256 = "3ceedb340b74a35654c9abb4e5035357ce5d099450d0440124d8c54d657ab3da", bytes = 322, encoding = "utf-8-sig")]
+script server "task\\删除任务\\【启缘篇】行侠仗义.txt" vpath "\\Task\\删除任务\\【启缘篇】行侠仗义.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】行侠仗义)
+        @3 if ($【启缘篇】行侠仗义 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($【启缘篇】行侠仗义)
+        @8 SetTaskVar($行侠仗义, 0)
+        @9 SendMsgToSpc("【启缘篇】行侠仗义已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

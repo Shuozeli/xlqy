@@ -1,0 +1,24 @@
+// Migrated from task\杭州城\裴母的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/裴母的奖励.txt", sha256 = "28d90d979968dcf81ba7ea9899e6148e1bd1fb3a5a2466884724c1d08bd9c64b", bytes = 319, encoding = "utf-8-sig")]
+script server "task\\杭州城\\裴母的奖励.txt" vpath "\\Task\\杭州城\\裴母的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 return
+        } @5
+        @6 GetTaskLog($屠龙记)
+        @7 if ($屠龙记 == 0) {
+            @8 GetItem("龙珠", 1, $lz)
+            @9 if ($lz < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("龙珠", 1)
+            @13 AddExp(16500)
+            @14 AddFame(1)
+            @15 SetTaskLog($屠龙记, 1)
+            @16 SetTaskVar($屠龙记, 2)
+            @17 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @18 return
+        } @19
+    } @20
+}

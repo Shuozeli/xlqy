@@ -1,0 +1,28 @@
+// Migrated from task\江陵府\庙祝的奖励3.txt
+#[source(path = "Usr/GameServer/Task/江陵府/庙祝的奖励3.txt", sha256 = "116882680261e45a7c36fe7b76df4fe2708b18fbd577c0ca03798ed0bbf4d201", bytes = 438, encoding = "utf-8-sig")]
+script server "task\\江陵府\\庙祝的奖励3.txt" vpath "\\Task\\江陵府\\庙祝的奖励3.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 51) {
+            @4 return
+        } @5
+        @6 GetTaskLog($水落石出)
+        @7 if ($水落石出 == 0) {
+            @8 GetItem("恐吓信", 1, $khx)
+            @9 if ($khx < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("恐吓信", 1)
+            @13 GiveGold(200)
+            @14 AddExp(43300)
+            @15 AddFame(1)
+            @16 SetTaskLog($水落石出, 1)
+            @17 SetTaskVar($水落石出, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @19 DelTaskVar("恶鬼凶祠")
+            @20 DelTaskVar("控尸妖法")
+            @21 DelTaskVar("水落石出")
+            @22 return
+        } @23
+    } @24
+}

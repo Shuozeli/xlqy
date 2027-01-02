@@ -1,0 +1,45 @@
+// Migrated from task\旅行任务\金蟾爆体奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/金蟾爆体奖励.txt", sha256 = "44e657ef3d6de38b2047d05afdb4aadd7470c435325957b5a40f1f6f9045932b", bytes = 791, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\金蟾爆体奖励.txt" vpath "\\Task\\旅行任务\\金蟾爆体奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($金蟾爆体)
+        @6 if ($L < 10) {
+            @7 return
+        } @8
+        @10 if ($人数 != 2) {
+            @11 return
+        } @12
+        @14 if ($金蟾爆体 == 0) {
+            @16 AddTeamLog($金蟾爆体)
+            @17 SetTeamVar($金蟾爆体, 1)
+            @18 SetTeamLog($金蟾爆体, 1)
+            @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @20 return
+        } @21
+        @23 GetTaskVar($金蟾爆体)
+        @24 if ($金蟾爆体 == 1) {
+            @25 GetItem("金蟾衣", 1, $qmp)
+            @26 GetItem("金蟾珠", 1, $amp)
+            @27 if ($qmp < 1) {
+                @28 return
+            } @29
+            @30 if ($amp < 1) {
+                @31 return
+            } @32
+            @33 TakeItem("金蟾衣", 1)
+            @34 TakeItem("金蟾珠", 1)
+            @35 SetTeamVar($金蟾爆体, 2)
+        } @36
+        @38 if ($金蟾爆体 == 2) {
+            @39 GiveItem("比翼双飞符", 2)
+            @40 GiveItem("白玫瑰", 5)
+            @41 GiveGold(20)
+            @42 SetTaskVar($金蟾爆体, 3)
+            @43 SetTaskLog($金蟾爆体, 2)
+            @44 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @46 return
+        } @47
+    } @49
+}

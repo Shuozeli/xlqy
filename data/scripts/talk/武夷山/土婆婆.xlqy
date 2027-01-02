@@ -1,0 +1,93 @@
+// Migrated from talk\武夷山\土婆婆.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\武夷山\\土婆婆.txt", sha256 = "ab507c22ecc27bcc9bf1ff094a432b4f982efbaa20dd7af8b085c04a572efab1", bytes = 2868, encoding = "gb18030")]
+on_talk npc("武夷山/土婆婆") id "talk\\武夷山\\土婆婆.txt" vpath "\\Talk\\武夷山\\土婆婆.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("观音托梦", $tmp)
+        @3 if ($tmp == 5) {
+            @4 say("主角", "土婆婆。需要帮忙吗？", portrait = "主角", id = "abce346187897ce9bd79a27f")
+            @5 say("土婆婆", "去给我捉个宠物来。", portrait = "\\head\\城镇\\夫人\\005.Img", id = "6d9e00bf0f1732d948663861")
+            @6 say("主角", "……", portrait = "主角", id = "87b1ecd1ff1b5a405a4dda81")
+            @7 say("主角", "好吧。", portrait = "主角", id = "662c12f438b8e7f6e8e8ea0a")
+            @8 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @9 return
+        } @10
+        @11 if ($tmp == 51) {
+            @12 GetItem("野兔", 1, $yt)
+            @13 if ($yt < 1) {
+                @14 say("土婆婆", "我要的野兔呢？", portrait = "\\head\\城镇\\夫人\\005.Img", id = "67e06a33f9db7cc8db1479b4")
+                @15 return
+            } @16
+            @17 say("主角", "给你野兔。有什么需要的尽管说，是富商让我来……哎哎！你干什么呢？我刚给你抓回来你就把它打半死了，你疯了吗？", portrait = "主角", id = "0c8d6932f29d0e9a6bdf3f0f")
+            @18 say("土婆婆", "不用你管！去找些药材！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "28abbcd9c10bfb8a6aecc4b1")
+            @19 say("主角", "你还真不客气啊？！真是个怪人！", portrait = "主角", id = "3dc6c75c172a1d99af5b2906")
+            @20 say("土婆婆", "你敢再说一遍？！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "16a27b5717bfbc602a01a24a")
+            @21 say("主角", "你说什么？啊，好好好，我马上去。怪人", portrait = "主角", id = "fb939a298bfeb4b4f169497d")
+            @22 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @23 return
+        } @24
+        @25 if ($tmp == 52) {
+            @26 GetItem("山鸡", 1, $xl)
+            @27 if ($xl < 1) {
+                @28 say("土婆婆", "我要的山鸡呢？", portrait = "\\head\\城镇\\夫人\\005.Img", id = "cb0aba2de453a02b06baffd9")
+                @29 return
+            } @30
+            @31 say("主角", "给你山鸡。有什么需要的尽管说，是富商让我来……哎哎！你干什么呢？我刚给你抓回来你就把它打半死了，你疯了吗？", portrait = "主角", id = "5668167c30c77d6fda1c8c28")
+            @32 say("土婆婆", "不用你管！去找些药材！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "3976d56950b6e4e737a08143")
+            @33 say("主角", "你还真不客气啊？！真是个怪人！", portrait = "主角", id = "d5144575bc87822f1ea90fd9")
+            @34 say("土婆婆", "你敢再说一遍？！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "f8b3133b56a60ca6562bec9f")
+            @35 say("主角", "你说什么？啊，好好好，我马上去。怪人", portrait = "主角", id = "17402ab70af83320f002d6b4")
+            @36 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @37 return
+        } @38
+        @40 if ($tmp == 53) {
+            @41 GetItem("紫参", 10, $zs)
+            @42 if ($zs < 10) {
+                @43 say("土婆婆", "紫参不够！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "f9572f22d23765c6859dc1e4")
+                @44 return
+            } @45
+            @46 GetItem("五倍子", 10, $wbz)
+            @47 if ($wbz < 10) {
+                @48 say("土婆婆", "五倍子不够！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "f828fee9a42aeef2fccdbb9a")
+                @49 return
+            } @50
+            @51 say("主角", "这是你要的药材。", portrait = "主角", id = "d2e61b0c0561ad6697a23718")
+            @52 say("土婆婆", "再找一个人来！快去！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "547094100c9258e612724c60")
+            @53 say("主角", "都什么跟什么啊？溜我呢？算了，不跟你一般见识。", portrait = "主角", id = "c90580f367bf3b671c2bdfa7")
+            @54 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @55 return
+        } @56
+        @58 if ($tmp == 54) {
+            @59 GetItem("丹参", 10, $ds)
+            @60 if ($ds < 10) {
+                @61 say("土婆婆", "丹参不够！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "b65750fc37dd0d5c5583951b")
+                @62 return
+            } @63
+            @64 GetItem("人参", 10, $rs)
+            @65 if ($rs < 10) {
+                @66 say("土婆婆", "人参不够！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "746d431cc237c57cb41fd6f6")
+                @67 return
+            } @68
+            @69 say("主角", "这是你要的药材。", portrait = "主角", id = "9cc481f9d77f8e738b473214")
+            @70 say("土婆婆", "再找一个人来！快去！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "1aea6f3c066b32b3ff79bce1")
+            @71 say("主角", "都什么跟什么啊？溜我呢？算了，不跟你一般见识。", portrait = "主角", id = "e544b1775992c7cd8c0b733d")
+            @72 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @73 return
+        } @74
+        @76 if ($tmp == 55) {
+            @77 say("土婆婆", "找个人这么慢！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "c40bd40875f2c2c4c17d5885")
+            @78 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @79 return
+        } @80
+        @81 if ($tmp == 56) {
+            @82 say("土婆婆", "找个人这么慢！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "54681f38bc83467c91a67f53")
+            @83 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @84 return
+        } @85
+        @86 if ($tmp == 57) {
+            @87 say("土婆婆", "回去告诉那个老家伙，以后别再派什么人来了！我不需要他的任何帮助，要来自己来！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "8357aa315ec8e02ff2841c88")
+            @88 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @89 return
+        } @90
+        @92 say("土婆婆", "负心人罪该万死！", portrait = "\\head\\城镇\\夫人\\005.Img", id = "5d94c07e569c1c2b6abbed01")
+    } @93
+}

@@ -1,0 +1,163 @@
+// Migrated from talk\杭州城\寿星.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\寿星.txt", sha256 = "7acf2d97575097e6d7b895035141e520f9e1f59372e17dc75aa9dc504a20e8d1", bytes = 5604, encoding = "gb18030")]
+on_talk npc("杭州城/寿星") id "talk\\杭州城\\寿星.txt" vpath "\\Talk\\杭州城\\寿星.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "7f336bdb51dbcc2303fe7214", [1 => ("11dd79ab2348d866a6a2ce26", "兑换谪仙露活动"), 2 => ("0795ac9a7162b8c7cfc0de29", "狼来了任务")], args = ["主角", "主角", "兑换谪仙露活动", "狼来了任务", ""])
+        @3 read_choice($S)
+        @4 if ($S == 1) {
+            @5 call B
+            @6 return
+        } @7
+        @8 if ($S == 2) {
+            @9 call A
+            @10 return
+        } @11
+    } @13
+    @14 proc A {
+        @15 GetTaskLog("狼来了", $tmp)
+        @16 if ($tmp == 1) {
+            @17 say("主角", "请教大仙，我想帮<<狼来了>>故事中的小孩投胎，他尸骨不全，也没坟墓，有什么办法可以帮助他么？", portrait = "主角", id = "06a68144c1c934f37f91f4c3")
+            @18 say("寿星", "此等事由，你也敢管？", portrait = "\\Head\\天宫\\079.Img", id = "23621fee465cb437ed258fee")
+            @19 say("主角", "我实是见那孩子可怜，所以才想向大仙求得一个解救之法。", portrait = "主角", id = "bae467db4d54ee7f4001deb0")
+            @20 say("寿星", "如此说来也是件好事，不过要我提供消息，最好要满足我一个小小的要求。听说世间的比较出名的酒都聚集在杭州城和江陵府了，味道不错，给我弄它50坛来，天宫的酒喝的我一点味道都没有，还是人间的酒烈性强一些。", portrait = "\\Head\\天宫\\079.Img", id = "6573119b69c4a10c06d4ba34")
+            @22 say("主角", "（感情这老头是到人间解馋来了）好好，我马上去给您老人家筹备。", portrait = "主角", id = "d0987b3fb27586defd73049e")
+            @23 run_task("\\Task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+            @24 return
+        } @25
+        @27 if ($tmp == 2) {
+            @28 prompt_choice(speaker = "主角", portrait = "主角", id = "114fbdfe09fe0b71956ca6ab", [1 => ("80a924111860054f4633fec8", "我想按照正常步骤完成任务需求"), 2 => ("80d51ab7e62b0970053a363f", "我想用7万5千仙币来替代任务需求")], args = ["主角", "主角", "我想按照正常步骤完成任务需求", "我想用7万5千仙币来替代任务需求", ""])
+            @29 read_choice($s)
+            @30 if ($s == 1) {
+                @31 GetItem("花雕", 50, $hd)
+                @32 if ($hd < 50) {
+                    @33 say("寿星", "弄不来老夫爱喝的酒，就别指望我为你指点了。", portrait = "\\Head\\天宫\\079.Img", id = "24db808bf14bd0a9365fdce8")
+                    @34 return
+                } @35
+                @36 say("寿星", "嗯，不错，挺符合我的心意。我这就为你指点", portrait = "\\Head\\天宫\\079.Img", id = "03ed7d8a92858c9b1b518914")
+                @37 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+                @38 return
+            } @39
+            @40 if ($s == 2) {
+                @41 say("寿星", "你确定用7万5千仙币来替代任务需求吗？", portrait = "\\Head\\天宫\\079.Img", id = "d535adfb4bae4c69b3072010")
+                @42 prompt_choice(speaker = "主角", portrait = "主角", id = "3e09f4e77dfbbf3ff36dc03c", [1 => ("692c041b2c5e5f5b80b31d3d", "是的我确定用7万5千仙币来替代任务需求"), 2 => ("74520e15ac28e698236df631", "再让我考虑考虑")], args = ["主角", "主角", "是的我确定用7万5千仙币来替代任务需求", "再让我考虑考虑", ""])
+                @43 read_choice($S)
+                @44 if ($S == 1) {
+                    @45 run_task("\\Task\\活动\\金钱狼来了.txt", target = "task\\活动\\金钱狼来了.txt", resolution = "resolved")
+                    @46 return
+                } @47
+                @48 return
+            } @49
+            @50 return
+        } @51
+        @53 if ($tmp == 3) {
+            @54 prompt_choice(speaker = "主角", portrait = "主角", id = "a8ef7c6cb7a37798786e0bd3", [1 => ("30088d1ade94de6c569cb9d3", "我想按照正常步骤完成任务需求"), 2 => ("c7b5832091f0e389bca85603", "我想用7万5千仙币来替代任务需求")], args = ["主角", "主角", "我想按照正常步骤完成任务需求", "我想用7万5千仙币来替代任务需求", ""])
+            @55 read_choice($s)
+            @56 if ($s == 1) {
+                @57 GetItem("甘草白果酒", 50, $gc)
+                @58 if ($gc < 50) {
+                    @59 say("寿星", "弄不来老夫爱喝的酒，就别指望我为你指点了。", portrait = "\\Head\\天宫\\079.Img", id = "c4293a020685c78a0288a3cd")
+                    @60 return
+                } @61
+                @62 say("寿星", "嗯，不错，挺符合我的心意。我这就为你指点", portrait = "\\Head\\天宫\\079.Img", id = "ae2cb250c16ff4b9bbe4231b")
+                @63 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+                @64 return
+            } @65
+            @66 if ($s == 2) {
+                @67 say("寿星", "你确定用7万5千仙币来替代任务需求吗？", portrait = "\\Head\\天宫\\079.Img", id = "6003e22ed79a1ca881066e00")
+                @68 prompt_choice(speaker = "主角", portrait = "主角", id = "3575d6e2843a8d8ed644920c", [1 => ("48360546239ac805ce37800e", "是的我确定用7万5千仙币来替代任务需求"), 2 => ("4ac38fa2175f3eb4d2aacd10", "再让我考虑考虑")], args = ["主角", "主角", "是的我确定用7万5千仙币来替代任务需求", "再让我考虑考虑", ""])
+                @69 read_choice($S)
+                @70 if ($S == 1) {
+                    @71 run_task("\\Task\\活动\\金钱狼来了.txt", target = "task\\活动\\金钱狼来了.txt", resolution = "resolved")
+                    @72 return
+                } @73
+                @74 return
+            } @75
+            @76 return
+        } @77
+        @79 if ($tmp == 4) {
+            @80 prompt_choice(speaker = "主角", portrait = "主角", id = "95428816b760a8bca47f7232", [1 => ("c7f3af5d89e8ce3042cf34ce", "我想按照正常步骤完成任务需求"), 2 => ("8e833ecb86a7f1686001c036", "我想用7万5千仙币来替代任务需求")], args = ["主角", "主角", "我想按照正常步骤完成任务需求", "我想用7万5千仙币来替代任务需求", ""])
+            @81 read_choice($s)
+            @82 if ($s == 1) {
+                @83 GetItem("灵花酒", 50, $lh)
+                @84 if ($lh < 50) {
+                    @85 say("寿星", "弄不来老夫爱喝的酒，就别指望我为你指点了。", portrait = "\\Head\\天宫\\079.Img", id = "f5c314e96220b3e10fe2acd6")
+                    @86 return
+                } @87
+                @88 say("寿星", "嗯，不错，挺符合我的心意。我这就为你指点", portrait = "\\Head\\天宫\\079.Img", id = "a36a9e26c12a4e4001faf0d5")
+                @89 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+                @90 return
+            } @91
+            @92 if ($s == 2) {
+                @93 say("寿星", "你确定用7万5千仙币来替代任务需求吗？", portrait = "\\Head\\天宫\\079.Img", id = "79216d41a753b48f115cdb70")
+                @94 prompt_choice(speaker = "主角", portrait = "主角", id = "ca398726c8b1f004ffc5d149", [1 => ("e871048d5d282a36dad3199a", "是的我确定用7万5千仙币来替代任务需求"), 2 => ("e6085571d08cced885cacc88", "再让我考虑考虑")], args = ["主角", "主角", "是的我确定用7万5千仙币来替代任务需求", "再让我考虑考虑", ""])
+                @95 read_choice($S)
+                @96 if ($S == 1) {
+                    @97 run_task("\\Task\\活动\\金钱狼来了.txt", target = "task\\活动\\金钱狼来了.txt", resolution = "resolved")
+                    @98 return
+                } @99
+                @100 return
+            } @101
+            @102 return
+        } @103
+        @105 if ($tmp == 5) {
+            @106 prompt_choice(speaker = "主角", portrait = "主角", id = "3dd9c149d0253d18e0cffd48", [1 => ("ec4aef4dbafad054cb6b7d0c", "我想按照正常步骤完成任务需求"), 2 => ("770b0a60ee36d7b4c969928d", "我想用7万5千仙币来替代任务需求")], args = ["主角", "主角", "我想按照正常步骤完成任务需求", "我想用7万5千仙币来替代任务需求", ""])
+            @107 read_choice($s)
+            @108 if ($s == 1) {
+                @109 GetItem("村酿", 50, $cn)
+                @110 if ($cn < 50) {
+                    @111 say("寿星", "弄不来老夫爱喝的酒，就别指望我为你指点了。", portrait = "\\Head\\天宫\\079.Img", id = "8829b179a7f8fe2d38b29310")
+                    @112 return
+                } @113
+                @114 say("寿星", "嗯，不错，挺符合我的心意。我这就为你指点", portrait = "\\Head\\天宫\\079.Img", id = "a704bc9fa6b2c95392d5df92")
+                @115 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+                @116 return
+            } @117
+            @118 if ($s == 2) {
+                @119 say("寿星", "你确定用7万5千仙币来替代任务需求吗？", portrait = "\\Head\\天宫\\079.Img", id = "77bf7eac7a9366d9f2095d97")
+                @120 prompt_choice(speaker = "主角", portrait = "主角", id = "723688073f713e40a790ea97", [1 => ("92ec9f257da9e16f7de1f2c5", "是的我确定用7万5千仙币来替代任务需求"), 2 => ("a0c59a3291312b808d4d9018", "再让我考虑考虑")], args = ["主角", "主角", "是的我确定用7万5千仙币来替代任务需求", "再让我考虑考虑", ""])
+                @121 read_choice($S)
+                @122 if ($S == 1) {
+                    @123 run_task("\\Task\\活动\\金钱狼来了.txt", target = "task\\活动\\金钱狼来了.txt", resolution = "resolved")
+                    @124 return
+                } @125
+                @126 return
+            } @127
+            @128 return
+        } @129
+        @131 if ($tmp == 6) {
+            @132 say("寿星", "看不出来，手脚还挺麻利的，也罢，我就告诉你方法。你该听过太乙真人为哪吒重塑莲花身的事情吧", portrait = "\\Head\\天宫\\079.Img", id = "8c37b4b341e97d647ffd4129")
+            @133 say("主角", "嗯，知道知道", portrait = "主角", id = "83631dadffe6c4631ae6dfe7")
+            @134 say("寿星", "如今这老头就在武夷山", portrait = "\\Head\\天宫\\079.Img", id = "6ac84f0d59cfaa14b8fea96e")
+            @135 say("主角", "连太乙真人也下了凡间了？", portrait = "主角", id = "83d18f75379c5ea0ae3d84dc")
+            @136 say("寿星", "你以为呢，这老头不安分着呢，时常就下山来游山玩水的。不过这老头还算热心，你找他帮忙应该没问题.", portrait = "\\Head\\天宫\\079.Img", id = "f25976cc3efd137beade78ad")
+            @137 say("主角", "如此就多谢您老人家了", portrait = "主角", id = "1e818271b7a829b23985e781")
+            @138 run_task("\\task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+            @139 return
+        } @140
+    } @142
+    @144 proc B {
+        @145 say("寿星", "云外逍遥天上仙，灵霄宝殿聚堂前。闻说仙侣迎公测，共赴人间贺仙缘。", portrait = "\\Head\\天宫\\079.Img", id = "c75d7f55751e239ffb5ca10a")
+        @146 say("主角", "哇～！哇～！快来看神仙啊~!,神仙下凡了~!哦，寿神仙，你这下凡给我们这些玩家带什么好东西了？", portrait = "主角", id = "c1e763640d249ad30c514cd9")
+        @147 say("寿星", "寿神仙？第一次有人这么叫我。听说仙侣中很多人抱怨修炼慢，可修仙这事真是可遇不可求啊。既然大家觉得不够快，我就来帮大家一把，早些功德圆满。", portrait = "\\Head\\天宫\\079.Img", id = "2cd789c290ec0cfd42b70dfc")
+        @148 say("主角", "怎么个早法啊？", portrait = "主角", id = "69b1b4223723f0b7fd79dcec")
+        @149 say("寿星", "吃蟠桃啊,只要你能找到<color=255,128,0>谪仙露</color>，有了它方可品尝我的仙桃,仙桃效果会根据每个人的资质增加相应的经验，<color=255,128,0>少则上百经验，多则百万经验</color>。", portrait = "\\Head\\天宫\\079.Img", id = "826bd334a54d5d42e2e19a3d")
+        @150 say("主角", "哦,原来是这样的,可那<color=255,128,0>谪仙露</color>应如何获得啊?", portrait = "主角", id = "ec00052ffc050aa29625a52b")
+        @151 say("寿星", "嗯,得取方式很简单,只要杀怪,采集,挖矿,剥取都可得到<color=255,128,0>谪仙露</color>。", portrait = "\\Head\\天宫\\079.Img", id = "c1ac2b9d56268f3ace4774d5")
+        @152 say("寿星", "你是来换取经验的吗？", portrait = "\\Head\\天宫\\079.Img", id = "bc935c461fe1b31bc6208edb")
+        @153 prompt_choice(speaker = "主角", portrait = "主角", id = "aaac1eb9c80aad528d8ed754", [1 => ("fddc17289478ded7787f9933", "1、嗯，好的，好的，我是来换取经验的。"), 2 => ("b2c789c206644d9169a45b3f", "2、我只是来看看神仙的。")], args = ["主角", "主角", "1、嗯，好的，好的，我是来换取经验的。", "2、我只是来看看神仙的。", ""])
+        @154 read_choice($S)
+        @155 if ($S == 1) {
+            @156 GetItem("谪仙露", 1, $谪仙露)
+            @157 if ($谪仙露 < 1) {
+                @158 say("寿星", "你身上都没有谪仙露，神仙你也敢骗？", portrait = "\\Head\\天宫\\079.Img", id = "9618f11acf52135db02087ac")
+                @159 say("主角", "啊，不敢，不敢。我这就去找谪仙露去。", portrait = "主角", id = "7abb3badc9c48d856112b8e2")
+                @160 return
+            } @161
+            @162 say("寿星", "这么快就得到了谪仙露，在品尝下蟠桃前我还有话要说明。", portrait = "\\Head\\天宫\\079.Img", id = "c2b63f0ca423a6fcc289171a")
+            @163 say("主角", "心想：一定是和唐僧关系不错的神仙，真是唠叨。", portrait = "主角", id = "081321c92dd8a9f8f1eaa2c5")
+            @164 say("寿星", "祝你好运～～！！", portrait = "\\Head\\天宫\\079.Img", id = "40d056ad1e735f6f566b0941")
+            @165 run_task("\\task\\活动\\寿星的奖励.txt", target = "task\\活动\\寿星的奖励.txt", resolution = "resolved")
+            @166 return
+        } @167
+    } @168
+}

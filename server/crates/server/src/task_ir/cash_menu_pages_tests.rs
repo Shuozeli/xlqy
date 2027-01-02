@@ -1,8 +1,9 @@
 //! The 藏珍阁 category menu without the delisted 钥匙 page
 //! (user decision 2026-11-22).
 
-use super::cash_menu_pages::CASH_MENU_SCRIPT;
 use super::*;
+
+const CASH_MENU_SCRIPT: &str = r"talk\主角\藏珍阁.txt";
 
 fn menu_choices(player: &mut PlayerState) -> (TaskDialogueSession, String, String, Vec<DialogueChoice>) {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
@@ -82,4 +83,25 @@ fn every_category_after_the_removed_row_still_opens_its_own_page() {
         })
         .collect::<Vec<_>>();
     assert_eq!(opened, expected);
+}
+
+#[test]
+fn removed_cash_pages_declaration_matches_the_compiled_cash_menu() {
+    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+    let removed = crate::shop::removed_cash_pages(&data).expect("removed cash pages");
+    let catalogue = TaskIrCatalogue::load(&data).expect("task IR");
+    let script = catalogue.script(CASH_MENU_SCRIPT).expect("藏珍阁 menu");
+    for page in &removed {
+        let file = page
+            .strip_prefix("cash/")
+            .map(|p| format!(r"\Shop\{}.txt", p.replace('/', r"\")))
+            .expect("cash page");
+        assert!(
+            !script.instructions.iter().any(|ins| {
+                ins.host_name == "ShowItemShop"
+                    && ins.arguments.first().and_then(IrArgument::string) == Some(file.as_str())
+            }),
+            "{CASH_MENU_SCRIPT} still opens removed cash page {page}"
+        );
+    }
 }

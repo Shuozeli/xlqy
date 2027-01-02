@@ -1,0 +1,74 @@
+// Migrated from talk\杭州城\白夫子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/白夫子.txt", sha256 = "ace81d3e8d17f8de6ef69506367b96b108edc9f4dc9eaf7a158e523941992194", bytes = 3813, encoding = "utf-8-sig")]
+on_talk npc("杭州城/白夫子") id "talk\\杭州城\\白夫子.txt" vpath "\\Talk\\杭州城\\白夫子.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 31) {
+            @4 say("白夫子", "你帮不了我的.", portrait = "\\head\\城镇\\老人\\007.Img", id = "099138bafab7f0dec5c85dd3")
+            @5 return
+        } @6
+        @8 if ($天目山寻药 == 0) {
+            @9 say("白夫子", "唉，可怜啊！", portrait = "\\head\\城镇\\老人\\007.Img", id = "ec4c8fa4296ecabcb953d6ea")
+            @10 say("主角", "老丈，你怎么在这里唉声叹气？", portrait = "主角", id = "e8c769a1eeea71693d66c397")
+            @11 say("白夫子", "年轻人，十年前我路经天目山时，从狼口中救回了一个女孩。可惜的是我当时去晚了一步，孩子的父母已经死于狼口之下。女孩也因为伤心过度哭瞎了双眼。日前听城中老中医说，<color=255,128,0>花雨洞</color>中有一种蜘蛛叫<color=255,128,0>多目狼蛛</color>，用它的眼睛作药引可以治好孩子的眼睛。麻烦您帮忙收集好吗？ ", portrait = "\\head\\城镇\\老人\\007.Img", id = "dd8ca9868972b4d7e4cf1a2c")
+            @12 prompt_choice(speaker = "主角", portrait = "主角", id = "50ee2f2b60191140623ebb02", [1 => ("f587e7fe46d7ad00b9c6c4b4", "好的，我这就去找."), 2 => ("89556d327f5fc160da7b2542", "我觉得我还不能胜任，您找别人吧.")], args = ["主角", "主角", "好的，我这就去找.", "我觉得我还不能胜任，您找别人吧.", ""])
+            @13 read_choice($Sel)
+            @15 if ($Sel == 1) {
+                @16 say("白夫子", "老夫在这静候佳音。", portrait = "\\head\\城镇\\老人\\007.Img", id = "04540a8d9d0e099763cc71e1")
+                @17 SetTaskVar($天目山寻药, 1)
+                @18 AddTaskLog("天目山寻药")
+                @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @20 return
+            } @21
+            @23 say("白夫子", "那老夫只好另找他人了！", portrait = "\\head\\城镇\\老人\\007.Img", id = "cd19090e2b0f6d0681aeb0df")
+            @24 return
+        } @25
+        @28 if ($天目山寻药 == 1) {
+            @29 GetItem("狼蛛眼", 10, $lzy)
+            @30 if ($lzy < 10) {
+                @31 say("白夫子", "少侠，还未够剂量啊。", portrait = "\\head\\城镇\\老人\\007.Img", id = "09e137262e2f53cd29a6eeda")
+                @32 return
+            } @33
+            @34 say("白夫子", "多谢少侠相助，那苦命的孩子终于可以重见天日了.", portrait = "\\head\\城镇\\老人\\007.Img", id = "520dee0faf14dad19c9d239c")
+            @35 run_task("\\Task\\杭州城\\白夫子的奖励.txt", target = "task\\杭州城\\白夫子的奖励.txt", resolution = "resolved")
+            @36 return
+        } @37
+        @39 if ($天目山寻药 <= 1) {
+            @40 return
+        } @41
+        @42 if ($魂归故里 == 0) {
+            @43 say("白夫子", "谢谢少侠成全,那孩子的眼睛已经治好了.", portrait = "\\head\\城镇\\老人\\007.Img", id = "5511351147efced8ea8f9d5d")
+            @44 say("主角", "行侠仗义是我辈的职责,老人家无需多礼.", portrait = "主角", id = "7b22dc3a365cfc9c7b9b38ea")
+            @45 say("白夫子", "唉,只可惜,那孩子眼睛的伤能治好,心里的伤却不是那么容易痊愈的.十年前她的父母丧命狼口的那一幕她始终也忘不掉.", portrait = "\\head\\城镇\\老人\\007.Img", id = "4f9fc41fc7df35743e1783f5")
+            @46 prompt_choice(speaker = "主角", portrait = "主角", id = "b2364b098daf0dec74294c31", [1 => ("347af1192125c95cece6cf5a", "帮人帮到底,我能帮上什么忙请老人家尽管吩咐."), 2 => ("d29167a791d43302210b516f", "让时间来冲淡这一切吧.")], args = ["主角", "主角", "帮人帮到底,我能帮上什么忙请老人家尽管吩咐.", "让时间来冲淡这一切吧.", ""])
+            @47 read_choice($Sel)
+            @48 if ($Sel == 1) {
+                @49 say("主角", "帮人帮到底,我能帮上什么忙请老人家尽管吩咐.", portrait = "主角", id = "681e374c74751899077ca9d5")
+                @50 say("白夫子", "这孩子自打重见天日的那一刻起,就一直惦记着把当年散落在天目山的父母尸骨遗骸找回,好迁回祖坟入土为安.为这事天天和我念叨着要去花雨洞.她一个孩子家,我哪能放心得下啊!", portrait = "\\head\\城镇\\老人\\007.Img", id = "3e0fb7d7c18879e69f5187d0")
+                @51 say("主角", "既然她的父母是在天目山花雨洞附近遇害的,想必这十年来残骸有不少散落在洞里的蜘蛛那里.我这就去找来.", portrait = "主角", id = "e9fd707ec41d436c72031c23")
+                @52 say("白夫子", "两具尸骨的<color=255,128,0>残骸</color>大约有二十块,有劳少侠费心寻找.", portrait = "\\head\\城镇\\老人\\007.Img", id = "20f65f6ef46d7b7420129ce3")
+                @53 SetTaskVar($魂归故里, 1)
+                @54 AddTaskLog("魂归故里")
+                @55 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @56 return
+            } @57
+            @58 say("白夫子", "唉,也只能如此了!", portrait = "\\head\\城镇\\老人\\007.Img", id = "9c6a18aef6374e16f95921d4")
+            @59 return
+        } @60
+        @62 if ($魂归故里 == 1) {
+            @63 GetItem("残骸", 20, $ch)
+            @64 if ($ch < 20) {
+                @65 say("白夫子", "花雨洞的<color=255,128,0>多目狼蛛</color>和<color=255,128,0>水蓝妖蛛</color>有收藏动物尸骨的习性,少侠可以特别留意.", portrait = "\\head\\城镇\\老人\\007.Img", id = "0dd4164bbc6ced29c054c535")
+                @66 return
+            } @67
+            @68 say("主角", "这些就是在花雨洞找到的残骸,尽快安葬吧!", portrait = "主角", id = "acfaceb901f8e81e872f6e4a")
+            @69 say("白夫子", "唉!十年了,老夫终于帮那孩子了却一桩心愿.谢谢少侠大恩.", portrait = "\\head\\城镇\\老人\\007.Img", id = "7fc449eff3018e07bf0ccc3f")
+            @70 run_task("\\Task\\杭州城\\魂归故里的奖励.txt", target = "task\\杭州城\\魂归故里的奖励.txt", resolution = "resolved")
+            @71 return
+        } @72
+        @74 if ($魂归故里 > 1) {
+            @75 say("白夫子", "十年了,老夫终于帮那苦命的孩子完成了一个心愿.", portrait = "\\head\\城镇\\老人\\007.Img", id = "e01a191bf711e592ddb0e2be")
+            @76 return
+        } @77
+    } @79
+}

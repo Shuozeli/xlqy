@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\灭门血案.txt
+#[source(path = "Usr/GameServer/Task/删除任务/灭门血案.txt", sha256 = "ad3cf123b71098265105f8b943dc4ec8d1d426a96626c1a49b42b2d9a81d80e7", bytes = 266, encoding = "utf-8-sig")]
+script server "task\\删除任务\\灭门血案.txt" vpath "\\Task\\删除任务\\灭门血案.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($灭门血案)
+        @3 if ($灭门血案 <= 1) {
+            @4 SendMsgToSpc("灭门血案已删除")
+            @5 SetTaskVar($灭门血案, 0)
+            @6 DeleTaskLog($灭门血案)
+            @7 return
+        } @8
+        @9 SendMsgToSpc("灭门血案已经完成")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

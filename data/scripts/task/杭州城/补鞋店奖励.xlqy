@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\补鞋店奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补鞋店奖励.txt", sha256 = "c3296f85a257332f8c610f04817769bfda558ffa6ff650d51c4ca54f2837b86e", bytes = 54, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补鞋店奖励.txt" vpath "\\Task\\杭州城\\补鞋店奖励.txt" {
+    @1 proc Main {
+        @2 GiveItem("鞋店老板的回信", 1)
+    } @3
+}

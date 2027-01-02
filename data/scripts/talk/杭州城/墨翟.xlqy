@@ -1,0 +1,230 @@
+// Migrated from talk\杭州城\墨翟.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\墨翟.txt", sha256 = "e4cdc4cefade40ca3c5d703d33daf390e74ace855796424440b061db4340c9f8", bytes = 7537, encoding = "gb18030")]
+on_talk npc("杭州城/墨翟") id "talk\\杭州城\\墨翟.txt" vpath "\\Talk\\杭州城\\墨翟.txt" {
+    @1 proc Main {
+        @2 FindFile("\\map\\华中\\江陵府.obj", $tmp)
+        @3 if ($tmp == 0) {
+            @4 say("墨翟", "您尚未安装华中风云资料片安装包，请到xl2.xoyo.com上下载相关资料片安装包安装后，再尝试进入新地图！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "f7c8d12c07827a9c826ecd85")
+            @5 return
+        } @6
+        @8 prompt_choice(speaker = "主角", portrait = "主角", id = "68a0d1eae8b25c160e1936f7", [1 => ("7ce30144be2bd8713bd30eab", "我要传送前往江陵府"), 2 => ("86fb7b6ae13f082630ac2151", "请来探问机关木人的事情")], args = ["主角", "主角", "我要传送前往江陵府", "请来探问机关木人的事情", ""])
+        @9 read_choice($S)
+        @10 if ($S == 1) {
+            @11 call A
+            @12 return
+        } @13
+        @14 if ($S == 2) {
+            @15 call B
+            @16 return
+        } @17
+    } @19
+    @20 proc B {
+        @21 GetTaskLog("幽冥界再袭", $tmp)
+        @22 if ($tmp == 22) {
+            @23 say("墨翟", "哈哈，想来这“千里快哉”不会输给鲁班老头的“乘风万里”。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "6e4aa3484cd6c3b9884b0d92")
+            @24 say("主角", "请问墨前辈是否曾做过机关木人？", portrait = "主角", id = "6f2fac85924d0d4cabe5e989")
+            @25 say("墨翟", "嗯，以前好像做过一些。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "993fb4a8dc08699441cad5ba")
+            @26 say("主角", "不知道前辈这里可否还有机关木人？", portrait = "主角", id = "501d091046106809a71879bc")
+            @27 say("墨翟", "嗯，好久没做了。不过这种小玩意，只要有材料，我一会就可以做出来。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "5aff4ea599a14ed3c170ca08")
+            @28 say("主角", "我帮你找材料你帮我做一些吧", portrait = "主角", id = "782efc1142c742f3734eb9ab")
+            @29 say("墨翟", "当然没有问题", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "304b784cde44ac8581b43a79")
+            @30 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @31 return
+        } @32
+        @34 if ($tmp == 23) {
+            @35 GetItem("千年柳木", 10, $qnlm)
+            @36 if ($qnlm < 10) {
+                @37 say("墨翟", "还缺少千年柳木", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "491a67d53fb1005b711ef108")
+                @38 return
+            } @39
+            @40 GetItem("蛟筋", 10, $jj)
+            @41 if ($jj < 10) {
+                @42 say("墨翟", "还缺少蛟筋", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "61594057dc9bbe186a0177d3")
+                @43 return
+            } @44
+            @45 GetItem("金刚木", 10, $jgm)
+            @46 if ($jgm < 10) {
+                @47 say("墨翟", "还缺少金刚木", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "007cab7cb34250073e21fa4b")
+                @48 return
+            } @49
+            @50 say("墨翟", "这下原料就全了，你稍等一会。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "c24f5ceeb46bbf0bf8fee687")
+            @51 say("墨翟", "十个机关木人做好了。看看我手艺如何，不比鲁班老头差吧。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "9ac1f8b0cc8f102718f7606a")
+            @52 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @53 return
+        } @54
+        @56 if ($tmp == 24) {
+            @57 GetItem("千年柳木", 10, $qnlm)
+            @58 if ($qnlm < 10) {
+                @59 say("墨翟", "还缺少千年柳木", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "d3a9069fdcca72703cdb9120")
+                @60 return
+            } @61
+            @62 GetItem("蛟筋", 10, $jj)
+            @63 if ($jj < 10) {
+                @64 say("墨翟", "还缺少蛟筋", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "4638aab86a503d82e8d379da")
+                @65 return
+            } @66
+            @67 GetItem("降龙木", 10, $jgm)
+            @68 if ($jgm < 10) {
+                @69 say("墨翟", "还缺少降龙木", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "38beee34161939b7eb71e3c7")
+                @70 return
+            } @71
+            @72 say("墨翟", "这下原料就全了，你稍等一会。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "7a0ea8f84f7632adb62a5abf")
+            @73 say("墨翟", "十个机关木人做好了。看看我手艺如何，不比鲁班老头差吧。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "4e60a2e3b7c60de463443877")
+            @74 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @75 return
+        } @76
+        @78 if ($tmp == 25) {
+            @79 GetItem("千年柳木", 10, $qnlm)
+            @80 if ($qnlm < 10) {
+                @81 say("墨翟", "还缺少千年柳木", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "453d3573fd627eb111c8cc17")
+                @82 return
+            } @83
+            @84 GetItem("蛟筋", 10, $jj)
+            @85 if ($jj < 10) {
+                @86 say("墨翟", "还缺少蛟筋", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "59445618857ca07eb0ee2332")
+                @87 return
+            } @88
+            @89 GetItem("沉香木", 10, $jgm)
+            @90 if ($jgm < 10) {
+                @91 say("墨翟", "还缺少沉香木", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "9d64f9650c00283b698a9a5a")
+                @92 return
+            } @93
+            @94 say("墨翟", "这下原料就全了，你稍等一会。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "d84715daba13536f600b29b6")
+            @95 say("墨翟", "十个机关木人做好了。看看我手艺如何，不比鲁班老头差吧。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "6feeedcef9c86f5c53c58d88")
+            @96 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @97 return
+        } @98
+        @100 if ($tmp == 26) {
+            @101 GetItem("千年柳木", 10, $qnlm)
+            @102 if ($qnlm < 10) {
+                @103 say("墨翟", "还缺少千年柳木", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "ef90cd70a60dc6033d05b8db")
+                @104 return
+            } @105
+            @106 GetItem("蛟筋", 10, $jj)
+            @107 if ($jj < 10) {
+                @108 say("墨翟", "还缺少蛟筋", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "1e5a73f40ae01bbbd2433181")
+                @109 return
+            } @110
+            @111 GetItem("紫檀木", 10, $jgm)
+            @112 if ($jgm < 10) {
+                @113 say("墨翟", "还缺少紫檀木", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "af4264a0e1ef1670a23473e5")
+                @114 return
+            } @115
+            @116 say("墨翟", "这下原料就全了，你稍等一会。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "253874ebff33b6d0b48dc9a8")
+            @117 say("墨翟", "十个机关木人做好了。看看我手艺如何，不比鲁班老头差吧。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "e6a28d2096c826d9aa03eda2")
+            @118 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @119 return
+        } @120
+    } @123
+    @126 proc A {
+        @127 GetClassLevel($cl)
+        @128 if ($cl >= 2) {
+            @129 say("墨翟", "多谢你的帮忙，现在给我200两就可以把你摆渡到江陵府了。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "6a73f692f280813e9ff8a287")
+            @130 prompt_choice(speaker = "主角", portrait = "主角", id = "6a20e1e229701ba17629f850", [1 => ("0ca5cd8345f387b7eef43ac5", "好的，我现在要去江陵府。"), 2 => ("503f6f06d91442ef950cfab0", "我还有事，以后再来吧。")], args = ["主角", "主角", "好的，我现在要去江陵府。", "我还有事，以后再来吧。", ""])
+            @131 read_choice($Sel)
+            @132 if ($Sel == 1) {
+                @133 GetGold($Gold)
+                @134 if ($Gold < 200) {
+                    @135 say("墨翟", "少侠似乎带的钱不够啊。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "63df5cf987c2951d44c65e60")
+                    @136 return
+                } @137
+                @138 say("墨翟", "抓好扶手，开船喽！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "d2d3d572f6de0655cd3c0e0a")
+                @139 run_task("\\task\\杭州城\\江陵传送.txt", target = "task\\杭州城\\江陵传送.txt", resolution = "resolved")
+                @140 return
+            } @141
+            @142 if ($Sel == 2) {
+                @143 say("墨翟", "好的，随时来找我，都可以把你摆渡到杭州城。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "182aa306e55a4790949d2f3c")
+                @144 return
+            } @145
+            @146 return
+        } @147
+        @149 if ($千里神舟 == 0) {
+            @150 say("墨翟", "哈哈，想来这“千里快哉”不会输给鲁班老头的“乘风万里”！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "d06cfd60f88c44f33b8e9aba")
+            @151 say("主角", "墨前辈，我要去江陵，能搭您的船吗？", portrait = "主角", id = "55d16bad1e3769ef655bd5ae")
+            @152 say("墨翟", "来的正好，这是我发明的新船，正好测一下速度，不出意外三个时辰准到江陵！鲁班老头的船要三个半时辰，这次被我比下去了，哈哈哈。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "bf324e8fa338480b53d16bd7")
+            @153 say("主角", "多谢墨前辈！", portrait = "主角", id = "cd063ef2018c229049d0e100")
+            @154 say("墨翟", "抓好扶手，开船喽！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "09f8f64da76df2b0e21f6aeb")
+            @155 FadeOut()
+            @156 say("主角", "啊！船舱下面炸出个大洞！进水了！", portrait = "主角", id = "0d2a73377911dff5832444b5")
+            @157 say("墨翟", "小心！快抓住舢板！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "963af67c89efd4fe0785c49d")
+            @158 FadeIn()
+            @159 say("墨翟", "真是晦气，本以为用火药作动力能速度快些的。阿嚏！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "7a53214134cca6ae9cb0055a")
+            @160 say("主角", "墨前辈，您看这是……", portrait = "主角", id = "4b068f5e4597cc2bca28eeee")
+            @161 say("墨翟", "糟糕！可恶的白蚁！难怪会炸到船舱，白蚁把引爆火药的容器蛀穿了！看来要找更结实的材料！！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "ce2efae530d9949f8333a66d")
+            @162 say("主角", "更结实的？铁吗？", portrait = "主角", id = "39115706d8a6140e83320c7b")
+            @163 say("墨翟", "对，我想起来了，用寒铁，别说是白蚁，刀枪箭矢都不怕！我现在要修理船，你帮我找来20个寒铁矿石如何？", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "08405e4e14f61c552fdbf571")
+            @164 prompt_choice(speaker = "主角", portrait = "主角", id = "1c1a45e4be74e0360ae2d669", [1 => ("836892f50b13c0054cee3105", "没问题，包在我身上。"), 2 => ("3cf2af459f644d628ef26c4a", "这个，寒铁矿石很稀有的！")], args = ["主角", "主角", "没问题，包在我身上。", "这个，寒铁矿石很稀有的！", ""])
+            @165 read_choice($s)
+            @166 if ($s == 1) {
+                @167 say("墨翟", "只要有20个寒铁矿石，动力部分就能解决了。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "73e42d94153ce62d3aee4bb9")
+                @168 AddTaskLog("千里神舟")
+                @169 run_task("\\task\\杭州城\\江陵传送.txt", target = "task\\杭州城\\江陵传送.txt", resolution = "resolved")
+                @170 return
+            } @171
+            @172 if ($s == 2) {
+                @173 say("墨翟", "哼！小气鬼！你不帮我我就不让你搭船！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "c53d2073e346b1d3eaec34d1")
+                @174 return
+            } @175
+            @176 return
+        } @177
+        @178 if ($千里神舟 == 1) {
+            @179 GetItem("寒铁矿", 20, $htk)
+            @180 if ($htk < 20) {
+                @181 say("墨翟", "寒铁矿石数量还不够啊", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "485330842a0493093f538bcb")
+                @182 return
+            } @183
+            @184 say("墨翟", "糟糕啊！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "cecfd6785e282bb787f85c48")
+            @185 say("主角", "怎么啦？前辈这么沮丧！寒铁矿石不够用吗？", portrait = "主角", id = "fb420e12491a844a8ffc7dc9")
+            @186 say("墨翟", "上次的意外把船的龙骨炸断了，如果没有紫檀木，这条船就永远修不好了！呜呜呜，我的“快哉千里”……", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "de608ec1e47666625f000c35")
+            @187 say("主角", "紫檀木？我好像在哪见到过。这件事交给我处理吧！", portrait = "主角", id = "be01bb5c937c2c98e9c9eb96")
+            @188 say("墨翟", "只要有20根紫檀木，就能更换龙骨。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "5bbc1062572d27f77f5eae6e")
+            @189 run_task("\\task\\杭州城\\江陵传送.txt", target = "task\\杭州城\\江陵传送.txt", resolution = "resolved")
+            @190 return
+        } @191
+        @192 if ($千里神舟 == 2) {
+            @193 GetItem("紫檀木", 20, $xlm)
+            @194 if ($xlm < 20) {
+                @195 say("墨翟", "紫檀木还不够啊。快去帮我找吧。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "e500c2b685dbb1e4d4eded64")
+                @196 return
+            } @197
+            @198 say("墨翟", "我的“千里快哉”终于能修好了！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "2d4e959a4abdeceeaaeae238")
+            @199 say("主角", "呼！这一趟江陵之行可真不轻松。", portrait = "主角", id = "10b4f04147459bb656ea868c")
+            @200 say("墨翟", "别高兴太早，还有件事劳你跑腿。这条船要想结实必须用20条牛筋捆扎，眼下料子不够了……！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "2e3b672d0e60495b78fa1416")
+            @201 say("主角", "前辈你为何不把要找的材料一次说清楚！", portrait = "主角", id = "536c3d421f19d51278afc011")
+            @202 say("墨翟", "别发牢骚了，要想超过鲁班，不精益求精可不成！20条牛筋，弄齐了就开船！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "030050eb525a88b3aad3b9be")
+            @203 run_task("\\task\\杭州城\\江陵传送.txt", target = "task\\杭州城\\江陵传送.txt", resolution = "resolved")
+            @204 return
+        } @205
+        @206 if ($千里神舟 == 3) {
+            @207 GetItem("牛筋", 20, $jj)
+            @208 if ($jj < 20) {
+                @209 say("墨翟", "牛筋还不够啊。不够我就不开船。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "3b742369dbf27128bb5fc426")
+                @210 return
+            } @211
+            @212 say("墨翟", "呼……呼……东西收集全了，墨前辈还有什么吩咐？", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "22d27437d1cab986e015b20d")
+            @213 say("主角", "哈哈，这次万事具备了，上船！起锚喽！", portrait = "主角", id = "9e6f7d0f8abd8f5b2f2d2960")
+            @214 run_task("\\task\\杭州城\\江陵传送.txt", target = "task\\杭州城\\江陵传送.txt", resolution = "resolved")
+            @215 return
+        } @216
+        @217 if ($千里神舟 == 4) {
+            @218 say("墨翟", "多谢你的帮忙，现在给我200两就可以把你摆渡到江陵府了。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "d823dbf2751004d026b688cd")
+            @219 prompt_choice(speaker = "主角", portrait = "主角", id = "801ce6eba18c6c03c0be3c3d", [1 => ("240b33f76c94db74e6005753", "好的，我现在要去江陵府。"), 2 => ("fd43c201939621143c0e9ff1", "我还有事，以后再来吧。")], args = ["主角", "主角", "好的，我现在要去江陵府。", "我还有事，以后再来吧。", ""])
+            @220 read_choice($Sel)
+            @221 if ($Sel == 1) {
+                @222 GetGold($Gold)
+                @223 if ($Gold < 200) {
+                    @224 say("墨翟", "少侠似乎带的钱不够啊。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "db909f60cfe511d51aed1535")
+                    @225 return
+                } @226
+                @227 say("墨翟", "抓好扶手，开船喽！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "5926be1408d050bffe644c05")
+                @228 run_task("\\task\\杭州城\\江陵传送.txt", target = "task\\杭州城\\江陵传送.txt", resolution = "resolved")
+                @229 return
+            } @230
+            @231 if ($Sel == 2) {
+                @232 say("墨翟", "好的，随时来找我，都可以把你摆渡到江陵府。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "97a1cac0281ae3cb16b9b7e1")
+                @233 return
+            } @234
+            @235 return
+        } @236
+    } @238
+}

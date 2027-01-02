@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\须弥显圣刃.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/须弥显圣刃.txt", sha256 = "57b593e0eee9b8b5bc4fa839a7cc4855a6d6dbfe5586c8c749875d5ddf562f3f", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\须弥显圣刃.txt" vpath "\\Task\\技能\\战斗技能\\须弥显圣刃.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 20) {
+            @4 return
+        } @5
+        @6 TakeGold(20)
+        @9 AddSkill("\\Skill\\释家\\武道\\005.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

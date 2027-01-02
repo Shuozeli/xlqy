@@ -1,0 +1,16 @@
+// Migrated from task\宝箱\金宝箱.txt
+#[source(path = "Usr/GameServer/Task/宝箱/金宝箱.txt", sha256 = "1573787a0d3a4625921727eed3a12543a43f2ea8d19d4f4b7fccf54c76e9b312", bytes = 294, encoding = "utf-8-sig")]
+script server "task\\宝箱\\金宝箱.txt" vpath "\\Task\\宝箱\\金宝箱.txt" {
+    @1 proc Main {
+        @2 if ($金宝箱 == 0) {
+            @3 SendMsgToSpc("没有打开宝箱")
+            @4 return
+        } @5
+        @6 DelTaskLog($金宝箱)
+        @7 AddExp(200000)
+        @8 AddNumen(20000)
+        @9 GiveGold(20000)
+        @10 SendMsgToWorld("恭喜『%s』打开金宝箱获得20万经验2万元神2万仙币")
+        @11 AddEffect("\\Skill\\效果\\烟花\\005.txt")
+    } @12
+}

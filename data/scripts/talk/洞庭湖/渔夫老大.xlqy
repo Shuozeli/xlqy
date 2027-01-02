@@ -1,0 +1,48 @@
+// Migrated from talk\洞庭湖\渔夫老大.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/洞庭湖/渔夫老大.txt", sha256 = "46a81c52dcbbed9c70d86090cb19018f55c328fd615f70e430ce4d17bc7ee3ab", bytes = 1698, encoding = "utf-8-sig")]
+on_talk npc("洞庭湖/渔夫老大") id "talk\\洞庭湖\\渔夫老大.txt" vpath "\\Talk\\洞庭湖\\渔夫老大.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("为民除鳄", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("渔夫老大", "你可是为乡亲们做了件大好事啊.", portrait = "\\Head\\城镇\\路人\\006.Img", id = "54231d214ceb99b5f69861d6")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 56) {
+            @9 say("渔夫老大", "最近洞庭湖鳄鱼多了不少，你途经此地可要多加小心.", portrait = "\\Head\\城镇\\路人\\006.Img", id = "73d7e7b40625b62caadc76f6")
+            @10 return
+        } @11
+        @13 if ($为民除鳄 < 1) {
+            @14 say("渔夫老大", "最近洞庭湖的食人鳄多了许多，很多渔民打鱼的时候被鳄鱼所伤。大侠行侠仗义，能不能帮我们教训一下这些鳄鱼?", portrait = "\\Head\\城镇\\路人\\006.Img", id = "7d514f7041b58b1532606f94")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "813c7a0f51c990079fd37b77", [1 => ("4f6eb0a9a16398e7631a1f0c", "好."), 2 => ("bf542a62ea320d2813543f1a", "我打不过鳄鱼.")], args = ["主角", "主角", "好.", "我打不过鳄鱼.", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("渔夫老大", "你去给我扒上二十张食人鳄鱼的皮回来，我就把乡亲们捐的奖金给你!", portrait = "\\Head\\城镇\\路人\\006.Img", id = "507f18576beb9878d37a3b9c")
+                @19 say("主角", "好，我这就去除掉这些可恶的鳄鱼.", portrait = "主角", id = "c42982890060977c39905add")
+                @20 SetTaskVar($为民除鳄, 1)
+                @21 AddTaskLog("为民除鳄")
+                @22 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @23 return
+            } @24
+            @25 if ($Sel == 2) {
+                @26 say("渔夫老大", "空有一身武艺，却不愿为民除害，也不知道学了本事干什么用的.", portrait = "\\Head\\城镇\\路人\\006.Img", id = "959386ad5373fb522139aea2")
+                @27 return
+            } @28
+            @29 return
+        } @30
+        @32 if ($为民除鳄 == 1) {
+            @33 GetItem("食人鳄的皮", 20, $ep)
+            @34 if ($ep < 20) {
+                @35 say("渔夫老大", "食人鳄的皮还不够呢.", portrait = "\\Head\\城镇\\路人\\006.Img", id = "28ed04640bb4a70b652ba9a9")
+                @36 return
+            } @37
+            @38 say("渔夫老大", "你为乡亲们作了件大好事，这是你的奖金，请收下!", portrait = "\\Head\\城镇\\路人\\006.Img", id = "740bb1527b4bc097f2aff007")
+            @39 run_task("\\Task\\江陵府\\渔夫老大的奖励.txt", target = "task\\江陵府\\渔夫老大的奖励.txt", resolution = "resolved")
+            @40 return
+        } @41
+        @44 if ($为民除鳄 == 2) {
+            @45 say("渔夫老大", "你可是为乡亲们做了件大好事啊.", portrait = "\\Head\\城镇\\路人\\006.Img", id = "6485a49aa3593c501d6e9c89")
+            @46 return
+        } @47
+    } @48
+}

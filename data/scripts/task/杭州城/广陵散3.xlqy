@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\广陵散3.txt
+#[source(path = "Usr/GameServer/Task/杭州城/广陵散3.txt", sha256 = "9afd1f950cab85b0ab894a2567d65c8cb1cef1612e0f4dca86b8a870672c3f6b", bytes = 408, encoding = "utf-8-sig")]
+script server "task\\杭州城\\广陵散3.txt" vpath "\\Task\\杭州城\\广陵散3.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 14) {
+            @4 return
+        } @5
+        @7 GetTaskLog($寻找乐谱)
+        @9 if ($寻找乐谱 == 2) {
+            @10 GetItem("广陵散曲谱", 0, $gls)
+            @11 if ($gls < 1) {
+                @12 return
+            } @13
+            @14 TakeItem("广陵散曲谱", 1)
+            @15 AddExp(1950)
+            @16 AddFame(1)
+            @17 GiveItem("红花酒", 3)
+            @18 SetTaskLog($寻找乐谱, 3)
+            @19 SetTaskVar($寻找乐谱, 4)
+            @20 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @21 DelTaskVar("寻找乐谱")
+            @22 return
+        } @23
+    } @24
+}

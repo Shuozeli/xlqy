@@ -1,0 +1,56 @@
+// Migrated from talk\杭州城\铁匠杜衡.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\铁匠杜衡.txt", sha256 = "87cc7c480ea6b4c08696d7713b920e9a5b52da41bb76c0e8d7dd1b27a0486b30", bytes = 1988, encoding = "gb18030")]
+on_talk npc("杭州城/铁匠杜衡") id "talk\\杭州城\\铁匠杜衡.txt" vpath "\\Talk\\杭州城\\铁匠杜衡.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("情人节活动", $tmp)
+        @4 if ($tmp == 1) {
+            @5 say("铁匠杜衡", "十里平湖霜漫天, 寸寸青丝愁华年, 对月行单影相顾, 只羡鸳鸯不羡仙.……哎！怎奈苦却吾心君不知…… ", portrait = "\\head\\城镇\\铁匠\\005.img", id = "c68fe82e9010153773276f20")
+            @6 say("主角", "你就是铁匠杜衡吗？我们想打一把结缘锁……", portrait = "主角", id = "0c80af8933dc6d16364159b9")
+            @7 say("铁匠杜衡", "结缘锁，呵。如果真的灵验我又何必如此苦恼呢？", portrait = "\\head\\城镇\\铁匠\\005.img", id = "013cbd616f58d60825a26a51")
+            @8 say("主角", "难道不灵的吗？", portrait = "主角", id = "54e27447cb61fd54b302c538")
+            @9 say("铁匠杜衡", "只有两人真心相爱，佛祖才会保佑他们忠贞的爱情。可她现在还全然不知……", portrait = "\\head\\城镇\\铁匠\\005.img", id = "e19c12879c13491edb6f255c")
+            @10 say("铁匠杜衡", "你们能帮我寻5朵白玫瑰花，2朵黑玫瑰花，1朵蓝玫瑰花，13朵红玫瑰花，14朵紫玫瑰花回来吗？我要用花去感动她。如果你们愿意我可以给你们多打几把锁。", portrait = "\\head\\城镇\\铁匠\\005.img", id = "5f6dafb9774d85c6d6ebd687")
+            @11 prompt_choice(speaker = "主角", portrait = "主角", id = "7907af2ce39d1a1b20ce3fa4", [1 => ("d11c5490b3aa823155325145", "那不是我爱你一生一世的意思吗？看你这么有心，我去给你找。"), 2 => ("f47cde1aa748cde11b2df9ad", "这么多花一时半会怕是很难寻得，让我考虑一下吧。")], args = ["主角", "主角", "那不是我爱你一生一世的意思吗？看你这么有心，我去给你找。", "这么多花一时半会怕是很难寻得，让我考虑一下吧。", ""])
+            @12 read_choice($Sel)
+            @13 if ($Sel == 1) {
+                @14 say("主角", "一把就够了，你可得快点，我们还等着拿回去开光祈福呢。", portrait = "主角", id = "919adee6fdd3a20c9cd986c8")
+                @15 run_task("\\Task\\活动\\情人节活动.txt", target = "task\\活动\\情人节活动.txt", resolution = "missing")
+                @16 return
+            } @17
+            @18 return
+        } @19
+        @21 if ($tmp == 2) {
+            @22 say("铁匠杜衡", "花是多了点，可不这样就不足以表达我的感情。东西你都找够了吗？", portrait = "\\head\\城镇\\铁匠\\005.img", id = "490e39e2b2eb564f77fbda95")
+            @23 prompt_choice(speaker = "主角", portrait = "主角", id = "d9616c39866aac8c249fe560", [1 => ("790572cdcdbad3a1e40a456c", "我已经集全了"), 2 => ("be826b66b86dd91e414a64b4", "等等马上就好了")], args = ["主角", "主角", "我已经集全了", "等等马上就好了", ""])
+            @24 read_choice($Sel)
+            @25 if ($Sel == 1) {
+                @26 say("铁匠杜衡", "还需要蓝蝴蝶和结缘石", portrait = "\\head\\城镇\\铁匠\\005.img", id = "ae1e16a7eb8e941677b3b3cd")
+                @27 run_task("\\Task\\活动\\情人节活动.txt", target = "task\\活动\\情人节活动.txt", resolution = "missing")
+                @28 return
+            } @29
+            @30 return
+        } @31
+        @33 if ($tmp == 3) {
+            @34 say("铁匠杜衡", "结缘石找到了吗？", portrait = "\\head\\城镇\\铁匠\\005.img", id = "4fc37622e9c7842282209bfd")
+            @35 prompt_choice(speaker = "主角", portrait = "主角", id = "781f7b56010199c8cab3de22", [1 => ("b34ff9d7b325aeebdd43b70c", "是的找到了"), 2 => ("f5423738538dfd08e6b29b16", "还没有找到。")], args = ["主角", "主角", "是的找到了", "还没有找到。", ""])
+            @36 read_choice($Sel)
+            @37 if ($Sel == 1) {
+                @38 say("主角", "东西齐了，也祝你能早日与心上人比翼双飞。", portrait = "主角", id = "40f765ba0a45c974aaca42fa")
+                @39 run_task("\\Task\\活动\\情人节活动.txt", target = "task\\活动\\情人节活动.txt", resolution = "missing")
+                @40 return
+            } @41
+            @42 return
+        } @43
+        @45 if ($tmp == 4) {
+            @46 say("铁匠杜衡", "蓝蝴蝶找到了？", portrait = "\\head\\城镇\\铁匠\\005.img", id = "5bf826bdf17ce683adbd5b0d")
+            @47 prompt_choice(speaker = "主角", portrait = "主角", id = "5e66221db8d0904c5b39e796", [1 => ("4af6cb6ecca663cf0b9226be", "已经找到了"), 2 => ("7783f96ed85308881c79cd16", "等等马上就好了")], args = ["主角", "主角", "已经找到了", "等等马上就好了", ""])
+            @48 read_choice($Sel)
+            @49 if ($Sel == 1) {
+                @50 run_task("\\Task\\活动\\情人节活动.txt", target = "task\\活动\\情人节活动.txt", resolution = "missing")
+                @51 return
+            } @52
+            @53 return
+        } @54
+        @56 say("铁匠杜衡", "直道相思了无益，未妨惆怅是清狂！……", portrait = "\\head\\城镇\\铁匠\\005.img", id = "de8687f7b6a925bd320200fd")
+    } @57
+}

@@ -1,0 +1,9 @@
+// Migrated from talk\江陵府\水果商贩.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/水果商贩.txt", sha256 = "e242f0697f3e14822e7c4657865a4456dc4cc3c78e5f1116299243db7eb3ca57", bytes = 318, encoding = "utf-8-sig")]
+on_talk npc("江陵府/水果商贩") id "talk\\江陵府\\水果商贩.txt" vpath "\\Talk\\江陵府\\水果商贩.txt" {
+    @1 proc Main {
+        @2 say("水果商贩", "卖了卖了，有桃子、杏子、西瓜，西瓜不红不甜不要钱了啊！", portrait = "\\head\\城镇\\伙计\\003.img", id = "03d34ac65916846ea0526824")
+        @3 say("主角", "给我挑些不红不甜的西瓜打包带走！", portrait = "主角", id = "bee18c675d50760ecc56ab91")
+        @4 say("水果商贩", "。。。。。。", portrait = "\\head\\城镇\\伙计\\003.img", id = "5167962065a2b47dd2168fbe")
+    } @5
+}

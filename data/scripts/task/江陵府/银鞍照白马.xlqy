@@ -1,0 +1,30 @@
+// Migrated from task\江陵府\银鞍照白马.txt
+#[source(path = "Usr/GameServer/Task/江陵府/银鞍照白马.txt", sha256 = "638b147d76b0bf355d5480a1e226dde12b63d6f493eefbc1c91ae307492307f4", bytes = 470, encoding = "utf-8-sig")]
+script server "task\\江陵府\\银鞍照白马.txt" vpath "\\Task\\江陵府\\银鞍照白马.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 57) {
+            @4 return
+        } @5
+        @6 GetTaskLog($银鞍照白马)
+        @8 if ($银鞍照白马 == 0) {
+            @9 GetItem("照夜玉狮子马", 1, $my)
+            @10 GetItem("银马鞍", 1, $ma)
+            @11 if ($my < 1) {
+                @12 return
+            } @13
+            @14 if ($ma < 1) {
+                @15 return
+            } @16
+            @17 TakeItem(raw("(\"照夜玉狮子马\""), 1)
+            @18 TakeItem(raw("(\"银马鞍\""), 1)
+            @19 GiveGold(800)
+            @20 AddExp(58000)
+            @21 AddFame(1)
+            @22 SetTaskLog($银鞍照白马, 1)
+            @23 SetTaskVar($银鞍照白马, 2)
+            @25 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @26 return
+        } @27
+    } @28
+}

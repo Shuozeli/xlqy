@@ -19,26 +19,24 @@ const acquisitionGraph = JSON.parse(await readFile(
   new URL('../../../data/tasks/main_story_acquisition_graph.json', import.meta.url),
   'utf8',
 ));
-const taskIr = JSON.parse(await readFile(
-  new URL('../../../data/tasks/task_ir.json', import.meta.url),
+const xianzhenScript = await readFile(
+  new URL('../../../data/scripts/task/主线任务/弦真之虑.xlqy', import.meta.url),
   'utf8',
-));
+);
 
 test('弦真 reward contract preserves source EXP and its capped observable delta', () => {
   // Arrange
   const scenario = mainStoryScenarios.find(
     (entry) => entry.id === 'main-story-13-xianzhen-concern',
   );
-  const sourceScript = taskIr.server_scripts.find(
-    (script) => script.virtual_path === '\\Task\\主线任务\\弦真之虑.txt',
-  );
 
   // Act
-  const sourceRewardCalls = sourceScript.instructions
-    .filter((instruction) => instruction.op === 'host_call'
-      && instruction.source_line >= 49
-      && instruction.source_line <= 61)
-    .map((instruction) => instruction.raw);
+  const sourceRewardCalls = xianzhenScript
+    .split('\n')
+    .map((line) => line.trim())
+    .map((line) => /^@(\d+)\s+([A-Za-z_]\w*\(.*\))$/.exec(line))
+    .filter((m) => m != null && Number(m[1]) >= 49 && Number(m[1]) <= 61)
+    .map((m) => m[2].replace(/,\s+/g, ','));
 
   // Assert
   assert.deepEqual(sourceRewardCalls, [

@@ -1,0 +1,19 @@
+// Migrated from task\江陵府\补字迹模糊的纸片.txt
+#[source(path = "Usr/GameServer/Task/江陵府/补字迹模糊的纸片.txt", sha256 = "2459e5fd14d60cecedc9888d2b7d8c54500377496e23b49487cc4b7b37f29c89", bytes = 234, encoding = "utf-8-sig")]
+script server "task\\江陵府\\补字迹模糊的纸片.txt" vpath "\\Task\\江陵府\\补字迹模糊的纸片.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 54) {
+            @4 return
+        } @5
+        @7 GetTaskLog($紫檀棺木)
+        @8 if ($紫檀棺木 < 3) {
+            @9 return
+        } @10
+        @12 GetTaskLog($幕后真凶)
+        @13 if ($幕后真凶 == 4) {
+            @14 return
+        } @15
+        @16 GiveItem("字迹模糊的纸片", 1)
+    } @17
+}

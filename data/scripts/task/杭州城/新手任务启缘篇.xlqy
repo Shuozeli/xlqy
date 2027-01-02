@@ -1,0 +1,164 @@
+// Migrated from task\杭州城\新手任务启缘篇.txt
+#[source(path = "Usr/GameServer/Task/杭州城/新手任务启缘篇.txt", sha256 = "7abc47c24dc7a80dbab0d34391aee3c2801851c1ac05ee90145a6aa316e76437", bytes = 3702, encoding = "utf-8-sig")]
+script server "task\\杭州城\\新手任务启缘篇.txt" vpath "\\Task\\杭州城\\新手任务启缘篇.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】)
+        @3 GetProfession($P)
+        @4 if ($【启缘篇】 == 0) {
+            @5 if ($P == 0) {
+                @6 SetTaskLog($【启缘篇】, 1)
+                @7 AddEffect("\\Skill\\效果\\任务\\003.txt")
+                @8 return
+            } @9
+            @11 if ($P == 1) {
+                @12 SetTaskLog($【启缘篇】, 2)
+                @13 AddEffect("\\Skill\\效果\\任务\\003.txt")
+                @14 return
+            } @15
+            @17 if ($P == 2) {
+                @18 SetTaskLog($【启缘篇】, 3)
+                @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+                @20 return
+            } @21
+            @23 return
+        } @24
+        @26 if ($【启缘篇】 == 1) {
+            @27 SetTaskLog($【启缘篇】, 4)
+            @28 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @29 return
+        } @30
+        @32 if ($【启缘篇】 == 2) {
+            @33 SetTaskLog($【启缘篇】, 4)
+            @34 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @35 return
+        } @36
+        @38 if ($【启缘篇】 == 3) {
+            @39 SetTaskLog($【启缘篇】, 4)
+            @40 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @41 return
+        } @42
+        @44 if ($【启缘篇】 == 4) {
+            @45 GiveItem("新手指导员的信", 6)
+            @46 SetTaskLog($【启缘篇】, 5)
+            @47 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @48 return
+        } @49
+        @51 if ($【启缘篇】 == 5) {
+            @52 GetItem("铁铺掌柜的回信", 1, $tmp)
+            @53 if ($tmp < 1) {
+                @54 return
+            } @55
+            @56 GetItem("布店老板娘回信", 1, $tmp)
+            @57 if ($tmp < 1) {
+                @58 return
+            } @59
+            @60 GetItem("客栈老板的回信", 1, $tmp)
+            @61 if ($tmp < 1) {
+                @62 return
+            } @63
+            @64 GetItem("酒楼伙计的回信", 1, $tmp)
+            @65 if ($tmp < 1) {
+                @66 return
+            } @67
+            @68 GetItem("药铺郎中的回信", 1, $tmp)
+            @69 if ($tmp < 1) {
+                @70 return
+            } @71
+            @72 GetItem("宠物商人的回信", 1, $tmp)
+            @73 if ($tmp < 1) {
+                @74 return
+            } @75
+            @77 TakeItem("铁铺掌柜的回信", 1)
+            @78 TakeItem("布店老板娘回信", 1)
+            @79 TakeItem("客栈老板的回信", 1)
+            @80 TakeItem("酒楼伙计的回信", 1)
+            @81 TakeItem("药铺郎中的回信", 1)
+            @82 TakeItem("宠物商人的回信", 1)
+            @83 SetTaskLog($【启缘篇】, 6)
+            @84 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @85 GiveGold(100)
+            @86 AddExp(10)
+            @87 return
+        } @88
+        @90 if ($【启缘篇】 == 6) {
+            @91 GiveItem("新手指导员的信", 1, $tmp)
+            @92 SetTaskLog($【启缘篇】, 7)
+            @93 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @94 return
+        } @95
+        @97 if ($【启缘篇】 == 7) {
+            @98 GetItem("头饰店老板回信", 1, $tmp)
+            @99 if ($tmp < 1) {
+                @100 return
+            } @101
+            @102 TakeItem("头饰店老板回信", 1)
+            @103 SetTaskLog($【启缘篇】, 8)
+            @104 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @105 return
+        } @106
+        @108 if ($【启缘篇】 == 8) {
+            @109 GiveItem("新手指导员的信", 1, $tmp)
+            @110 SetTaskLog($【启缘篇】, 9)
+            @111 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @112 return
+        } @113
+        @115 if ($【启缘篇】 == 9) {
+            @116 GetItem("护腕商人的回信", 1, $tmp)
+            @117 if ($tmp < 1) {
+                @118 return
+            } @119
+            @120 TakeItem("护腕商人的回信", 1)
+            @121 SetTaskLog($【启缘篇】, 10)
+            @122 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @123 return
+        } @124
+        @126 if ($【启缘篇】 == 10) {
+            @127 GiveItem("新手指导员的信", 1, $tmp)
+            @128 SetTaskLog($【启缘篇】, 11)
+            @129 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @130 return
+        } @131
+        @133 if ($【启缘篇】 == 11) {
+            @134 GetItem("鞋店老板的回信", 1, $tmp)
+            @135 if ($tmp < 1) {
+                @136 return
+            } @137
+            @138 TakeItem("鞋店老板的回信", 1)
+            @139 SetTaskLog($【启缘篇】, 12)
+            @140 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @141 return
+        } @142
+        @144 if ($【启缘篇】 == 12) {
+            @145 GiveItem("新手指导员的信", 1, $tmp)
+            @146 SetTaskLog($【启缘篇】, 13)
+            @147 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @148 return
+        } @149
+        @151 if ($【启缘篇】 == 13) {
+            @152 GetItem("饰品店老板回信", 1, $tmp)
+            @153 if ($tmp < 1) {
+                @154 return
+            } @155
+            @156 TakeItem("饰品店老板回信", 1)
+            @157 SetTaskLog($【启缘篇】, 14)
+            @158 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @159 return
+        } @160
+        @162 if ($【启缘篇】 == 14) {
+            @163 GiveItem("新手指导员的信", 1, $tmp)
+            @164 SetTaskLog($【启缘篇】, 15)
+            @165 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @166 return
+        } @167
+        @169 if ($【启缘篇】 == 15) {
+            @170 GetItem("坐骑商人的回信", 1, $tmp)
+            @171 if ($tmp < 1) {
+                @172 return
+            } @173
+            @174 TakeItem("坐骑商人的回信", 1)
+            @175 SetTaskLog($【启缘篇】, 16)
+            @176 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @177 return
+        } @178
+    } @180
+}

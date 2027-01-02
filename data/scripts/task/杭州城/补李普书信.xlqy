@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\补李普书信.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补李普书信.txt", sha256 = "88d4f6d5539731808aac346f996eb5437def36c236cae5fb91556dd1e1f5f394", bytes = 45, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补李普书信.txt" vpath "\\Task\\杭州城\\补李普书信.txt" {
+    @1 proc Main {
+        @2 GiveItem("李普书信", 1)
+    } @3
+}

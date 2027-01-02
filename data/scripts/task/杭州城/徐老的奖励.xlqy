@@ -1,0 +1,62 @@
+// Migrated from task\杭州城\徐老的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/徐老的奖励.txt", sha256 = "d5210b3ea2179a9917772d7429720ff7dd8f6b5e5fb380412041e1dbe8ebc60b", bytes = 989, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\杭州城\\徐老的奖励.txt" vpath "\\Task\\杭州城\\徐老的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 23) {
+            @4 return
+        } @5
+        @6 GetTaskLog($徐二的婚礼)
+        @7 if ($徐二的婚礼 == 0) {
+            @8 GetItem("白狼皮", 5, $白狼皮)
+            @9 GetItem("红狐皮", 5, $红狐皮)
+            @10 GetItem("红狼眼", 1, $红狼眼)
+            @11 if ($白狼皮 < 5) {
+                @12 return
+            } @13
+            @14 if ($红狐皮 < 5) {
+                @15 return
+            } @16
+            @17 if ($红狼眼 < 1) {
+                @18 return
+            } @19
+            @20 TakeItem("红狐皮", 5)
+            @21 TakeItem("白狼皮", 5)
+            @22 TakeItem("红狼眼", 1)
+            @23 AddExp(9700)
+            @24 AddFame(1)
+            @26 GetSex($S)
+            @27 GetProfession($P)
+            @28 if ($S == 0) {
+                @29 if ($P == 1) {
+                    @30 GiveTaskItem("寒针护腕", 0, 1, 0)
+                } @31
+                @32 if ($P == 2) {
+                    @33 GiveTaskItem("古蓝护腕", 0, 1, 0)
+                } @34
+                @35 if ($P == 0) {
+                    @36 GiveTaskItem("玄铁护腕", 0, 1, 0)
+                } @37
+            } @38
+            @39 if ($S == 1) {
+                @40 if ($P == 1) {
+                    @41 GiveTaskItem("素玉镯", 0, 1, 0)
+                } @42
+                @43 if ($P == 2) {
+                    @44 GiveTaskItem("贞玉镯", 0, 1, 0)
+                } @45
+                @46 if ($P == 0) {
+                    @47 GiveTaskItem("斑玉手镯", 0, 1, 0)
+                } @48
+            } @49
+            @51 SetTaskLog($徐二的婚礼, 1)
+            @52 SetTaskVar($徐二的婚礼, 2)
+            @53 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @54 return
+        } @55
+        @56 end_if
+        @57 end_if
+        @58 end_if
+    } @59
+}

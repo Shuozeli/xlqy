@@ -361,6 +361,7 @@ impl Harness {
                         direction: 0,
                         target_life: 0,
                         target_life_max: 0,
+                        critical: false,
                         reason: "cooldown".into(),
                     });
                 }

@@ -1,0 +1,51 @@
+// Migrated from task\杭州城\村民的希望奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/村民的希望奖励.txt", sha256 = "f4d09af3249b666faa8f817a8b081b01e27386d1c45df1eb4fe675a41eff5d0a", bytes = 816, encoding = "utf-8-sig")]
+script server "task\\杭州城\\村民的希望奖励.txt" vpath "\\Task\\杭州城\\村民的希望奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("阿蛮", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有阿蛮")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 30) {
+            @9 return
+        } @10
+        @11 GetTaskLog($村民的希望)
+        @12 if ($村民的希望 == 0) {
+            @13 GetItem("玲珑镜", 1, $llj)
+            @14 GetItem("朱砂", 1, $zs)
+            @16 GetItem("黄符纸", 5, $hfz)
+            @17 GetItem("紫毫笔", 1, $zhb)
+            @18 GetItem("雄鹿血", 1, $xlx)
+            @19 if ($llj < 1) {
+                @20 return
+            } @21
+            @23 if ($zs < 1) {
+                @24 return
+            } @25
+            @27 if ($hfz < 5) {
+                @28 return
+            } @29
+            @30 if ($zhb < 1) {
+                @31 return
+            } @32
+            @33 if ($xlx < 1) {
+                @34 return
+            } @35
+            @36 TakeItem("玲珑镜", 1)
+            @37 TakeItem("朱砂", 1)
+            @39 TakeItem("黄符纸", 5)
+            @40 TakeItem("紫毫笔", 1)
+            @41 TakeItem("雄鹿血", 1)
+            @42 GiveGold(150)
+            @43 AddExp(14900)
+            @44 AddFame(1)
+            @45 SetTaskLog($村民的希望, 1)
+            @46 SetTaskVar($村民的希望, 2)
+            @47 DelTaskVar("村民的希望")
+            @48 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @49 return
+        } @50
+    } @51
+}

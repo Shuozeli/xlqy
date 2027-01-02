@@ -1,0 +1,25 @@
+// Migrated from task\江陵府\虞定国的奖励1.txt
+#[source(path = "Usr/GameServer/Task/江陵府/虞定国的奖励1.txt", sha256 = "b61cca8ed0be0004788a38cda1c941395684edabb7863a9037e11e32bc2927d1", bytes = 345, encoding = "utf-8-sig")]
+script server "task\\江陵府\\虞定国的奖励1.txt" vpath "\\Task\\江陵府\\虞定国的奖励1.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 52) {
+            @4 return
+        } @5
+        @6 GetTaskLog($忘恩负义)
+        @7 if ($忘恩负义 == 0) {
+            @8 SetTaskLog($忘恩负义, 1)
+            @9 SetTaskVar($忘恩负义, 2)
+            @10 return
+        } @11
+        @13 if ($忘恩负义 == 1) {
+            @14 GetKillNum($虞定国)
+            @15 if ($虞定国 < 1) {
+                @16 return
+            } @17
+            @18 SetTaskLog($忘恩负义, 2)
+            @19 SetTaskVar($忘恩负义, 3)
+            @20 return
+        } @21
+    } @22
+}

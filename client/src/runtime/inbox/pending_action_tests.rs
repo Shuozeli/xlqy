@@ -20,6 +20,7 @@ fn accepted_basic_attack_keeps_the_server_authored_facing() {
         target_y: 0,
         target_life: 1,
         target_life_max: 1,
+        critical: false,
         reason: String::new(),
     };
 
@@ -56,6 +57,7 @@ fn accepted_expression_keeps_source_identity_and_facing() {
         target_y: 0,
         target_life: 0,
         target_life_max: 0,
+        critical: false,
         reason: String::new(),
     };
 

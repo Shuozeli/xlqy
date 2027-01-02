@@ -1,0 +1,38 @@
+// Migrated from talk\杭州城\绝情仙子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/绝情仙子.txt", sha256 = "0d2bc020c214412c1e857fb464fb950f0008bf117f47e388db9a3d2eac3f023f", bytes = 2067, encoding = "utf-8-sig")]
+on_talk npc("杭州城/绝情仙子") id "talk\\杭州城\\绝情仙子.txt" vpath "\\Talk\\杭州城\\绝情仙子.txt" {
+    @1 proc Main {
+        @2 say("绝情仙子", "欢迎来到仙侣奇缘II。我是仙侣世界中的绝情仙子，你找我有事吗？", portrait = "\\Head\\天宫\\009.Img", id = "3c6ab02bfceb5d4c8031c5ac")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "737c80cc88cfe99c08ec3830", [1 => ("3281c2c98a72c27140870556", "1.我想了解如何解除夫妻关系？"), 2 => ("a7491d8fe63a7ddfab67b5f1", "2.我要解除夫妻关系。"), 3 => ("9fdae841c689e91ca2c12ad8", "3.没事，谢谢。")])
+        @4 read_choice($Sel)
+        @5 if ($Sel == 1) {
+            @6 say("绝情仙子", "要解除夫妻关系需要<color=255,128,0>11颗绝情丹</color>，我可以在绝情丹中施下仙术，吞下绝情丹后便彻底了断以前的姻缘了.", portrait = "\\Head\\天宫\\009.Img", id = "5652af62153ff397744116e5")
+            @7 say("绝情仙子", "但<color=255,128,0>绝情丹</color>却需要用特殊的材料合成才能获得。", portrait = "\\Head\\天宫\\009.Img", id = "c7a0f496c755de44742677c6")
+            @8 say("主角", "都需要什么材料呢？", portrait = "主角", id = "192344abc141ac45fe7f2a17")
+            @9 say("绝情仙子", "绝情丹的原始材料是<color=255,128,0>忘情花</color>，这种花只在<color=255,128,0>仙霞岭</color>开出为数不多的几只。炼制绝情丹还需要<color=255,128,0>黑白蓝紫四色玫瑰</color>，1颗绝情丹需要用3朵忘情花和黑白蓝紫四色玫瑰各11只进行合成，拿到绝情丹之后再来找我，我会施下仙术，了断你现有的姻缘。", portrait = "\\Head\\天宫\\009.Img", id = "bd4c957d7c054f5f347ff3fb")
+            @10 return
+        } @11
+        @13 if ($Sel == 2) {
+            @14 GetMarry($Mar)
+            @15 if ($Mar == 0) {
+                @16 say("绝情仙子", "你尚无配偶，何来了断以前的姻缘？", portrait = "\\Head\\天宫\\009.Img", id = "897d46aeb7f50020c806f83c")
+                @17 return
+            } @18
+            @19 GetItem("绝情丹", 11, $tmp)
+            @20 if ($tmp < 11) {
+                @21 say("绝情仙子", "你带来的绝情丹数量不够，需要准备11颗绝情丹，再由我施法，吞下之后才可以忘掉旧情.", portrait = "\\Head\\天宫\\009.Img", id = "ca71d354031fd1ece5d6558a")
+                @22 return
+            } @23
+            @24 say("绝情仙子", "先说清楚：绝情丹会用掉11颗。从此你们不再是夫妻，也不再是情侣，好感归零；结婚戒指和称号都会留着。对方如果不在线，下次登录时会知道。", portrait = "\\Head\\天宫\\009.Img", id = "what-a-divorce-costs")
+            @24 say("绝情仙子", "'忘'字心头绕，前缘尽勾消！你确定要解除夫妻关系吗？", portrait = "\\Head\\天宫\\009.Img", id = "9a47aa6ec9ae868360f312dd")
+            @25 prompt_choice(speaker = "主角", portrait = "主角", id = "17adb57a0fc41335bfb0794d", [1 => ("5bbb9c9bebeeca9fd20e5b2d", "1.是的，我已经考虑清楚了"), 2 => ("80274aa80dc96885f44e8043", "2.还是让我再想想吧")], args = ["主角", "主角", "1.是的，我已经考虑清楚了", "2.还是让我再想想吧", ""])
+            @26 read_choice($Sel)
+            @27 if ($Sel == 1) {
+                @28 say("绝情仙子", "好吧，既然缘分已尽，又何苦纠缠！我现在把忘字打进你的脑子里。今后的日子里你们彼此保重吧！！", portrait = "\\Head\\天宫\\009.Img", id = "6217f9ce00e7ed8deeeb00b6")
+                @29 run_task("\\Task\\结婚\\解除婚姻关系.txt", target = "task\\结婚\\解除婚姻关系.txt", resolution = "resolved")
+                @30 return
+            } @31
+            @32 return
+        } @33
+    } @35
+}

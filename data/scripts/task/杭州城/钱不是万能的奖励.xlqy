@@ -1,0 +1,32 @@
+// Migrated from task\杭州城\钱不是万能的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/钱不是万能的奖励.txt", sha256 = "4cb38ec56bd5a17ba28aa5d283a8ae4ed100da13f25e1f3d029212b32db54166", bytes = 525, encoding = "utf-8-sig")]
+#[status("source-vm-truncated", first_invalid_line = 25)]
+#[keep_raw]
+#[allow(legacy_unbalanced, legacy_truncated)]
+script server "task\\杭州城\\钱不是万能的奖励.txt" vpath "\\Task\\杭州城\\钱不是万能的奖励.txt" {
+    @1 proc_open Main @raw("ProcMain")
+    @2 GetTaskLog($钱不是万能的) @raw("GetTaskLog($钱不是万能的)")
+    @3 GetLevel($l) @raw("GetLevel($l)")
+    @4 if ($l < 35) @raw("If ($l <<35)") {
+        @5 return @raw("Return")
+    } @6 @raw("EndIf")
+    @7 if_open (0 == invalid("", raw = "")) @raw("If(钱不是万能的 == 0)")
+    @8 GetItem("狼肉", 50, $lr) @raw("GetItem(\"狼肉\",50,$lr)")
+    @9 GetItem("野猪肉", 50, $yzr) @raw("GetItem(\"野猪肉\",50,$yzr)")
+    @10 GetItem("山鸡肉", 100, $sjr) @raw("GetItem(\"山鸡肉\",100,$sjr)")
+    @11 if ($lr < 50) @raw("If ($lr<< 50)") {
+        @12 return @raw("Return")
+    } @13 @raw("EndIf")
+    @14 if ($yzr < 50) @raw("If ($yzr << 50)") {
+        @15 return @raw("Return")
+    } @16 @raw("EndIf")
+    @17 if ($sjr < 100) @raw("If ($sjr<< 100)") {
+        @18 return @raw("Return")
+    } @19 @raw("EndIf")
+    @20 TakeItem("狼肉", 50) @raw("TakeItem (\"狼肉\",50)")
+    @21 TakeItem("野猪肉", 50) @raw("TakeItem (\"野猪肉\",50)")
+    @22 TakeItem("山鸡肉", 100) @raw("TakeItem (\"山鸡肉\",100)")
+    @23 AddExp(2000) @raw("AddExp(2000)")
+    @24 AddFame(1) @raw("AddFame(1)")
+    @25 unsupported(token = "AddGolden", reason = "unregistered-command") @raw("AddGolden(260")
+}

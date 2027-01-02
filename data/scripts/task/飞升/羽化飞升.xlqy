@@ -1,0 +1,118 @@
+// Migrated from task\飞升\羽化飞升.txt
+#[source(path = "Usr/GameServer/Task/飞升/羽化飞升.txt", sha256 = "198d3bca4e2ca65bf4c55fca299e47d2532385b31a23b642f18188642e761861", bytes = 2194, encoding = "utf-8-sig")]
+script server "task\\飞升\\羽化飞升.txt" vpath "\\Task\\飞升\\羽化飞升.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl != 1) {
+            @4 return
+        } @5
+        @6 GetClassType($ct)
+        @7 if ($ct != 1) {
+            @8 return
+        } @9
+        @10 GetLevel($l)
+        @11 if ($l < 70) {
+            @12 return
+        } @13
+        @14 GetTaskLog($羽化飞升)
+        @15 if ($羽化飞升 == 0) {
+            @16 GetFame($f)
+            @17 if ($f < 360) {
+                @18 SendMsgToSpc("你的声望不够360点")
+                @19 return
+            } @20
+            @21 GetNumen($原神)
+            @22 if ($原神 < 60000) {
+                @23 SendMsgToSpc("你的元神不足60000")
+                @24 return
+            } @25
+            @26 SetTaskVar($羽化飞升, 1)
+            @27 SetTaskLog($羽化飞升, 1)
+            @28 return
+        } @29
+        @30 if ($羽化飞升 == 1) {
+            @31 GetItem("牡丹", 88, $md)
+            @32 if ($md < 88) {
+                @33 SendMsgToSpc("牡丹数量不够")
+                @34 return
+            } @35
+            @36 TakeItem("牡丹", 88)
+            @37 SetTaskVar($羽化飞升, 2)
+            @38 SetTaskLog($羽化飞升, 2)
+            @39 return
+        } @40
+        @41 if ($羽化飞升 == 2) {
+            @42 GetItem("阳起石", 81, $yqs)
+            @43 if ($yqs < 81) {
+                @44 SendMsgToSpc("阳起石数量不够")
+                @45 return
+            } @46
+            @47 TakeItem("阳起石", 81)
+            @48 SetTaskVar($羽化飞升, 3)
+            @49 SetTaskLog($羽化飞升, 3)
+            @50 return
+        } @51
+        @52 if ($羽化飞升 == 3) {
+            @53 GetItem("熊胆", 99, $xd)
+            @54 if ($xd < 99) {
+                @55 SendMsgToSpc("熊胆数量不够")
+                @56 return
+            } @57
+            @58 TakeItem("熊胆", 99)
+            @59 GetCurrTime($t)
+            @60 SetTaskVar($羽化飞升, 4)
+            @61 SetTaskLog($羽化飞升, 4)
+            @62 return
+        } @63
+        @64 if ($羽化飞升 == 4) {
+            @65 GetPassTime($t, $p)
+            @66 if ($p > 1800) {
+                @67 SendMsgToSpc("你已经超出了要求时间")
+                @68 return
+            } @69
+            @70 GetKillNum($羊角流星)
+            @71 if ($羊角流星 < 25) {
+                @72 SendMsgToSpc("羊角流星的数量不够")
+                @73 return
+            } @74
+            @75 SetTaskVar($羽化飞升, 5)
+            @76 SetTaskLog($羽化飞升, 5)
+            @77 FadeOut()
+            @78 LoadMap("\\map\\华中\\桐柏山秘道二层.map")
+            @79 Stand(12803, 7902, 7)
+            @80 FadeIn()
+            @81 return
+        } @82
+        @83 if ($羽化飞升 == 5) {
+            @84 GetItem("幽冥邪魄", 1, $ymxz)
+            @85 if ($ymxz < 1) {
+                @86 SendMsgToSpc("没有幽冥邪魄")
+                @87 FadeOut()
+                @88 LoadMap("\\map\\华中\\桐柏山秘道二层.map")
+                @89 Stand(12803, 7902, 7)
+                @90 FadeIn()
+                @91 return
+            } @92
+            @94 GetGold($gold)
+            @95 if ($gold < 100000) {
+                @96 SendMsgToSpc("金钱不足")
+                @97 return
+            } @98
+            @99 TakeItem("幽冥邪魄", 1)
+            @100 TakeGold(100000)
+            @102 ClassUpgrade(1)
+            @103 ResetPoint(0)
+            @104 ResetFightPoint(0)
+            @105 ClearTaskLog()
+            @106 SetItemDate(3)
+            @107 GiveItem("飞升礼包", 1, 1)
+            @108 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @109 SendMsgToWorld("恭喜『%s』成功飞升成地仙")
+            @110 SetTaskVar($羽化飞升, 6)
+            @111 SetTaskLog($羽化飞升, 6)
+            @112 DelTaskVar("羽化飞升")
+            @113 DelKillNpc("羊角流星")
+            @114 return
+        } @115
+    } @116
+}

@@ -1,0 +1,13 @@
+// Migrated from talk\青水一层\混元大仙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\青水一层\\混元大仙.txt", sha256 = "25f93bab366876ac8da1cd375afb628d25101e461abdae50723b720b2ca794e5", bytes = 303, encoding = "gb18030")]
+on_talk npc("青水一层/混元大仙") id "talk\\青水一层\\混元大仙.txt" vpath "\\Talk\\青水一层\\混元大仙.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("混沌五行", $tmp)
+        @4 if ($tmp == 200) {
+            @5 say("混元大仙", "这里的东面和西面各有一个机关摇杆，你去搬动摇杆，启动机关。", portrait = "\\Head\\正派\\掌门\\009.Img", id = "dffbeca949abe4f953c97b06")
+            @6 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @11 say("混元大仙", "学道之人理当除魔卫道！", portrait = "\\Head\\正派\\掌门\\009.Img", id = "a525b07e4399aa8d04acdd0c")
+    } @13
+}

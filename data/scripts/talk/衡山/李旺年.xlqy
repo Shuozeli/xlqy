@@ -1,0 +1,22 @@
+// Migrated from talk\衡山\李旺年.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/衡山/李旺年.txt", sha256 = "b525bfee191cbf68a4c09ac20426362753f13a1bcb5bf57eade0b0dc78db71a6", bytes = 639, encoding = "utf-8-sig")]
+on_talk npc("衡山/李旺年") id "talk\\衡山\\李旺年.txt" vpath "\\Talk\\衡山\\李旺年.txt" {
+    @1 proc Main {
+        @2 GetClassType($ct)
+        @3 if ($ct != 1) {
+            @4 say("李旺年", "……", portrait = "\\head\\邪派\\弟子\\020.img", id = "01182aeeb19f112752b85791")
+            @5 return
+        } @6
+        @8 if ($往日重现 == 3) {
+            @9 if ($李旺年 < 1) {
+                @10 say("李旺年", "……", portrait = "\\head\\邪派\\弟子\\020.img", id = "f0d8a5f7e82eff64ebebf2f4")
+                @11 return
+            } @12
+            @13 say("李旺年", "可恶，有两下子，我太大意了！附体到凡人身上果然不能发挥全力，你给我走着瞧，我是玄武尸妖的座下弟子寒冰尸魔，下次见面就是你的死期！", portrait = "\\head\\邪派\\弟子\\020.img", id = "78dc99a889cfbc4b9776a52d")
+            @14 say("主角", "元神脱壳？休想逃走！", portrait = "主角", id = "96b0a4b6ea64fe90e90f0b62")
+            @15 run_task("\\Task\\主线任务\\往日重现.txt", target = "task\\主线任务\\往日重现.txt", resolution = "resolved")
+            @16 ResetKillNum($无头战魔)
+            @17 return
+        } @18
+    } @21
+}

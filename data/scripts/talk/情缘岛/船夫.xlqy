@@ -1,0 +1,30 @@
+// Migrated from talk\情缘岛\船夫.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\情缘岛\\船夫.txt", sha256 = "6b4d725566764ad7cc988b0ada3873e621fb70d701d41b556ad3165e9e16d9bc", bytes = 618, encoding = "gb18030")]
+on_talk npc("情缘岛/船夫") id "talk\\情缘岛\\船夫.txt" vpath "\\Talk\\情缘岛\\船夫.txt" {
+    @1 proc Main {
+        @3 GetHonor($H)
+        @4 if ($H >= 20) {
+            @5 say("船夫", "对不起，我的船不能搭乘通缉犯。", portrait = "\\Head\\城镇\\船夫\\001.Img", id = "fb357a0c6f765a88d7c7d327")
+            @6 return
+        } @7
+        @9 say("船夫", "少侠要坐船吗？坐我的船包管又快又安全。", portrait = "\\Head\\城镇\\船夫\\001.Img", id = "de58873fd2986307e1b0eb4e")
+        @11 ChoiceTitle("选择要去的地点") @raw("ChoiceTitle(\"选择要去的地点\");")
+        @12 AddChoice("杭州城", " ", "免费") @raw("AddChoice(\"杭州城\",\" \",\"免费\")")
+        @13 AddChoice("桃花岛", " ", "100两") @raw("AddChoice(\"桃花岛\",\" \",\"100两\")")
+        @14 ShowChoice()
+        @15 GetChoice($S)
+        @17 if ($S == 1) {
+            @18 run_task("\\Trap\\海岛\\情缘岛\\船夫\\情_杭.txt", target = "trap\\海岛\\情缘岛\\船夫\\情_杭.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @22 if ($S == 2) {
+            @24 GetGold($tmp)
+            @25 if ($tmp < 100) {
+                @26 say("码头船夫", "少侠您 带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "ffc02fb22c48cea9c8e62ccf")
+                @27 return
+            } @28
+            @29 run_task("\\Trap\\海岛\\情缘岛\\船夫\\情_桃.txt", target = "trap\\海岛\\情缘岛\\船夫\\情_桃.txt", resolution = "resolved")
+            @30 return
+        } @31
+    } @33
+}

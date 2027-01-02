@@ -20,6 +20,7 @@ pub(in crate::game_render) fn track_unseen_world(
     inbox::COMBAT_OUTCOME_INBOX.lock().unwrap().clear();
     inbox::REMOTE_CAST_ACTION_INBOX.lock().unwrap().clear();
     inbox::take_npc_deaths();
+    inbox::take_critical_hits();
     combat.0.forget_observed();
     let mut guard = inbox::FBS_WORLD.lock().unwrap();
     let Some(world) = guard.as_mut().filter(|world| !world.char.name.is_empty()) else {

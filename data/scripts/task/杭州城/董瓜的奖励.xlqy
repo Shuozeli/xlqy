@@ -1,0 +1,37 @@
+// Migrated from task\杭州城\董瓜的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/董瓜的奖励.txt", sha256 = "8d833dc28462349499ab5cd1cd1246cf693ec7e6972f55a274de2c90f90364f2", bytes = 619, encoding = "utf-8-sig")]
+script server "task\\杭州城\\董瓜的奖励.txt" vpath "\\Task\\杭州城\\董瓜的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 22) {
+            @4 return
+        } @5
+        @6 GetTaskLog($灭门血案)
+        @7 GetKillNum($金匙盗贼)
+        @8 GetKillNum($独眼盗贼)
+        @10 if ($灭门血案 == 0) {
+            @11 SetKillNum($金匙盗贼, 0)
+            @12 SetKillNum($独眼盗贼, 0)
+            @13 SetTaskLog($灭门血案, 1)
+            @14 SetTaskVar($灭门血案, 1)
+            @15 return
+        } @16
+        @17 if ($灭门血案 == 1) {
+            @18 if ($金匙盗贼 < 20) {
+                @19 return
+            } @20
+            @22 if ($独眼盗贼 < 3) {
+                @23 return
+            } @24
+            @25 GiveGold(120)
+            @26 AddExp(5800)
+            @27 AddFame(1)
+            @28 SetTaskLog($灭门血案, 2)
+            @29 SetTaskVar($灭门血案, 2)
+            @30 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @31 DelKillNpc("金匙盗贼")
+            @32 DelKillNpc("独眼盗贼")
+            @33 return
+        } @34
+    } @35
+}

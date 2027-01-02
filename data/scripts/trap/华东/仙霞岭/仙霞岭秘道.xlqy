@@ -1,0 +1,13 @@
+// Migrated from trap\华东\仙霞岭\仙霞岭秘道.txt
+#[source(path = "Usr/GameServer/Trap/华东/仙霞岭/仙霞岭秘道.txt", sha256 = "4c50925e16d52375a105573e57e66ad9dd644f35c008d18bac2aa19887e819e9", bytes = 137, encoding = "utf-8-sig")]
+script server "trap\\华东\\仙霞岭\\仙霞岭秘道.txt" vpath "\\Trap\\华东\\仙霞岭\\仙霞岭秘道.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 LoadMap("\\map\\华东\\仙霞岭秘道.map")
+        @7 Stand(467, 393, 7)
+        @8 FadeIn()
+    } @9
+}

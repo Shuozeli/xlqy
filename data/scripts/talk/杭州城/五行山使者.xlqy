@@ -1,0 +1,30 @@
+// Migrated from talk\杭州城\五行山使者.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\五行山使者.txt", sha256 = "c1284b121a66796d3148a5543cc5fc59677e79a9cbbcccddb2c5eb676d92cb98", bytes = 1044, encoding = "gb18030")]
+on_talk npc("杭州城/五行山使者") id "talk\\杭州城\\五行山使者.txt" vpath "\\Talk\\杭州城\\五行山使者.txt" {
+    @1 proc Main {
+        @2 FindFile("\\Map\\五行山\\五行山东.obj", $tmp)
+        @3 if ($tmp == 0) {
+            @4 say("五行山使者", "您尚未安装四飞资料片安装包，请到xl2.xoyo.com上下载相关资料片安装包安装后，再尝试进入新地图！", portrait = "\\Head\\天宫\\019.img", id = "7d965cb45aa59328de8aa428")
+            @5 return
+        } @6
+        @7 GetClassLevel($cl)
+        @8 if ($cl < 4) {
+            @9 say("五行山使者", "五行山上妖魔横行，危险万分，建议您四飞后再进入。", portrait = "\\Head\\天宫\\019.img", id = "db6ba87a446175ca9c846ca2")
+            @10 return
+        } @11
+        @12 say("五行山使者", "五行山万壑纵横，蕴藏着无尽的壮美和神秘。传说齐天大圣孙悟空大闹天宫后被如来佛翻手化做五行山压在山下五百年，后被唐僧救出，就此踏上了取经除魔之路。", portrait = "\\Head\\天宫\\019.img", id = "274df440f16ef5a2f61a46c6")
+        @13 say("五行山使者", "千百年后，五行山下洞窟内妖魅横行，众多妖魔在此兴风作浪危害人间，山下村民叫苦不已，不知这位侠士可愿去解救村民于水火之中？", portrait = "\\Head\\天宫\\019.img", id = "14ac721fba56595e3b82e170")
+        @14 prompt_choice(speaker = "主角", portrait = "主角", id = "1de70d6dc765add503e81a6f", [1 => ("880a774c1db4cc34cdaffbe9", "义不容辞"), 2 => ("525e085733ddcca2ff311ac5", "我先去准备准备再去。")], args = ["主角", "主角", "义不容辞", "我先去准备准备再去。", ""])
+        @15 read_choice($S)
+        @16 if ($S == 1) {
+            @17 say("五行山使者", "既然如此，我可以将您传送过去.", portrait = "\\Head\\天宫\\019.img", id = "f18224e038354045189567ac")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "c28695b2511c6995c1b2be4b", [1 => ("2cd89ae3e4805682337da961", "五行山东   2000两"), 2 => ("42bffbcf50aa487dddc9650a", "让我再想想")], args = ["主角", "主角", "五行山东   2000两", "让我再想想", ""])
+            @19 read_choice($T)
+            @20 if ($T == 1) {
+                @21 run_task("\\Trap\\华东\\杭州城\\五行山东.txt", target = "trap\\华东\\杭州城\\五行山东.txt", resolution = "resolved")
+                @22 return
+            } @23
+            @24 return
+        } @25
+    } @26
+}

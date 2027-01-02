@@ -1,0 +1,11 @@
+// Migrated from talk\杭州城\小货郎.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小货郎.txt", sha256 = "8162e500ab5931a097118a7ed34bfb817bd7d96b1a521d1370f646b6256d9013", bytes = 554, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小货郎") id "talk\\杭州城\\小货郎.txt" vpath "\\Talk\\杭州城\\小货郎.txt" {
+    @1 proc Main {
+        @2 say("小货郎", "哎……打起鼓来敲起锣,背着小筐来卖货,筐里的东西实在是好啊!", portrait = "\\head\\城镇\\路人\\021.Img", id = "0f79a2f2977dc047be9c493e")
+        @3 say("主角", "都有什么好东西?", portrait = "主角", id = "0e75a6bf9a289eca6ac4fd3a")
+        @4 say("小货郎", "姑娘喜欢的小花布,小伙扎的线围脖,穿的布鞋跑的快,干活种地不怕磨,棉衣棉裤号头多,又可身来又暖和.", portrait = "\\head\\城镇\\路人\\021.Img", id = "9948eb6a74a629e90e164f73")
+        @5 say("主角", "东西还真不少,不过没有用的着的.", portrait = "主角", id = "61f8aa9ff10b09e43ed0b27f")
+        @6 say("小货郎", "我还没唱完呢,别走啊!", portrait = "\\head\\城镇\\路人\\021.Img", id = "15744dc14cf96215498f8f9c")
+    } @7
+}

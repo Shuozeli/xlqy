@@ -1,0 +1,35 @@
+// Migrated from task\江陵府\十年生死两茫茫.txt
+#[source(path = "Usr/GameServer/Task/江陵府/十年生死两茫茫.txt", sha256 = "b566d39296728a1777d9e53e91676906639d227254af892d548904162ca97a08", bytes = 615, encoding = "utf-8-sig")]
+script server "task\\江陵府\\十年生死两茫茫.txt" vpath "\\Task\\江陵府\\十年生死两茫茫.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 22) {
+            @4 return
+        } @5
+        @6 GetTaskLog($十年生死两茫茫)
+        @7 GetKillNum($血幽魂)
+        @8 GetKillNum($食人妖女)
+        @9 if ($十年生死两茫茫 == 0) {
+            @10 SetKillNum($血幽魂, 0)
+            @11 SetKillNum($食人妖女, 0)
+            @12 SetTaskLog($十年生死两茫茫, 1)
+            @13 SetTaskVar($十年生死两茫茫, 1)
+            @14 return
+        } @15
+        @17 if ($十年生死两茫茫 == 1) {
+            @18 if ($血幽魂 < 10) {
+                @19 return
+            } @20
+            @22 if ($食人妖女 < 10) {
+                @23 return
+            } @24
+            @27 GiveGold(1)
+            @28 AddExp(1)
+            @29 AddFame(1)
+            @30 SetTaskLog($十年生死两茫茫, 2)
+            @31 SetTaskVar($十年生死两茫茫, 2)
+            @32 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @33 return
+        } @34
+    } @35
+}

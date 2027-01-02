@@ -1,0 +1,21 @@
+// Migrated from task\杭州城\忘情之花.txt
+#[source(path = "Usr/GameServer/Task/杭州城/忘情之花.txt", sha256 = "8a46aeefe77515c56bb1b8d6d300bffae8d17c3557c6e032100e946b6fc290b0", bytes = 377, encoding = "utf-8-sig")]
+script server "task\\杭州城\\忘情之花.txt" vpath "\\Task\\杭州城\\忘情之花.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【结缘篇】忘情之花)
+        @3 if ($【结缘篇】忘情之花 == 0) {
+            @4 SetTaskLog($【结缘篇】忘情之花, 1)
+            @5 return
+        } @6
+        @8 if ($【结缘篇】忘情之花 == 1) {
+            @9 GetItem("忘情花", 30, $tmp)
+            @10 if ($tmp < 30) {
+                @11 return
+            } @12
+            @14 TakeItem("忘情花", 30)
+            @15 GiveItem("忘情水", 3)
+            @17 SetTaskLog($【结缘篇】忘情之花, 2)
+            @18 return
+        } @19
+    } @21
+}

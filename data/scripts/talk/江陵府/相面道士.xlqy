@@ -1,0 +1,8 @@
+// Migrated from talk\江陵府\相面道士.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/相面道士.txt", sha256 = "96a784639c0195f1b4f08a909a081d36d4db596c0d2c33d0e18d3b6c5844150b", bytes = 263, encoding = "utf-8-sig")]
+on_talk npc("江陵府/相面道士") id "talk\\江陵府\\相面道士.txt" vpath "\\Talk\\江陵府\\相面道士.txt" {
+    @1 proc Main {
+        @2 say("相面道士", "少侠，请留步！我看少侠印堂发黑，似乎近日将有血光之灾！", portrait = "\\head\\城镇\\特色\\004.img", id = "6e4f5f30ef356ca2c2c98ee4")
+        @3 say("主角", "人在江湖，身不由己！谢谢先生提醒，我会多加小心的！", portrait = "主角", id = "46a7117b09827a65feb7d11a")
+    } @4
+}

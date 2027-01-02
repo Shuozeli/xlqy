@@ -1,0 +1,8 @@
+// Migrated from talk\巫山\孙氏祖坟.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\巫山\\孙氏祖坟.txt", sha256 = "0d04bff6331e7d9ad6ddb360b4d56fcdc8e41a478daa85cdebd5d4b0f3a43bfd", bytes = 110, encoding = "gb18030")]
+on_talk npc("巫山/孙氏祖坟") id "talk\\巫山\\孙氏祖坟.txt" vpath "\\Talk\\巫山\\孙氏祖坟.txt" {
+    @1 proc Main {
+        @2 say("主角", "终于找到了，赶紧拿出祭祀品吧", portrait = "主角", id = "b8c1fa1da6963a9a7e1dc10a")
+        @3 run_task("\\Task\\活动\\祭祖特殊事件.txt", target = "task\\活动\\祭祖特殊事件.txt", resolution = "resolved")
+    } @4
+}

@@ -1,0 +1,38 @@
+// Migrated from task\旅行任务\传递信物奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/传递信物奖励.txt", sha256 = "fe1e5e75ff53db4beac27340c1e8d8c8c19abd001f1efba365c6c89d83dd0796", bytes = 635, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\旅行任务\\传递信物奖励.txt" vpath "\\Task\\旅行任务\\传递信物奖励.txt" {
+    @1 proc_open Main
+    @2 GetLevel($L)
+    @3 GetTeamNum($人数)
+    @4 GetTaskLog($桃花诗笺)
+    @5 if ($L < 10) {
+        @6 return
+    } @7
+    @9 if ($人数 != 2) {
+        @10 return
+    } @11
+    @14 if_open ($桃花诗笺 == 1)
+    @15 GetSex($Sex)
+    @16 if ($Sex == 1) {
+        @17 GiveItem("崔护的情诗", 1)
+        @18 SetTaskVar($传递信物, 2)
+        @19 SetTeamLog($桃花诗笺, 2)
+        @20 return
+    } @21
+    @23 GetTaskVar($传递信物)
+    @24 if ($传递信物 == 2) {
+        @25 GetItem("崔护的情诗", 1, $wmp)
+        @26 if ($wmp < 1) {
+            @27 return
+        } @28
+        @30 TakeItem("崔护的情诗", 1)
+        @31 GiveItem("比翼双飞符", 2)
+        @32 GiveItem("白玫瑰", 5)
+        @33 GiveGold(20)
+        @34 SetTaskVar($传递信物, 3)
+        @35 SetTaskLog($桃花诗笺, 2)
+        @36 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @37 return
+    } @38
+}

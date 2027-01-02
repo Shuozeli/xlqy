@@ -1,0 +1,52 @@
+// Migrated from talk\杭州城\柳老头.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\柳老头.txt", sha256 = "a31503158b044754351108ec783f12b0d08415036fb9ddc5802745e6d5951870", bytes = 1635, encoding = "gb18030")]
+on_talk npc("杭州城/柳老头") id "talk\\杭州城\\柳老头.txt" vpath "\\Talk\\杭州城\\柳老头.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("寒食祭祖", $tmp)
+        @4 if ($tmp == 0) {
+            @5 say("柳老头", "哎……", portrait = "\\Head\\城镇\\老人\\001.img", id = "febe17752eb8a7da28820e1d")
+            @6 say("主角", "老人家，为何哀声叹气啊？", portrait = "主角", id = "cb0837b0223123f8c789d85e")
+            @7 say("柳老头", "每年清明我都要带些东西去拜祭我家的祖坟，今年好多朋友让我帮他们祭祀一下祖坟，可是我今年体弱多病，怕是忙不过来了，故而叹气。", portrait = "\\Head\\城镇\\老人\\001.img", id = "a3ebfe9f6db930516babcf17")
+            @8 prompt_choice(speaker = "主角", portrait = "主角", id = "fd04e3369a72e4106a286bb9", [1 => ("4522712624d6792e2d2f2db4", "还是身体要紧，可有什么我能帮忙的吗？"), 2 => ("12e9dff6fd2b3c492b46a564", "身体不好就先休息休息吧。")], args = ["主角", "主角", "还是身体要紧，可有什么我能帮忙的吗？", "身体不好就先休息休息吧。", ""])
+            @9 read_choice($Se)
+            @10 if ($Se == 1) {
+                @11 say("柳老头", "那太好了，多谢大侠。", portrait = "\\Head\\城镇\\老人\\001.img", id = "573f60f25dad85b1beabf27c")
+                @12 run_task("\\Task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+                @13 return
+            } @14
+            @15 return
+        } @16
+        @18 if ($tmp < 6) {
+            @19 say("柳老头", "你不是答应帮我去拜祭？怎么还不去？", portrait = "\\Head\\城镇\\老人\\001.img", id = "8d1b256f7d75b4e3b5bdca67")
+            @20 return
+        } @21
+        @23 if ($tmp == 6) {
+            @24 say("柳老头", "多谢大侠相助，这是你的奖励。", portrait = "\\Head\\城镇\\老人\\001.img", id = "8f5303d59597e97c40bf39ca")
+            @25 run_task("\\Task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @26 return
+        } @27
+        @29 if ($tmp == 25) {
+            @30 say("柳老头", "多谢大侠相助，这是你的奖励。", portrait = "\\Head\\城镇\\老人\\001.img", id = "76073e7a35df5785f8678613")
+            @31 run_task("\\Task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @32 return
+        } @33
+        @36 if ($tmp < 16) {
+            @37 say("柳老头", "去找找小胖吧。", portrait = "\\Head\\城镇\\老人\\001.img", id = "03604f2101b9ef5eeba72746")
+            @38 return
+        } @39
+        @41 if ($tmp == 16) {
+            @42 say("柳老头", "谢大侠给我小孙儿出气，这是你的报酬。", portrait = "\\Head\\城镇\\老人\\001.img", id = "f9b7cf63821b5984d275f996")
+            @43 run_task("\\Task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @44 return
+        } @45
+        @47 if ($tmp < 24) {
+            @48 say("柳老头", "去找清明杂货商吧", portrait = "\\Head\\城镇\\老人\\001.img", id = "fbfdf61b15abe202e097d7b2")
+            @49 return
+        } @50
+        @52 if ($tmp == 24) {
+            @53 say("柳老头", "多谢大侠。这是你应得的，请收下。", portrait = "\\Head\\城镇\\老人\\001.img", id = "44557349969d7fa4d875a866")
+            @54 run_task("\\Task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @55 return
+        } @56
+    } @59
+}

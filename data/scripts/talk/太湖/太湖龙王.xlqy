@@ -1,0 +1,65 @@
+// Migrated from talk\太湖\太湖龙王.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\太湖\\太湖龙王.txt", sha256 = "fb8e2dfb35aad08f2e8af30f339005c6fa048c6463dd2be2d41533a3af2e35e3", bytes = 1833, encoding = "gb18030")]
+on_talk npc("太湖/太湖龙王") id "talk\\太湖\\太湖龙王.txt" vpath "\\Talk\\太湖\\太湖龙王.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("孝感动天", $tmp)
+        @4 if ($tmp == 44) {
+            @5 say("太湖龙王", "你要神兵利器啊？我这里宝贝是多，但你要的东西我这可没有。所谓神兵利器都只不过是普通的刀剑罢了，只不过逐渐沾染了使用者的意气逐渐有了灵气。你可以去找一些神仙常用之物，必为利器。", id = "50cdf399710b6b46a61e0da7")
+            @6 say("主角", "原来如此，多谢老龙王", portrait = "主角", id = "cd72344a7437b6a676724cc9")
+            @7 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @8 return
+        } @9
+        @12 if ($tmp == 67) {
+            @13 say("太湖龙王", "哎！我那可怜的女儿被二郎神抓走逼问宝莲灯的下落和使用方法，至今下落不明，我是敢怒不敢言啊……我女儿临走前留下一样东西，说要交给三圣母的后人，我把它放在凝水石中了。只有用特殊的东西才能打开，你去找一些回来吧", id = "81895313d80cc8d59807dcb3")
+            @14 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @15 return
+        } @16
+        @17 if ($tmp == 68) {
+            @18 GetItem("土灵石", 1, $xh)
+            @19 if ($xh < 1) {
+                @20 say("太湖龙王", "土灵石数量不够啊，快去找啊。", id = "e2a3b41e0973f9cb4be2da99")
+                @21 return
+            } @22
+            @23 say("太湖龙王", "打开了，你们拿走吧，不要再回来……", id = "321d051b89f730f33e40ba1a")
+            @24 say("主角", "……", portrait = "主角", id = "8326fe103334a095f7068f42")
+            @25 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @26 return
+        } @27
+        @28 if ($tmp == 69) {
+            @29 GetItem("水灵石", 1, $ys)
+            @30 if ($ys < 1) {
+                @31 say("太湖龙王", "水灵石数量不够啊，快去找啊。", id = "caa190efd172ada52d281931")
+                @32 return
+            } @33
+            @34 say("太湖龙王", "打开了，你们拿走吧，不要再回来……", id = "66061be38fef9f1687137989")
+            @35 say("主角", "……", portrait = "主角", id = "ac650929d34aec104deb45ad")
+            @36 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @37 return
+        } @38
+        @39 if ($tmp == 70) {
+            @40 GetItem("寒铁矿", 1, $ts)
+            @41 if ($ts < 1) {
+                @42 say("太湖龙王", "寒铁矿数量不够啊，快去找啊。", id = "9999808a39af4a30a4fcd762")
+                @43 return
+            } @44
+            @45 say("太湖龙王", "打开了，你们拿走吧，不要再回来……", id = "265ffd5e3ae8b3c886983239")
+            @46 say("主角", "……", portrait = "主角", id = "6c5805c0a8cb290b1c204a4f")
+            @47 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @48 return
+        } @49
+        @50 if ($tmp == 71) {
+            @51 GetItem("炭石", 1, $mls)
+            @52 if ($mls < 1) {
+                @53 say("太湖龙王", "炭石数量不够啊，快去找啊。", id = "06f97b5cec2a84f2c1176b62")
+                @54 return
+            } @55
+            @56 say("太湖龙王", "打开了，你们拿走吧，不要再回来……", id = "73d930edd83b8b6ccd4fdcf2")
+            @57 say("主角", "……", portrait = "主角", id = "b2b4a83a88719e442b197542")
+            @58 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+            @59 return
+        } @60
+    } @63
+    @66 run_task("\\Task\\活动\\孝感动天奖励.txt", target = "task\\活动\\孝感动天奖励.txt", resolution = "resolved")
+    @67 say("主角", "", portrait = "主角", id = "314a3e0222f889d6bd4c0fe8")
+    @68 say("太湖龙王", "", id = "cd338986d28d8fb9bfd710d2")
+}

@@ -1,0 +1,25 @@
+// Migrated from task\江陵府\杨玉欢奖励3.txt
+#[source(path = "Usr/GameServer/Task/江陵府/杨玉欢奖励3.txt", sha256 = "4c808084a64862599f71be2504968a0fed5d36b18e3dc81e371b236de96c6e5e", bytes = 352, encoding = "utf-8-sig")]
+script server "task\\江陵府\\杨玉欢奖励3.txt" vpath "\\Task\\江陵府\\杨玉欢奖励3.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 59) {
+            @4 return
+        } @5
+        @6 GetTaskLog($连理难依)
+        @7 if ($连理难依 == 2) {
+            @8 GetItem("地行符", 1, $dxf)
+            @9 if ($dxf < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("地行符", 1)
+            @13 GiveGold(850)
+            @14 AddExp(68000)
+            @15 AddFame(1)
+            @16 SetTaskLog($连理难依, 3)
+            @17 SetTaskVar($连理难依, 4)
+            @18 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @19 return
+        } @20
+    } @21
+}

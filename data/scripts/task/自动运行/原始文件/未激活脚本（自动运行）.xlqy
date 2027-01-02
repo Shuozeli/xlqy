@@ -1,0 +1,935 @@
+// Migrated from task\自动运行\原始文件\未激活脚本（自动运行）.txt
+#[source(path = "Usr/GameServer/Task/自动运行/原始文件/未激活脚本（自动运行）.txt", sha256 = "5c87b54cc80d8ace3ebd682e369302697988c61686066288910689e16a3873c5", bytes = 27486, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\自动运行\\原始文件\\未激活脚本（自动运行）.txt" vpath "\\Task\\自动运行\\原始文件\\未激活脚本（自动运行）.txt" {
+    @2 CheckDate("2007-6-22", "2029-6-24", $T)
+    @3 if ($T == 1) {
+        @4 call Songli
+    } @5
+    @7 proc Songli {
+        @8 CheckTime("12:30", "12:35", $Tm)
+        @9 if ($Tm == 0) {
+            @10 CheckTime("19:30", "19:35", $Tm)
+            @11 if ($Tm == 0) {
+                @12 if ($上线送礼 == 1) {
+                    @13 let $上线送礼 = 0
+                    @14 return
+                } @15
+                @16 return
+            } @17
+        } @18
+        @19 if ($上线送礼 == 1) {
+            @20 return
+        } @21
+        @22 SendMsgToWorld("仙侣公测周年庆上线就送礼活动现在开始，所有在线玩家会收到一个狂欢礼包")
+        @23 SetItemDate(3)
+        @24 GiveItemToAll("狂欢礼包", 1, 1)
+        @25 let $上线送礼 = 1
+    } @26
+    @34 CheckDate("2007-6-6", "2029-6-26", $T)
+    @35 if ($T == 1) {
+        @36 DayOfWeek($week)
+        @37 if ($week >= 6) {
+            @38 call ChuangGuan
+        } @39
+    } @40
+    @42 proc ChuangGuan {
+        @43 CheckTime("9:00", "9:10", $Tm)
+        @44 if ($Tm == 1) {
+            @45 if ($闯关 == 0) {
+                @46 let $五子闯关 = 0
+                @47 let $闯关 = 1
+                @48 SendMsgToWorld("端午节五子闯关活动现在开始。")
+            } @49
+        } @50
+        @51 CheckTime("11:00", "11:10", $Td)
+        @52 if ($Td == 1) {
+            @53 if ($闯关 == 1) {
+                @54 let $闯关 = 0
+                @55 SendMsgToWorld("端午节五子闯关活动现在结束。")
+            } @56
+        } @57
+        @58 CheckTime("15:00", "15:10", $Ts)
+        @59 if ($Ts == 1) {
+            @60 if ($闯关 == 0) {
+                @61 let $五子闯关 = 0
+                @62 let $闯关 = 1
+                @63 SendMsgToWorld("端午节五子闯关活动现在开始。")
+            } @64
+        } @65
+        @66 CheckTime("17:00", "17:10", $Te)
+        @67 if ($Te == 1) {
+            @68 if ($闯关 == 1) {
+                @69 let $闯关 = 0
+                @70 SendMsgToWorld("端午节五子闯关活动现在结束。")
+            } @71
+        } @72
+    } @73
+    @87 proc GongCheng {
+        @88 CheckTime("10:00", "10:10", $Tm)
+        @89 if ($Tm == 1) {
+            @90 call H
+        } @91
+        @93 CheckTime("11:00", "11:10", $Tm)
+        @94 if ($Tm == 1) {
+            @95 call I
+        } @96
+        @98 CheckTime("16:00", "16:10", $Ts)
+        @99 if ($Ts == 1) {
+            @100 call H
+        } @101
+        @103 CheckTime("17:00", "17:10", $Te)
+        @104 if ($Te == 1) {
+            @105 call I
+        } @106
+    } @107
+    @109 proc H {
+        @110 if ($春节 == 0) {
+            @111 let $春节 = 1
+            @112 SendMsgToWorld("春节年兽攻城活动开始了，年兽和虾兵蟹将开始袭击杭州城了。")
+            @113 AddMapNpc("杭州城", "年兽", 10)
+            @114 AddMapNpc("杭州城", "蟹将", 20)
+            @115 AddMapNpc("杭州城", "虾兵", 40)
+            @116 return
+        } @117
+    } @118
+    @120 proc I {
+        @121 if ($春节 == 1) {
+            @122 let $春节 = 0
+            @124 GetMapNpc("杭州城", "年兽", $N)
+            @125 if ($N > 0) {
+                @126 SendMsgToWorld("春节年兽攻城活动结束，因为未杀死所有妖兵妖将，无法获得全服奖励。")
+                @127 return
+            } @128
+            @130 GetMapNpc("杭州城", "蟹将", $N)
+            @131 if ($N > 0) {
+                @132 SendMsgToWorld("春节年兽攻城活动结束，因为未杀死所有妖兵妖将，无法获得全服奖励。")
+                @133 return
+            } @134
+            @136 GetMapNpc("杭州城", "虾兵", $N)
+            @137 if ($N > 0) {
+                @138 SendMsgToWorld("春节年兽攻城活动结束，因为未杀死所有妖兵妖将，无法获得全服奖励。")
+                @139 return
+            } @140
+            @142 SendMsgToWorld("春节年兽攻城活动结束，年兽和虾兵蟹将已经退去，每人获得春节贺礼一份。")
+            @143 MsgLog("春节活动", "全服在线玩家每人获得春节贺礼一份")
+            @144 SetItemDate(3)
+            @145 GiveItemToAll("春节贺礼", 1, 1)
+            @146 return
+        } @147
+    } @149
+    @151 proc FangHuo {
+        @152 CheckTime("10:00", "10:10", $Tm)
+        @153 if ($Tm == 1) {
+            @154 call J
+        } @155
+        @157 CheckTime("11:00", "11:10", $Tm)
+        @158 if ($Tm == 1) {
+            @159 call K
+        } @160
+        @162 CheckTime("16:30", "16:40", $Ts)
+        @163 if ($Ts == 1) {
+            @164 call J
+        } @165
+        @167 CheckTime("17:30", "17:40", $Te)
+        @168 if ($Te == 1) {
+            @169 call K
+        } @170
+    } @172
+    @179 proc ZhuaGui {
+        @180 CheckTime("9:00", "9:10", $Tm)
+        @181 if ($Tm == 1) {
+            @182 if ($捉鬼 == 0) {
+                @183 let $捉鬼第一 = 0
+                @184 let $捉鬼 = 1
+                @185 SendMsgToWorld("钟馗宝塔收妖魂活动现在开始。")
+            } @186
+        } @187
+        @188 CheckTime("11:00", "11:10", $Td)
+        @189 if ($Td == 1) {
+            @190 if ($捉鬼 == 1) {
+                @191 let $捉鬼 = 0
+                @192 SendMsgToWorld("钟馗宝塔收妖魂活动现在结束。")
+            } @193
+        } @194
+        @195 CheckTime("14:00", "14:10", $Ts)
+        @196 if ($Ts == 1) {
+            @197 if ($捉鬼 == 0) {
+                @198 let $捉鬼第一 = 0
+                @199 let $捉鬼 = 1
+                @200 SendMsgToWorld("钟馗宝塔收妖魂活动现在开始。")
+            } @201
+        } @202
+        @203 CheckTime("16:00", "16:10", $Te)
+        @204 if ($Te == 1) {
+            @205 if ($捉鬼 == 1) {
+                @206 let $捉鬼 = 0
+                @207 SendMsgToWorld("钟馗宝塔收妖魂活动现在结束。")
+            } @208
+        } @209
+    } @210
+    @216 proc NongTian {
+        @217 CheckTime("11:00", "11:10", $Tm)
+        @218 if ($Tm == 1) {
+            @219 call WuYi
+        } @220
+        @222 CheckTime("12:00", "12:10", $Tm)
+        @223 if ($Tm == 1) {
+            @224 call LaoDong
+        } @225
+        @227 CheckTime("16:00", "16:10", $Ts)
+        @228 if ($Ts == 1) {
+            @229 call WuYi
+        } @230
+        @232 CheckTime("17:00", "17:10", $Te)
+        @233 if ($Te == 1) {
+            @234 call LaoDong
+        } @235
+    } @236
+    @238 proc WuYi {
+        @239 if ($劳动节 == 0) {
+            @240 SendMsgToWorld("五一农田保卫战现在开始了。")
+            @241 let $劳动节 = 1
+            @242 AddMapNpc("杭州城", "荒废的农田", 100)
+            @243 AddMapNpc("天目山", "荒废的农田", 100)
+            @244 AddMapNpc("天台山", "荒废的农田", 100)
+            @245 AddMapNpc("仙霞岭", "荒废的农田", 100)
+        } @246
+    } @247
+    @249 proc LaoDong {
+        @250 if ($劳动节 == 1) {
+            @251 let $劳动节 = 0
+            @252 SendMsgToWorld("五一农田保卫战现在结束了。")
+            @253 return
+        } @254
+    } @255
+    @262 call Tjbc
+    @264 proc Tjbc {
+        @265 CheckDate("2008-05-23", "2008-05-25", $D)
+        @266 if ($D != 1) {
+            @267 return
+        } @268
+        @269 CheckTime("18:00", "18:05", $t)
+        @270 if ($t == 1) {
+            @271 SendMsgToWorld("每日经验补偿活动开放，玩家可以在5月23日到5月25日间的18：00到20：00期间领取经验补偿")
+            @272 SendMsgToWorld("领取奖励的NPC是杭州城的停机补偿使者。")
+            @273 return
+        } @274
+    } @275
+    @282 CheckDate("2007-7-7", "2029-7-8", $T)
+    @283 if ($T == 1) {
+        @284 call jdgc
+    } @285
+    @287 proc jdgc {
+        @289 CheckTime("9:00", "9:05", $Tm)
+        @290 if ($Tm == 1) {
+            @291 if ($倭寇再袭 == 0) {
+                @292 GetMapNpc("杭州城", "怪异的村民", $N)
+                @293 if ($N < 1) {
+                    @294 AddMapNpc("杭州城", "怪异的村民", 100)
+                    @295 SendMsgToWorld("倭寇再袭活动现在开始！")
+                    @296 let $倭寇再袭 = 1
+                    @297 return
+                } @298
+                @299 return
+            } @300
+            @301 return
+        } @302
+        @303 CheckTime("9:05", "10:00", $Tm)
+        @304 if ($Tm == 1) {
+            @305 if ($倭寇再袭 == 1) {
+                @306 GetMapNpc("杭州城", "怪异的村民", $N)
+                @307 if ($N < 1) {
+                    @308 GetMapNpc("杭州城", "倭寇喽罗", $N)
+                    @309 if ($N > 0) {
+                        @310 return
+                    } @311
+                    @312 GetMapNpc("杭州城", "倭寇斧兵", $N)
+                    @313 if ($N > 0) {
+                        @314 return
+                    } @315
+                    @316 GetMapNpc("杭州城", "倭寇刀卫", $N)
+                    @317 if ($N > 0) {
+                        @318 return
+                    } @319
+                    @320 GetMapNpc("杭州城", "倭寇小队长", $N)
+                    @321 if ($N > 0) {
+                        @322 return
+                    } @323
+                    @324 GetMapNpc("杭州城", "倭寇头目", $N)
+                    @325 if ($N > 0) {
+                        @326 return
+                    } @327
+                    @328 AddMapNpcPos("杭州城", "丰臣野望", 22544, 14648)
+                    @329 AddMapNpcPos("杭州城", "倭寇喽罗", 22306, 14546)
+                    @330 AddMapNpcPos("杭州城", "倭寇喽罗", 22299, 14720)
+                    @331 AddMapNpcPos("杭州城", "倭寇斧兵", 22264, 14889)
+                    @332 AddMapNpcPos("杭州城", "倭寇斧兵", 22903, 14703)
+                    @333 AddMapNpcPos("杭州城", "倭寇刀卫", 22907, 14895)
+                    @334 AddMapNpcPos("杭州城", "倭寇刀卫", 22587, 14560)
+                    @335 AddMapNpcPos("杭州城", "倭寇小队长", 22887, 14544)
+                    @336 AddMapNpcPos("杭州城", "倭寇头目", 22613, 14884)
+                    @337 let $倭寇再袭 = 2
+                    @338 SendMsgToWorld("倭寇头子丰臣野望带领援兵出现在杭州城东门附近！")
+                    @339 return
+                } @340
+                @341 return
+            } @342
+            @343 return
+        } @344
+        @346 CheckTime("10:00", "10:05", $Tm)
+        @347 if ($Tm == 1) {
+            @348 if ($倭寇再袭 == 1) {
+                @349 let $倭寇再袭 = 0
+                @350 SendMsgToWorld("倭寇再袭活动结束，因为未杀死丰臣野望，无法获得全服奖励。")
+                @351 return
+            } @352
+            @353 if ($倭寇再袭 == 2) {
+                @354 GetMapNpc("杭州城", "丰臣野望", $N)
+                @355 if ($N > 0) {
+                    @356 SendMsgToWorld("倭寇再袭活动结束，因为未杀死丰臣野望，无法获得全服奖励。")
+                    @357 let $倭寇再袭 = 0
+                    @358 return
+                } @359
+                @360 SendMsgToWorld("倭寇再袭活动结束，倭寇已被击退，每人获得护国礼包一个。")
+                @361 MsgLog("倭寇再袭", "全服在线玩家每人获得护国礼包一份")
+                @362 SetItemDate(3)
+                @363 GiveItemToAll("护国礼包", 1, 1)
+                @364 let $倭寇再袭 = 0
+                @365 return
+            } @366
+            @367 return
+        } @368
+        @370 CheckTime("14:00", "14:05", $Tm)
+        @371 if ($Tm == 1) {
+            @372 if ($倭寇再袭 == 0) {
+                @373 GetMapNpc("杭州城", "怪异的村民", $N)
+                @374 if ($N < 1) {
+                    @375 AddMapNpc("杭州城", "怪异的村民", 100)
+                    @376 SendMsgToWorld("倭寇再袭活动现在开始！")
+                    @377 let $倭寇再袭 = 1
+                    @378 return
+                } @379
+                @380 return
+            } @381
+            @382 return
+        } @383
+        @384 CheckTime("14:05", "15:00", $Tm)
+        @385 if ($Tm == 1) {
+            @386 if ($倭寇再袭 == 1) {
+                @387 GetMapNpc("杭州城", "怪异的村民", $N)
+                @388 if ($N < 1) {
+                    @389 GetMapNpc("杭州城", "倭寇喽罗", $N)
+                    @390 if ($N > 0) {
+                        @391 return
+                    } @392
+                    @393 GetMapNpc("杭州城", "倭寇斧兵", $N)
+                    @394 if ($N > 0) {
+                        @395 return
+                    } @396
+                    @397 GetMapNpc("杭州城", "倭寇刀卫", $N)
+                    @398 if ($N > 0) {
+                        @399 return
+                    } @400
+                    @401 GetMapNpc("杭州城", "倭寇小队长", $N)
+                    @402 if ($N > 0) {
+                        @403 return
+                    } @404
+                    @405 GetMapNpc("杭州城", "倭寇头目", $N)
+                    @406 if ($N > 0) {
+                        @407 return
+                    } @408
+                    @409 AddMapNpcPos("杭州城", "丰臣野望", 22544, 14648)
+                    @410 AddMapNpcPos("杭州城", "倭寇喽罗", 22306, 14546)
+                    @411 AddMapNpcPos("杭州城", "倭寇喽罗", 22299, 14720)
+                    @412 AddMapNpcPos("杭州城", "倭寇斧兵", 22264, 14889)
+                    @413 AddMapNpcPos("杭州城", "倭寇斧兵", 22903, 14703)
+                    @414 AddMapNpcPos("杭州城", "倭寇刀卫", 22907, 14895)
+                    @415 AddMapNpcPos("杭州城", "倭寇刀卫", 22587, 14560)
+                    @416 AddMapNpcPos("杭州城", "倭寇小队长", 22887, 14544)
+                    @417 AddMapNpcPos("杭州城", "倭寇头目", 22613, 14884)
+                    @418 let $倭寇再袭 = 2
+                    @419 SendMsgToWorld("倭寇头子丰臣野望带领援兵出现在杭州城东门附近！")
+                    @420 return
+                } @421
+                @422 return
+            } @423
+            @424 return
+        } @425
+        @427 CheckTime("15:00", "15:05", $Tm)
+        @428 if ($Tm == 1) {
+            @429 if ($倭寇再袭 == 1) {
+                @430 let $倭寇再袭 = 0
+                @431 SendMsgToWorld("倭寇再袭活动结束，因为未杀死丰臣野望，无法获得全服奖励。")
+                @432 return
+            } @433
+            @434 if ($倭寇再袭 == 2) {
+                @435 GetMapNpc("杭州城", "丰臣野望", $N)
+                @436 if ($N > 0) {
+                    @437 SendMsgToWorld("倭寇再袭活动结束，因为未杀死丰臣野望，无法获得全服奖励。")
+                    @438 let $倭寇再袭 = 0
+                    @439 return
+                } @440
+                @441 SendMsgToWorld("倭寇再袭活动结束，倭寇已被击退，每人获得护国礼包一个。")
+                @442 MsgLog("倭寇再袭", "全服在线玩家每人获得护国礼包一份")
+                @443 SetItemDate(3)
+                @444 GiveItemToAll("护国礼包", 1, 1)
+                @445 let $倭寇再袭 = 0
+                @446 return
+            } @447
+            @448 return
+        } @449
+    } @450
+    @460 CheckDate("2009-01-20", "2029-02-09", $T)
+    @461 if ($T == 1) {
+        @462 call B
+        @463 return
+    } @464
+    @467 DayOfWeek($week)
+    @468 if ($week >= 6) {
+        @469 call B
+        @470 return
+    } @471
+    @474 CheckTime("20:00", "22:00", $zd)
+    @475 if ($zd == 1) {
+        @476 call B
+        @477 return
+    } @478
+    @481 call C
+    @483 end_proc
+    @486 proc B {
+        @487 if ($组队双倍经验 == 0) {
+            @488 SetTeamExp(2)
+            @489 let $组队双倍经验 = 1
+            @490 SendMsgToWorld("今天的组队双倍经验活动已经开始。")
+            @491 return
+        } @492
+    } @493
+    @496 proc C {
+        @497 if ($组队双倍经验 == 1) {
+            @498 SetTeamExp(1)
+            @499 let $组队双倍经验 = 0
+            @500 SendMsgToWorld("今天的组队双倍经验活动已经结束。")
+            @501 return
+        } @502
+    } @503
+    @509 proc ZQQX {
+        @510 CheckTime("16:05", "16:25", $D)
+        @511 if ($D == 1) {
+            @512 if ($感动王母 == 1) {
+                @513 let $感动王母 = 0
+                @514 return
+            } @515
+            @516 return
+        } @517
+    } @518
+    @524 proc gjgc {
+        @525 DayOfWeek($w)
+        @526 if ($w == 6) {
+            @527 CheckTime("14:59", "15:00", $Td)
+            @528 if ($Td == 1) {
+                @529 SendMsgToWorld("今天的『怪物宝宝闹杭州』活动还有1分钟就开始啦！")
+                @530 return
+            } @531
+            @533 CheckTime("15:00", "15:01", $Td)
+            @534 if ($Td == 1) {
+                @535 SendMsgToWorld("『怪物宝宝闹杭州』活动开始！")
+            } @536
+            @538 CheckTime("15:00", "16:00", $Td)
+            @539 if ($Td == 1) {
+                @540 call gjsg
+                @541 return
+            } @542
+            @544 CheckTime("16:01", "16:02", $Td)
+            @545 if ($Td == 1) {
+                @546 SendMsgToWorld("今天的『怪物宝宝闹杭州』活动结束！")
+                @547 return
+            } @548
+            @549 return
+        } @550
+        @552 if ($w == 7) {
+            @553 CheckTime("8:59", "9:00", $Td)
+            @554 if ($Td == 1) {
+                @555 SendMsgToWorld("今天的『怪物宝宝闹杭州』活动还有1分钟就开始啦！")
+                @556 return
+            } @557
+            @559 CheckTime("9:00", "9:01", $Td)
+            @560 if ($Td == 1) {
+                @561 SendMsgToWorld("『怪物宝宝闹杭州』活动开始！")
+            } @562
+            @564 CheckTime("9:00", "10:00", $Td)
+            @565 if ($Td == 1) {
+                @566 call gjsg
+                @567 return
+            } @568
+            @570 CheckTime("10:01", "10:02", $Td)
+            @571 if ($Td == 1) {
+                @572 SendMsgToWorld("今天的『怪物宝宝闹杭州』活动结束！")
+                @573 return
+            } @574
+            @575 return
+        } @576
+    } @577
+    @580 proc gjsg {
+        @582 AddMapNpcPos("杭州城", "人参宝宝", 18407, 5866)
+        @583 AddMapNpcPos("杭州城", "人参宝宝", 18061, 5952)
+        @584 AddMapNpcPos("杭州城", "人参宝宝", 18224, 6047)
+        @585 AddMapNpcPos("杭州城", "人参宝宝", 18460, 6089)
+        @586 AddMapNpcPos("杭州城", "人参宝宝", 18300, 6220)
+        @588 AddMapNpcPos("杭州城", "人参宝宝", 17795, 5864)
+        @589 AddMapNpcPos("杭州城", "人参宝宝", 18568, 6338)
+        @590 AddMapNpcPos("杭州城", "人参宝宝", 18362, 6552)
+        @591 AddMapNpcPos("杭州城", "人参宝宝", 17811, 6584)
+        @592 AddMapNpcPos("杭州城", "人参宝宝", 17870, 6821)
+        @594 AddMapNpcPos("杭州城", "人参宝宝", 17737, 7089)
+        @595 AddMapNpcPos("杭州城", "人参宝宝", 17469, 6132)
+        @596 AddMapNpcPos("杭州城", "人参宝宝", 16936, 6415)
+        @597 AddMapNpcPos("杭州城", "人参宝宝", 16857, 6535)
+        @598 AddMapNpcPos("杭州城", "人参宝宝", 16422, 6345)
+        @601 AddMapNpcPos("杭州城", "七彩水母", 10446, 12429)
+        @602 AddMapNpcPos("杭州城", "七彩水母", 10217, 12139)
+        @603 AddMapNpcPos("杭州城", "七彩水母", 10050, 11799)
+        @604 AddMapNpcPos("杭州城", "七彩水母", 10163, 11438)
+        @605 AddMapNpcPos("杭州城", "七彩水母", 9760, 11487)
+        @607 AddMapNpcPos("杭州城", "七彩水母", 9484, 11617)
+        @608 AddMapNpcPos("杭州城", "七彩水母", 9310, 11757)
+        @609 AddMapNpcPos("杭州城", "七彩水母", 9015, 11560)
+        @610 AddMapNpcPos("杭州城", "七彩水母", 9316, 11130)
+        @611 AddMapNpcPos("杭州城", "七彩水母", 9516, 10978)
+        @613 AddMapNpcPos("杭州城", "七彩水母", 8760, 10844)
+        @614 AddMapNpcPos("杭州城", "七彩水母", 8326, 10714)
+        @615 AddMapNpcPos("杭州城", "七彩水母", 8088, 10480)
+        @616 AddMapNpcPos("杭州城", "七彩水母", 8240, 11185)
+        @617 AddMapNpcPos("杭州城", "七彩水母", 7564, 10745)
+        @620 AddMapNpcPos("杭州城", "鳐鳐", 6821, 7332)
+        @621 AddMapNpcPos("杭州城", "鳐鳐", 6813, 7516)
+        @622 AddMapNpcPos("杭州城", "鳐鳐", 7257, 7329)
+        @623 AddMapNpcPos("杭州城", "鳐鳐", 7588, 7426)
+        @624 AddMapNpcPos("杭州城", "鳐鳐", 6870, 7637)
+        @626 AddMapNpcPos("杭州城", "鳐鳐", 7675, 7489)
+        @627 AddMapNpcPos("杭州城", "鳐鳐", 7528, 7721)
+        @628 AddMapNpcPos("杭州城", "鳐鳐", 8022, 7695)
+        @629 AddMapNpcPos("杭州城", "鳐鳐", 7986, 7987)
+        @630 AddMapNpcPos("杭州城", "鳐鳐", 8207, 7588)
+        @632 AddMapNpcPos("杭州城", "鳐鳐", 7362, 8198)
+        @633 AddMapNpcPos("杭州城", "鳐鳐", 7020, 8324)
+        @634 AddMapNpcPos("杭州城", "鳐鳐", 6851, 8559)
+        @635 AddMapNpcPos("杭州城", "鳐鳐", 6090, 7550)
+        @636 AddMapNpcPos("杭州城", "鳐鳐", 7851, 8446)
+        @639 AddMapNpcPos("杭州城", "草精灵", 18398, 12221)
+        @640 AddMapNpcPos("杭州城", "草精灵", 18112, 12210)
+        @641 AddMapNpcPos("杭州城", "草精灵", 18035, 12012)
+        @642 AddMapNpcPos("杭州城", "草精灵", 18065, 11993)
+        @643 AddMapNpcPos("杭州城", "草精灵", 17651, 11799)
+        @645 AddMapNpcPos("杭州城", "草精灵", 17419, 11944)
+        @646 AddMapNpcPos("杭州城", "草精灵", 17387, 11651)
+        @647 AddMapNpcPos("杭州城", "草精灵", 16910, 11749)
+        @648 AddMapNpcPos("杭州城", "草精灵", 16606, 11892)
+        @649 AddMapNpcPos("杭州城", "草精灵", 17364, 12237)
+        @651 AddMapNpcPos("杭州城", "草精灵", 16987, 12399)
+        @652 AddMapNpcPos("杭州城", "草精灵", 17566, 12426)
+        @653 AddMapNpcPos("杭州城", "草精灵", 17553, 12719)
+        @654 AddMapNpcPos("杭州城", "草精灵", 18094, 12511)
+        @655 AddMapNpcPos("杭州城", "草精灵", 18636, 12067)
+        @657 SendMsgToWorld("杭州城四个城门出现怪物宝宝！")
+    } @659
+    @662 proc sds {
+        @664 CheckTime("18:00", "22:00", $Td)
+        @665 if ($Td == 1) {
+            @666 GetMapNpc("杭州城", "圣诞树", $N)
+            @667 if ($N <= 0) {
+                @668 AddMapNpc("杭州城", "圣诞树", 300)
+                @669 SendMsgToWorld("圣诞树结满圣诞果出现在杭州城外！")
+                @670 return
+            } @671
+            @672 return
+        } @673
+        @674 CheckTime("22:01", "22:03", $Td)
+        @675 if ($Td == 1) {
+            @676 DelMapNpc("杭州城", "圣诞树")
+            @677 return
+        } @678
+    } @679
+    @686 proc zjd {
+        @688 CheckTime("13:10", "13:11", $To)
+        @689 if ($To == 1) {
+            @690 if ($神器装备 == 0) {
+                @691 let $神器装备 = 1
+            } @692
+        } @693
+        @695 GetMapNpc("杭州城", "张大婶的鸡", $N)
+        @696 if ($N <= 0) {
+            @697 AddMapNpc("杭州城", "张大婶的鸡", 400)
+            @698 SendMsgToWorld("张大婶的鸡出现在杭州城外！")
+            @699 return
+        } @700
+    } @702
+    @717 proc yxdm {
+        @718 if ($元宵时间 == 0) {
+            @719 let $元宵时间 = 4
+            @720 call yxct
+            @721 return
+        } @722
+        @723 if ($元宵时间 == 1) {
+            @724 let $元宵时间 = 0
+            @725 return
+        } @726
+        @727 if ($元宵时间 == 2) {
+            @728 let $元宵时间 = 1
+            @729 return
+        } @730
+        @731 if ($元宵时间 == 3) {
+            @732 let $元宵时间 = 2
+            @733 return
+        } @734
+        @735 if ($元宵时间 == 4) {
+            @736 let $元宵时间 = 3
+            @737 return
+        } @738
+    } @740
+    @742 proc yxct {
+        @743 CheckTime("12:00", "12:01", $zd)
+        @744 if ($zd == 1) {
+            @745 let $灯谜次数 = 0
+            @746 SendMsgToWorld("今天中午的灯谜活动现在开始！")
+            @747 SendMsgToWorld("这次的题目是“五句话”。(打一成语)")
+            @748 SendMsgToWorld("1、画蛇添足")
+            @749 SendMsgToWorld("2、三言两语")
+            @750 SendMsgToWorld("3、妙语连珠")
+            @751 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @752 let $元宵灯谜 = 1
+        } @753
+        @754 CheckTime("12:05", "12:06", $zd)
+        @755 if ($zd == 1) {
+            @756 let $灯谜次数 = 0
+            @757 SendMsgToWorld("这次的题目是“煤球和元宵一样”。(打一成语)")
+            @758 SendMsgToWorld("1、混淆黑白")
+            @759 SendMsgToWorld("2、是非不分")
+            @760 SendMsgToWorld("3、大同小异")
+            @761 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @762 let $元宵灯谜 = 2
+        } @763
+        @764 CheckTime("12:10", "12:11", $zd)
+        @765 if ($zd == 1) {
+            @766 let $灯谜次数 = 0
+            @767 SendMsgToWorld("这次的题目是“元宵”。(打一成语)")
+            @768 SendMsgToWorld("1、朝朝暮暮")
+            @769 SendMsgToWorld("2、朝三暮四")
+            @770 SendMsgToWorld("3、一朝一夕")
+            @771 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @772 let $元宵灯谜 = 3
+        } @773
+        @774 CheckTime("12:15", "12:16", $zd)
+        @775 if ($zd == 1) {
+            @776 let $灯谜次数 = 0
+            @777 SendMsgToWorld("这次的题目是“能容纳万物,却容不下一粒沙子”。(打一人体器官)")
+            @778 SendMsgToWorld("1、大脑")
+            @779 SendMsgToWorld("2、心脏")
+            @780 SendMsgToWorld("3、眼睛")
+            @781 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @782 let $元宵灯谜 = 4
+        } @783
+        @784 CheckTime("12:20", "12:21", $zd)
+        @785 if ($zd == 1) {
+            @786 let $灯谜次数 = 0
+            @787 SendMsgToWorld("这次的题目是“猪崽饲养员”。(打三国时人名)")
+            @788 SendMsgToWorld("1、张飞")
+            @789 SendMsgToWorld("2、管亥")
+            @790 SendMsgToWorld("3、曹操")
+            @791 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @792 let $元宵灯谜 = 5
+        } @793
+        @794 CheckTime("12:25", "12:26", $zd)
+        @795 if ($zd == 1) {
+            @796 let $灯谜次数 = 0
+            @797 SendMsgToWorld("这次的题目是“拱猪入门”。(打一字)")
+            @798 SendMsgToWorld("1、堵")
+            @799 SendMsgToWorld("2、扪")
+            @800 SendMsgToWorld("3、阂")
+            @801 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @802 let $元宵灯谜 = 6
+        } @803
+        @804 CheckTime("12:30", "12:31", $zd)
+        @805 if ($zd == 1) {
+            @806 let $灯谜次数 = 0
+            @807 SendMsgToWorld("这次的题目是“大家都笑你”。(打一地名)")
+            @808 SendMsgToWorld("1、哈尔滨")
+            @809 SendMsgToWorld("2、齐齐哈尔")
+            @810 SendMsgToWorld("3、孝感")
+            @811 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @812 let $元宵灯谜 = 7
+        } @813
+        @814 CheckTime("12:35", "12:36", $zd)
+        @815 if ($zd == 1) {
+            @816 let $灯谜次数 = 0
+            @817 SendMsgToWorld("这次的题目是“麻屋子,红帐子,里面睡个白胖子”。(打一植物)")
+            @818 SendMsgToWorld("1、花生")
+            @819 SendMsgToWorld("2、地瓜")
+            @820 SendMsgToWorld("3、核桃")
+            @821 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @822 let $元宵灯谜 = 8
+        } @823
+        @824 CheckTime("12:40", "12:41", $zd)
+        @825 if ($zd == 1) {
+            @826 let $灯谜次数 = 0
+            @827 SendMsgToWorld("这次的题目是“推开又来”。(打一字)")
+            @828 SendMsgToWorld("1、摊")
+            @829 SendMsgToWorld("2、仅")
+            @830 SendMsgToWorld("3、难")
+            @831 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @832 let $元宵灯谜 = 9
+        } @833
+        @834 CheckTime("12:45", "12:46", $zd)
+        @835 if ($zd == 1) {
+            @836 let $灯谜次数 = 0
+            @837 SendMsgToWorld("这次的题目是“东征西讨”。(打一字)")
+            @838 SendMsgToWorld("1、付")
+            @839 SendMsgToWorld("2、证")
+            @840 SendMsgToWorld("3、伐")
+            @841 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @842 let $元宵灯谜 = 10
+        } @843
+        @844 CheckTime("12:50", "12:51", $zd)
+        @845 if ($zd == 1) {
+            @846 let $灯谜次数 = 0
+            @847 SendMsgToWorld("这次的题目是“说话和气”。(打一体育项目)")
+            @848 SendMsgToWorld("1、柔道")
+            @849 SendMsgToWorld("2、乒乓球")
+            @850 SendMsgToWorld("3、跆拳道")
+            @851 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @852 let $元宵灯谜 = 11
+        } @853
+        @854 CheckTime("12:55", "12:56", $zd)
+        @855 if ($zd == 1) {
+            @856 let $灯谜次数 = 0
+            @857 SendMsgToWorld("这次的题目是“兄弟四五人,各进一道门,要是进错了,定会笑死人”。(打一物品)")
+            @858 SendMsgToWorld("1、手套")
+            @859 SendMsgToWorld("2、衣扣")
+            @860 SendMsgToWorld("3、鞋带")
+            @861 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @862 let $元宵灯谜 = 23
+        } @863
+        @865 CheckTime("12:59", "13:00", $zd)
+        @866 if ($zd == 1) {
+            @867 SendMsgToWorld("今天中午的灯谜活动结束！")
+            @868 let $元宵灯谜 = 0
+        } @869
+        @872 CheckTime("19:00", "19:01", $zd)
+        @873 if ($zd == 1) {
+            @874 let $灯谜次数 = 0
+            @875 SendMsgToWorld("今天晚上的灯谜活动现在开始！")
+            @876 SendMsgToWorld("这次的题目是“举重比赛”。(打一成语)")
+            @877 SendMsgToWorld("1、气沉丹田")
+            @878 SendMsgToWorld("2、鼎力相助")
+            @879 SendMsgToWorld("3、斤斤计较")
+            @880 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @881 let $元宵灯谜 = 12
+        } @882
+        @883 CheckTime("19:05", "19:06", $zd)
+        @884 if ($zd == 1) {
+            @885 let $灯谜次数 = 0
+            @886 SendMsgToWorld("这次的题目是“半部春秋”。(打一字)")
+            @887 SendMsgToWorld("1、春")
+            @888 SendMsgToWorld("2、秦")
+            @889 SendMsgToWorld("3、炅")
+            @890 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @891 let $元宵灯谜 = 13
+        } @892
+        @893 CheckTime("19:10", "19:11", $zd)
+        @894 if ($zd == 1) {
+            @895 let $灯谜次数 = 0
+            @896 SendMsgToWorld("这次的题目是“行也是坐，坐也是坐，睡也是坐”。(打一动物)")
+            @897 SendMsgToWorld("1、鱼")
+            @898 SendMsgToWorld("2、青蛙")
+            @899 SendMsgToWorld("3、蛇")
+            @900 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @901 let $元宵灯谜 = 14
+        } @902
+        @903 CheckTime("19:15", "19:16", $zd)
+        @904 if ($zd == 1) {
+            @905 let $灯谜次数 = 0
+            @906 SendMsgToWorld("这次的题目是“坐也是立，立也是立，行也是立，卧也是立”。(打一动物)")
+            @907 SendMsgToWorld("1、马")
+            @908 SendMsgToWorld("2、泥鳅")
+            @909 SendMsgToWorld("3、青蛙")
+            @910 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @911 let $元宵灯谜 = 15
+        } @912
+        @913 CheckTime("19:20", "19:21", $zd)
+        @914 if ($zd == 1) {
+            @915 let $灯谜次数 = 0
+            @916 SendMsgToWorld("这次的题目是“坐也是行，立也是行，行也是行，卧也是行”。(打一动物)")
+            @917 SendMsgToWorld("1、蚯蚓")
+            @918 SendMsgToWorld("2、蛇")
+            @919 SendMsgToWorld("3、鱼")
+            @920 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @921 let $元宵灯谜 = 16
+        } @922
+        @923 CheckTime("19:25", "19:26", $zd)
+        @924 if ($zd == 1) {
+            @925 let $灯谜次数 = 0
+            @926 SendMsgToWorld("这次的题目是“坐也是卧，立也是卧，行也是卧，卧也是卧”。(打一动物)")
+            @927 SendMsgToWorld("1、蛇")
+            @928 SendMsgToWorld("2、海马")
+            @929 SendMsgToWorld("3、鼠")
+            @930 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @931 let $元宵灯谜 = 17
+        } @932
+        @933 CheckTime("19:30", "19:31", $zd)
+        @934 if ($zd == 1) {
+            @935 let $灯谜次数 = 0
+            @936 SendMsgToWorld("这次的题目是“哥哥怕弟弟”。(打一地名)")
+            @937 SendMsgToWorld("1、後生可畏")
+            @938 SendMsgToWorld("2、手足相残")
+            @939 SendMsgToWorld("3、后发制人")
+            @940 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @941 let $元宵灯谜 = 18
+        } @942
+        @943 CheckTime("19:35", "19:36", $zd)
+        @944 if ($zd == 1) {
+            @945 let $灯谜次数 = 0
+            @946 SendMsgToWorld("这次的题目是“十个哥哥”。(打一字)")
+            @947 SendMsgToWorld("1、悦")
+            @948 SendMsgToWorld("2、格")
+            @949 SendMsgToWorld("3、克")
+            @950 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @951 let $元宵灯谜 = 19
+        } @952
+        @953 CheckTime("19:40", "19:41", $zd)
+        @954 if ($zd == 1) {
+            @955 let $灯谜次数 = 0
+            @956 SendMsgToWorld("这次的题目是“寻寻觅觅冷冷清清凄凄惨惨戚戚”。(打一词牌名)")
+            @957 SendMsgToWorld("1、声声慢·寻寻觅觅")
+            @958 SendMsgToWorld("2、字双双")
+            @959 SendMsgToWorld("3、如梦令")
+            @960 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @961 let $元宵灯谜 = 20
+        } @962
+        @963 CheckTime("19:45", "19:46", $zd)
+        @964 if ($zd == 1) {
+            @965 let $灯谜次数 = 0
+            @966 SendMsgToWorld("这次的题目是“重逢”。(打一字)")
+            @967 SendMsgToWorld("1、观")
+            @968 SendMsgToWorld("2、从")
+            @969 SendMsgToWorld("3、双")
+            @970 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @971 let $元宵灯谜 = 21
+        } @972
+        @973 CheckTime("19:50", "19:51", $zd)
+        @974 if ($zd == 1) {
+            @975 let $灯谜次数 = 0
+            @976 SendMsgToWorld("这次的题目是“彼此各有一半”。(打一字)")
+            @977 SendMsgToWorld("1、跛")
+            @978 SendMsgToWorld("2、化")
+            @979 SendMsgToWorld("3、坡")
+            @980 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @981 let $元宵灯谜 = 22
+        } @982
+        @983 CheckTime("19:55", "19:56", $zd)
+        @984 if ($zd == 1) {
+            @985 let $灯谜次数 = 0
+            @986 SendMsgToWorld("这次的题目是“不大不大,浑身净画,背个口袋,走遍天下”。(打一物)")
+            @987 SendMsgToWorld("1、邮票")
+            @988 SendMsgToWorld("2、袋鼠")
+            @989 SendMsgToWorld("3、信封")
+            @990 SendMsgToWorld("请使用答题纸输入正确答案选项号进行答题")
+            @991 let $元宵灯谜 = 24
+        } @992
+        @994 CheckTime("19:59", "20:00", $zd)
+        @995 if ($zd == 1) {
+            @996 SendMsgToWorld("今天的灯谜活动结束！")
+            @997 let $元宵灯谜 = 0
+        } @998
+    } @1000
+    @1012 proc LDJ {
+        @1014 CheckTime("0:00", "0:10", $T)
+        @1015 if ($T == 1) {
+            @1016 if ($天道轮数 != 0) {
+                @1017 let $天道轮数 = 0
+            } @1018
+            @1019 if ($天道状态 != 0) {
+                @1020 let $天道状态 = 0
+            } @1021
+            @1022 if ($天道进度 != 0) {
+                @1023 let $天道进度 = 0
+            } @1024
+            @1026 return
+        } @1027
+        @1029 CheckTime("12:00", "12:10", $T)
+        @1030 if ($T == 1) {
+            @1031 if ($天道轮数 == 0) {
+                @1032 if ($天道状态 == 1) {
+                    @1033 let $天道状态 = 2
+                    @1034 let $天道进度 = 0
+                    @1035 SendMsgToWorld("五一天道酬勤活动开启第二阶段，大家加油啊！")
+                    @1036 return
+                } @1037
+            } @1038
+        } @1039
+        @1040 CheckTime("15:00", "15:10", $T)
+        @1041 if ($T == 1) {
+            @1042 if ($天道轮数 == 0) {
+                @1043 if ($天道状态 == 2) {
+                    @1044 let $天道状态 = 3
+                    @1045 let $天道进度 = 0
+                    @1046 SendMsgToWorld("五一天道酬勤活动开启第三阶段，大家加油啊！")
+                    @1047 return
+                } @1048
+            } @1049
+        } @1050
+        @1052 CheckTime("9:00", "21:00", $T)
+        @1053 if ($T != 1) {
+            @1054 return
+        } @1055
+        @1058 if ($天道状态 == 0) {
+            @1059 AddMapNpc("天台山", "天台山农田", 100)
+            @1060 AddMapNpc("天目山", "天目山农田", 100)
+            @1061 AddMapNpc("\\仙霞岭.map", "仙霞岭农田", 100)
+            @1062 let $天道状态 = 1
+            @1063 let $天道进度 = 0
+            @1064 SendMsgToWorld("五一天道酬勤活动开启，大家可以去劳动使者处领取活动任务了！")
+            @1065 return
+        } @1066
+        @1069 if ($天道状态 == 1) {
+            @1070 if ($天道进度 >= 1000) {
+                @1071 let $天道状态 = 2
+                @1072 let $天道进度 = 0
+                @1073 SendMsgToWorld("五一天道酬勤活动开启第二阶段，大家加油啊！")
+                @1074 return
+            } @1075
+        } @1076
+        @1079 if ($天道状态 == 2) {
+            @1080 if ($天道进度 >= 2000) {
+                @1081 let $天道状态 = 3
+                @1082 let $天道进度 = 0
+                @1083 SendMsgToWorld("五一天道酬勤活动开启第三阶段，大家加油啊！")
+                @1084 return
+            } @1085
+        } @1086
+        @1089 if ($天道状态 == 3) {
+            @1090 if ($天道轮数 == 0) {
+                @1091 if ($天道进度 >= 3000) {
+                    @1092 let $天道状态 = 1
+                    @1093 let $天道进度 = 0
+                    @1094 let $天道轮数 = 1
+                    @1095 SendMsgToWorld("完成第一轮天道酬勤活动，所有在线玩家获得10万经验及10个仙侣结，同时开启第2轮活动")
+                    @1096 SendMsgToWorld("天道酬勤活动第2轮第一阶段活动开启")
+                    @1097 AddExpToAll(100000)
+                    @1098 GiveItemToAll("仙侣结", 10, 1)
+                    @1099 return
+                } @1100
+            } @1101
+            @1103 if ($天道轮数 == 1) {
+                @1104 if ($天道进度 >= 3000) {
+                    @1105 let $天道轮数 = 2
+                    @1106 SendMsgToWorld("完成第二轮天道酬勤活动，所有在线玩家获得10万经验及10个仙侣结并获得1枚天道酬勤奖章")
+                    @1107 AddExpToAll(100000)
+                    @1108 GiveItemToAll("仙侣结", 10, 1)
+                    @1109 GiveItemToAll("天道酬勤奖章", 1)
+                    @1110 return
+                } @1111
+            } @1112
+            @1113 return
+        } @1114
+    } @1115
+}

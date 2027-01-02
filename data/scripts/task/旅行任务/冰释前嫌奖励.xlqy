@@ -1,0 +1,42 @@
+// Migrated from task\旅行任务\冰释前嫌奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/冰释前嫌奖励.txt", sha256 = "52cface4657d37f791638b652d8aece3d26857c4c4db310d5b8e474b37fefd4a", bytes = 813, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\冰释前嫌奖励.txt" vpath "\\Task\\旅行任务\\冰释前嫌奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 GetTeamNum($人数)
+        @4 GetTaskLog($冰释前嫌)
+        @6 if ($L < 10) {
+            @7 return
+        } @8
+        @10 if ($人数 != 2) {
+            @11 return
+        } @12
+        @14 if ($冰释前嫌 == 0) {
+            @16 AddTeamLog($冰释前嫌)
+            @17 GiveItem("璇玑图", 1)
+            @18 SetTeamVar($冰释前嫌, 1)
+            @19 SetTeamLog($冰释前嫌, 1)
+            @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @21 return
+        } @22
+        @24 GetTaskVar($冰释前嫌)
+        @25 if ($冰释前嫌 == 1) {
+            @26 GetItem("璇玑图", 1, $tmp)
+            @28 if ($tmp < 1) {
+                @29 return
+            } @30
+            @33 TakeItem("璇玑图", 1)
+            @34 SetTeamVar($冰释前嫌, 2)
+        } @35
+        @37 if ($冰释前嫌 == 2) {
+            @38 GiveItem("比翼双飞符", 2)
+            @39 GiveItem("白玫瑰", 5)
+            @40 GiveGold(20)
+            @41 SetTaskVar($冰释前嫌, 3)
+            @42 SetTaskLog($冰释前嫌, 2)
+            @43 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @44 run_script("\\Talk\\测试\\旅行任务\\璇玑图（武夷山）\\窦滔.txt", target = "talk\\测试\\旅行任务\\璇玑图（武夷山）\\窦滔.txt", resolution = "missing")
+            @46 return
+        } @47
+    } @49
+}

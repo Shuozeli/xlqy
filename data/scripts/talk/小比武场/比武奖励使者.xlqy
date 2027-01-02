@@ -1,0 +1,13 @@
+// Migrated from talk\小比武场\比武奖励使者.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\小比武场\\比武奖励使者.txt", sha256 = "3e4841ab0a8f2cffa4fc44f328e6a84bf8710710cbdcb91891b86bb4ba7dca2c", bytes = 299, encoding = "gb18030")]
+on_talk npc("小比武场/比武奖励使者") id "talk\\小比武场\\比武奖励使者.txt" vpath "\\Talk\\小比武场\\比武奖励使者.txt" {
+    @1 proc Main {
+        @2 say("比武奖励使者", "尘事如潮人如水，只叹江湖几人回……我是个人比武奖励发放使者。你是来领取奖励的吗?", portrait = "\\Head\\天宫\\027.Img", id = "25b7ace31d1e8c3984092d5b")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "ee15ae79c314e54cc9bc6180", [1 => ("6f9c1800ca6a8c9c1e3c16a8", "是的我是来领取获胜奖励的"), 2 => ("22037c7422bdc4211916f69b", "还得要等等才行")], args = ["主角", "主角", "是的我是来领取获胜奖励的", "还得要等等才行", ""])
+        @4 read_choice($S)
+        @5 if ($S == 1) {
+            @6 run_task("\\Task\\活动\\个人比武奖励.txt", target = "task\\活动\\个人比武奖励.txt", resolution = "resolved")
+            @7 return
+        } @8
+    } @9
+}

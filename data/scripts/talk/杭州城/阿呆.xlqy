@@ -1,0 +1,11 @@
+// Migrated from talk\杭州城\阿呆.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/阿呆.txt", sha256 = "7341c62a39185688594749775645d85272de1ca3ef75fb4de3e06e7accf4d41a", bytes = 661, encoding = "utf-8-sig")]
+on_talk npc("杭州城/阿呆") id "talk\\杭州城\\阿呆.txt" vpath "\\Talk\\杭州城\\阿呆.txt" {
+    @1 proc Main {
+        @2 say("阿呆", "我闺女今天整整一周岁了,刚刚还有人上门来说媒定娃娃亲.", portrait = "\\head\\城镇\\路人\\016.Img", id = "fb30341424b434c973f721b6")
+        @3 say("主角", "虽然早了一点,不过这也不能算是什么坏事吧?", portrait = "主角", id = "44abaee0d05b8f02bc16d49d")
+        @4 say("阿呆", "我闺女刚一岁,那个男孩有两岁多了,大了一倍多,等闺女十八岁的时候,他该快到四十了,我怎么忍心让闺女嫁给老头子呢?", portrait = "\\head\\城镇\\路人\\016.Img", id = "076407ccf0398d48b5316518")
+        @5 say("主角", "年龄不是那么算的,你搞错了.", portrait = "主角", id = "c7338d0fc12737126240ba06")
+        @6 say("阿呆妻子", "就是,你真够笨的!现在我们的女儿一岁,明年她不就同那个男孩同岁了吗?", portrait = "\\head\\城镇\\丫鬟\\004.Img", id = "a1d0a1358d6adc419d56ce0e")
+    } @7
+}

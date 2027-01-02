@@ -1,0 +1,8 @@
+// Migrated from talk\江陵府\李包子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/李包子.txt", sha256 = "3e342033a52acc62982414b8b6c94bc9a6d3c67a402c41678d7958f34624e236", bytes = 221, encoding = "utf-8-sig")]
+on_talk npc("江陵府/李包子") id "talk\\江陵府\\李包子.txt" vpath "\\Talk\\江陵府\\李包子.txt" {
+    @1 proc Main {
+        @2 say("李包子", "热腾腾的包子和馒头了啊，有豆沙包，肉包，菜包，大馒头啊。您买两个吧？", portrait = "\\head\\城镇\\路人\\019.img", id = "5dcd117525b8cb10ee3e3751")
+        @3 say("主角", "谢谢，不用了。", portrait = "主角", id = "053194cc812ea8a3a6a1fc1b")
+    } @4
+}

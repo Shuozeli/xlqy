@@ -1,0 +1,24 @@
+// Migrated from talk\杭州城\农大叔.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\农大叔.txt", sha256 = "a09342d05f053879482c5ccc07fe08cf89601baca9d784bee32dd71c6d0e7df6", bytes = 670, encoding = "gb18030")]
+on_talk npc("杭州城/农大叔") id "talk\\杭州城\\农大叔.txt" vpath "\\Talk\\杭州城\\农大叔.txt" {
+    @1 proc Main {
+        @3 say("农大叔", "哎`~~肥料被强盗抢走了一批，现在的肥料涨的没边了。", portrait = "\\Head\\城镇\\老人\\005.Img", id = "4cf5a9d3f3b0c4088862fb25")
+        @4 say("农大叔", "肥料吗？十袋2000。要吗？", portrait = "\\Head\\城镇\\老人\\005.Img", id = "0ee4ec6479fdd73c4d11029c")
+        @5 prompt_choice(speaker = "主角", portrait = "主角", id = "b6eb63ff42358a811a79fb40", [1 => ("f088a441610927a015c42c79", "我要十袋"), 2 => ("ce35cfb18b103ccc9bafa938", "真贵，先不要了")], args = ["主角", "主角", "我要十袋", "真贵，先不要了", ""])
+        @6 read_choice($Sel)
+        @7 if ($Sel == 2) {
+            @8 say("农大叔", "最近都涨价，我也是没办法啊，听说仙霞岭密道的独眼盗贼那里有，看你身手不错，可以跟他要点。", portrait = "\\Head\\城镇\\老人\\005.Img", id = "06c7e647d1fdd27660dd8eac")
+            @9 return
+        } @10
+        @11 if ($Sel == 1) {
+            @12 GetGold($G)
+            @13 if ($G < 2000) {
+                @14 say("农大叔", "你年纪轻轻的怎么骗人呢！你哪有2000块钱？", portrait = "\\Head\\城镇\\老人\\005.Img", id = "6057988e20d898734238e486")
+                @15 return
+            } @16
+            @17 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @18 run_task("\\task\\活动\\种树买肥料.txt", target = "task\\活动\\种树买肥料.txt", resolution = "missing")
+            @19 return
+        } @20
+    } @22
+}

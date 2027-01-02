@@ -1,0 +1,30 @@
+// Migrated from task\旅行任务\事之缘由的奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/事之缘由的奖励.txt", sha256 = "d0d414ff904fcc4f59c87d986771d1ced05dbfcdf0acb9a5c2690b978059e74f", bytes = 531, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\事之缘由的奖励.txt" vpath "\\Task\\旅行任务\\事之缘由的奖励.txt" {
+    @1 proc Main {
+        @2 GetTeamNum($人数)
+        @3 if ($人数 != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($事之缘由)
+        @10 if ($事之缘由 == 0) {
+            @12 AddTeamLog($事之缘由)
+            @13 SetTeamVar($事之缘由, 1)
+            @14 SetTeamLog($事之缘由, 1)
+            @15 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @16 return
+        } @17
+        @18 GetTaskVar($事之缘由)
+        @20 if ($事之缘由 == 1) {
+            @21 SetTeamVar($事之缘由, 2)
+            @22 return
+        } @23
+        @25 if ($事之缘由 == 2) {
+            @26 AddFavor(100)
+            @27 SetTaskVar($事之缘由, 3)
+            @28 SetTaskLog($事之缘由, 2)
+            @29 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @30 return
+        } @31
+    } @33
+}

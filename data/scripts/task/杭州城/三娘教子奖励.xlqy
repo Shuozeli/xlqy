@@ -1,0 +1,33 @@
+// Migrated from task\杭州城\三娘教子奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/三娘教子奖励.txt", sha256 = "2e3ac087d6c3890082dafebb5fa124d6240e47bf65e0a1057e51b3eaed0900da", bytes = 509, encoding = "utf-8-sig")]
+script server "task\\杭州城\\三娘教子奖励.txt" vpath "\\Task\\杭州城\\三娘教子奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 17) {
+            @4 return
+        } @5
+        @6 GetTaskLog($帮助倚哥)
+        @7 if ($帮助倚哥 < 1) {
+            @8 return
+        } @9
+        @10 GetTaskLog($三娘教子)
+        @11 if ($三娘教子 == 0) {
+            @12 AddExp(3000)
+            @13 AddFame(1)
+            @15 GetSex($S)
+            @16 GetProfession($P)
+            @17 if ($S == 0) {
+                @18 GiveItem("玛瑙戒指", 1)
+            } @20
+            @21 if ($S == 1) {
+                @22 GiveItem("翠绿戒指", 1)
+            } @24
+            @25 SetTaskLog($三娘教子, 1)
+            @26 SetTaskVar($三娘教子, 4)
+            @27 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @28 DelTaskVar("三娘教子")
+            @29 DelTaskVar("帮助倚哥")
+            @30 return
+        } @31
+    } @32
+}

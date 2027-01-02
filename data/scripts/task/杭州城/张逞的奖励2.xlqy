@@ -1,0 +1,23 @@
+// Migrated from task\杭州城\张逞的奖励2.txt
+#[source(path = "Usr/GameServer/Task/杭州城/张逞的奖励2.txt", sha256 = "1e9969b3982538ae977d61dfa8c4bbeb5fa9c9b94f9fcfd65123ef6b360956b6", bytes = 337, encoding = "utf-8-sig")]
+script server "task\\杭州城\\张逞的奖励2.txt" vpath "\\Task\\杭州城\\张逞的奖励2.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 return
+        } @5
+        @6 GetTaskLog($除恶逞凶)
+        @7 if ($除恶逞凶 == 0) {
+            @8 SetTaskLog($除恶逞凶, 1)
+            @9 SetTaskVar($除恶逞凶, 2)
+            @10 return
+        } @11
+        @13 GetTaskLog($除恶逞凶)
+        @14 if ($除恶逞凶 == 1) {
+            @15 SetTaskLog($除恶逞凶, 2)
+            @16 SetTaskVar($除恶逞凶, 3)
+            @17 DelKillNpc("张逞")
+            @18 return
+        } @19
+    } @20
+}

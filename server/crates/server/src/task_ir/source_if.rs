@@ -336,7 +336,6 @@ mod tests {
             ("talk\\杭州城\\王晓丫.txt", 72, V("山妖"), "<", A),
             ("talk\\武夷山秘道\\西山老妖.txt", 20, V("吞金"), "==", A),
             ("task\\主线任务\\爱财如命.txt", 67, I(4), "==", A),
-            ("task\\主线任务\\玲珑宝盒的奖励.txt", 22, V(""), "<", I(1)),
             ("task\\删除任务\\商旅瓷瓶.txt", 5, I(2), "==", A),
             ("task\\删除任务\\商旅芙蓉.txt", 6, I(2), "==", A),
             ("task\\删除任务\\商旅虎皮.txt", 5, I(2), "==", A),
@@ -393,8 +392,8 @@ mod tests {
             ("task\\触发\\村中惨案奖励.txt", 27, V("吞金"), "==", A),
         ];
         let data = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-        // Audits every partially-parsed `If` in the raw source archive (including unreachable lines).
-        let catalogue = crate::task_ir::TaskIrCatalogue::load_from_json(&data).unwrap();
+        // Audits every partially-parsed `If` compiled into `scripts.fbs`.
+        let catalogue = crate::task_ir::TaskIrCatalogue::load(&data).unwrap();
 
         // Act
         let mut replayed = Vec::new();

@@ -1,0 +1,149 @@
+// Migrated from talk\杭州城\王五.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\王五.txt", sha256 = "e7cc277349042c9fc5f55477071423ef334bdd852c3ff989ca8f25444912add5", bytes = 5122, encoding = "gb18030")]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/王五") id "talk\\杭州城\\王五.txt" vpath "\\Talk\\杭州城\\王五.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "3fa270e2199ce2d929c3160c", [1 => ("6b47fb428edc200640526863", "酒鬼王五及酒瘾再犯任务"), 2 => ("855971621309f661cd36f0ea", "狼来了任务")], args = ["主角", "主角", "酒鬼王五及酒瘾再犯任务", "狼来了任务", ""])
+        @3 read_choice($S)
+        @4 if ($S == 1) {
+            @5 call B
+            @6 return
+        } @7
+        @8 if ($S == 2) {
+            @9 call A
+            @10 return
+        } @11
+    } @13
+    @15 proc A {
+        @16 GetTaskLog("狼来了", $tmp)
+        @17 if ($tmp == 18) {
+            @18 say("酒鬼王五", "大侠有何贵干？", portrait = "\\Head\\城镇\\路人\\016.Img", id = "f9570bc295766a8296cef1a0")
+            @19 say("主角", "我来是希望你帮我给这个莲花身做一个坟墓，好让大壮投胎。", portrait = "主角", id = "26eedbb9f5336b64bc94b137")
+            @20 say("酒鬼王五", "没问题，可是，你没带墓碑来啊，那我可没办法帮你啊。", portrait = "\\Head\\城镇\\路人\\016.Img", id = "3c40b1ada2985986bdbe8764")
+            @21 say("主角", "说的也是，不过我去哪买墓碑呢？", portrait = "主角", id = "9c4041cf525ebb19f92717eb")
+            @22 say("酒鬼王五", "你去找行货商问问吧，他是很有门路的人。", portrait = "\\Head\\城镇\\路人\\016.Img", id = "5d902bf45983c2dbdbdc4289")
+            @23 say("主角", "好的，我去问问看", portrait = "主角", id = "41a7f39c92464c908e97083e")
+            @24 run_task("\\Task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+            @25 return
+        } @26
+        @27 if ($tmp == 19) {
+            @28 say("酒鬼王五", "没有墓碑，即使埋好了莲花身也无济于事啊.", portrait = "\\Head\\城镇\\路人\\016.Img", id = "c5b7cc7daec9f97ba4caf906")
+            @29 return
+        } @30
+        @31 if ($tmp == 20) {
+            @32 say("酒鬼王五", "没有墓碑，即使埋好了莲花身也无济于事啊.", portrait = "\\Head\\城镇\\路人\\016.Img", id = "5a8d42fa2eeaebae82f1742a")
+            @33 return
+        } @34
+        @35 if ($tmp == 21) {
+            @36 say("酒鬼王五", "没有墓碑，即使埋好了莲花身也无济于事啊.", portrait = "\\Head\\城镇\\路人\\016.Img", id = "05e9070a62e2e2ce5524d6cf")
+            @37 return
+        } @38
+        @40 if ($tmp == 22) {
+            @41 prompt_choice(speaker = "主角", portrait = "主角", id = "ee87fc55aac2dfa7fa8be2ae", [1 => ("63d5cd1101c3266a6360aff7", "我想按照正常步骤完成任务需求"), 2 => ("424f9f6177a816ef86dbdcbc", "我想用7万5千仙币来替代任务需求")], args = ["主角", "主角", "我想按照正常步骤完成任务需求", "我想用7万5千仙币来替代任务需求", ""])
+            @42 read_choice($s)
+            @43 if ($s == 1) {
+                @44 GetItem("墓碑", 1, $mb)
+                @45 if ($mb < 1) {
+                    @46 say("酒鬼王五", "没有墓碑，即使埋好了莲花身也无济于事啊.", portrait = "\\Head\\城镇\\路人\\016.Img", id = "b91940a76b060c30469db638")
+                    @47 return
+                } @48
+                @49 say("酒鬼王五", "大侠，您回来了啊，我已经把莲花身埋好了，就等着那墓碑了。", portrait = "\\Head\\城镇\\路人\\016.Img", id = "756390a7e42e26880ddeb8b8")
+                @50 say("主角", "墓碑在这里。", portrait = "主角", id = "f9101e261c18d4807fc1470e")
+                @51 say("酒鬼王五", "大侠，好了，这样我就可以把坟墓完成了。", portrait = "\\Head\\城镇\\路人\\016.Img", id = "93df95a6f7609b807138da57")
+                @52 say("主角", "那麻烦你了，我去把这个好消息告诉大壮.", portrait = "主角", id = "a4cd1027b750495a735b4bd4")
+                @53 run_task("\\Task\\活动\\狼来了.txt", target = "task\\活动\\狼来了.txt", resolution = "resolved")
+                @54 return
+            } @55
+            @56 if ($s == 2) {
+                @57 say("酒鬼王五", "你确定用7万5千仙币来替代任务需求吗？", portrait = "\\Head\\城镇\\路人\\016.Img", id = "4cf8675abee3fafbd41be583")
+                @58 prompt_choice(speaker = "主角", portrait = "主角", id = "83af3b5472463c8bd95336c8", [1 => ("5ddde5cd7534013a79c6295e", "是的我确定用7万5千仙币来替代任务需求"), 2 => ("ccd88cca895758de7f83401e", "再让我考虑考虑")], args = ["主角", "主角", "是的我确定用7万5千仙币来替代任务需求", "再让我考虑考虑", ""])
+                @59 read_choice($S)
+                @60 if ($S == 1) {
+                    @61 run_task("\\Task\\活动\\金钱狼来了.txt", target = "task\\活动\\金钱狼来了.txt", resolution = "resolved")
+                    @62 return
+                } @63
+                @64 return
+            } @65
+            @66 return
+        } @67
+    } @68
+    @70 proc_open B
+    @71 GetLevel($L)
+    @72 if ($L < 15) {
+        @73 say("酒鬼王五", "听说天目山有一群猴子会酿酒，酿出的猴儿酒十分的美味，真的很想尝一尝啊!", portrait = "\\Head\\城镇\\路人\\016.img", id = "9649bd3ceac817095bb2003c")
+        @74 return
+    } @75
+    @76 if ($酒鬼王五 < 1) {
+        @77 say("酒鬼王五", "听说<color=255,128,0>天目山</color>有一群猴子会酿酒，酿出的猴儿酒十分的美味，真的很想尝一尝啊!少侠你愿意帮我去找一些猴儿酒吗？", portrait = "\\Head\\城镇\\路人\\016.Img", id = "9002f4e0f3ec29dcf3e99f89")
+        @78 prompt_choice(speaker = "主角", portrait = "主角", id = "66fa1e8532fab5e66b74ed2e", [1 => ("50d06250fb8fd0a1947e9d25", "接受"), 2 => ("3b6a5d81147dde4825b50e7f", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+        @79 read_choice($Sel)
+        @80 if ($Sel == 1) {
+            @81 say("酒鬼王五", "放心吧，你帮我找来<color=255,128,0>10坛猴儿酒</color>，我不会亏待你的!", portrait = "\\Head\\城镇\\路人\\016.Img", id = "e66245139616b5e56be52455")
+            @82 SetTaskVar($酒鬼王五, 1)
+            @83 AddTaskLog("酒鬼王五")
+            @84 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @85 return
+        } @86
+        @87 say("主角", "我可没时间，现在有事在身，你找别人吧！", portrait = "主角", id = "a228eafdf5f2678d178a36b7")
+        @88 say("酒鬼王五", "那真是太可惜了！", portrait = "\\Head\\城镇\\路人\\016.Img", id = "26f9e014de04d7366884c075")
+        @89 return
+    } @90
+    @92 if ($酒鬼王五 == 1) {
+        @93 GetItem("猴儿酒", 1, $数量)
+        @94 if ($数量 < 10) {
+            @95 say("酒鬼王五", "少侠放心，只要你帮我找到10坛酒，我肯定不会亏待你。", portrait = "\\Head\\城镇\\路人\\016.Img", id = "4429b7be081f0a699c0e36f4")
+            @96 return
+        } @97
+        @98 say("酒鬼王五", "多谢少侠，这些钱和药送给你，算是闯荡江湖的盘缠吧。", portrait = "\\Head\\城镇\\路人\\016.Img", id = "ec98c6d7dd19cb2bd1797bb3")
+        @99 run_task("\\Task\\杭州城\\酒鬼王五奖励.txt", target = "task\\杭州城\\酒鬼王五奖励.txt", resolution = "resolved")
+        @101 return
+    } @102
+    @104 if_open ($酒鬼王五 > 1)
+    @106 if ($L < 28) {
+        @107 say("酒鬼王五", "今朝有酒今朝醉,明日愁来明日愁.哈哈哈,好酒!", portrait = "\\Head\\城镇\\路人\\016.Img", id = "00fdd6a5f84fe4a053e20248")
+        @108 return
+    } @109
+    @110 if ($酒瘾又犯 < 1) {
+        @111 say("酒鬼王五", "自从上回喝了猴儿酒,至今不能忘怀.只可惜那十坛太少了,不能尽兴.少侠,能否再为我找些佳酿来?", portrait = "\\Head\\城镇\\路人\\016.img", id = "b317ad50f8b3a637a75017de")
+        @112 prompt_choice(speaker = "主角", portrait = "主角", id = "60757b99f2284f06329f42d9", [1 => ("c7f48e9b4cf8b6113b7a8c8d", "好吧,我再去帮你找些猴儿酒来."), 2 => ("3b8daacdddd2218cbd06e639", "对不起,我不想再跑这趟冤枉路了.")], args = ["主角", "主角", "好吧,我再去帮你找些猴儿酒来.", "对不起,我不想再跑这趟冤枉路了.", ""])
+        @113 read_choice($Sel)
+        @114 if ($Sel == 1) {
+            @115 say("酒鬼王五", "不是猴儿酒,是七星老窖.这种酒只有<color=255,128,0>七星洞</color>深处的<color=255,128,0>幻影蝙蝠</color>才能酿造,味道胜过猴儿酒百倍.", portrait = "\\Head\\城镇\\路人\\016.Img", id = "88452cb6e714598b2edc2b7d")
+            @116 say("主角", "什么?七星洞!那么危险的地方,我才不去.", portrait = "主角", id = "2ce64bb20be1e47aadcdce01")
+            @117 say("酒鬼王五", "放心吧，你帮我找来<color=255,128,0>10坛七星老窖</color>,我就将<color=255,128,0>清风之露</color>送给你,这可是好东西哦!<color=255,128,0>王道婆</color>四处找都找不到呢!嘿嘿,我就是不给她!", portrait = "\\Head\\城镇\\路人\\016.Img", id = "5825487f31279d7bfa8c2863")
+            @118 SetTaskVar($酒瘾又犯, 1)
+            @119 AddTaskLog("酒瘾又犯")
+            @120 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @121 return
+        } @122
+        @123 say("主角", "对不起,我不想再跑这趟冤枉路了.", portrait = "主角", id = "53bc6b8199be636a850b4126")
+        @124 say("酒鬼王五", "那真是太可惜了！", portrait = "\\Head\\城镇\\路人\\016.Img", id = "a9a5d85fdc7cc94fff89d2aa")
+        @125 return
+    } @126
+    @128 if ($酒瘾又犯 == 1) {
+        @129 GetItem("七星老窖", 1, $qxlj)
+        @130 if ($qxlj < 10) {
+            @131 say("酒鬼王五", "少侠放心，只要你帮我找到这10坛酒,我肯定不会亏待你.", portrait = "\\Head\\城镇\\路人\\016.Img", id = "5f8542089ef30f6fcbc234a4")
+            @132 return
+        } @133
+        @134 say("酒鬼王五", "真是好酒,我要痛饮一场!多谢少侠,这<color=255,128,0>清风之露</color>就送给你了!如果你肯送给<color=255,128,0>王道婆(135,108)</color>,她肯定会报答你的.", portrait = "\\Head\\城镇\\路人\\016.Img", id = "bffe430502515d484a0b4efc")
+        @135 run_task("\\Task\\杭州城\\酒瘾又犯奖励.txt", target = "task\\杭州城\\酒瘾又犯奖励.txt", resolution = "resolved")
+        @137 return
+    } @138
+    @140 if ($酒瘾又犯 == 2) {
+        @141 if ($清风之露任务 < 2) {
+            @142 GetItem("清风之露", 1, $tmp)
+            @143 if ($tmp < 1) {
+                @144 say("酒鬼王五", "把清风之露收好吧，王道婆可是想要都要不到嘞!", portrait = "\\Head\\城镇\\路人\\016.Img", id = "7ace422755e0a3050b6f87f9")
+                @145 run_task("\\Task\\杭州城\\补清风之露.txt", target = "task\\杭州城\\补清风之露.txt", resolution = "resolved")
+                @146 return
+            } @147
+            @148 say("酒鬼王五", "听说王道婆正需要这个清风之露呢!", portrait = "\\Head\\城镇\\路人\\016.Img", id = "6a2792363dc164b4ca3c94e6")
+            @149 return
+        } @150
+        @151 say("酒鬼王五", "这酒真不错!", portrait = "\\Head\\城镇\\路人\\016.Img", id = "6fab9e4c27d4ebffc1f5c9be")
+        @152 return
+    } @153
+    @155 say("酒鬼王五", "少侠还有事吗？", portrait = "\\Head\\城镇\\路人\\016.Img", id = "d84ece9e174f9edd1a15a801")
+    @156 end_proc
+}

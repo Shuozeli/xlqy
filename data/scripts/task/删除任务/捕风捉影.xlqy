@@ -1,0 +1,23 @@
+// Migrated from task\删除任务\捕风捉影.txt
+#[source(path = "Usr/GameServer/Task/删除任务/捕风捉影.txt", sha256 = "7f0045b95d52c92079fe0323d9a885071a757b462801794d3ef58acf3175d483", bytes = 535, encoding = "utf-8-sig")]
+script server "task\\删除任务\\捕风捉影.txt" vpath "\\Task\\删除任务\\捕风捉影.txt" {
+    @2 proc Main {
+        @4 GetTaskLog($捕风捉影)
+        @5 if ($捕风捉影 >= 1) {
+            @6 SendMsgToSpc("主线任务第二章第二篇已经完成")
+            @7 return
+        } @8
+        @10 DeleTaskLog($捕风捉影)
+        @11 DeleTaskLog($鹤发童颜)
+        @12 DeleTaskLog($其人之道)
+        @13 DeleTaskLog($坐地取利)
+        @14 DeleTaskLog($霹雳黄雷)
+        @15 SetTaskVar($捕风捉影, 0)
+        @16 SetTaskVar($鹤发童颜, 0)
+        @17 SetTaskVar($其人之道, 0)
+        @18 SetTaskVar($坐地取利, 0)
+        @19 SetTaskVar($霹雳黄雷, 0)
+        @20 SendMsgToSpc("主线任务第二章第二篇已删除")
+        @21 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @22
+}

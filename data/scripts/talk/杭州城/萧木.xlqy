@@ -1,0 +1,99 @@
+// Migrated from talk\杭州城\萧木.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/萧木.txt", sha256 = "063e00b9b9561c6c21d862985a053a54d549d2b63e3e1f7edf7a0e060cc26cde", bytes = 3740, encoding = "utf-8-sig")]
+#[keep_raw]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/萧木") id "talk\\杭州城\\萧木.txt" vpath "\\Talk\\杭州城\\萧木.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @3 GetTeamNum($人数) @raw("GetTeamNum($人数)")
+        @4 if ($人数 != 2) @raw("If($人数 !=2 )") {
+            @5 TellTwoPersonQuest("talk\\杭州城\\萧木.txt") @raw("TellTwoPersonQuest()")
+            @5 say("萧木", "只有你一个人怎么帮我呢?", portrait = "\\Head\\城镇\\公子\\009.Img", id = "cea473c50d7f8994cba922df") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"只有你一个人怎么帮我呢?\")")
+            @6 return @raw("Return")
+        } @7 @raw("EndIf")
+        @9 GetPartner($情侣) @raw("GetPartner($情侣)")
+        @10 if ($情侣 != 1) @raw("If($情侣 != 1)") {
+            @11 say("萧木", "只有你一个人怎么帮我呢?", portrait = "\\Head\\城镇\\公子\\009.Img", id = "2a1091b307ea154b0242b98c") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"只有你一个人怎么帮我呢?\")")
+            @12 return @raw("Return")
+        } @13 @raw("EndIf")
+        @15 GetTeamPartner($队友情侣) @raw("GetTeamPartner($队友情侣)")
+        @16 if ($队友情侣 != 1) @raw("If($队友情侣 != 1)") {
+            @17 TellTwoPersonQuest("talk\\杭州城\\萧木.txt") @raw("TellTwoPersonQuest()")
+            @17 say("萧木", "只有你一个人怎么帮我呢?", portrait = "\\Head\\城镇\\公子\\009.Img", id = "cffff9f06b558d31db782063") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"只有你一个人怎么帮我呢?\")")
+            @18 return @raw("Return")
+        } @19 @raw("EndIf")
+        @21 if ($一往情深 == 0) @raw("If($一往情深 == 0)") {
+            @22 say("萧木", "问世间情为何物…是不是人真的不该动情呢？", portrait = "\\Head\\城镇\\公子\\009.Img", id = "c67de3de8689aca4dc3c6994") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"问世间情为何物…是不是人真的不该动情呢？\")")
+            @23 say("主角", "在感叹些什么呢？遇到什么事情了吗？", portrait = "主角", id = "a1877e3a7907e023f28b8c8a") @raw("Talk(\"主角\",\"主角\",\"在感叹些什么呢？遇到什么事情了吗？\")")
+            @24 say("萧木", "我本一介书生，自在城外与彩霞有过一面之缘便久久不能忘怀，可是我现在穷困潦倒又身无分文，听说有一种带刺的玫瑰可以表达浓浓的爱意，这类玫瑰共有红白蓝黑紫五种颜色，虽随处可采集，可数量却不多，二位能不能帮我这个忙呢？", portrait = "\\Head\\城镇\\公子\\009.Img", id = "900adcf6169d1ebbd92305de") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"我本一介书生，自在城外与彩霞有过一面之缘便久久不能忘怀，可是我现在穷困潦倒又身无分文，听说有一种带刺的玫瑰可以表达浓浓的爱意，这类玫瑰共有红白蓝黑紫五种颜色，虽随处可采集，可数量却不多，二位能不能帮我这个忙呢？\")")
+            @25 prompt_choice(speaker = "主角", portrait = "主角", id = "ea49bc50072a5a5f8ec05db7", [1 => ("56206c3450b382f162a6285f", "1、好，我们尽力帮你"), 2 => ("c21c812eeed05044c7ab7d7a", "2、哇，跑路得累死，抱歉了")], args = ["主角", "主角", "1、好，我们尽力帮你", "2、哇，跑路得累死，抱歉了", ""]) @raw("Select(\"主角\",\"主角\",\"1、好，我们尽力帮你\",\"2、哇，跑路得累死，抱歉了\",\"\")")
+            @26 read_choice($Sel) @raw("GetSelection($Sel)")
+            @27 if ($Sel == 1) @raw("If($Sel == 1)") {
+                @28 say("萧木", "我要凑齐99朵玫瑰。红色，蓝色，紫色的玫瑰各25支吧，白玫瑰15支，剩下的9支就采黑玫瑰吧！麻烦二位了", portrait = "\\Head\\城镇\\公子\\009.Img", id = "ed7c657f8d9a88de9552e642") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"我要凑齐99朵玫瑰。红色，蓝色，紫色的玫瑰各25支吧，白玫瑰15支，剩下的9支就采黑玫瑰吧！麻烦二位了\")")
+                @29 AddTaskLog("一往情深") @raw("AddTaskLog(\"一往情深\")")
+                @30 run_task("\\Task\\情侣任务\\一往情深的奖励.txt", target = "task\\情侣任务\\一往情深的奖励.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\情侣任务\\一往情深的奖励.txt\")")
+                @31 return @raw("Return")
+            } @32 @raw("EndIf")
+            @33 if ($Sel == 2) @raw("If($Sel == 2)") {
+                @34 say("萧木", "我的命好苦啊，居然没人帮我。", portrait = "\\Head\\城镇\\公子\\009.Img", id = "d2e889e5cf441c91d9cadda3") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"我的命好苦啊，居然没人帮我。\")")
+                @35 return @raw("Return")
+            } @36 @raw("EndIf")
+            @37 return @raw("Return")
+        } @38 @raw("EndIf")
+        @40 if ($一往情深 == 1) @raw("If($一往情深 == 1)") {
+            @41 GetItem("红玫瑰", "25", "$hmg") @raw("GetItem(\"红玫瑰\",\"25\",\"$hmg\")")
+            @42 GetItem("白玫瑰", "15", "$bmg") @raw("GetItem(\"白玫瑰\",\"15\",\"$bmg\")")
+            @43 GetItem("蓝玫瑰", "25", "$lmg") @raw("GetItem(\"蓝玫瑰\",\"25\",\"$lmg\")")
+            @44 GetItem("黑玫瑰", "9", "$mg") @raw("GetItem(\"黑玫瑰\",\"9\",\"$mg\")")
+            @45 GetItem("紫玫瑰", "25", "$zmg") @raw("GetItem(\"紫玫瑰\",\"25\",\"$zmg\")")
+            @46 if ($hmg < 25) @raw("If($hmg << 25)") {
+                @47 say("萧木", "红玫瑰的数量还不够！", portrait = "\\Head\\城镇\\公子\\009.Img", id = "90216b722a63aa126dd1e3a4") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\", \"红玫瑰的数量还不够！\")")
+                @48 return @raw("Return")
+            } @49 @raw("EndIf")
+            @50 if ($bmg < 15) @raw("If($bmg << 15)") {
+                @51 say("萧木", "白玫瑰的数量还不够！", portrait = "\\Head\\城镇\\公子\\009.Img", id = "0e3d9e602da84c8784f1358e") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\", \"白玫瑰的数量还不够！\")")
+                @52 return @raw("Return")
+            } @53 @raw("EndIf")
+            @54 if ($lmg < 25) @raw("If($lmg << 25)") {
+                @55 say("萧木", "蓝玫瑰的数量还不够！", portrait = "\\Head\\城镇\\公子\\009.Img", id = "ba3e57ce665e16483e9624e1") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\", \"蓝玫瑰的数量还不够！\")")
+                @56 return @raw("Return")
+            } @57 @raw("EndIf")
+            @58 if ($mg < 9) @raw("If($mg << 9)") {
+                @59 say("萧木", "黑玫瑰的数量还不够！", portrait = "\\Head\\城镇\\公子\\009.Img", id = "e839dd1534758ed7dce69165") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\", \"黑玫瑰的数量还不够！\")")
+                @60 return @raw("Return")
+            } @61 @raw("EndIf")
+            @62 if ($zmg < 25) @raw("If($zmg << 25)") {
+                @63 say("萧木", "紫玫瑰的数量还不够！", portrait = "\\Head\\城镇\\公子\\009.Img", id = "3abe5e23e528c7aa2930e507") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\", \"紫玫瑰的数量还不够！\")")
+                @64 return @raw("Return")
+            } @65 @raw("EndIf")
+            @66 say("萧木", "你们果然帮我采集齐了，这玫瑰还真漂亮。", portrait = "\\Head\\城镇\\公子\\009.Img", id = "5db039f29960035fc7d41e38") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"你们果然帮我采集齐了，这玫瑰还真漂亮。\")")
+            @67 run_task("\\Task\\情侣任务\\一往情深的奖励.txt", target = "task\\情侣任务\\一往情深的奖励.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\情侣任务\\一往情深的奖励.txt\")")
+            @68 return @raw("Return")
+        } @69 @raw("EndIf")
+        @71 if ($一往情深 == 2) @raw("If($一往情深 == 2)") {
+            @72 say("萧木", "太好了,就是这种玫瑰,谢谢你们.我要把它绑成花束.送给我最心爱的人.", portrait = "\\Head\\城镇\\公子\\009.Img", id = "3f9edf1eaaeebf8ec1f1aa86") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"太好了,就是这种玫瑰,谢谢你们.我要把它绑成花束.送给我最心爱的人.\")")
+            @73 run_task("\\Task\\情侣任务\\一往情深的奖励.txt", target = "task\\情侣任务\\一往情深的奖励.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\情侣任务\\一往情深的奖励.txt\")")
+            @74 return @raw("Return")
+        } @75 @raw("EndIf")
+        @76 if ($一往情深 < 3) @raw("If($一往情深 << 3)") {
+            @77 return @raw("Return")
+        } @78 @raw("EndIf")
+        @79 if ($爱意绵绵 == 0) @raw("If($爱意绵绵 == 0)") {
+            @80 say("主角", "还有什么事吗？", portrait = "主角", id = "d8050806965773eaf1c16ef9") @raw("Talk(\"主角\",\"主角\",\"还有什么事吗？\")")
+            @81 say("萧木", "我还是没有勇气送过去，能否继续麻烦二位帮我送给彩霞呢？如果被拒绝，我也只能叹时不予我，从此发奋读书，不再想其它.", portrait = "\\Head\\城镇\\公子\\009.Img", id = "a7b46f012baeec5b78043a19") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"我还是没有勇气送过去，能否继续麻烦二位帮我送给彩霞呢？如果被拒绝，我也只能叹时不予我，从此发奋读书，不再想其它.\")")
+            @82 prompt_choice(speaker = "主角", portrait = "主角", id = "8c85c27f6061be5566ac04b3", [1 => ("9a0cf4e8ef217c9acfff9a7b", "1、真没办法，好吧~"), 2 => ("1df1762c68b7587468b1bfd2", "2、啊？这也要我们送？还是找别人去吧")], args = ["主角", "主角", "1、真没办法，好吧~", "2、啊？这也要我们送？还是找别人去吧", ""]) @raw("Select(\"主角\",\"主角\",\"1、真没办法，好吧~\",\"2、啊？这也要我们送？还是找别人去吧\",\"\")")
+            @83 read_choice($Sel) @raw("GetSelection($Sel)")
+            @84 if ($Sel == 1) @raw("If($Sel == 1)") {
+                @85 AddTaskLog("爱意绵绵") @raw("AddTaskLog(\"爱意绵绵\")")
+                @86 run_task("\\Task\\情侣任务\\爱意绵绵的奖励.txt", target = "task\\情侣任务\\爱意绵绵的奖励.txt", resolution = "resolved") @raw("RunTask(\"\\Task\\情侣任务\\爱意绵绵的奖励.txt\")")
+                @87 say("萧木", "彩霞就住在这城里面,多谢二位了！", portrait = "\\Head\\城镇\\公子\\009.Img", id = "eb0bd5b5b1b718b8facf2efb") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"彩霞就住在这城里面,多谢二位了！\")")
+                @88 return @raw("Return")
+            } @89 @raw("EndIf")
+            @90 say("萧木", "唉，居然没人肯帮我！", portrait = "\\Head\\城镇\\公子\\009.Img", id = "916db0167310daba53fdb1e2") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"唉，居然没人肯帮我！\")")
+            @91 return @raw("Return")
+        } @92 @raw("EndIf")
+        @93 say("萧木", "你们快帮我把玫瑰送给彩霞吧！", portrait = "\\Head\\城镇\\公子\\009.Img", id = "8dffc1d1a6aa1e8a015bf0a3") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"你们快帮我把玫瑰送给彩霞吧！\")")
+        @94 return @raw("Return")
+        @95 end_if @raw("EndIf")
+        @96 say("萧木", "小生定能高中...", portrait = "\\Head\\城镇\\公子\\009.Img", id = "bd8dcaad3fa78dd9a4b94ae7") @raw("Talk(\"\\Head\\城镇\\公子\\009.Img\",\"萧木\",\"小生定能高中...\")")
+    } @97 @raw("EndProc")
+}

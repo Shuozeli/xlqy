@@ -1,0 +1,21 @@
+// Migrated from task\杭州城\红蚂蚁粉.txt
+#[source(path = "Usr/GameServer/Task/杭州城/红蚂蚁粉.txt", sha256 = "5f4cd913e04224a93918843db3f5f35fbbb09e0f663cec551c3948e24cfe9b2c", bytes = 371, encoding = "utf-8-sig")]
+script server "task\\杭州城\\红蚂蚁粉.txt" vpath "\\Task\\杭州城\\红蚂蚁粉.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】红蚂蚁粉)
+        @3 if ($【启缘篇】红蚂蚁粉 == 0) {
+            @4 GetItem(malformed("红蚂蚁粉\"5") @raw("\"红蚂蚁粉\"5"), $数量) @raw("GetItem(\"红蚂蚁粉\"5,$数量)")
+            @5 if ($数量 < 5) {
+                @6 return
+            } @7
+            @8 TakeItem("红蚂蚁粉", 5)
+            @9 AddFame(1)
+            @10 GiveGold(35)
+            @11 AddExp(15000)
+            @12 SetTaskLog($【启缘篇】红蚂蚁粉, 1)
+            @13 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @14 DelTaskVar("收集红蚂蚁粉")
+            @15 return
+        } @16
+    } @17
+}

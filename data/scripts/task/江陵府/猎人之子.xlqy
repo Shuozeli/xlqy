@@ -1,0 +1,32 @@
+// Migrated from task\江陵府\猎人之子.txt
+#[source(path = "Usr/GameServer/Task/江陵府/猎人之子.txt", sha256 = "348d01d3b88aa508645bc467c83b78f697a2ef69212ecc2a475106d27baefdb5", bytes = 530, encoding = "utf-8-sig")]
+script server "task\\江陵府\\猎人之子.txt" vpath "\\Task\\江陵府\\猎人之子.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 58) {
+            @4 return
+        } @5
+        @7 GetTaskLog($猎人之子)
+        @8 if ($猎人之子 == 0) {
+            @9 SetKillNum($石锤象魔, 0)
+            @10 SetTaskLog($猎人之子, 1)
+            @11 SetTaskVar($猎人之子, 1)
+            @12 return
+        } @13
+        @15 if ($猎人之子 == 1) {
+            @16 GetKillNum($石锤象魔)
+            @17 if ($石锤象魔 < 15) {
+                @18 return
+            } @19
+            @20 GiveItem("象魔的藏宝图", 1)
+            @21 GiveGold(850)
+            @22 AddExp(59500)
+            @23 AddFame(1)
+            @24 SetTaskLog($猎人之子, 2)
+            @25 SetTaskVar($猎人之子, 2)
+            @26 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @27 DelKillNpc("石锤象魔")
+            @28 return
+        } @29
+    } @30
+}

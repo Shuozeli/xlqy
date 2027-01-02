@@ -1,0 +1,16 @@
+// Migrated from task\飞升\话说仙魔奖励.txt
+#[source(path = "Usr/GameServer/Task/飞升/话说仙魔奖励.txt", sha256 = "44654fdfddd7d7665a00e22bd7b1abe1d64d204bfa46b499b2d8d59e23c873c7", bytes = 192, encoding = "utf-8-sig")]
+script server "task\\飞升\\话说仙魔奖励.txt" vpath "\\Task\\飞升\\话说仙魔奖励.txt" {
+    @1 proc Main {
+        @3 GetLevel($l)
+        @4 if ($l < 60) {
+            @5 return
+        } @6
+        @8 GetTaskLog($话说仙魔)
+        @10 if ($话说仙魔 == 0) {
+            @11 SetTaskLog($话说仙魔, 1)
+            @12 SetTaskVar($话说仙魔, 2)
+            @13 return
+        } @14
+    } @17
+}

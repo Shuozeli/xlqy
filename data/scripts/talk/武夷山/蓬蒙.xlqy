@@ -1,0 +1,23 @@
+// Migrated from talk\武夷山\蓬蒙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\武夷山\\蓬蒙.txt", sha256 = "6bfc5f8f6b948d95a541290a0a7fa2217bbc921459d10dde3e8dbaec69f41bb1", bytes = 393, encoding = "gb18030")]
+on_talk npc("武夷山/蓬蒙") id "talk\\武夷山\\蓬蒙.txt" vpath "\\Talk\\武夷山\\蓬蒙.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("团聚中秋", $zgsh)
+        @4 if ($zgsh == 103) {
+            @5 say("主角", "妖物休走！", portrait = "主角", id = "f958536c32b833c67ef9f9ca")
+            @6 run_task("\\task\\活动\\中秋放怪.txt", target = "task\\活动\\中秋放怪.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @10 if ($zgsh == 106) {
+            @11 say("主角", "妖物休走！", portrait = "主角", id = "75b52563b4bd7e2cb56efa3b")
+            @12 run_task("\\task\\活动\\中秋放怪.txt", target = "task\\活动\\中秋放怪.txt", resolution = "resolved")
+            @13 return
+        } @14
+        @16 if ($zgsh == 109) {
+            @17 say("主角", "妖物休走！", portrait = "主角", id = "1690dddfa5a735ac45952d41")
+            @18 run_task("\\task\\活动\\中秋放怪.txt", target = "task\\活动\\中秋放怪.txt", resolution = "resolved")
+            @19 return
+        } @20
+        @22 say("主角", "你是谁？", portrait = "主角", id = "c26e469e79a8472dca6ec41b")
+    } @23
+}

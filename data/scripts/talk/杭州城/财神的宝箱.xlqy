@@ -1,0 +1,14 @@
+// Migrated from talk\杭州城\财神的宝箱.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\财神的宝箱.txt", sha256 = "731a36b3c511418c3a5d7861b2b5c95fca639520c6b81b03a565521ec4aa9ca4", bytes = 306, encoding = "gb18030")]
+on_talk npc("杭州城/财神的宝箱") id "talk\\杭州城\\财神的宝箱.txt" vpath "\\Talk\\杭州城\\财神的宝箱.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 30) {
+            @5 say("主角", "怎么打不开？难道是我功力不够？", portrait = "主角", id = "368dc341cf52361ce63ae64f")
+            @6 return
+        } @7
+        @8 say("财神", "恭喜你找到宝箱！祝你鼠年财源广进！四季发财！", portrait = "\\Head\\天宫\\078.Img", id = "cd562ceb0e50e64000fed8da")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+        @10 run_task("\\task\\活动\\财神宝箱.txt", target = "task\\活动\\财神宝箱.txt", resolution = "missing")
+    } @11
+}

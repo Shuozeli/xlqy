@@ -1,0 +1,18 @@
+// Migrated from talk\仙霞岭\妖狐.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\仙霞岭\\妖狐.txt", sha256 = "35c4be05f152b5433cb60350f420b22eb897abd690fb5f073864d7f8c5b41678", bytes = 391, encoding = "gb18030")]
+on_talk npc("仙霞岭/妖狐") id "talk\\仙霞岭\\妖狐.txt" vpath "\\Talk\\仙霞岭\\妖狐.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("真情七夕", $tmp)
+        @4 if ($tmp == 1) {
+            @5 say("妖狐", "你长得好俊啊！羡慕死人家了。", portrait = "\\Head\\邪派\\护法\\018.img", id = "c77d49cf9ad77a373af5045a")
+            @6 run_task("\\Task\\活动\\七夕奖励.txt", target = "task\\活动\\七夕奖励.txt", resolution = "missing")
+            @7 return
+        } @8
+        @10 if ($tmp == 7) {
+            @11 say("妖狐", "你长得好俊啊！羡慕死人家了。", portrait = "\\Head\\邪派\\护法\\018.img", id = "d071466d92ab389ad1d2167c")
+            @12 run_task("\\Task\\活动\\七夕奖励.txt", target = "task\\活动\\七夕奖励.txt", resolution = "missing")
+            @13 return
+        } @14
+        @16 say("银尾妖狐", "快黑天吧……", portrait = "\\Head\\邪派\\护法\\018.img", id = "b1be3e66c826feac50d4411f")
+    } @18
+}

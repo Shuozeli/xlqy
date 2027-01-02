@@ -1,0 +1,66 @@
+// Migrated from talk\杭州城\行脚商.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/行脚商.txt", sha256 = "a96f688b7cc9a631abb7d83e768bcf6b1ab87caa52cd6297b55215c3edc3a906", bytes = 2996, encoding = "utf-8-sig")]
+on_talk npc("杭州城/行脚商") id "talk\\杭州城\\行脚商.txt" vpath "\\Talk\\杭州城\\行脚商.txt" {
+    @1 proc Main {
+        @2 if ($帮助凤仙 == 2) {
+            @3 if ($行商艰难 == 0) {
+                @4 say("行脚商", "要麝香吗？我这可是正宗名药！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "515d49735df3374d30e55a91")
+                @5 say("主角", "哦？麝香，我想要！", portrait = "主角", id = "b6f388dd81ccdef33d11205c")
+                @6 say("行脚商", "这麝香可是很名贵的药材，不是一般人可以买得起的！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "93a818aab28c205bafa2149c")
+                @7 say("主角", "那需要多少钱？我急着拿药救人！", portrait = "主角", id = "af8b40f281da46cab14f5cd6")
+                @8 say("行脚商", "呵呵，看在少侠救人的面上，我就要你50两吧！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "005dbcc374814157f401bfe8")
+                @9 prompt_choice(speaker = "主角", portrait = "主角", id = "0e8f7f5e28780406ac59e1dc", [1 => ("d0d0fce472f511d1f722383f", "愿意"), 2 => ("573ef8674a979eb9e2f74311", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+                @10 read_choice($Sel)
+                @11 if ($Sel == 1) {
+                    @12 GetGold($G)
+                    @13 if ($G < 50) {
+                        @14 say("行脚商", "您的钱不够！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "9ff898c9237bb93d45272b71")
+                        @15 return
+                    } @16
+                    @17 say("行脚商", "好，这是麝香，你收好！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "b9a4c1f52a89b796ef8f4c9b")
+                    @18 run_task("\\Task\\杭州城\\获得麝香.txt", target = "task\\杭州城\\获得麝香.txt", resolution = "resolved")
+                    @19 return
+                } @20
+                @21 return
+            } @22
+            @24 return
+        } @25
+        @29 if ($帮助凤仙 == 3) {
+            @30 if ($行商艰难 == 1) {
+                @31 say("主角", "好你个行脚商，敢骗我，人命关天，也容你拿来胡闹吗？", portrait = "主角", id = "1a1259b52b7c7514a14e031d")
+                @32 say("行脚商", "少侠，少侠，您先消消气，请先听我解释一下！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "96e3b9bcd6ab143af0d36a26")
+                @33 say("主角", "还有什么好解释的？你们这些黑心的家伙！", portrait = "主角", id = "5e273fd6247a5d59da8c7e72")
+                @34 say("行脚商", "少侠，并非我有意欺骗您，我实在也是逼不得已啊！想我在这里也卖了10多年的货了，又欺骗过谁呢？", portrait = "\\Head\\城镇\\老板\\004.Img", id = "f542bf7dc6ef4b9d2764ad47")
+                @35 say("主角", "那到底是怎么回事？", portrait = "主角", id = "5e995716a55eeeeb1ffd7ee5")
+                @36 say("行脚商", "前一阵，我碰到一伙贼人，他们抢走了我全部家当，并威逼我在这里卖这些假药，如果我每天不给他们1000两，他们就杀了我全家！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "c17d8c32f6004018cf62d55c")
+                @37 say("行脚商", "少侠，我也是无可奈何啊！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "88a17e2b4bcf8bffc3942f49")
+                @38 say("主角", "那你还有没有麝香了？", portrait = "主角", id = "bad91520c171f748b2dafcce")
+                @39 say("行脚商", "当然有，不过已经尽数被他们抢走了！少侠，您大恩大德，帮我除掉他们，并把我的家当夺回来好吗？", portrait = "\\Head\\城镇\\老板\\004.Img", id = "12230ad453fd555f158bd073")
+                @40 prompt_choice(speaker = "主角", portrait = "主角", id = "13fe4876d0df175816438bd2", [1 => ("7d09bc62091c78446ded4cc9", "愿意"), 2 => ("eab67bbfd5fda9812f11cd2a", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+                @41 read_choice($Sel)
+                @42 if ($Sel == 1) {
+                    @43 say("行脚商", "我知道<color=255,128,64>强盗无踪</color>一伙人经常出现在西郊外！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "4f8bcbc3d9958c9aa2e1c366")
+                    @44 say("主角", "好吧，你在这里等！", portrait = "主角", id = "f09c216bc4836856fb53a8be")
+                    @45 AddTaskLog("行商艰难")
+                    @46 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @47 SetTaskVar($行商艰难, 2)
+                    @48 return
+                } @49
+                @50 return
+            } @51
+            @53 if ($行商艰难 == 2) {
+                @54 GetItem("行脚商的家当", 1, $jd)
+                @55 if ($jd < 1) {
+                    @56 say("行脚商", "少侠，你一定要帮帮我！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "0049e22c2975f39bb93fe328")
+                    @57 return
+                } @58
+                @59 say("行脚商", "谢谢少侠，你的大恩大德我没齿难忘！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "009978a158fecd89ed4e39f4")
+                @60 say("行脚商", "这是真麝香，就送给您了！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "20010ae1110aed512be6102d")
+                @61 run_task("\\Task\\杭州城\\夺回家当奖励.txt", target = "task\\杭州城\\夺回家当奖励.txt", resolution = "resolved")
+                @62 return
+            } @63
+            @64 return
+        } @65
+        @67 say("行脚商", "神秘货物，先买先得！", portrait = "\\Head\\城镇\\老板\\004.Img", id = "a433607fb9c627327d39c8c4")
+    } @68
+}

@@ -1,0 +1,15 @@
+// Migrated from talk\主角\通缉流放符.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\通缉流放符.txt", sha256 = "4688ba1276d9514b2501927228ddbcf2736aa55e8b0f6ca8d7b5438b854aab82", bytes = 282, encoding = "gb18030")]
+on_talk npc("主角/通缉流放符") id "talk\\主角\\通缉流放符.txt" vpath "\\Talk\\主角\\通缉流放符.txt" {
+    @1 proc Main {
+        @2 say("", "请输入你要通缉流放的角色名称，请注意：只有PK值大于20以上的角色才能被流放。", id = "9e3405a1c84242e4a44eee5a")
+        @3 InputValue("输入角色名称", 14)
+        @4 GetInput($Name)
+        @5 CompString($Name, "", $empty)
+        @6 if ($empty == 0) {
+            @7 return
+        } @8
+        @9 SetTaskStr($Name)
+        @10 run_task("\\Task\\特殊道具\\通缉流放符.txt", target = "task\\特殊道具\\通缉流放符.txt", resolution = "resolved")
+    } @11
+}

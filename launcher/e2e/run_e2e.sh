@@ -103,7 +103,7 @@ if [ ! -d "$PKG2" ]; then
   cp -c -R "$PKG" "$PKG2"
   find "$PKG2/content/assets/enemies/sheets" -name '*.png' | sort | head -40 | while read -r f; do
     printf 'xlqy-e2e-v2' >> "$f"; done
-  printf '\n' >> "$PKG2/content/data/tasks/task_ir.json"
+  printf '\n' >> "$PKG2/content/data/tasks/scripts.fbs"
   echo "v2 marker" > "$PKG2/content/data/e2e-v2.txt"
 fi
 v1m=$(ls "$STORE"/manifests/*.xsg | head -1)

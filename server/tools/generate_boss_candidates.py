@@ -197,7 +197,10 @@ def classify_priority(evidence: set[str], script_commands: set[str], death_scrip
 def build_candidates() -> list[dict]:
     templates = load_json(ROOT / "data/monsters/templates.json")
     deaths = load_json(ROOT / "data/monsters/source_death_scripts.json")
-    task_ir = load_json(ROOT / "data/tasks/task_ir.json")
+    import sys as _sys
+    _sys.path.insert(0, str(ROOT / "tools"))
+    import script_ir  # noqa: E402
+    task_ir = script_ir.load_scripts(ROOT / "data/tasks/scripts.fbs")
     quests = load_json(ROOT / "data/tasks/task_presentation.json")
     fixed = load_json(ROOT / "data/monsters/by_map.json")
     populations = load_json(ROOT / "data/monsters/population_by_map.json")

@@ -1,0 +1,43 @@
+// Migrated from talk\江陵府\曹正.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/曹正.txt", sha256 = "2979202b6d8a6600cbcbfb0d16b8d8334258c57182de5e96c29cf674ed7b446c", bytes = 1581, encoding = "utf-8-sig")]
+on_talk npc("江陵府/曹正") id "talk\\江陵府\\曹正.txt" vpath "\\Talk\\江陵府\\曹正.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 55) {
+            @4 say("曹正", "本大人的游兴正高.", portrait = "\\Head\\城镇\\公子\\021.img", id = "3ab6e71cdcae7a5a51ced00d")
+            @5 return
+        } @6
+        @7 if ($忍死须臾 == 2) {
+            @8 say("曹正", "你是什么人,敢败本大人的游兴?", portrait = "\\Head\\城镇\\公子\\021.img", id = "cc2d35b31ef7b804e4c8e98b")
+            @9 say("主角", "我是仙霞岭密道巨斧大王的手下.识相的交出刘恭谨的回信,不然送你归西.", portrait = "主角", id = "642164c4d23c41d29a6f2f8e")
+            @10 say("曹正", "混账!找死!", portrait = "\\Head\\城镇\\公子\\021.img", id = "89abaebfdde4fe42735b3631")
+            @11 ResetKillNum($曹正)
+            @12 NpcAttack("曹正")
+            @13 run_task("\\Task\\江陵府\\忍死须臾.txt", target = "task\\江陵府\\忍死须臾.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @17 if ($忍死须臾 == 3) {
+            @18 if ($曹正 < 1) {
+                @19 NpcAttack("曹正")
+                @20 return
+            } @21
+            @22 say("曹正", "好汉饶命!好汉饶命!我愿送大侠一百万钱,求大侠放过我.", portrait = "\\Head\\城镇\\公子\\021.img", id = "b0fb708d3c6bca0721dec93e")
+            @23 say("主角", "还想贿赂我?交出刘恭谨的回信,或者去见阎王,你自己选择.", portrait = "主角", id = "065cb4e7ca065b69db788780")
+            @24 say("曹正", "回信在此,请大侠笑纳.", portrait = "\\Head\\城镇\\公子\\021.img", id = "99182cb3da5138c47e53dbe3")
+            @25 say("主角", "早交出来不就免了皮肉之苦?真是个狗官.巨斧大王一定会提拔我的,哈哈哈.", portrait = "主角", id = "b5be9e1dc70c56338c57146f")
+            @26 FadeOut()
+            @27 say("", "（事件结束后，李绅:不知为什么,曹正派人到处张贴悬赏仙霞岭密道巨斧大王的告示）", portrait = "\\Head\\城镇\\公子\\021.img", id = "9ab94ca739876749f5cc037d")
+            @28 FadeIn()
+            @29 run_task("\\Task\\江陵府\\忍死须臾.txt", target = "task\\江陵府\\忍死须臾.txt", resolution = "resolved")
+            @30 return
+        } @31
+        @32 if ($忍死须臾 == 4) {
+            @33 say("曹正", "回信已经给大侠了,大侠高抬贵手.", portrait = "\\Head\\城镇\\公子\\021.img", id = "9b0ff99c7a73cdb7c47027e1")
+            @34 return
+        } @35
+        @37 if ($忍死须臾 > 4) {
+            @38 say("曹正", "仙霞岭秘道的巨斧大王居然没了音信,难道是怕了本官.", portrait = "\\Head\\城镇\\公子\\021.img", id = "af4c4bd07bddc7a9ff18fd74")
+            @39 return
+        } @40
+    } @42
+}

@@ -1,0 +1,80 @@
+// Migrated from talk\太湖湖底\太湖龙王.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖湖底/太湖龙王.txt", sha256 = "75f5ea4f84e9ecb8aa788ffffc8bc152a6da9e96c8e9cd8894109d8f64a7647c", bytes = 3955, encoding = "utf-8-sig")]
+on_talk npc("太湖湖底/太湖龙王") id "talk\\太湖湖底\\太湖龙王.txt" vpath "\\Talk\\太湖湖底\\太湖龙王.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 say("太湖龙王", "太湖龙宫,不得擅闯!", portrait = "\\Head\\天宫\\066.Img", id = "00436e98894e3e1a62449345")
+            @5 return
+        } @6
+        @7 if ($屠龙记 < 2) {
+            @8 say("太湖龙王", "太湖龙宫,不得擅闯!", portrait = "\\Head\\天宫\\066.Img", id = "7e90e0dd77cd97a9bc9ae1f8")
+            @9 return
+        } @10
+        @11 if ($龙女奇缘 == 0) {
+            @12 say("太湖龙王", "岂有此理!虽然我女儿是不死之身,你伤不了她的元神,但冒犯我们太湖水族其罪当诛!", portrait = "\\Head\\天宫\\066.Img", id = "20d02a76acdc77f8e785511a")
+            @13 say("主角", "我做错了事万分愧疚,龙王要杀要剐悉听尊便,我决不皱一下眉头.", portrait = "主角", id = "6a690b9844e78e8a24bfe9bb")
+            @14 say("太湖龙王", "你倒够硬气,我就给你一个将功赎罪的机会.你去为本王做一件事,如何?", portrait = "\\Head\\天宫\\066.Img", id = "8cfd42a3a99b631372e35b28")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "1858b9f6585976d9a9bea8ca", [1 => ("2f94354cd047c789b727688a", "请龙王吩咐,只要不悖侠道不违良心,我愿意去做."), 2 => ("38b2ba6aa79f59c1be639c56", "士可杀,不可辱!我不会为你做任何事.")], args = ["主角", "主角", "请龙王吩咐,只要不悖侠道不违良心,我愿意去做.", "士可杀,不可辱!我不会为你做任何事.", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("太湖龙王", "我女儿的元神真娘和那个裴松的鬼魂私奔了,我女儿死心塌地要和那个穷小子在一起,本王劝不回她.你去把裴松的魂魄打散,让他永世不得超生,免得耽误我女儿终身.", portrait = "\\Head\\天宫\\066.Img", id = "78beb6c84d4a03ce1302341a")
+                @19 say("主角", "这么做太过分了,你干脆杀了我.我能做到的就是去劝你的女儿回来,伤天害理的事我死都不做.", portrait = "主角", id = "ca50a0b1ecc580067162c1ef")
+                @20 say("太湖龙王", "你能让我的女儿回心转意也行,本王就饶了那个穷小子.", portrait = "\\Head\\天宫\\066.Img", id = "f48bc401525c36e2d6f72da0")
+                @21 SetTaskVar($龙女奇缘, 1)
+                @22 AddTaskLog("龙女奇缘")
+                @23 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @24 return
+            } @25
+            @26 if ($Sel == 2) {
+                @27 say("太湖龙王", "大胆!好生无礼!趁本王没有发怒快快离开,否则让你葬身这太湖湖底.", portrait = "\\Head\\天宫\\066.Img", id = "cce4dd53a8a18e95a0c98c26")
+                @28 return
+            } @29
+        } @30
+        @32 if ($龙女奇缘 == 1) {
+            @33 say("太湖龙王", "你还不快去!真娘和裴松跑不了多远,快去抓他们回来见本王!", portrait = "\\Head\\天宫\\066.Img", id = "59a37f544af7a610eb2b03b0")
+            @34 return
+        } @35
+        @37 if ($龙女奇缘 == 2) {
+            @38 say("太湖龙王", "你还不快去!真娘和裴松跑不了多远,快去抓他们回来见本王!", portrait = "\\Head\\天宫\\066.Img", id = "a5fffbd0065f3b7d3f73f75b")
+            @39 return
+        } @40
+        @42 if ($龙女奇缘 == 3) {
+            @43 say("太湖龙王", "你还不快去!真娘和裴松跑不了多远,快去抓他们回来见本王!", portrait = "\\Head\\天宫\\066.Img", id = "351f4910ee1b02f0724f9696")
+            @44 return
+        } @45
+        @47 if ($龙女奇缘 == 4) {
+            @48 say("太湖龙王", "你还不快去!真娘和裴松跑不了多远,快去抓他们回来见本王!", portrait = "\\Head\\天宫\\066.Img", id = "07d37393f52bc2be287100ad")
+            @49 return
+        } @50
+        @52 if ($龙女奇缘 == 5) {
+            @53 GetItem("溪山行旅图", 1, $xsxl)
+            @54 if ($xsxl < 1) {
+                @55 say("太湖龙王", "你还不快去!真娘和裴松跑不了多远,快去抓他们回来见本王!", portrait = "\\Head\\天宫\\066.Img", id = "b28dc50e7f6f74f4b26b0616")
+                @56 return
+            } @57
+            @58 say("太湖龙王", "<color=10,250,200>溪山行旅图</color>!你居然能得到这幅神品!把这幅画让给本王,本王送你一座金山.", portrait = "\\Head\\天宫\\066.Img", id = "0923667d7395ec522b0acb57")
+            @59 say("主角", "金山我不稀罕,只要你肯把真娘嫁给裴松,这幅画我可以赠你.", portrait = "主角", id = "a8ed76fba9e4a65e9e76ea42")
+            @60 say("太湖龙王", "我不会把女儿嫁给没有本事的脓包,那个穷小子也好,你也好,胜过本王才有的商量.", portrait = "\\Head\\天宫\\066.Img", id = "04f372d2164ef9f26b758f2d")
+            @61 say("主角", "裴秀才手无缚鸡之力,看来只好我来与前辈过两招了.点到为止吧.", portrait = "主角", id = "9f540d09025e86359e1d07ef")
+            @62 run_task("\\Task\\杭州城\\太湖龙王的奖励.txt", target = "task\\杭州城\\太湖龙王的奖励.txt", resolution = "resolved")
+            @63 ResetKillNum($太湖龙王)
+            @64 NpcAttack("太湖龙王")
+            @65 return
+        } @66
+        @68 if ($龙女奇缘 == 6) {
+            @69 if ($太湖龙王 < 1) {
+                @70 say("太湖龙王", "你打赢了本王才有的商量.", portrait = "\\Head\\天宫\\066.Img", id = "345fdbb93afb8fe781a51766")
+                @71 NpcAttack("太湖龙王")
+                @72 return
+            } @73
+            @74 say("太湖龙王", "你的功夫如此了得,不日必然在江湖扬名.裴秀才有你这样的朋友,做本王的女婿也不算辱我门庭.看在<color=10,250,200>溪山行旅图</color>的份上,这门婚事我答应了,你去叫他们回来吧.", portrait = "\\Head\\天宫\\066.Img", id = "2ff1548d89854aa8e35ece35")
+            @75 run_task("\\Task\\杭州城\\太湖龙王的奖励.txt", target = "task\\杭州城\\太湖龙王的奖励.txt", resolution = "resolved")
+            @76 return
+        } @77
+        @79 if ($龙女奇缘 > 6) {
+            @80 say("太湖龙王", "<color=10,250,200>溪山行旅图</color>,真是世间神品!本王终于得到了,哈哈哈!", portrait = "\\Head\\天宫\\066.Img", id = "1bea2ca18114353b23e67f62")
+            @81 return
+        } @82
+    } @83
+}

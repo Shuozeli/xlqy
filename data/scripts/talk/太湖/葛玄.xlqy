@@ -1,0 +1,49 @@
+// Migrated from talk\太湖\葛玄.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖/葛玄.txt", sha256 = "67142d9b452c86fe8d7311665373ce03ca2ad6b647a5d31847cb1a1f2bb31656", bytes = 1689, encoding = "utf-8-sig")]
+on_talk npc("太湖/葛玄") id "talk\\太湖\\葛玄.txt" vpath "\\Talk\\太湖\\葛玄.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("白特之灾", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("葛玄", "我要好生安葬道童.", portrait = "\\Head\\城镇\\特色\\004.Img", id = "64078e2676aac9ec5bae1dc6")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 42) {
+            @9 say("葛玄", "都怪为师道行疏浅,唉!", portrait = "\\Head\\城镇\\特色\\004.Img", id = "33349e7abeaa59a938b8ac00")
+            @10 return
+        } @11
+        @12 if ($白特之灾 < 1) {
+            @13 say("葛玄", "习武之人,能否为贫道做一件事?", portrait = "\\Head\\城镇\\特色\\004.Img", id = "32211559e543eddee4288e5d")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "bf39bec7a6b268f2445aa868", [1 => ("f4917487e0e5eede26218e04", "可以,做什么事?"), 2 => ("8639f648407ec0fcf2f309c2", "不行,我现在没有时间.")], args = ["主角", "主角", "可以,做什么事?", "不行,我现在没有时间.", ""])
+            @15 read_choice($Sel)
+            @16 if ($Sel == 1) {
+                @17 say("主角", "请问道长有何吩咐?", portrait = "主角", id = "5e493ee6715a7db7b83bc60a")
+                @18 say("葛玄", "我的道童刚才在湖边洗马,被一条白练状的怪物卷到了湖里.贫道能辨认出那种怪物名叫白特,却不识水性治不了它.现在道童已凶多吉少,请你帮我找回道童的尸体,并为太湖除掉此害.", portrait = "\\Head\\城镇\\特色\\004.Img", id = "02a361430175991e37d02d60")
+                @19 SetTaskVar($白特之灾, 1)
+                @20 AddTaskLog("白特之灾")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 return
+            } @23
+            @24 if ($Sel == 2) {
+                @25 say("葛玄", "贫道还没有说是什么事你就拒绝了?", portrait = "\\Head\\城镇\\特色\\004.Img", id = "54d90ba1cdae99632ad36ec9")
+                @26 say("主角", "反正不是什么好事.", portrait = "主角", id = "f86680f1aff0b879a0bd7738")
+                @27 return
+            } @28
+        } @29
+        @30 if ($白特之灾 == 1) {
+            @31 GetItem("道童的尸体", 1, $dts)
+            @32 if ($dts < 1) {
+                @33 say("葛玄", "道童的尸体还没有找到?", portrait = "\\Head\\城镇\\特色\\004.Img", id = "2e51970a6f7c9ff16580ef57")
+                @34 return
+            } @35
+            @36 say("葛玄", "唉,都怪为师道行疏浅,害你枉送了性命.罢,罢,罢,我还是回山修行去吧.", portrait = "\\Head\\城镇\\特色\\004.Img", id = "7b1277cfabc00aa9053078dc")
+            @37 say("主角", "事已至此,道长节哀.", portrait = "主角", id = "5b9ad42dc81594db4a5bc110")
+            @38 run_task("\\Task\\杭州城\\葛玄的奖励.txt", target = "task\\杭州城\\葛玄的奖励.txt", resolution = "resolved")
+            @39 return
+        } @40
+        @41 if ($白特之灾 > 1) {
+            @42 say("葛玄", "我要好生安葬道童.", portrait = "\\Head\\城镇\\特色\\004.Img", id = "6a40f66bdc789f73dd950d69")
+            @43 return
+        } @44
+    } @45
+}

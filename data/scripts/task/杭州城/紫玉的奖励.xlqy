@@ -1,0 +1,22 @@
+// Migrated from task\杭州城\紫玉的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/紫玉的奖励.txt", sha256 = "852dc7007ce1c0fcc66d44c86036893fd9e27e504d0d04de30756a00916f3620", bytes = 296, encoding = "utf-8-sig")]
+script server "task\\杭州城\\紫玉的奖励.txt" vpath "\\Task\\杭州城\\紫玉的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 41) {
+            @4 return
+        } @5
+        @6 GetTaskLog($生别死恋)
+        @7 if ($生别死恋 == 1) {
+            @8 GetItem("珍珠袋", 5, $zzd)
+            @9 if ($zzd < 5) {
+                @10 return
+            } @11
+            @12 TakeItem("珍珠袋", 5)
+            @13 GiveItem("蝴蝶锦帕", 1)
+            @14 SetTaskLog($生别死恋, 2)
+            @15 SetTaskVar($生别死恋, 3)
+            @16 return
+        } @17
+    } @18
+}

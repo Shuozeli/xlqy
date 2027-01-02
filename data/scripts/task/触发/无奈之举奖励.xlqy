@@ -1,0 +1,73 @@
+// Migrated from task\触发\无奈之举奖励.txt
+#[source(path = "Usr/GameServer/Task/触发/无奈之举奖励.txt", sha256 = "5f80e4f93afe1961b808bcef7713d0ab308261471ef6815666b55cb608d39633", bytes = 1307, encoding = "utf-8-sig")]
+script server "task\\触发\\无奈之举奖励.txt" vpath "\\Task\\触发\\无奈之举奖励.txt" {
+    @1 proc Main {
+        @3 GetTaskLog($村中惨案)
+        @4 if ($村中惨案 >= 1) {
+            @5 return
+        } @6
+        @8 GetTaskLog($无奈之举)
+        @9 if ($无奈之举 == 0) {
+            @10 GetItem("固魂符", 1, $ghf)
+            @11 if ($ghf < 1) {
+                @12 SendMsgToSpc("没有『固魂符』")
+                @13 return
+            } @14
+            @15 SetTaskLog($无奈之举, 1)
+            @16 SetTaskVar($无奈之举, 2)
+            @17 return
+        } @18
+        @19 if ($无奈之举 == 1) {
+            @20 GetItem("固魂符", 1, $ghf)
+            @21 if ($ghf < 1) {
+                @22 SendMsgToSpc("没有『固魂符』")
+                @23 return
+            } @24
+            @25 GetItem("小妖角", 30, $xyj)
+            @26 GetItem("蛛丝", 20, $zs)
+            @27 if ($xyj < 30) {
+                @28 return
+            } @29
+            @30 if ($zs < 20) {
+                @31 return
+            } @32
+            @33 SetTaskLog($无奈之举, 2)
+            @34 SetTaskVar($无奈之举, 3)
+            @35 TakeItem("小妖角", 30)
+            @36 TakeItem("蛛丝", 20)
+            @37 return
+        } @38
+        @39 if ($无奈之举 == 2) {
+            @40 GetItem("固魂符", 1, $ghf)
+            @41 if ($ghf < 1) {
+                @42 SendMsgToSpc("没有『固魂符』")
+                @43 return
+            } @44
+            @45 GetItem("杀人蜂", 1, $srf)
+            @46 if ($srf < 1) {
+                @47 return
+            } @48
+            @49 SetTaskLog($无奈之举, 3)
+            @50 SetTaskVar($无奈之举, 4)
+            @51 TakeItem("杀人蜂", 1)
+            @52 GiveItem("固魂之符", 1)
+            @53 return
+        } @54
+        @55 if ($无奈之举 == 3) {
+            @56 GetItem("固魂符", 1, $ghf)
+            @57 if ($ghf < 1) {
+                @58 SendMsgToSpc("没有『固魂符』")
+                @59 return
+            } @60
+            @61 GetItem("固魂之符", 1, $zhf)
+            @62 if ($zhf < 1) {
+                @63 return
+            } @64
+            @65 SetTaskVar($无奈之举, 5)
+            @66 SetTaskLog($无奈之举, 4)
+            @67 TakeItem("固魂之符", 1)
+            @68 run_script("\\Talk\\杭州城\\二妮.txt", target = "talk\\杭州城\\二妮.txt", resolution = "resolved")
+            @69 return
+        } @70
+    } @71
+}

@@ -1,0 +1,7 @@
+// Migrated from talk\江陵府\皮货商人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/皮货商人.txt", sha256 = "9725b5a39d6a96bce267fbcbbc5dc6711c5b422841476f1f948f86048eb5ee3f", bytes = 135, encoding = "utf-8-sig")]
+on_talk npc("江陵府/皮货商人") id "talk\\江陵府\\皮货商人.txt" vpath "\\Talk\\江陵府\\皮货商人.txt" {
+    @1 proc Main {
+        @2 say("皮货商人", "这位客官，现在没有货了，今天不做生意了。", portrait = "\\head\\城镇\\老板\\010.img", id = "4521f3efca54020aa7e74af4")
+    } @3
+}

@@ -1,0 +1,20 @@
+// Migrated from talk\武夷山秘道\飞絮.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山秘道/飞絮.txt", sha256 = "8ec0f5bc01ad8a1562ab4d50a0bff1872970f53406425fd7d1495ba640718803", bytes = 737, encoding = "utf-8-sig")]
+on_talk npc("武夷山秘道/飞絮") id "talk\\武夷山秘道\\飞絮.txt" vpath "\\Talk\\武夷山秘道\\飞絮.txt" {
+    @1 proc Main {
+        @2 GetTeamNum($人数)
+        @3 GetBodyChange($kind, $file)
+        @4 if ($file == 99 @raw("099")) {
+            @5 if ($人数 == 2) {
+                @6 say("飞絮", "啊，我的宝宝，贝贝我终于找到你们了。真是太好了，太好了。来让我仔细看看。", portrait = "\\Head\\城镇\\老板娘\\014.Img", id = "3da7ea1954f96442eb38f4a8")
+                @7 say("主角", "这里，这么危险，主人我们还是赶紧回杭州城吧。", portrait = "主角", id = "7f555da9a748fb39db3d2db1")
+                @8 say("飞絮", "嗯，好的，我们这就回杭州城。", portrait = "\\Head\\城镇\\老板娘\\014.Img", id = "195418d8ab095806b6764984")
+                @9 run_task("\\Task\\活动\\飞絮的奖励.txt", target = "task\\活动\\飞絮的奖励.txt", resolution = "resolved")
+                @10 return
+            } @11
+            @12 say("飞絮", "啊，宝宝怎么就你一个呢？贝贝呢？！", portrait = "\\Head\\城镇\\老板娘\\014.Img", id = "000e96eb55cded386a9478e6")
+            @13 return
+        } @14
+        @15 say("飞絮", "啊，宝宝，贝贝，你们在哪啊！", portrait = "\\Head\\城镇\\老板娘\\014.Img", id = "b1807ac24f6a8e2c94a3fcbb")
+    } @16
+}

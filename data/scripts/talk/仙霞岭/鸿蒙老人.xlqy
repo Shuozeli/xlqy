@@ -1,0 +1,65 @@
+// Migrated from talk\仙霞岭\鸿蒙老人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\仙霞岭\\鸿蒙老人.txt", sha256 = "b8d536cda7e4312c8acdc078a34d0cd637066ecdb2661c6202c19caf6d0ac8b6", bytes = 2116, encoding = "gb18030")]
+on_talk npc("仙霞岭/鸿蒙老人") id "talk\\仙霞岭\\鸿蒙老人.txt" vpath "\\Talk\\仙霞岭\\鸿蒙老人.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 27) {
+            @4 say("鸿蒙老人", "好像看到一股紫气升起...", portrait = "\\head\\城镇\\老板\\031.Img", id = "d823d9d082d16118f3ba24ed")
+            @5 return
+        } @6
+        @7 GetTaskLog("鸿蒙老人", $tmp)
+        @8 if ($tmp >= 1) {
+            @9 say("鸿蒙老人", "少侠一向可好？", id = "448c027c24905fd9f4993d91")
+            @10 return
+        } @11
+        @15 if ($鸿蒙老人 == 0) {
+            @16 say("鸿蒙老人", "龙是我的宠物，我要把它装在一只葫芦里带走!", portrait = "\\head\\城镇\\老板\\031.Img", id = "354e669e868e8b72ad747a31")
+            @17 say("主角", "吹牛，凤还是我的宠物呢！", portrait = "主角", id = "13c699b4c7fd97b9d8ad6cd7")
+            @18 say("鸿蒙老人", "不信呀~难道你没听说过天下间有一个万能的葫芦能收尽天下所有的龙吗？", portrait = "\\head\\城镇\\老板\\031.Img", id = "bbb4aa5463308f236ad6cfbc")
+            @19 say("主角", "好像曾经听叶公提到过这事!难道还真的有这样的一个葫芦吗？", portrait = "主角", id = "c39862f3e7b103439693c7f0")
+            @21 say("鸿蒙老人", "那当然，只是那地方凶险万分，老头我没这个本事，少侠能不能帮个忙？", portrait = "\\head\\城镇\\老板\\031.Img", id = "6d500cb55efa8a77a4296966")
+            @22 prompt_choice(speaker = "主角", portrait = "主角", id = "b35f8088e7892446e7fb0702", [1 => ("4989df54559e341fa2186104", "听起来不错，我去!"), 2 => ("882114ef82a82822fad3331d", "不关我的事.")], args = ["主角", "主角", "听起来不错，我去!", "不关我的事.", ""])
+            @23 read_choice($Sel)
+            @24 if ($Sel == 1) {
+                @25 say("鸿蒙老人", "这只葫芦名叫<color=255,128,0>紫缨葫芦</color>，被仙霞岭密道的<color=255,128,0>巨斧强盗</color>据为己有，另外少侠还需要帮我找<color=255,128,0>10份三七,10份甘草和5份山泉水</color>,这个葫芦是需要定期浸泡的，否则功力会大减. ", portrait = "\\head\\城镇\\老板\\031.Img", id = "7bef3eaa781d08258997ea12")
+                @26 say("主角", "好的，我明白了。", portrait = "主角", id = "3698c463402dacd2caf9ee42")
+                @27 AddTaskLog("鸿蒙老人")
+                @28 SetTaskVar($鸿蒙老人, 1)
+                @29 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @30 return
+            } @31
+            @33 if ($Sel == 2) {
+                @34 say("鸿蒙老人", "就知道你没这个胆量！", portrait = "\\head\\城镇\\老板\\031.Img", id = "407391be3c156f403f1f1f20")
+                @35 return
+            } @36
+            @37 return
+        } @38
+        @40 if ($鸿蒙老人 == 1) {
+            @41 GetItem("紫缨葫芦", "1", $xd)
+            @42 GetItem("三七", "10", $sq)
+            @43 GetItem("甘草", "10", $gc)
+            @44 GetItem("山泉水", "5", $sqs)
+            @45 if ($xd < 1) {
+                @46 say("鸿蒙老人", "还没有带回紫缨葫芦呀？", portrait = "\\head\\城镇\\老板\\031.Img", id = "3c4df8d71e2df4c8189f235e")
+                @47 return
+            } @48
+            @49 if ($sq < 10) {
+                @50 say("鸿蒙老人", "三七数量还不够！", portrait = "\\head\\城镇\\老板\\031.Img", id = "cc6393ec1d3758eb724b5faa")
+                @51 return
+            } @52
+            @53 if ($gc < 10) {
+                @54 say("鸿蒙老人", "甘草数量还不够！", portrait = "\\head\\城镇\\老板\\031.Img", id = "45bbe1b53e77452f15ed1a97")
+                @55 return
+            } @56
+            @57 if ($sqs < 5) {
+                @58 say("鸿蒙老人", "山泉水数量还不够！", portrait = "\\head\\城镇\\老板\\031.Img", id = "fe502b7150eca9357d925936")
+                @59 return
+            } @60
+            @62 say("鸿蒙老人", "嗯，这就是我要的紫缨葫芦和需要的药材，看你这个年轻人还挺卖力，送你点东西.", portrait = "\\head\\城镇\\老板\\031.Img", id = "202f3828a2394f38216a3c1d")
+            @63 run_task("\\Task\\杭州城\\鸿蒙老人的奖励.txt", target = "task\\杭州城\\鸿蒙老人的奖励.txt", resolution = "resolved")
+            @64 say("主角", "多谢了!", portrait = "主角", id = "01b4610489d4a2a2d986a5e5")
+            @66 return
+        } @67
+        @70 say("鸿蒙老人", "我相信它会给大家带来雨水的！", portrait = "\\head\\城镇\\老板\\031.Img", id = "c5303b8cef04d2a5282546d6")
+    } @71
+}

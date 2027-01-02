@@ -1,0 +1,19 @@
+// Migrated from task\杭州城\补破碗.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补破碗.txt", sha256 = "a6c638e33bddd3819ca1b42fa532a67c7c3428206ab104350990a395342f488f", bytes = 219, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补破碗.txt" vpath "\\Task\\杭州城\\补破碗.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 24) {
+            @4 return
+        } @5
+        @7 GetTaskLog($意外之喜)
+        @8 if ($意外之喜 == 1) {
+            @9 return
+        } @10
+        @12 GetTaskLog($上当受骗)
+        @13 if ($上当受骗 < 1) {
+            @14 return
+        } @15
+        @16 ReplaceQuestPiece("破碗", 1)
+    } @17
+}

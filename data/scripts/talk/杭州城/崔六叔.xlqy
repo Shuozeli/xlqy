@@ -1,0 +1,43 @@
+// Migrated from talk\杭州城\崔六叔.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/崔六叔.txt", sha256 = "2ec29227701b25da45347ae1f54a2445f879e3576caab5618270a36fca147ca4", bytes = 1673, encoding = "utf-8-sig")]
+on_talk npc("杭州城/崔六叔") id "talk\\杭州城\\崔六叔.txt" vpath "\\Talk\\杭州城\\崔六叔.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 50) {
+            @4 say("崔六叔", "近日我们村里真是不得安宁哦!说起来真是吓人...", portrait = "\\head\\城镇\\老人\\006.Img", id = "0f718fdd4ffb51aac97c87a4")
+            @5 return
+        } @6
+        @7 if ($厉鬼冤怨 == 0) {
+            @8 say("崔六叔", "近日我们村里真是不得安宁哦!说起来真是吓人...", portrait = "\\head\\城镇\\老人\\006.Img", id = "5a719777dfb9a436d3cc26f5")
+            @9 say("主角", "老人家，到底出了什么事情呢", portrait = "主角", id = "0b5934c6b952d755442c7bae")
+            @10 say("崔六叔", "近日在武夷山秘道中出现了一个鬼魂，他经常出来危害乡里，说来也奇怪,我武夷山的那些骷髅在那生活了那么多年,也相安无事,偏偏这个鬼魂老跟我们过不去,少侠愿意帮我杀了那个厉鬼吗?", portrait = "\\head\\城镇\\老人\\006.Img", id = "f765b01082c8a1907534dd7a")
+            @11 prompt_choice(speaker = "主角", portrait = "主角", id = "12021fc35b9340bd4a941fc9", [1 => ("de185cfe07857e3c3680edbc", "好吧"), 2 => ("264bee1395dfc33ca2eb9a25", "挺可怕的,不去了")], args = ["主角", "主角", "好吧", "挺可怕的,不去了", ""])
+            @12 read_choice($Sel)
+            @13 if ($Sel == 1) {
+                @14 say("崔六叔", "少侠临行之前可以去找一下城里的万事通,看看从他那是否能得到一些有用的信息.", portrait = "\\head\\城镇\\老人\\006.Img", id = "830e107ae6c1258bac3c493f")
+                @15 say("主角", "好的,我知道了.", portrait = "主角", id = "d3c3c70023049dd279c32e41")
+                @16 AddTaskLog("厉鬼冤怨")
+                @17 SetTaskVar($厉鬼冤怨, 1)
+                @18 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @19 return
+            } @20
+            @21 if ($Sel == 2) {
+                @22 say("崔六叔", "唉,世态炎凉,人心不古啊!", portrait = "\\head\\城镇\\老人\\006.Img", id = "56bccb7bb1033e434f4be952")
+                @23 return
+            } @24
+            @26 return
+        } @27
+        @30 if ($厉鬼冤怨 == 1) {
+            @31 say("崔六叔", "近日我们村里真是不得安宁哦!说起来真是吓人...", portrait = "\\head\\城镇\\老人\\006.Img", id = "b8ee97af6c6882d3cc87d6c4")
+            @32 return
+        } @33
+        @34 if ($厉鬼冤怨 == 2) {
+            @35 say("崔六叔", "近日我们村里真是不得安宁哦!说起来真是吓人...", portrait = "\\head\\城镇\\老人\\006.Img", id = "285005750210fea3eebb78b2")
+            @36 return
+        } @37
+        @39 if ($厉鬼冤怨 > 2) {
+            @40 say("崔六叔", "村子终于安宁了许多.", portrait = "\\head\\城镇\\老人\\006.Img", id = "d33dd90961e507e0be0cb2fb")
+            @41 return
+        } @42
+    } @43
+}

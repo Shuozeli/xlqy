@@ -1,0 +1,8 @@
+// Migrated from trap\华东\杭州城\快速\杭州城.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/快速/杭州城.txt", sha256 = "e7e3dfd02688861857aca8b563c0324133a895a35ae7150ecd576157e8358849", bytes = 79, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\快速\\杭州城.txt" vpath "\\Trap\\华东\\杭州城\\快速\\杭州城.txt" {
+    @1 proc Main {
+        @3 LoadMap("\\map\\华东\\杭州城.map")
+        @4 Stand(544, 327, 7)
+    } @6
+}

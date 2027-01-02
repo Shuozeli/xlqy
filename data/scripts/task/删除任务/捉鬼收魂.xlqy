@@ -1,0 +1,9 @@
+// Migrated from task\删除任务\捉鬼收魂.txt
+#[source(path = "Usr/GameServer/Task/删除任务/捉鬼收魂.txt", sha256 = "2855d49fba762f71c965f10966e654b7b71256a08302daa08aa629c755f3e160", bytes = 121, encoding = "utf-8-sig")]
+script server "task\\删除任务\\捉鬼收魂.txt" vpath "\\Task\\删除任务\\捉鬼收魂.txt" {
+    @1 proc Main {
+        @2 DeleTaskLog($捉鬼时间)
+        @3 DeleTaskLog($捉鬼收魂)
+        @4 SendMsgToSpc("『捉鬼收魂』已经重置")
+    } @5
+}

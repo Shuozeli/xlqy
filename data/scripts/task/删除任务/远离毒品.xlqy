@@ -1,0 +1,8 @@
+// Migrated from task\删除任务\远离毒品.txt
+#[source(path = "Usr/GameServer/Task/删除任务/远离毒品.txt", sha256 = "cfd1a3a7303b41d23a34ea029e83aac85415606febe71677ee4a8c4d7adf2ea9", bytes = 95, encoding = "utf-8-sig")]
+script server "task\\删除任务\\远离毒品.txt" vpath "\\Task\\删除任务\\远离毒品.txt" {
+    @1 proc Main {
+        @3 DeleTaskLog($远离毒品)
+        @4 SendMsgToSpc("『远离毒品』已经重置")
+    } @5
+}

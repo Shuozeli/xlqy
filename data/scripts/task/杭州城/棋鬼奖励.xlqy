@@ -1,0 +1,24 @@
+// Migrated from task\杭州城\棋鬼奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/棋鬼奖励.txt", sha256 = "e7ac4822638a5786ec93e8e3ea8c08ac9c00f0003211a97493390103635fbaf2", bytes = 393, encoding = "utf-8-sig")]
+script server "task\\杭州城\\棋鬼奖励.txt" vpath "\\Task\\杭州城\\棋鬼奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 26) {
+            @4 return
+        } @5
+        @6 GetTaskLog($棋鬼黑白子)
+        @8 if ($棋鬼黑白子 == 0) {
+            @9 GetItem("金银棋具", 1, $jyqj)
+            @10 if ($jyqj < 1) {
+                @11 return
+            } @12
+            @13 TakeItem("金银棋具", 1)
+            @14 GiveItem("金河图", 1)
+            @15 SetTaskLog($棋鬼黑白子, 1)
+            @16 SetTaskVar($棋鬼黑白子, 2)
+            @17 SetTaskVar($归还金河图, 1)
+            @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @20 return
+        } @21
+    } @22
+}

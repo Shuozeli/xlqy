@@ -1,0 +1,5 @@
+// Migrated from task\旅行任务\梦之所托的奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/梦之所托的奖励.txt", sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", bytes = 0, encoding = "utf-8-sig")]
+#[no_implicit_proc]
+script server "task\\旅行任务\\梦之所托的奖励.txt" vpath "\\Task\\旅行任务\\梦之所托的奖励.txt" {
+}

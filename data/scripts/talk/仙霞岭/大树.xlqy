@@ -1,0 +1,13 @@
+// Migrated from talk\仙霞岭\大树.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\仙霞岭\\大树.txt", sha256 = "470d0808fe9699974d05f9aa1204aed6bae45b906387194337b7f166e21e892e", bytes = 224, encoding = "gb18030")]
+on_talk npc("仙霞岭/大树") id "talk\\仙霞岭\\大树.txt" vpath "\\Talk\\仙霞岭\\大树.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("绿化杭州城", $tmp)
+        @3 if ($tmp == 6) {
+            @4 say("主角", "终于长成大树了！可以去找民政官拿奖励了！", portrait = "主角", id = "b3640bb7cd86aa453b95611e")
+            @5 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @6 run_task("\\task\\活动\\绿化杭州城.txt", target = "task\\活动\\绿化杭州城.txt", resolution = "resolved")
+            @7 return
+        } @8
+    } @9
+}

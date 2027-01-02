@@ -1,0 +1,46 @@
+// Migrated from talk\杭州城\图先.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/图先.txt", sha256 = "a7b20c81b4c707c67daa04e8719182d7f183ea4651dd42672a95b8beaa225e20", bytes = 1574, encoding = "utf-8-sig")]
+on_talk npc("杭州城/图先") id "talk\\杭州城\\图先.txt" vpath "\\Talk\\杭州城\\图先.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 27) {
+            @4 say("图先", "你可见过金蟾蜍、白蚁？我要去哪里弄到这两样东西呢？", portrait = "\\head\\城镇\\老板\\031.Img", id = "257840f6b5b08d5b4e0ae74a")
+            @5 return
+        } @6
+        @7 GetTaskLog("帮助图先", $tmp)
+        @8 if ($tmp >= 1) {
+            @9 say("图先", "谢谢少侠的帮助.", portrait = "\\head\\城镇\\老板\\031.Img", id = "c0a81a18d5531f99bee95a83")
+            @10 return
+        } @11
+        @14 if ($帮助图先 == 0) {
+            @15 say("图先", "最近我得到一个治病的偏方，说是拿金蟾蜍和白蚁来泡酒。少侠，有没有兴趣帮我去<color=255,128,0>七星洞</color>抓<color=255,128,0>1只金蟾蜍</color>和<color=255,128,0>1只白蚁</color>？我会付给你报酬的！", portrait = "\\head\\城镇\\老板\\031.Img", id = "39146a18bc8143a522da9473")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "5e66d1106e9308cded97f9c7", [1 => ("85ef3c02eba07888afacac32", "接受"), 2 => ("1b702b3efb54078f03b00b6f", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("主角", "好，没问题！", portrait = "主角", id = "6dbef9e057e398c1248af713")
+                @20 SetTaskVar($帮助图先, 1)
+                @21 AddTaskLog("帮助图先")
+                @22 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @23 return
+            } @24
+            @25 say("主角", "我还有要事在身，没时间帮你！你再找其它人吧！", portrait = "主角", id = "9f24ecedd0dee37bb61e6124")
+            @26 return
+        } @27
+        @28 if ($帮助图先 == 1) {
+            @29 GetItem("金蟾蜍", 1, $jcc)
+            @30 GetItem("白蚁", 1, $bmy)
+            @31 if ($jcc < 1) {
+                @32 say("图先", "缺少金蟾蜍！", portrait = "\\head\\城镇\\老板\\031.Img", id = "fa723fe2599eb9a2a588fd45")
+                @33 return
+            } @34
+            @35 if ($bmy < 1) {
+                @36 say("图先", "缺少白蚁！", portrait = "\\head\\城镇\\老板\\031.Img", id = "384845a3c476fc293c85f6fb")
+                @37 return
+            } @38
+            @39 say("图先", "真是谢谢你了!", portrait = "\\head\\城镇\\老板\\031.Img", id = "a8e5d2bfd8062a56d96fe0d4")
+            @40 run_task("\\Task\\杭州城\\帮助图先奖励.txt", target = "task\\杭州城\\帮助图先奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+        @45 say("图先", "这个治病的偏方，真的有效！", portrait = "\\head\\城镇\\老板\\031.Img", id = "b12c94459b3b6accfa6458f1")
+    } @46
+}

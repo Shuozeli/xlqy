@@ -8,6 +8,7 @@ script server "task\\情侣任务\\唤醒爱宠奖励.txt" vpath "\\Task\\情侣
         } @5
         @7 GetTeamNum($人数)
         @8 if ($人数 != 2) {
+            @9 TellTwoPersonQuest()
             @9 return
         } @10
         @12 GetPartner($情侣)
@@ -16,6 +17,7 @@ script server "task\\情侣任务\\唤醒爱宠奖励.txt" vpath "\\Task\\情侣
         } @15
         @17 GetTeamPartner($队友情侣)
         @18 if ($队友情侣 != 1) {
+            @19 TellTwoPersonQuest()
             @19 return
         } @20
         @22 GetTeamTaskLog($天台夺符)
@@ -54,6 +56,14 @@ script server "task\\情侣任务\\唤醒爱宠奖励.txt" vpath "\\Task\\情侣
             @61 SetTaskVar($唤醒爱宠, 2)
         } @62
         @64 if ($唤醒爱宠 == 2) {
+            @64 PayCoupleRewardOnce("唤醒爱宠")
+            @64 if ($PaidBefore == 1) {
+                @65 GiveItem("二生石", 1)
+                @71 SetTaskVar($唤醒爱宠, 3)
+                @72 SetTaskLog($唤醒爱宠, 2)
+                @73 AddEffect("\\Skill\\效果\\任务\\003.txt")
+                @74 return
+            } @64
             @65 GiveItem("二生石", 1)
             @66 GiveItem("比翼双飞符", 6)
             @67 GiveItem("红玫瑰", 10)

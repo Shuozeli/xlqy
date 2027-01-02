@@ -1,0 +1,43 @@
+// Migrated from talk\杭州城\陈久.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/陈久.txt", sha256 = "015bfdffea664143e340e6044469389c5c417819578c7aa9e454d49cb34e6fd5", bytes = 1886, encoding = "utf-8-sig")]
+on_talk npc("杭州城/陈久") id "talk\\杭州城\\陈久.txt" vpath "\\Talk\\杭州城\\陈久.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("楚老伯的酒", $tmp)
+        @3 if ($tmp >= 3) {
+            @4 say("陈久", "衣不如新,酒不如陈,我酿的酒又陈又香,客官买一些尝尝吧。", portrait = "\\head\\城镇\\老板\\003.Img", id = "03d9631449df3249f3da19bf")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 45) {
+            @9 say("陈久", "衣不如新,酒不如陈,我酿的酒又陈又香,客官买一些尝尝吧。", portrait = "\\head\\城镇\\老板\\003.Img", id = "9cc4a69b6e0d1aa95741840b")
+            @10 return
+        } @11
+        @12 if ($楚老伯的酒 == 0) {
+            @13 say("陈久", "衣不如新,酒不如陈,我酿的酒又陈又香,客官帮帮我吧？", portrait = "\\head\\城镇\\老板\\003.Img", id = "d1909b2463c2d8044d878ce0")
+            @14 say("主角", "谢谢，我不喝酒。", portrait = "主角", id = "c98645304dc277932779df5c")
+            @15 say("陈久", "不是买酒，是这样的，我酿的龟蛇酒是杭州一绝，前几天楚老伯让我帮他做一瓶龟蛇酒，唯一眼镜蛇这个药材没有，着急死了。你能帮我捉<color=255,128,0>10只眼镜蛇</color>吗？", portrait = "\\head\\城镇\\老板\\003.Img", id = "67288c108eeea23e374a1778")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "6a84a372d106254cddf548df", [1 => ("901cc9b1d5baf4881af97c1d", "1、好吧，我就帮帮你吧。"), 2 => ("c1aa5f442919980470055735", "2、我还有其它事，再找别人吧。")], args = ["主角", "主角", "1、好吧，我就帮帮你吧。", "2、我还有其它事，再找别人吧。", ""])
+            @17 read_choice($S)
+            @18 if ($S == 1) {
+                @19 say("陈久", "谢谢你了，只要10只眼镜蛇就可以了。", portrait = "\\head\\城镇\\老板\\003.Img", id = "f89885a46672219bc379e6fa")
+                @20 ResetKillNum($眼镜蛇)
+                @21 AddTaskLog("楚老伯的酒")
+                @22 run_task("\\Task\\杭州城\\楚老伯的酒.txt", target = "task\\杭州城\\楚老伯的酒.txt", resolution = "resolved")
+                @23 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @24 return
+            } @25
+            @26 return
+        } @27
+        @28 if ($楚老伯的酒 == 1) {
+            @29 if ($眼镜蛇 < 10) {
+                @30 say("陈久", "<color=255,128,0>10只眼镜蛇</color>的数目不够。", portrait = "\\head\\城镇\\老板\\003.Img", id = "0b9d25e46abcd4fe230d89a2")
+                @31 return
+            } @32
+            @33 say("主角", "10只眼镜蛇，给你。", portrait = "主角", id = "2436d286832742d6cd7e2c29")
+            @34 say("陈久", "太好了，这下龟蛇酒有希望了。稍等片刻，马上好。", portrait = "\\head\\城镇\\老板\\003.Img", id = "dcfcfad46850cadc9625ffa1")
+            @35 run_task("\\Task\\杭州城\\楚老伯的酒.txt", target = "task\\杭州城\\楚老伯的酒.txt", resolution = "resolved")
+            @36 return
+        } @37
+        @38 say("陈久", "衣不如新,酒不如陈,我酿的酒又陈又香,客官买一些尝尝吧。", portrait = "\\head\\城镇\\老板\\003.Img", id = "c20dc174985070b284143421")
+    } @39
+}

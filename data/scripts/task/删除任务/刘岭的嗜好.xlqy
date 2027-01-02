@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\刘岭的嗜好.txt
+#[source(path = "Usr/GameServer/Task/删除任务/刘岭的嗜好.txt", sha256 = "d0108d96f94bd3e9d6a8b2d6fda45e48a106f20c8e4d7056b13b8c00ab73a7b5", bytes = 268, encoding = "utf-8-sig")]
+script server "task\\删除任务\\刘岭的嗜好.txt" vpath "\\Task\\删除任务\\刘岭的嗜好.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($刘岭的嗜好)
+        @3 if ($刘岭的嗜好 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($刘岭的嗜好)
+        @8 SetTaskVar($刘岭, 0)
+        @9 SendMsgToSpc("刘岭的嗜好已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

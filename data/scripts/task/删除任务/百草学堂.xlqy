@@ -1,0 +1,9 @@
+// Migrated from task\删除任务\百草学堂.txt
+#[source(path = "Usr/GameServer/Task/删除任务/百草学堂.txt", sha256 = "0bace8d9aa600239a7f79b283dcbeefee424b46e6eea48891526a097956a035f", bytes = 123, encoding = "utf-8-sig")]
+script server "task\\删除任务\\百草学堂.txt" vpath "\\Task\\删除任务\\百草学堂.txt" {
+    @1 proc Main {
+        @2 DeleTaskLog($百草学堂)
+        @3 DelTaskLog($百草堂奖励)
+        @4 SendMsgToSpc("『百草学堂』已经重置")
+    } @5
+}

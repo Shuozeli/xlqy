@@ -1,0 +1,12 @@
+// Migrated from task\删除任务\军用蛛丝.txt
+#[source(path = "Usr/GameServer/Task/删除任务/军用蛛丝.txt", sha256 = "1728d62ea745988588bd5aacb3bd48c6fc3ae20aa0ebabc474172d572c59f9f9", bytes = 184, encoding = "utf-8-sig")]
+script server "task\\删除任务\\军用蛛丝.txt" vpath "\\Task\\删除任务\\军用蛛丝.txt" {
+    @1 proc Main {
+        @2 if ($军用蛛丝 >= 0) {
+            @3 DeleTaskLog($军用蛛丝)
+            @4 SetTaskVar($军用蛛丝, 0)
+            @5 SendMsgToSpc("[军用蛛丝]已删除")
+            @6 return
+        } @7
+    } @8
+}

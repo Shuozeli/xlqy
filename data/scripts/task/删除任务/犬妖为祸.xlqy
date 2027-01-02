@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\犬妖为祸.txt
+#[source(path = "Usr/GameServer/Task/删除任务/犬妖为祸.txt", sha256 = "b887c0e5c954615d308ee07be2ca12fe036912d8b9c0120297870d0e44e4fa18", bytes = 214, encoding = "utf-8-sig")]
+script server "task\\删除任务\\犬妖为祸.txt" vpath "\\Task\\删除任务\\犬妖为祸.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($犬妖为祸)
+        @3 if ($犬妖为祸 >= 0) {
+            @4 DeleTaskLog($犬妖为祸)
+            @5 SetTaskVar($犬妖为祸, 0)
+            @6 SendMsgToSpc("[犬妖为祸]已删除")
+            @7 return
+        } @8
+    } @9
+}

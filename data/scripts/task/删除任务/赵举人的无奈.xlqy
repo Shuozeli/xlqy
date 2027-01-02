@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\赵举人的无奈.txt
+#[source(path = "Usr/GameServer/Task/删除任务/赵举人的无奈.txt", sha256 = "4b790409e31aa5ecd467ce9b4d45907bb4e0cfb88628902dbbcd97cb25255d4a", bytes = 294, encoding = "utf-8-sig")]
+script server "task\\删除任务\\赵举人的无奈.txt" vpath "\\Task\\删除任务\\赵举人的无奈.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($赵举人的无奈)
+        @3 if ($赵举人的无奈 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($赵举人的无奈)
+        @9 SetTaskVar($赵举人的无奈, 0)
+        @10 SendMsgToSpc("赵举人的无奈已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

@@ -1,0 +1,44 @@
+// Migrated from task\杭州城\寻找乐谱奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/寻找乐谱奖励.txt", sha256 = "82b7fd20c11ea80dd2d637bb5c8d3a834297699ace239dbd601b3e01d867559f", bytes = 709, encoding = "utf-8-sig")]
+script server "task\\杭州城\\寻找乐谱奖励.txt" vpath "\\Task\\杭州城\\寻找乐谱奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 14) {
+            @4 return
+        } @5
+        @7 GetTaskLog($寻找乐谱)
+        @8 if ($寻找乐谱 == 0) {
+            @9 SetTaskLog($寻找乐谱, 1)
+            @10 return
+        } @11
+        @13 if ($寻找乐谱 == 1) {
+            @14 GetItem("桐木", 10, $tm)
+            @15 GetItem("杉木", 10, $sm)
+            @16 if ($tm < 10) {
+                @17 return
+            } @18
+            @19 if ($sm < 10) {
+                @20 return
+            } @21
+            @22 TakeItem("桐木", 10)
+            @23 TakeItem("杉木", 10)
+            @24 GiveItem("广陵散曲谱", 1)
+            @25 SetTaskLog($寻找乐谱, 2)
+            @26 return
+        } @27
+        @29 if ($寻找乐谱 == 2) {
+            @30 GetItem("广陵散曲谱", 0, $gls)
+            @31 if ($gls < 1) {
+                @32 return
+            } @33
+            @34 TakeItem("广陵散曲谱", 1)
+            @35 GiveItem("红花酒", 3)
+            @36 AddExp(1950)
+            @37 AddFame(1)
+            @38 SetTaskLog($寻找乐谱, 3)
+            @39 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @40 DelTaskVar("寻找乐谱")
+            @41 return
+        } @42
+    } @44
+}

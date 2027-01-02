@@ -1,0 +1,61 @@
+// Migrated from talk\杭州城\伯玉.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/伯玉.txt", sha256 = "f3a28053afcf3517e9c21153dce3979004e155029b709ee9ad54cb0fe45e361c", bytes = 2197, encoding = "utf-8-sig")]
+on_talk npc("杭州城/伯玉") id "talk\\杭州城\\伯玉.txt" vpath "\\Talk\\杭州城\\伯玉.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 29) {
+            @4 say("伯玉", "家母身患怪病，我却束手无策，真的是无颜见她老人家！", portrait = "\\head\\城镇\\公子\\009.Img", id = "1f6a7b6e90b100018f466197")
+            @5 return
+        } @6
+        @7 if ($伯玉之泣 < 1) {
+            @8 say("伯玉", "家母身患怪病，我却束手无策，真的是无颜见她老人家！", portrait = "\\head\\城镇\\公子\\009.Img", id = "db5265918054ef971d8ea51e")
+            @9 say("伯玉", "听人说鲁班先师所造<color=255,128,0>紫檀定魂樽</color>可以安神定魂，再加上一副安神药即可缓解病情！", portrait = "\\head\\城镇\\公子\\009.Img", id = "7edec1a2ef0957dca62e69ff")
+            @10 prompt_choice(speaker = "主角", portrait = "主角", id = "0a7419fe04e9d820a01e7ee9", [1 => ("bbe64f0cb57083d25c798f12", "帮助"), 2 => ("cf65cfb23dc40c6ad985a10b", "不帮助")], args = ["主角", "主角", "帮助", "不帮助", ""])
+            @11 read_choice($Sel)
+            @12 if ($Sel == 1) {
+                @13 say("主角", "先生不妨说说看，都需要什么?如我偶得，也可尽些绵薄之力！", portrait = "主角", id = "f6304f6890a907c246ced41c")
+                @14 say("伯玉", "那就先谢过少侠了，安神药的配方是<color=255,128,0>1份朱砂、1份黄连、1份炙甘草、1份生地黄、1份当归</color>，这些倒也都好找，关键是<color=255,128,0>紫檀定魂樽</color>实在难寻啊！", portrait = "\\head\\城镇\\公子\\009.Img", id = "3de819826e49e5ee5def6da1")
+                @15 say("主角", "先生请放心，如我寻得，一定速回通报！", portrait = "主角", id = "e94f956ab9c1ad4e44756d07")
+                @16 SetTaskVar($伯玉之泣, 1)
+                @17 AddTaskLog("伯玉之泣")
+                @18 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @19 return
+            } @20
+            @21 return
+        } @22
+        @23 if ($伯玉之泣 == 1) {
+            @24 GetItem("紫檀定魂樽", 1, $zzdhz)
+            @25 GetItem("朱砂", 1, $zs)
+            @26 GetItem("炙甘草", 1, $zgc)
+            @27 GetItem("生地黄", 1, $sdh)
+            @28 GetItem("当归", 1, $dg)
+            @29 if ($zzdhz < 1) {
+                @30 say("伯玉", "少侠，还缺紫檀定魂樽！", portrait = "\\head\\城镇\\公子\\009.Img", id = "e51b39973d4ff5869bfff5c1")
+                @31 return
+            } @32
+            @33 if ($zs < 1) {
+                @34 say("伯玉", "少侠，还缺朱砂！", portrait = "\\head\\城镇\\公子\\009.Img", id = "f7a81d86103dde4cdb36d671")
+                @35 return
+            } @36
+            @37 if ($zgc < 1) {
+                @38 say("伯玉", "少侠，还缺炙甘草！", portrait = "\\head\\城镇\\公子\\009.Img", id = "c40c7d87b56a36b07fe96847")
+                @39 return
+            } @40
+            @41 if ($sdh < 1) {
+                @42 say("伯玉", "少侠，还缺生地黄！", portrait = "\\head\\城镇\\公子\\009.Img", id = "9f220db13d6a6fe68fbcfe82")
+                @43 return
+            } @44
+            @45 if ($dg < 1) {
+                @46 say("伯玉", "少侠，还缺当归！", portrait = "\\head\\城镇\\公子\\009.Img", id = "e1b139a4f953c1f4c5fb1ee1")
+                @47 return
+            } @48
+            @49 say("伯玉", "你真的收集到了，真是太让我吃惊了！谢谢这位少侠！", portrait = "\\head\\城镇\\公子\\009.Img", id = "a5794840826aadecef49ae0d")
+            @51 run_task("\\Task\\杭州城\\伯玉的奖励.txt", target = "task\\杭州城\\伯玉的奖励.txt", resolution = "resolved")
+            @53 return
+        } @54
+        @55 if ($伯玉之泣 >= 2) {
+            @56 say("伯玉", "谢谢少侠！", portrait = "\\head\\城镇\\公子\\009.Img", id = "4a516e00096d37fd9d6bc01c")
+            @57 return
+        } @58
+    } @59
+}

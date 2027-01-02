@@ -1,0 +1,8 @@
+// Migrated from task\技能\战斗技能\内观一念.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/内观一念.txt", sha256 = "5a58970e5e2d1bb06ff32eaaa1ac3ea5ba15f7bdb1621745bbdd6b5288e24987", bytes = 104, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\内观一念.txt" vpath "\\Task\\技能\\战斗技能\\内观一念.txt" {
+    @1 proc Main {
+        @3 AddSkill("\\Skill\\儒家\\电系\\001.txt")
+        @4 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @5
+}

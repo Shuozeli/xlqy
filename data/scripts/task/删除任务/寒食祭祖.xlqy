@@ -1,0 +1,8 @@
+// Migrated from task\删除任务\寒食祭祖.txt
+#[source(path = "Usr/GameServer/Task/删除任务/寒食祭祖.txt", sha256 = "b72f95b736a7344ca6ab3eb0416ba222d2e222a135e19e91b9211330d3f0894b", bytes = 95, encoding = "utf-8-sig")]
+script server "task\\删除任务\\寒食祭祖.txt" vpath "\\Task\\删除任务\\寒食祭祖.txt" {
+    @1 proc Main {
+        @3 DeleTaskLog($寒食祭祖)
+        @4 SendMsgToSpc("『寒食祭祖』已经重置")
+    } @5
+}

@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\死心彻底.txt
+#[source(path = "Usr/GameServer/Task/删除任务/死心彻底.txt", sha256 = "8930443b52a5725b263f201bc1308dc9b175d75b2d3d713870a60aee5d7bd7f3", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\死心彻底.txt" vpath "\\Task\\删除任务\\死心彻底.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($死心彻底)
+        @3 if ($死心彻底 >= 4) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($死心彻底)
+        @8 SetTaskVar($死心彻底, 0)
+        @9 SendMsgToSpc("死心彻底已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

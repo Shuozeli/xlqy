@@ -1,0 +1,295 @@
+// Migrated from talk\杭州城\新手指导员.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\新手指导员.txt", sha256 = "52a3a3331fa1c0fe5db75a20a75bcb9a6415850c20a9d0698f97d8194f8505c0", bytes = 10813, encoding = "gb18030")]
+on_talk npc("杭州城/新手指导员") id "talk\\杭州城\\新手指导员.txt" vpath "\\Talk\\杭州城\\新手指导员.txt" {
+    @1 proc Main {
+        @2 if ($初入仙侣 == 0) {
+            @3 AddTaskLog("【启缘篇】")
+            @4 SetTaskVar($初入仙侣, 1)
+        } @5
+        @7 GetLevel($L)
+        @8 if ($L > 10) {
+            @9 run_task("\\Task\\杭州城\\新手引导.txt", target = "task\\杭州城\\新手引导.txt", resolution = "resolved")
+        } @10
+        @12 if ($L <= 10) {
+            @13 say("新手指导员", "欢迎来到<color=255,128,0><仙侣奇缘II></color>!从现在起,您将伴随着我们最真诚的祝福以及缠绵悱恻的<color=255,128,0>五色仙石</color>的故事开始愉快的仙侣之行!为了让您能够更轻松的游戏，前10级的玩家可以免费找<color=255,128,0>新手指导员</color>领取双倍经验。", portrait = "\\head\\主角\\女主角\\050.Img", id = "9f9999aa4f8862df77bcac0b")
+            @14 run_task("\\Task\\活动\\新手双倍经验.txt", target = "task\\活动\\新手双倍经验.txt", resolution = "resolved")
+        } @15
+        @17 say("新手指导员", "少侠需要我帮你些什么？", portrait = "\\head\\主角\\女主角\\050.Img", id = "7286b0668e974fb57feaaf30")
+        @18 ChoiceTitle("游戏帮助") @raw("ChoiceTitle(\"游戏帮助\")")
+        @19 AddChoice("1.", "游戏帮助", "") @raw("AddChoice(\"1.\",\"游戏帮助\",\"\")")
+        @20 AddChoice("2.", "新手任务", "") @raw("AddChoice(\"2.\",\"新手任务\",\"\")")
+        @21 AddChoice("3.", "活动查询", "") @raw("AddChoice(\"3.\",\"活动查询\",\"\")")
+        @22 AddChoice("4.", "等级任务帮助", "") @raw("AddChoice(\"4.\",\"等级任务帮助\",\"\")")
+        @23 ShowChoice()
+        @24 GetChoice($Sel)
+        @25 if ($Sel == 1) {
+            @26 call Intro
+            @27 return
+        } @28
+        @29 if ($Sel == 2) {
+            @30 call NewBieTasks
+            @31 return
+        } @32
+        @33 if ($Sel == 3) {
+            @34 run_script("\\Talk\\主角\\活动小精灵.txt", target = "talk\\主角\\活动小精灵.txt", resolution = "resolved")
+            @35 return
+        } @36
+        @37 if ($Sel == 4) {
+            @38 run_script("\\Talk\\主角\\系统提示.txt", target = "talk\\主角\\系统提示.txt", resolution = "resolved")
+            @39 return
+        } @40
+    } @41
+    @43 proc Intro {
+        @44 say("新手指导员", "初入仙侣，先向您介绍一下几位知名人士：首先是你所属职业的<color=255,128,0>传功长老</color>，他会负责传授你相关的职业技能。", portrait = "\\head\\主角\\女主角\\050.Img", id = "f2393bfb4042b0efaf396321")
+        @45 say("新手指导员", "<color=255,128,0>铁铺掌柜</color>、<color=255,128,0>布店老板娘</color>、<color=255,128,0>头饰店老板</color>、<color=255,128,0>护腕商人</color>、<color=255,128,0>鞋店老板</color>、<color=255,128,0>饰品店老板</color>、<color=255,128,0>坐骑商人</color>，这些人可以为你提供大量优质的装备，使你的仙侣之行畅通无阻。", portrait = "\\head\\主角\\女主角\\050.Img", id = "a229ab415d0326f5e2eddef3")
+        @46 say("新手指导员", "而<color=255,128,0>客栈老板</color>、<color=255,128,0>药铺郎中</color>、<color=255,128,0>酒楼伙计</color>分别为你提供了不同的初级补给品。高级的补给品只能自己制造，或是从其他玩家手中购买。", portrait = "\\head\\主角\\女主角\\050.Img", id = "e06cdeaf423720a3487fd94f")
+        @47 say("新手指导员", "另外还有一位比较特殊的人--<color=255,128,0>宠物商人</color>，她会一直为你的宠物提供优质的服务。", portrait = "\\head\\主角\\女主角\\050.Img", id = "48b7e1da842669823ab34062")
+        @48 say("新手指导员", "在旅程开始前，建议少侠先去拜访一下他们，并熟悉一下他们所在的位置。在那里，你会更多的感受到他们的热情。", portrait = "\\head\\主角\\女主角\\050.Img", id = "aa20c57b1e4610ab010d6937")
+        @49 say("新手指导员", "说了这么多，不知少侠都记下来了吗？", portrait = "\\head\\主角\\女主角\\050.Img", id = "b0e7c7876aeb81b6326b237c")
+        @50 prompt_choice(speaker = "主角", portrait = "主角", id = "37b1da1115a3766020be4bf4", [1 => ("0143990e7293fe632852b8c7", "请再说一遍"), 2 => ("3d611a9c5e6376c1483e09b0", "都记下来了")], args = ["主角", "主角", "请再说一遍", "都记下来了", ""])
+        @51 read_choice($Sel)
+        @52 if ($Sel == 1) {
+            @53 call Intro
+            @54 return
+        } @55
+        @56 say("新手指导员", "在新手阶段，若少侠遇到困难，可以随时来找我，祝你旅途愉快！", portrait = "\\head\\主角\\女主角\\050.Img", id = "3ed36817563e29ad35619909")
+        @57 ShowHelp()
+    } @58
+    @61 proc NewBieTasks {
+        @63 ChoiceTitle("新手任务查询") @raw("ChoiceTitle(\"新手任务查询\");")
+        @64 AddChoice("任务名称", "推荐等级", "     触发人物") @raw("AddChoice(\"任务名称\",\"推荐等级\",\"     触发人物\")")
+        @65 AddChoice("东施借镜", "    1", "     东施") @raw("AddChoice(\"东施借镜\",\"    1\",\"     东施\")")
+        @66 AddChoice("手足情深", "    1", "     程仁") @raw("AddChoice(\"手足情深\",\"    1\",\"     程仁\")")
+        @67 AddChoice("消灭害虫", "    2", "     严老汉") @raw("AddChoice(\"消灭害虫\",\"    2\",\"     严老汉\")")
+        @68 AddChoice("送桂花糕", "    3", "     丫鬟月娥") @raw("AddChoice(\"送桂花糕\",\"    3\",\"     丫鬟月娥\")")
+        @69 AddChoice("情定终生", "    4", "     李普") @raw("AddChoice(\"情定终生\",\"    4\",\"     李普\")")
+        @70 AddChoice("收集红蚂蚁粉", "    5", "     冯老伯") @raw("AddChoice(\"收集红蚂蚁粉\",\"    5\",\"     冯老伯\")")
+        @71 AddChoice("行侠仗义", "    6", "     薛公子") @raw("AddChoice(\"行侠仗义\",\"    6\",\"     薛公子\")")
+        @72 AddChoice("搜集羊毛", "    7", "     翠兰") @raw("AddChoice(\"搜集羊毛\",\"    7\",\"     翠兰\")")
+        @73 AddChoice("救死扶伤", "    8", "     李氏") @raw("AddChoice(\"救死扶伤\",\"    8\",\"     李氏\")")
+        @74 AddChoice("失而复得", "    9", "     齐夫人") @raw("AddChoice(\"失而复得\",\"    9\",\"     齐夫人\")")
+        @75 AddChoice("清除隐患", "    10", "     谢老汉") @raw("AddChoice(\"清除隐患\",\"    10\",\"     谢老汉\")")
+        @76 AddChoice("毛衣传情", "    10", "     翠兰") @raw("AddChoice(\"毛衣传情\",\"    10\",\"     翠兰\")")
+        @77 ShowChoice()
+        @78 GetChoice($S)
+        @80 if ($S == 1) {
+            @81 return
+        } @82
+        @84 if ($S == 2) {
+            @86 if ($东施借镜 == 0) {
+                @87 say("新手指导员", "<color=255,128,0>东施(97,148)</color>是个好姑娘,你一定要尽可能的帮助她!", portrait = "\\head\\主角\\女主角\\050.Img", id = "7a125ad382edce69ddb76125")
+                @88 say("新手指导员", "我可以免费把你送过去，少侠是否需要我送你一程呢？", portrait = "\\head\\主角\\女主角\\050.Img", id = "ea10299e2a1a35b486ab7248")
+                @89 prompt_choice(speaker = "主角", portrait = "主角", id = "1b654d01ce2ea7a6490210bc", [1 => ("a949a3ee36364a72958a70aa", "需要"), 2 => ("7d10b3bdee8a8b83bba789d0", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @90 read_choice($Sel)
+                @91 if ($Sel == 1) {
+                    @92 run_task("\\trap\\华东\\杭州城\\新手\\东施.txt", target = "trap\\华东\\杭州城\\新手\\东施.txt", resolution = "resolved")
+                    @93 return
+                } @94
+                @96 return
+            } @97
+            @99 if ($东施借镜 < 3) {
+                @100 say("新手指导员", "东施的问题还没处理完吧？她的心情还是很差哦！", portrait = "\\head\\主角\\女主角\\050.Img", id = "8d8e63d1169fe57b2da0e56f")
+                @101 return
+            } @102
+            @103 say("新手指导员", "该任务已经完成！", portrait = "\\head\\主角\\女主角\\050.Img", id = "9e8fdf248e3ac72eee0e95ee")
+        } @104
+        @106 if ($S == 3) {
+            @108 if ($兄弟情深 == 0) {
+                @109 say("新手指导员", "<color=255,128,0>程仁(65,191)</color>和<color=255,128,0>程义</color>是一对很好的兄弟,为人很正直!程仁是杭州城的守卫，现在正在杭州南门当值。", portrait = "\\head\\主角\\女主角\\050.Img", id = "3bc1b004d1b34c25ddcd010f")
+                @110 say("新手指导员", "我可以免费把你送过去，少侠是否需要我送你一程呢？", portrait = "\\head\\主角\\女主角\\050.Img", id = "54715690d4ca295d36afac85")
+                @111 prompt_choice(speaker = "主角", portrait = "主角", id = "ddb11cbb2a6c2a8af3330136", [1 => ("108f2ae93d54aa2b7006c8ee", "需要"), 2 => ("e2c42a2411820a9f5a160fc7", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @112 read_choice($Sel)
+                @113 if ($Sel == 1) {
+                    @114 run_task("\\trap\\华东\\杭州城\\新手\\程仁.txt", target = "trap\\华东\\杭州城\\新手\\程仁.txt", resolution = "resolved")
+                    @115 return
+                } @116
+                @118 return
+            } @119
+            @121 if ($兄弟情深 < 2) {
+                @122 say("新手指导员", "程仁程义兄弟很需要你的帮助的。", portrait = "\\head\\主角\\女主角\\050.Img", id = "6dd4d076743e917c9f43d963")
+                @123 return
+            } @124
+            @125 say("新手指导员", "该任务已经完成！", portrait = "\\head\\主角\\女主角\\050.Img", id = "f3b9bea7d74143ffe0eca1e4")
+        } @126
+        @128 if ($S == 4) {
+            @129 if ($消灭害虫 == 0) {
+                @130 say("新手指导员", "听说<color=255,128,0>严老汉(55,154)</color>最近总是闷闷不乐，麻烦你去看看好吗?", portrait = "\\head\\主角\\女主角\\050.Img", id = "336c280ff1347f67f16bf7db")
+                @131 say("新手指导员", "我可以免费把你送过去，少侠是否需要我送你一程呢？", portrait = "\\head\\主角\\女主角\\050.Img", id = "6926f955f64919b4284477f5")
+                @132 prompt_choice(speaker = "主角", portrait = "主角", id = "4a28cdef77d0ffa8052d3262", [1 => ("7be933bc2809c38bc90383d7", "需要"), 2 => ("b21e78334997a589706370de", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @133 read_choice($Sel)
+                @134 if ($Sel == 1) {
+                    @135 run_task("\\trap\\华东\\杭州城\\新手\\严老汉.txt", target = "trap\\华东\\杭州城\\新手\\严老汉.txt", resolution = "resolved")
+                    @136 return
+                } @137
+                @139 return
+            } @140
+            @141 if ($消灭害虫 < 2) {
+                @142 say("新手指导员", "严老汉还在为今年的收成担忧呢！", portrait = "\\head\\主角\\女主角\\050.Img", id = "f4d3a52229fdad58a52603f9")
+                @143 return
+            } @144
+            @145 say("新手指导员", "该任务已经完成！", portrait = "\\head\\主角\\女主角\\050.Img", id = "7a4d0302822dc3ba6d9036aa")
+        } @146
+        @149 if ($S == 5) {
+            @150 if ($送桂花糕 == 0) {
+                @151 say("新手指导员", "<color=255,128,0>丫鬟月娥(82,153)</color>今天总是心不在焉的，看看她出什么事了?", portrait = "\\head\\主角\\女主角\\050.Img", id = "71cd766210faf6fdba0e4908")
+                @152 say("新手指导员", "我可以免费把你送过去，少侠是否需要我送你一程呢？", portrait = "\\head\\主角\\女主角\\050.Img", id = "f4ca4b04c1b9c5a3f25ba5f3")
+                @153 prompt_choice(speaker = "主角", portrait = "主角", id = "d62d59a038ad5e3e29a000bc", [1 => ("189a513a3064669022a38941", "需要"), 2 => ("de0a10bed230ca49452196a5", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @154 read_choice($Sel)
+                @155 if ($Sel == 1) {
+                    @156 run_task("\\trap\\华东\\杭州城\\新手\\丫鬟月娥.txt", target = "trap\\华东\\杭州城\\新手\\丫鬟月娥.txt", resolution = "resolved")
+                    @157 return
+                } @158
+                @160 return
+            } @161
+            @162 if ($送桂花糕 < 2) {
+                @163 say("新手指导员", "还没有帮月娥姑娘解决问题吗？", portrait = "\\head\\主角\\女主角\\050.Img", id = "de0e84a1d0df8574306b8e97")
+                @164 return
+            } @165
+            @166 say("新手指导员", "该任务已经完成！", portrait = "\\head\\主角\\女主角\\050.Img", id = "3c1b5980c640d433c072637f")
+        } @167
+        @170 if ($S == 6) {
+            @171 if ($情定终生 == 0) {
+                @172 say("新手指导员", "才子<color=255,128,0>李普(100,186)</color>最近老是神不守舍的，帮忙看看他出了什么事吧!", portrait = "\\head\\主角\\女主角\\050.Img", id = "2227e0d0b27842bdf4bf91dc")
+                @173 say("新手指导员", "我可以免费把你送过去，少侠是否需要我送你一程呢？", portrait = "\\head\\主角\\女主角\\050.Img", id = "9c1ac543988b3f10e2e4bf8a")
+                @174 prompt_choice(speaker = "主角", portrait = "主角", id = "48dae5131ffb1f91aabc4e71", [1 => ("8b5cb277e95e3e49ab5b605a", "需要"), 2 => ("0ab7c66f8911132a18c43308", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @175 read_choice($Sel)
+                @176 if ($Sel == 1) {
+                    @177 run_task("\\trap\\华东\\杭州城\\新手\\李普.txt", target = "trap\\华东\\杭州城\\新手\\李普.txt", resolution = "resolved")
+                    @178 return
+                } @179
+                @181 return
+            } @182
+            @183 if ($情定终生 < 3) {
+                @184 say("新手指导员", "去帮帮李普吧！", portrait = "\\head\\主角\\女主角\\050.Img", id = "47503a42709cb6ff611744df")
+                @185 return
+            } @186
+            @187 say("新手指导员", "该任务已经完成！", portrait = "\\head\\主角\\女主角\\050.Img", id = "83962fe56b41985b59a8d859")
+        } @188
+        @190 if ($S == 7) {
+            @191 if ($收集红蚂蚁粉 == 0) {
+                @192 say("新手指导员", "可怜的<color=255,128,0>冯老伯(86,196)</color>又犯哮喘了，去看看能帮上什么忙吧!", portrait = "\\head\\主角\\女主角\\050.Img", id = "bbbaa235f6081f78da6e8473")
+                @193 say("新手指导员", "我可以免费把你送过去，少侠是否需要我送你一程呢？", portrait = "\\head\\主角\\女主角\\050.Img", id = "96450ba35e778170cc1dae8f")
+                @194 prompt_choice(speaker = "主角", portrait = "主角", id = "60ad1c3319eb1c76c3f46ecd", [1 => ("9e542078ca07b3973c1de69c", "需要"), 2 => ("011084f42bb8a8b27bd23a04", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @195 read_choice($Sel)
+                @196 if ($Sel == 1) {
+                    @197 run_task("\\trap\\华东\\杭州城\\新手\\冯老伯.txt", target = "trap\\华东\\杭州城\\新手\\冯老伯.txt", resolution = "resolved")
+                    @198 return
+                } @199
+                @201 return
+            } @202
+            @203 if ($收集红蚂蚁粉 < 2) {
+                @204 say("新手指导员", "冯老伯还是一直咳个不停啊！", portrait = "\\head\\主角\\女主角\\050.Img", id = "9ef60e03fc467e308044e91f")
+                @205 return
+            } @206
+            @207 say("新手指导员", "该任务已经完成！", portrait = "\\head\\主角\\女主角\\050.Img", id = "780500baf3ee21fd94f7b3ca")
+        } @208
+        @210 if ($S == 8) {
+            @211 if ($行侠仗义 == 0) {
+                @212 say("新手指导员", "麻烦你去找一下城东附近的<color=255,128,0>薛公子(101,175)</color>!他家中好像出了点事情。", portrait = "\\head\\主角\\女主角\\050.Img", id = "4ab48cae9bd91d923e9b4227")
+                @213 say("新手指导员", "我可以免费把你送过去，少侠是否需要我送你一程呢？", portrait = "\\head\\主角\\女主角\\050.Img", id = "2b908528f941658c51302a83")
+                @214 prompt_choice(speaker = "主角", portrait = "主角", id = "b29fe1567bdcd77f762e78de", [1 => ("cd77d5d984153893def48580", "需要"), 2 => ("f8b7c692c28d691cbee0fbb8", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @215 read_choice($Sel)
+                @216 if ($Sel == 1) {
+                    @217 run_task("\\trap\\华东\\杭州城\\新手\\薛公子.txt", target = "trap\\华东\\杭州城\\新手\\薛公子.txt", resolution = "resolved")
+                    @218 return
+                } @219
+                @221 return
+            } @222
+            @223 if ($行侠仗义 < 4) {
+                @224 say("新手指导员", "薛公子家的问题怎么样了？", portrait = "\\head\\主角\\女主角\\050.Img", id = "9639a29784ed45f6f1057ec5")
+                @225 return
+            } @226
+            @227 say("新手指导员", "该任务已经完成！", portrait = "\\head\\主角\\女主角\\050.Img", id = "ea25c95e95e79e14067bf371")
+        } @228
+        @230 if ($S == 9) {
+            @231 if ($搜集羊毛 == 0) {
+                @232 say("新手指导员", "二八女儿情初开，懵懂少年浑不觉。待问少年心属谁，欲语还羞转赠衣。听说<color=255,128,0>翠兰(130,184)</color>要给小安织毛衣了，你看看她要不要帮忙？", portrait = "\\head\\主角\\女主角\\050.Img", id = "7a630f8da971cc40cc123549")
+                @233 say("新手指导员", "我可以免费把你送过去，少侠是否需要我送你一程呢？", portrait = "\\head\\主角\\女主角\\050.Img", id = "53730c667aad2f664a147db3")
+                @234 prompt_choice(speaker = "主角", portrait = "主角", id = "0a8a2ff322ab4c08aa3351a8", [1 => ("8b8965628d2bdb7f0448f160", "需要"), 2 => ("1ea97bf29e66d3633db888b0", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @235 read_choice($Sel)
+                @236 if ($Sel == 1) {
+                    @237 run_task("\\trap\\华东\\杭州城\\新手\\翠兰.txt", target = "trap\\华东\\杭州城\\新手\\翠兰.txt", resolution = "resolved")
+                    @238 return
+                } @239
+                @241 return
+            } @242
+            @243 if ($搜集羊毛 < 2) {
+                @244 say("新手指导员", "翠兰的事情还没解决吧？赶快去帮忙吧!", portrait = "\\head\\主角\\女主角\\050.Img", id = "dd12e849b0a5908c04698db1")
+                @245 return
+            } @246
+            @247 say("新手指导员", "该任务已经完成！", portrait = "\\head\\主角\\女主角\\050.Img", id = "403bda84f593fcd3db03ae24")
+        } @248
+        @250 if ($S == 10) {
+            @251 if ($救死扶伤 == 0) {
+                @252 say("新手指导员", "你来了太好了，赶快去看看<color=255,128,0>李氏(104,214)</color>吧。她家出大事了！", portrait = "\\head\\主角\\女主角\\050.Img", id = "4628228569fd7036bbd7fd7a")
+                @253 say("新手指导员", "我可以免费把你送过去，少侠是否需要我送你一程呢？", portrait = "\\head\\主角\\女主角\\050.Img", id = "36b04bd77d08e144b62e7839")
+                @254 prompt_choice(speaker = "主角", portrait = "主角", id = "1546e2cbaebc343922b51766", [1 => ("bbb460b15afaaa8284a7e588", "需要"), 2 => ("fac5149f62822ad031673e57", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @255 read_choice($Sel)
+                @256 if ($Sel == 1) {
+                    @257 run_task("\\trap\\华东\\杭州城\\新手\\李氏.txt", target = "trap\\华东\\杭州城\\新手\\李氏.txt", resolution = "resolved")
+                    @258 return
+                } @259
+                @261 return
+            } @262
+            @263 if ($救死扶伤 < 2) {
+                @264 say("新手指导员", "李氏是很需要帮助的！", portrait = "\\head\\主角\\女主角\\050.Img", id = "3eee9a7862c41c440bcb00c8")
+                @265 return
+            } @266
+            @267 say("新手指导员", "该任务已经完成！", portrait = "\\head\\主角\\女主角\\050.Img", id = "72732ba7c84dc024b929e340")
+        } @268
+        @270 if ($S == 11) {
+            @271 if ($失而复得 == 0) {
+                @272 say("新手指导员", "心病终归是要心药去医啊！啊，你来的太及时了。正好<color=255,128,0>齐夫人(121,176)</color>正到处求人帮忙呢！", portrait = "\\head\\主角\\女主角\\050.Img", id = "8bcf5493594b8ad62e7bbeec")
+                @273 say("新手指导员", "我可以免费把你送过去，少侠是否需要我送你一程呢？", portrait = "\\head\\主角\\女主角\\050.Img", id = "44b9c872b7b6d53d6aad1878")
+                @274 prompt_choice(speaker = "主角", portrait = "主角", id = "3ee1354e575817fc2e1259a9", [1 => ("c17e0eb19a6815802c13fd48", "需要"), 2 => ("301588a7d2f47c762fdc4e54", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @275 read_choice($Sel)
+                @276 if ($Sel == 1) {
+                    @277 run_task("\\trap\\华东\\杭州城\\新手\\齐夫人.txt", target = "trap\\华东\\杭州城\\新手\\齐夫人.txt", resolution = "resolved")
+                    @278 return
+                } @279
+                @281 return
+            } @282
+            @283 if ($失而复得 < 2) {
+                @284 say("新手指导员", "赶快去帮帮齐夫人吧,她着急着呢！", portrait = "\\head\\主角\\女主角\\050.Img", id = "850fe5cdc35d560210916edb")
+                @285 return
+            } @286
+            @287 say("新手指导员", "该任务已经完成！", portrait = "\\head\\主角\\女主角\\050.Img", id = "165ecedcee2ee3ac00dfe4ca")
+        } @288
+        @290 if ($S == 12) {
+            @291 if ($清除隐患 == 0) {
+                @293 say("新手指导员", "<color=255,128,0>谢老汉(74,133)</color>，那可是杭州城里有名的好人，可这两天总是闷闷不乐的。可能又在担心什么。你看看能帮上他什么忙吧！", portrait = "\\head\\主角\\女主角\\050.Img", id = "9ec65538f45632d0cea42d66")
+                @294 say("新手指导员", "我可以免费把你送过去，少侠是否需要我送你一程呢？", portrait = "\\head\\主角\\女主角\\050.Img", id = "ae2b14343db4330a80f08186")
+                @295 prompt_choice(speaker = "主角", portrait = "主角", id = "173b6eb7a340d00fcadc9ee6", [1 => ("2744ec3110168a3b15f5b750", "需要"), 2 => ("bd6489c70f09b3bec71ea8b6", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @296 read_choice($Sel)
+                @297 if ($Sel == 1) {
+                    @298 run_task("\\trap\\华东\\杭州城\\新手\\谢老汉.txt", target = "trap\\华东\\杭州城\\新手\\谢老汉.txt", resolution = "resolved")
+                    @299 return
+                } @300
+                @301 return
+            } @302
+            @303 if ($清除隐患 < 2) {
+                @304 say("新手指导员", "谢老汉还是闷闷不乐的,问题还没解决吧？", portrait = "\\head\\主角\\女主角\\050.Img", id = "7df456f3c5f820a77bd8f671")
+                @305 return
+            } @306
+            @307 say("新手指导员", "该任务已经完成！", portrait = "\\head\\主角\\女主角\\050.Img", id = "915e68be11613a759d26b9e7")
+        } @308
+        @310 if ($S == 13) {
+            @311 if ($搜集羊毛 == 0) {
+                @312 say("新手指导员", "二八女儿情初开，懵懂少年浑不觉。待问少年心属谁，欲语还羞转赠衣。听说<color=255,128,0>翠兰(130,184)</color>要给小安织毛衣了，你看看她要不要帮忙？", portrait = "\\head\\主角\\女主角\\050.Img", id = "db764c12b9bff3e8f2d021c5")
+                @313 say("新手指导员", "我可以免费把你送过去，少侠是否需要我送你一程呢？", portrait = "\\head\\主角\\女主角\\050.Img", id = "be73134a9851c4e3c4157e6b")
+                @314 prompt_choice(speaker = "主角", portrait = "主角", id = "d2b6df647fcee595e6e86869", [1 => ("cffc8a4a475fd5cf3d0c5617", "需要"), 2 => ("8b9efc4b87c9c52d5e723006", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+                @315 read_choice($Sel)
+                @316 if ($Sel == 1) {
+                    @317 run_task("\\trap\\华东\\杭州城\\新手\\翠兰.txt", target = "trap\\华东\\杭州城\\新手\\翠兰.txt", resolution = "resolved")
+                    @318 return
+                } @319
+                @321 return
+            } @322
+            @323 if ($搜集羊毛 < 5) {
+                @324 say("新手指导员", "翠兰的事情还没解决吧？别忘了翠兰织好毛衣后帮她转赠给<color=255,128,0>小安</color>哦！", portrait = "\\head\\主角\\女主角\\050.Img", id = "3582ab49e0087055ecf7d67b")
+                @325 return
+            } @326
+            @327 say("新手指导员", "该任务已经完成！", portrait = "\\head\\主角\\女主角\\050.Img", id = "6be08527b47a03a64f586ce1")
+        } @328
+    } @330
+}

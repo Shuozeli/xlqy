@@ -1,0 +1,14 @@
+// Migrated from trap\海岛\情缘岛\船夫\情_杭.txt
+#[source(path = "Usr/GameServer/Trap/海岛/情缘岛/船夫/情_杭.txt", sha256 = "928c0ca97c8d59839d8a0c508510d26932f32ff4761352fd104e7c365d5e9cad", bytes = 149, encoding = "utf-8-sig")]
+script server "trap\\海岛\\情缘岛\\船夫\\情_杭.txt" vpath "\\Trap\\海岛\\情缘岛\\船夫\\情_杭.txt" {
+    @1 proc Main {
+        @3 GetNpcNum("船夫", $N)
+        @4 if ($N == 0) {
+            @5 return
+        } @6
+        @7 FadeOut()
+        @8 LoadMap("\\map\\华东\\杭州城.map")
+        @9 Stand(27066, 958, 5)
+        @10 FadeIn()
+    } @11
+}

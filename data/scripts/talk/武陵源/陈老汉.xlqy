@@ -1,0 +1,7 @@
+// Migrated from talk\武陵源\陈老汉.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武陵源/陈老汉.txt", sha256 = "788432706243f8976414636a0a7ad37855438888164485d941c8f2cf44cec8a9", bytes = 208, encoding = "utf-8-sig")]
+on_talk npc("武陵源/陈老汉") id "talk\\武陵源\\陈老汉.txt" vpath "\\Talk\\武陵源\\陈老汉.txt" {
+    @1 proc Main {
+        @2 say("陈老汉", "本来想去江陵府看看儿子，可是最近不知道从哪里来了群马贼，总是抢劫路人，唉，这可怎么办才好啊。", portrait = "\\head\\城镇\\老人\\001.img", id = "26810600e5c5c345ac978c1e")
+    } @3
+}

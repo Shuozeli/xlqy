@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\烟魔的报复.txt
+#[source(path = "Usr/GameServer/Task/删除任务/烟魔的报复.txt", sha256 = "81c1cccadd44f4dd0c3e625e29096dd59694054b527dcf545ed07b6d150659ef", bytes = 270, encoding = "utf-8-sig")]
+script server "task\\删除任务\\烟魔的报复.txt" vpath "\\Task\\删除任务\\烟魔的报复.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($烟魔的报复)
+        @3 if ($烟魔的报复 >= 5) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($烟魔的报复)
+        @8 SetTaskVar($烟魔的报复, 0)
+        @9 SetTaskVar($村中惨案, 3)
+        @10 SendMsgToSpc("『烟魔的报复』已删除")
+    } @11
+}

@@ -10,6 +10,6 @@ script server "task\\杭州城\\补汉钟离元神.txt" vpath "\\Task\\杭州城
         @7 if ($【八仙】断水流 < 3) {
             @8 return
         } @9
-        @10 GiveItem("汉钟离元神", 1)
+        @10 ReplaceEightImmortalsSpirit("汉钟离元神", 1)
     } @11
 }

@@ -1,0 +1,76 @@
+// Migrated from task\飞升\仙道降龙.txt
+#[source(path = "Usr/GameServer/Task/飞升/仙道降龙.txt", sha256 = "5445312b73afb825f0951a9fd0cf2b3eab0b4620399286f4fcda183875780b0e", bytes = 1577, encoding = "utf-8-sig")]
+script server "task\\飞升\\仙道降龙.txt" vpath "\\Task\\飞升\\仙道降龙.txt" {
+    @1 proc Main {
+        @3 GetClassLevel($Cl)
+        @4 if ($Cl != 4) {
+            @5 SendMsgToSpc("您不是四飞玩家，不能领取本任务")
+            @6 return
+        } @7
+        @8 GetLevel($L)
+        @9 if ($L < 120) {
+            @10 SendMsgToSpc("您的等级不足120级，不能领取本任务")
+            @11 return
+        } @12
+        @13 GetClassType($Ct)
+        @14 if ($Ct != 1) {
+            @15 return
+        } @16
+        @18 GetFame($F)
+        @19 if ($F < 500) {
+            @20 SendMsgToSpc("您的声望不足500，不能领取本任务")
+            @21 return
+        } @22
+        @24 GetTaskLog($仙道降龙)
+        @25 if ($仙道降龙 == 0) {
+            @26 GetNpcNum("金黎天君", $tmp)
+            @27 if ($tmp < 1) {
+                @28 SendMsgToSpc("您附近没有NPC金黎天君")
+                @29 return
+            } @30
+            @31 SetTaskLog($仙道降龙, 1)
+            @32 return
+        } @33
+        @35 if ($仙道降龙 == 1) {
+            @36 GetItem("火结晶", 1, $sly)
+            @37 if ($sly < 100) {
+                @38 SendMsgToSpc("您身上的火灵元不足100个")
+                @39 return
+            } @40
+            @42 GetItem("金结晶", 1, $sly)
+            @43 if ($sly < 100) {
+                @44 SendMsgToSpc("您身上的风灵元不足100个")
+                @45 return
+            } @46
+            @48 GetItem("九阳草", 1, $sly)
+            @49 if ($sly < 1) {
+                @50 SendMsgToSpc("您身上的九阳草不足1个")
+                @51 return
+            } @52
+            @53 TakeItem("九阳草", 1)
+            @54 TakeItem("火结晶", 100)
+            @55 TakeItem("金结晶", 100)
+            @56 GiveItem("定风罩", 1)
+            @57 SetTaskLog($仙道降龙, 2)
+            @58 SetKillNpc("炎龙", 0)
+            @59 return
+        } @60
+        @62 if ($仙道降龙 == 2) {
+            @63 GetNpcNum("金黎天君", $tmp)
+            @64 if ($tmp < 1) {
+                @65 SendMsgToSpc("您附近没有NPC金黎天君")
+                @66 return
+            } @67
+            @68 GetKillNum($炎龙)
+            @69 if ($炎龙 < 1) {
+                @70 SendMsgToSpc("你还没有杀死炎龙")
+                @71 return
+            } @72
+            @73 DelKillNpc($炎龙)
+            @74 ClassUpgrade(1)
+            @75 SetTaskLog($仙道降龙, 3)
+            @76 AddExp(10000000)
+            @77 return
+        } @78
+    } @83
+}

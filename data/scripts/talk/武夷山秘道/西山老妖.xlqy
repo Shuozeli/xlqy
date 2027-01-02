@@ -1,0 +1,36 @@
+// Migrated from talk\武夷山秘道\西山老妖.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山秘道/西山老妖.txt", sha256 = "177c0e9119463f98d520459d4ff7c9d595a53c5e927c850d2e62cf6e9c55529e", bytes = 973, encoding = "utf-8-sig")]
+#[keep_raw]
+on_talk npc("武夷山秘道/西山老妖") id "talk\\武夷山秘道\\西山老妖.txt" vpath "\\Talk\\武夷山秘道\\西山老妖.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @3 if ($村中惨案 == 1) @raw("If($村中惨案==1)") {
+            @4 if ($赤水 < 1) @raw("\tIf($赤水<<1)") {
+                @5 say("西山老妖", "离我远点,小心我吃了你.", portrait = "\\Head\\邪派\\掌门\\009.img", id = "2eca9686069cbcc7717b3464") @raw("\t\tTalk(\"\\Head\\邪派\\掌门\\009.img\",\"西山老妖\",\"离我远点,小心我吃了你.\") ")
+                @6 return @raw("\tReturn")
+            } @7 @raw("\tEndIf")
+            @8 if ($炼火 < 1) @raw("\tIf($炼火<<1)") {
+                @9 say("西山老妖", "离我远点,小心我吃了你.", portrait = "\\Head\\邪派\\掌门\\009.img", id = "650060fc62c9fbec0695c71b") @raw("\t\tTalk(\"\\Head\\邪派\\掌门\\009.img\",\"西山老妖\",\"离我远点,小心我吃了你.\") ")
+                @10 return @raw("\tReturn")
+            } @11 @raw("\tEndIf")
+            @12 if ($乱木 < 1) @raw("\tIf($乱木<<1)") {
+                @13 say("西山老妖", "离我远点,小心我吃了你.", portrait = "\\Head\\邪派\\掌门\\009.img", id = "a437024f4542cdb2eb7eb19a") @raw("\t\tTalk(\"\\Head\\邪派\\掌门\\009.img\",\"西山老妖\",\"离我远点,小心我吃了你.\") ")
+                @14 return @raw("\tReturn")
+            } @15 @raw("\tEndIf")
+            @16 if ($厚土 < 1) @raw("\tIf($厚土<<1)") {
+                @17 say("西山老妖", "离我远点,小心我吃了你.", portrait = "\\Head\\邪派\\掌门\\009.img", id = "ce1854824b82738c7404fe54") @raw("\t\tTalk(\"\\Head\\邪派\\掌门\\009.img\",\"西山老妖\",\"离我远点,小心我吃了你.\") ")
+                @18 return @raw("\tReturn")
+            } @19 @raw("\tEndIf")
+            @20 if ($吞金 == invalid("", raw = ")")) @raw("\tIf($吞金<<!)") {
+                @21 say("西山老妖", "离我远点,小心我吃了你.", portrait = "\\Head\\邪派\\掌门\\009.img", id = "b1148795e5a0d942e37704d6") @raw("\t\tTalk(\"\\Head\\邪派\\掌门\\009.img\",\"西山老妖\",\"离我远点,小心我吃了你.\") ")
+                @22 return @raw("\tReturn")
+            } @23 @raw("\tEndIf")
+            @24 if ($西山老妖 < 1) @raw("\tIf($西山老妖<<1)") {
+                @25 say("西山老妖", "你竟然杀了我5个手下,是可忍孰不可忍。我今天要杀了你。", portrait = "\\Head\\邪派\\掌门\\009.img", id = "3b0566add61e9b4102b0347e") @raw("\t\tTalk(\"\\Head\\邪派\\掌门\\009.img\",\"西山老妖\",\"你竟然杀了我5个手下,是可忍孰不可忍。我今天要杀了你。\") ")
+                @26 NpcAttack("西山老妖") @raw("\t\tNpcAttack(\"西山老妖\")\t")
+                @27 return @raw("\tReturn")
+            } @28 @raw("\tEndIf")
+            @29 return @raw("Return")
+        } @30 @raw("EndIf")
+        @32 say("西山老妖", "离我远点,小心我吃了你.", portrait = "\\Head\\邪派\\掌门\\009.img", id = "a4387bbc63978b64af070c64") @raw("Talk(\"\\Head\\邪派\\掌门\\009.img\",\"西山老妖\",\"离我远点,小心我吃了你.\") ")
+    } @34 @raw("EndProc")
+}

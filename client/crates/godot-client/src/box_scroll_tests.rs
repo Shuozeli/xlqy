@@ -4,8 +4,6 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use serde_json::Value;
-
 /// Weapons, armour and rings are 0–6, a mount is 7, a pet is 8.
 type Kinds = (i64, i64);
 
@@ -16,12 +14,12 @@ fn read(path: &str) -> String {
 
 /// The kinds an item script lets through; `None` when it asks for no kind.
 fn kinds_of(script: &str) -> Option<Kinds> {
-    let refused = script.split("If($K").nth(1)?.split(')').next()?;
+    let refused = script.split("if($K").nth(1)?.split(')').next()?;
     Some(match refused {
         "!=7" => (7, 7),
         "!=8" => (8, 8),
         ">=8" => (0, 7),
-        ">>8" => (0, 8),
+        ">8" => (0, 8),
         other => panic!("a new way to ask for the kind: {other}"),
     })
 }
@@ -30,25 +28,26 @@ fn kinds_of(script: &str) -> Option<Kinds> {
 /// scrolls that the server turns into gems when a character comes in.
 fn box_scripts() -> BTreeMap<String, String> {
     let gems = read("data/items/equipment_inlay.json");
-    let ir: Value = serde_json::from_str(&read("data/tasks/task_ir.json")).expect("scripts");
-    let scripts = ir["server_scripts"].as_array().expect("server scripts");
-    scripts
-        .iter()
-        .filter_map(|script| {
-            let path = script["virtual_path"].as_str()?;
-            let name = path.split("\\物品\\").nth(1)?.strip_suffix(".txt")?;
-            if gems.contains(&format!("\"legacy_scroll\": \"{name}\"")) {
-                return None;
-            }
-            let text: String = script["instructions"]
-                .as_array()?
-                .iter()
-                .filter_map(|line| line["raw"].as_str())
-                .collect();
-            let text = text.replace(char::is_whitespace, "");
-            text.contains("GetCombItem").then(|| (name.into(), text))
-        })
-        .collect()
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data/scripts/task/物品");
+    let mut found = BTreeMap::new();
+    for entry in std::fs::read_dir(&dir).expect("read task/物品") {
+        let path = entry.expect("entry").path();
+        if path.extension().and_then(|e| e.to_str()) != Some("xlqy") {
+            continue;
+        }
+        let Some(name) = path.file_stem().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        if gems.contains(&format!("\"legacy_scroll\": \"{name}\"")) {
+            continue;
+        }
+        let raw = std::fs::read_to_string(&path).expect("read script");
+        let text = raw.replace(char::is_whitespace, "");
+        if text.contains("GetCombItem") {
+            found.insert(name.to_owned(), text);
+        }
+    }
+    found
 }
 
 /// `SCROLLS` of the page: item → kinds and the names it changes.

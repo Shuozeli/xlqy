@@ -1,0 +1,10 @@
+// Migrated from trap\华东\杭州城\等级\李保正.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/等级/李保正.txt", sha256 = "65ef0abf5ff8f44dbf614f01997ca0c5e6ce20c56d4b594335f909af8db6d97b", bytes = 137, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\等级\\李保正.txt" vpath "\\Trap\\华东\\杭州城\\等级\\李保正.txt" {
+    @1 proc Main {
+        @2 AddEffect("\\Skill\\效果\\升级\\001.txt")
+        @3 LoadMap("\\map\\华东\\武夷山秘道.map")
+        @4 Stand(3205, 1912, 4)
+        @5 FadeIn()
+    } @6
+}

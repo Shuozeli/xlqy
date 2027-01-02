@@ -1,0 +1,17 @@
+// Migrated from talk\杭州城\赃物处理专员.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\赃物处理专员.txt", sha256 = "269b1654bd664cd01a5bb5fade0dfa9cb5820992f6ba9828f543cefb51c4f6cb", bytes = 438, encoding = "gb18030")]
+on_talk npc("杭州城/赃物处理专员") id "talk\\杭州城\\赃物处理专员.txt" vpath "\\Talk\\杭州城\\赃物处理专员.txt" {
+    @1 proc Main {
+        @2 say("赃物处理专员", "最近仙霞岭秘道盗贼猖獗，藏有大量贼赃，少侠是否可以帮助我们寻回贼赃呢？当然好处自然是少不了少侠的了！", portrait = "\\head\\天宫\\007.img", id = "206bbab74ed94c868f5803b3")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "961a5ef6ff2534cc829b2f7c", [1 => ("87cc4039ccfbd55018dcacd8", "我是来上缴赃物的"), 2 => ("b33bd5f20b40add77a606dc1", "铲奸除恶是我辈应作之事")], args = ["主角", "主角", "我是来上缴赃物的", "铲奸除恶是我辈应作之事", ""])
+        @4 read_choice($S)
+        @5 if ($S == 1) {
+            @6 run_task("\\task\\活动\\上缴奖励脚本.txt", target = "task\\活动\\上缴奖励脚本.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @9 GetLevel($l)
+        @10 if ($l < 30) {
+            @11 say("赃物处理专员", "强盗实力不弱，少侠还是要多加小心啊！", portrait = "\\head\\天宫\\007.img", id = "21c9001a7162867fd51615af")
+        } @12
+    } @13
+}

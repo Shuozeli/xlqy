@@ -1,0 +1,67 @@
+// Migrated from talk\杭州城\黑白子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/黑白子.txt", sha256 = "0eabdef5c3ba0d1bad353fedbdb3a708ce1f0cef0ba95f5cae49a788e95a2d49", bytes = 3428, encoding = "utf-8-sig")]
+on_talk npc("杭州城/黑白子") id "talk\\杭州城\\黑白子.txt" vpath "\\Talk\\杭州城\\黑白子.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 26) {
+            @4 say("黑白子", "我平生独好弈道！可以说颇有造诣啊！要不要来试两盘？", portrait = "\\Head\\城镇\\路人\\024.img", id = "54870937060daacd6e56c90b")
+            @5 return
+        } @6
+        @7 if ($棋鬼黑白子 < 1) {
+            @8 say("黑白子", "这弈之道，也是黑白之道，更是世情之道。万事万物逃不开这一张天罗地网！我平生独好弈道，沉迷其中不可自拔。世间之情于我眼中也是梦里浮花。", portrait = "\\Head\\城镇\\路人\\024.img", id = "d864045fbec8c90cde553c7d")
+            @9 say("黑白子", "可惜啊，可惜……", portrait = "\\Head\\城镇\\路人\\024.img", id = "423c2a3d78c81b343c31111c")
+            @10 say("主角", "可惜什么？", portrait = "主角", id = "ee76e10a35f24a5955a0fc81")
+            @11 say("黑白子", "一年前，我因外出寻找失传的古棋谱，而被路匪抢走了金银棋盘，其价值并非在于金银制的棋子、棋盘，而在于我将毕生所学都记录在那副棋盘中，哎，真是可惜啊！", portrait = "\\Head\\城镇\\路人\\024.img", id = "9775134ca0a7bd6644a691a9")
+            @12 say("主角", "那先生没有托人去寻找吗？", portrait = "主角", id = "a3bc53a1ba0d0c511cd62bc0")
+            @13 say("黑白子", "怎么没有，但是谈何容易啊？我曾拜访过弈友云上大师，他告诉我，若非得有缘人相助，实难寻回……哎，到如今，我只得望‘棋’兴叹啊！", portrait = "\\Head\\城镇\\路人\\024.img", id = "b9413ec1bfc8363d96e659da")
+            @14 say("黑白子", "小兄弟，你我也算有缘，有朝一日你若能帮我夺回<color=255,128,0>金银棋具</color>，我必有重谢！", portrait = "\\Head\\城镇\\路人\\024.img", id = "16e9f5e998f237ab99a6ceb3")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "3656a066c8dc4349bd8f8834", [1 => ("6a191ed040a35915c95be295", "接受"), 2 => ("8a8156bc73bddbc97c441360", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 say("黑白子", "那真是谢谢少侠了，那些抢我棋盘的是一些<color=255,128,0>巨斧强盗</color>只是不知道在哪个身上！", portrait = "\\Head\\城镇\\路人\\024.img", id = "cfee7091c290041644906f5d")
+                @19 AddTaskLog("棋鬼黑白子")
+                @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @21 SetTaskVar($棋鬼黑白子, 1)
+                @22 return
+            } @23
+            @24 if ($Sel == 2) {
+                @25 say("主角", "我还有事在身，你找别人帮你吧！", portrait = "主角", id = "a0e2cfb0a0f4b6098413290a")
+                @26 return
+            } @27
+            @28 return
+        } @29
+        @30 if ($棋鬼黑白子 == 1) {
+            @31 GetItem("金银棋具", 1, $jyqj)
+            @32 if ($jyqj < 1) {
+                @33 say("黑白子", "少侠，若能找回，一定速来通知我，我必有重谢！", portrait = "\\Head\\城镇\\路人\\024.img", id = "15ee58e4a60f7e81e2282cf5")
+                @34 return
+            } @35
+            @36 say("黑白子", "少侠真乃吾之有缘人，这些东西就送给少侠!还有,可否将此<color=255,128,0>金河图</color>带给<color=255,128,0>王难姑</color>?", portrait = "\\Head\\城镇\\路人\\024.img", id = "76be34027e38bfbbac37ee2e")
+            @38 run_task("\\Task\\杭州城\\棋鬼奖励.txt", target = "task\\杭州城\\棋鬼奖励.txt", resolution = "resolved")
+        } @40
+        @42 if ($棋鬼黑白子 == 2) {
+            @43 say("主角", "请问，这金河图的来历是什么？", portrait = "主角", id = "a17a3ebbea2325686c6554d5")
+            @44 say("黑白子", "这图说来也蹊跷，早日我得之于故人之手，他令我转交王难姑，谁曾想这金河图却是一张棋谱，叫我好生心动。因此，我打算先研究后再迟些归还。平日，我皆置棋谱于金银棋盘中，哪想却被贼人抢走，这一隔便有了一年之久啊！", portrait = "\\Head\\城镇\\路人\\024.img", id = "8d8310541305e42c6517b60a")
+            @45 say("黑白子", "到如今，也是该归还的时候了！", portrait = "\\Head\\城镇\\路人\\024.img", id = "bc66e5cf8aa73209d6757d45")
+            @46 prompt_choice(speaker = "主角", portrait = "主角", id = "5648a650c34ddd85db636286", [1 => ("f4d5cb34ae477c13b23a539d", "接受"), 2 => ("bcbc9be75f5b08b05b37673e", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @47 read_choice($Sel)
+            @48 if ($Sel == 1) {
+                @49 say("黑白子", "那就烦劳少侠了!", portrait = "\\Head\\城镇\\路人\\024.img", id = "6ce10864f8623504957cc1ad")
+                @50 SetTaskVar($棋鬼黑白子, 3)
+                @51 AddTaskLog("归还金河图")
+                @52 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @53 SetTaskVar($归还金河图, 1)
+                @54 return
+            } @55
+            @56 if ($Sel == 2) {
+                @57 say("黑白子", "看来此图还要留在我这里一段时间了!", portrait = "\\Head\\城镇\\路人\\024.img", id = "d48a95b12a68baa3886a4923")
+                @58 return
+            } @59
+            @60 return
+        } @61
+        @64 if ($棋鬼黑白子 == 3) {
+            @65 say("黑白子", "多谢少侠！", portrait = "\\Head\\城镇\\路人\\024.img", id = "19a6b0166c5c49e2b573bb93")
+            @66 return
+        } @67
+    } @68
+}

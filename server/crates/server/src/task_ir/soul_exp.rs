@@ -1,28 +1,18 @@
 //! 魔魄 is how a character levels after 三飞 (owner decision 2026-12-24).
 //!
-//! Killing gives a hundred experience a monster while level 90 asks for four
-//! hundred million, so a 魔魄 pays a fixed experience on top of the source
-//! script's own random reward. That reward is 元神 two times out of seven,
-//! about 110 a 魔魄, and 元神 income must not rise; so a character exchanges
-//! only so many a day, and keeps the others for tomorrow. Both numbers are
-//! `soul_exchange` in `data/v3/economy.json`.
-//!
-//! The count lives in the character's source `Day` section, which the source
-//! day change clears and the save already carries. Whoever stands at the
-//! level cap gets no fixed experience: it would turn into 元神.
+//! `data/scripts/task/宝洞/魔魄奖励.xlqy` directly calls `GetSoulOfTheDay` and
+//! `TakeSoulForExp`. Both numbers live in `soul_exchange` of `data/v3/economy.json`.
 
-use super::{PlayerTaskHost, TaskIrCatalogue};
-use anyhow::{anyhow, ensure, Result};
+use super::PlayerTaskHost;
+use anyhow::Result;
 use xlqy3_shared::formulas;
 use xlqy3_shared::models::PlayerState;
 
-const SOUL_SCRIPT: &str = xlqy3_shared::tr!("task\\宝洞\\魔魄奖励.txt");
 const DAY: &str = "Day";
 const COUNT: &str = xlqy3_shared::tr!("魔魄经验");
-/// `GetItem("魔魄",1,$MP)` of that script; nobody has one who has used up
-/// the day.
+/// `GetItem("魔魄",1,$MP)` replacement; nobody has one who has used up the day.
 pub(super) const FIND_SOUL: &str = "GetSoulOfTheDay";
-/// `TakeItem("魔魄",1)` of that script, which also pays the experience.
+/// `TakeItem("魔魄",1)` replacement, which also pays the experience.
 pub(super) const TAKE_SOUL: &str = "TakeSoulForExp";
 
 /// What a player who may exchange no more 魔魄 today is told (`daily_count <= 0` means unlimited).
@@ -33,27 +23,6 @@ pub(crate) fn day_is_used_up(player: &PlayerState) -> Option<String> {
     }
     (crate::task_state::source_value(player, DAY, COUNT) >= limit)
         .then(|| xlqy3_shared::tr!("今日已兑换{}个魔魄，请明日再来", limit))
-}
-
-impl TaskIrCatalogue {
-    pub(super) fn install_daily_soul_exp(&mut self) -> Result<()> {
-        let script = self
-            .server_scripts
-            .iter_mut()
-            .find(|script| script.id == SOUL_SCRIPT)
-            .ok_or_else(|| anyhow!("missing {SOUL_SCRIPT}"))?;
-        for (source, ours) in [("GetItem", FIND_SOUL), ("TakeItem", TAKE_SOUL)] {
-            let mut calls = script.instructions.iter_mut().filter(|instruction| {
-                instruction.op == "host_call" && instruction.host_name == source
-            });
-            let call = calls
-                .next()
-                .ok_or_else(|| anyhow!("{SOUL_SCRIPT} has no {source}"))?;
-            ensure!(calls.next().is_none(), "{SOUL_SCRIPT} has two {source}");
-            call.host_name = ours.into();
-        }
-        Ok(())
-    }
 }
 
 impl PlayerTaskHost<'_> {

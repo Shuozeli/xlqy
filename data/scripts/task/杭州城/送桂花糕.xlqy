@@ -1,0 +1,34 @@
+// Migrated from task\杭州城\送桂花糕.txt
+#[source(path = "Usr/GameServer/Task/杭州城/送桂花糕.txt", sha256 = "107d21a556fd6ac06cc4e9956ec1f9c2467c38cb691049facca951e11d9e143f", bytes = 607, encoding = "utf-8-sig")]
+script server "task\\杭州城\\送桂花糕.txt" vpath "\\Task\\杭州城\\送桂花糕.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】送桂花糕)
+        @3 if ($【启缘篇】送桂花糕 == 0) {
+            @4 GiveItem("桂花糕", 1)
+            @5 SetTaskLog($【启缘篇】送桂花糕, 1)
+            @6 return
+        } @7
+        @8 if ($【启缘篇】送桂花糕 == 1) {
+            @9 GetItem(malformed("桂花糕\"1") @raw("\"桂花糕\"1"), $数量) @raw("GetItem(\"桂花糕\"1,$数量)")
+            @10 if ($数量 == 0) {
+                @11 return
+            } @12
+            @13 TakeItem("桂花糕", 1)
+            @14 AddFame(1)
+            @15 GiveGold(40)
+            @16 AddExp(12500)
+            @17 GetProfession($P)
+            @18 if ($P == 0) {
+                @19 GiveItem("馒头", 4)
+            } @20
+            @21 if ($P != 0) {
+                @22 GiveItem("馒头", 1)
+                @23 GiveItem("清酒", 3)
+            } @24
+            @25 SetTaskLog($【启缘篇】送桂花糕, 2)
+            @26 DelTaskVar("送桂花糕")
+            @27 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @28 return
+        } @29
+    } @30
+}

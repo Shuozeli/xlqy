@@ -1,0 +1,8 @@
+// Migrated from talk\杭州城\幽冥鬼王分身.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\幽冥鬼王分身.txt", sha256 = "594e74d90b8278a5fa6be79a66f9183d52c3895ccb7b4629e88d3a17b81d35aa", bytes = 134, encoding = "gb18030")]
+on_talk npc("杭州城/幽冥鬼王分身") id "talk\\杭州城\\幽冥鬼王分身.txt" vpath "\\Talk\\杭州城\\幽冥鬼王分身.txt" {
+    @1 proc Main {
+        @2 say("主角", "幽冥鬼王！哪里跑！！", portrait = "主角", id = "734e79209522d8c579237716")
+        @3 run_task("\\task\\活动\\鬼王出怪.txt", target = "task\\活动\\鬼王出怪.txt", resolution = "resolved")
+    } @4
+}

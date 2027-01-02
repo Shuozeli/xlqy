@@ -1,0 +1,10 @@
+// Migrated from trap\华东\天目山\修仙飞升.txt
+#[source(path = "Usr/GameServer/Trap/华东/天目山/修仙飞升.txt", sha256 = "01fb0029ccd919dd5ce75d28d2efb19f837cdd940ff433376a5a545e8834e8fc", bytes = 98, encoding = "utf-8-sig")]
+script server "trap\\华东\\天目山\\修仙飞升.txt" vpath "\\Trap\\华东\\天目山\\修仙飞升.txt" {
+    @1 proc Main {
+        @2 FadeOut()
+        @3 LoadMap("\\map\\华东\\天目山.map")
+        @4 Stand(313, 1773, 4)
+        @5 FadeIn()
+    } @6
+}

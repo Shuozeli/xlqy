@@ -1,0 +1,42 @@
+// Migrated from talk\杭州城\贾真人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/贾真人.txt", sha256 = "5f3ccf477d48b591764ab2e9760ae066103cd3584e367f284005d9d76fa74c66", bytes = 1773, encoding = "utf-8-sig")]
+on_talk npc("杭州城/贾真人") id "talk\\杭州城\\贾真人.txt" vpath "\\Talk\\杭州城\\贾真人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("夺回宝经", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("贾真人", "好， 唉，我要不是拉肚子。我就自己去了。", portrait = "\\Head\\城镇\\老人\\010.Img", id = "43efba6c7dea4f60a3969309")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 35) {
+            @9 say("贾真人", "多少年了，我始终忘不了那一个夜晚啊！每当回首往事，我这真是羞愤不堪啊。那时候我真不想活了！我恨啊！那个该死的黑熊精。", portrait = "\\Head\\城镇\\老人\\010.Img", id = "c7c4f7ec6317e242330e6bfa")
+            @10 return
+        } @11
+        @12 if ($夺回宝经 < 1) {
+            @13 say("贾真人", "告诉你吧。那是一个风黑月高的晚上，我出门大解，不料即在我刚蹲下时，那黑熊精竟一脚将我踢入茅坑。待我回到房中却发现他竟将我师傅留给我的<color=255,128,0>道德经</color>盗走。唉，谁料那黑熊精竟凭此书练成了高深道术，危害一方啊。年轻人可不可以帮我夺回我祖师的真经并消灭<color=255,128,0>黑熊精</color>?", portrait = "\\Head\\城镇\\老人\\010.Img", id = "8e49916a0a6ae6d2a00cab19")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "bb6e86e65e7f83f07a411204", [1 => ("012e7abf9be6920a4e264e27", "好的看在乡亲们的份上我帮你了"), 2 => ("c5dd1bccae5eb2ff423d9254", "没门，你不去让我去送死，没门 ")], args = ["主角", "主角", "好的看在乡亲们的份上我帮你了", "没门，你不去让我去送死，没门 ", ""])
+            @15 read_choice($Sel)
+            @16 if ($Sel == 1) {
+                @17 say("贾真人", "相烦道友了，贫道这厢有礼了.", portrait = "\\Head\\城镇\\老人\\010.Img", id = "23bd30ccfeb1d874c1c8b7b2")
+                @18 SetTaskVar($夺回宝经, 1)
+                @19 AddTaskLog("夺回宝经")
+                @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @21 return
+            } @22
+        } @23
+        @24 if ($夺回宝经 == 1) {
+            @25 GetItem("道德经", 1, $Num)
+            @26 if ($Num < 1) {
+                @27 say("贾真人", "道友，你开什么玩笑？", portrait = "\\Head\\城镇\\老人\\010.Img", id = "ebf5ac2455cacaeebe3220d7")
+                @28 return
+            } @29
+            @30 say("贾真人", "多谢道友相助.", portrait = "\\Head\\城镇\\老人\\010.Img", id = "ed8183ffcb7f65c7ebb7bd63")
+            @32 run_task("\\Task\\杭州城\\贾真人的奖励.txt", target = "task\\杭州城\\贾真人的奖励.txt", resolution = "resolved")
+            @33 return
+        } @34
+        @35 if ($夺回宝经 >= 2) {
+            @36 say("贾真人", "好， 唉，我要不是拉肚子。我就自己去了。", portrait = "\\Head\\城镇\\老人\\010.Img", id = "841753e26b5b7bd5ff9707cc")
+            @37 return
+        } @38
+    } @39
+}

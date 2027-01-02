@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\落难鸳鸯.txt
+#[source(path = "Usr/GameServer/Task/删除任务/落难鸳鸯.txt", sha256 = "0853886eac0454ccf3b258df65767a3bd9a15245e539c7562c2fce670c8e27a0", bytes = 264, encoding = "utf-8-sig")]
+script server "task\\删除任务\\落难鸳鸯.txt" vpath "\\Task\\删除任务\\落难鸳鸯.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($落难鸳鸯)
+        @3 if ($落难鸳鸯 >= 5) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($落难鸳鸯)
+        @9 SetTaskVar($落难鸳鸯, 0)
+        @10 SendMsgToSpc("落难鸳鸯已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

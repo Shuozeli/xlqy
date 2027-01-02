@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\再遇学徒.txt
+#[source(path = "Usr/GameServer/Task/删除任务/再遇学徒.txt", sha256 = "5b5aa9e501a65aa398f55acbb361f1bdc21f3a0a49beca059e127a12bffda85f", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\再遇学徒.txt" vpath "\\Task\\删除任务\\再遇学徒.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($再遇学徒)
+        @3 if ($再遇学徒 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($再遇学徒)
+        @8 SetTaskVar($再遇学徒, 0)
+        @9 SendMsgToSpc("再遇学徒已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

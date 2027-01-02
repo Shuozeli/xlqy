@@ -1,0 +1,49 @@
+// Migrated from task\旅行任务\聚魂灵丹的奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/聚魂灵丹的奖励.txt", sha256 = "a5be82a3a6502c17b5221f2dc174bf18a0e1d9c0f790ad96e94ba2c88b21f5e4", bytes = 835, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\旅行任务\\聚魂灵丹的奖励.txt" vpath "\\Task\\旅行任务\\聚魂灵丹的奖励.txt" {
+    @1 proc Main {
+        @2 GetTeamNum($人数)
+        @3 if ($人数 != 2) {
+            @4 return
+        } @5
+        @7 GetTaskLog($聚魂灵丹)
+        @9 if ($聚魂灵丹 == 0) {
+            @10 AddTeamLog($聚魂灵丹)
+            @11 SetTeamVar($聚魂灵丹, 1)
+            @12 SetTeamLog($聚魂灵丹, 1)
+            @13 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @14 return
+        } @15
+        @18 GetTaskVar($聚魂灵丹)
+        @19 if ($聚魂灵丹 == 1) {
+            @20 GetItem("灵符", "5", "$hmg")
+            @21 GetItem("聚魂丹", "3", "$bmg")
+            @22 GetItem("冰凝滴露", "5", "$lmg")
+            @24 if ($hmg < 5) {
+                @25 return
+            } @26
+            @27 if ($hmg < 3) {
+                @28 return
+            } @29
+            @30 if ($hmg < 5) {
+                @31 return
+            } @32
+            @33 TakeItem("灵符", 4)
+            @34 TakeItem("聚魂丹", 1)
+            @35 TakeItem("冰凝滴露", 3)
+            @37 SetTeamVar($聚魂灵丹, 2)
+            @38 return
+        } @39
+        @41 if ($聚魂灵丹 == 2) {
+            @42 AddFavor(100)
+            @43 GiveItem("驱魔珠")
+            @44 SetTaskVar($聚魂灵丹, 3)
+            @45 SetTaskLog($聚魂灵丹, 2)
+            @46 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @47 return
+        } @48
+        @49 return
+        @50 end_if
+    } @52
+}

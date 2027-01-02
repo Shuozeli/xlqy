@@ -1,0 +1,23 @@
+// Migrated from task\删除任务\黄雷入魔.txt
+#[source(path = "Usr/GameServer/Task/删除任务/黄雷入魔.txt", sha256 = "f6d495f7f02eedf1667176871a11702a75187bb89068db12d28e16192a44ecce", bytes = 545, encoding = "utf-8-sig")]
+script server "task\\删除任务\\黄雷入魔.txt" vpath "\\Task\\删除任务\\黄雷入魔.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($死债生讨)
+        @3 if ($死债生讨 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($花露凝心)
+        @8 DeleTaskLog($有怨必报)
+        @9 DeleTaskLog($黄雷入魔)
+        @10 DeleTaskLog($长舌八卦)
+        @11 DeleTaskLog($死债生讨)
+        @13 SetTaskVar($花露凝心, 0)
+        @14 SetTaskVar($有怨必报, 0)
+        @15 SetTaskVar($黄雷入魔, 0)
+        @16 SetTaskVar($长舌八卦, 0)
+        @17 SetTaskVar($死债生讨, 0)
+        @19 SendMsgToSpc("此任务已重置，请找江陵府的兰溪子重新接此篇任务！")
+        @20 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @21
+}

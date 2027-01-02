@@ -1,0 +1,56 @@
+// Migrated from talk\杭州城\赵举人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/赵举人.txt", sha256 = "19aee886357746e82c17509a6672f9f12abb29c13b1c1b65247d4949e8931198", bytes = 2320, encoding = "utf-8-sig")]
+on_talk npc("杭州城/赵举人") id "talk\\杭州城\\赵举人.txt" vpath "\\Talk\\杭州城\\赵举人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("赵举人的无奈", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("赵举人", "多谢少侠帮忙，我家娘子很高兴！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "a0fa731f82f6246045f4a000")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 12) {
+            @9 say("赵举人", "孔曰‘成仁’,孟曰‘取义’!我......唉~!!!!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "fa8d76bd0d415944454bf474")
+            @10 return
+        } @11
+        @12 if ($赵举人的无奈 == 0) {
+            @13 say("赵举人", "孔曰‘成仁’,孟曰‘取义’!我......唉~!!!!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "792d005d12991d14c1787c32")
+            @14 say("主角", "你为什么老是在这里叹气呢?", portrait = "主角", id = "478ef99d308eb88472bc40fc")
+            @15 say("赵举人", "少侠有所不知,孔曰‘成仁’,孟曰‘取义’", portrait = "\\Head\\城镇\\公子\\024.Img", id = "157b3cda0078a082ab450f76")
+            @16 say("赵举人", "今天我家娘子想吃三种不同野味,<color=255,128,0>狂暴的山鸡肉</color>,<color=255,128,0>暴狂的野兔肉</color>,<color=255,128,0>狂暴的野猪肉</color>,如果今天晚上带不回去,我就进不了家门.怎奈我囊中羞涩,市场上所卖又太贵,因而无力购买。再加上手无缚鸡之力,没有本领打到活的野味,所以才叹气不止.", portrait = "\\Head\\城镇\\公子\\024.Img", id = "39a95129f76e1f79c96542cd")
+            @17 say("赵举人", "正所谓孔曰‘成仁’,孟曰‘取义’,少侠,你说我该怎么办?", portrait = "\\Head\\城镇\\公子\\024.Img", id = "91bd4d3bdb9e62cf8d3ed19b")
+            @18 say("赵举人", "孔曰‘成仁’,孟曰‘取义’,正所谓‘无功不受禄’,劳烦少侠帮我打几只可好?", portrait = "\\Head\\城镇\\公子\\024.Img", id = "dc507a9ad02f7720650d3911")
+            @19 prompt_choice(speaker = "主角", portrait = "主角", id = "531315f6fabc3adfcbf34007", [1 => ("f4f2f9bd798ff9f14f595910", "愿意"), 2 => ("054f0649e1c26da1ea98b41b", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @20 read_choice($Sel)
+            @21 if ($Sel == 1) {
+                @22 SetTaskVar($赵举人的无奈, 1)
+                @23 AddTaskLog("赵举人的无奈")
+                @24 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @25 return
+            } @26
+            @27 return
+        } @28
+        @30 if ($赵举人的无奈 == 1) {
+            @31 GetItem("狂暴山鸡肉", 1, $sj)
+            @32 GetItem("狂暴野兔肉", 1, $yt)
+            @33 GetItem("狂暴野猪肉", 1, $yz)
+            @34 if ($sj < 1) {
+                @35 say("赵举人", "你还没打够啊!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "fc08a8d196100f14aa769caa")
+                @36 return
+            } @37
+            @38 if ($yt < 1) {
+                @39 say("赵举人", "你还没打够啊!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "3846201e3d4fdee9fc724453")
+                @40 return
+            } @41
+            @42 if ($yz < 1) {
+                @43 say("赵举人", "你还没打够啊!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "5a2d5da1ff2776d2a65442b3")
+                @44 return
+            } @45
+            @46 say("赵举人", "你已经打够了,真是太感谢你了!!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "0cccf75dbc660b5d4fb42e75")
+            @47 run_task("\\Task\\杭州城\\赵举人的奖励.txt", target = "task\\杭州城\\赵举人的奖励.txt", resolution = "resolved")
+        } @48
+        @50 if ($赵举人的无奈 >= 2) {
+            @51 say("赵举人", "多谢少侠帮忙，我家娘子很高兴！", portrait = "\\Head\\城镇\\公子\\024.Img", id = "4e41950c3e19a47d608b857d")
+            @52 return
+        } @53
+    } @54
+}

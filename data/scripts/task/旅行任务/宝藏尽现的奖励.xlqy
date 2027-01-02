@@ -1,0 +1,35 @@
+// Migrated from task\旅行任务\宝藏尽现的奖励.txt
+#[source(path = "Usr/GameServer/Task/旅行任务/宝藏尽现的奖励.txt", sha256 = "a3ec5ea5632a191d3541155ca729791a188272cfc2faa006d06ccadd8e050861", bytes = 647, encoding = "utf-8-sig")]
+script server "task\\旅行任务\\宝藏尽现的奖励.txt" vpath "\\Task\\旅行任务\\宝藏尽现的奖励.txt" {
+    @1 proc Main {
+        @2 GetTeamNum($人数)
+        @3 GetTaskLog($宝藏尽现)
+        @4 if ($人数 != 2) {
+            @5 return
+        } @6
+        @8 if ($宝藏尽现 == 0) {
+            @9 AddTeamLog($宝藏尽现)
+            @10 SetTeamVar($宝藏尽现, 1)
+            @11 SetTeamLog($宝藏尽现, 1)
+            @12 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @13 return
+        } @14
+        @16 GetTaskVar($宝藏尽现)
+        @17 if ($宝藏尽现 == 1) {
+            @18 GetItem("金池玉匙", 1, $rmp)
+            @20 if ($rmp < 1) {
+                @21 return
+            } @22
+            @24 TakeItem("金池玉匙", 10)
+            @26 SetTeamVar($宝藏尽现, 2)
+        } @27
+        @29 if ($宝藏尽现 == 2) {
+            @31 GiveItem("比翼双飞符", 2)
+            @32 AddFavor(100)
+            @33 SetTaskVar($宝藏尽现, 3)
+            @34 SetTaskLog($宝藏尽现, 2)
+            @35 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @36 return
+        } @37
+    } @39
+}

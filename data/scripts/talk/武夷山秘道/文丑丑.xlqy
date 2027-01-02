@@ -1,0 +1,75 @@
+// Migrated from talk\武夷山秘道\文丑丑.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山秘道/文丑丑.txt", sha256 = "8b7810f77d8e41772d2730cb99569c57975b334b048a0bf49c210ec42afa9ad2", bytes = 3938, encoding = "utf-8-sig")]
+on_talk npc("武夷山秘道/文丑丑") id "talk\\武夷山秘道\\文丑丑.txt" vpath "\\Talk\\武夷山秘道\\文丑丑.txt" {
+    @1 proc Main {
+        @2 if ($秋风鸿雁 == 10) {
+            @3 say("主角", "请问你是文丑丑吗？", portrait = "主角", id = "cfdb148d83943914e4067794")
+            @4 say("文丑丑", "正是在下。请问有什么事吗？", portrait = "\\head\\邪派\\护法\\001.Img", id = "0d0938c59b553fce9b4b56a3")
+            @5 say("主角", "这是慧明方丈要我交给你的信。", portrait = "主角", id = "a032d36390ca216257aa86f8")
+            @6 say("文丑丑", "哦，谢谢你啊。", portrait = "\\head\\邪派\\护法\\001.Img", id = "879f4586ec22172ce58fae87")
+            @7 run_task("\\Task\\主线任务\\文丑丑的奖励.txt", target = "task\\主线任务\\文丑丑的奖励.txt", resolution = "resolved")
+            @8 Sleep(3)
+            @9 return
+        } @10
+        @11 say("文丑丑", "在密道中修炼真让人受不了。", portrait = "\\head\\邪派\\护法\\001.Img", id = "6fa120d9cb1616ab870046fb")
+        @13 GetLevel($L)
+        @14 if ($L < 40) {
+            @15 return
+        } @16
+        @18 if ($十步一杀 == 3) {
+            @19 if ($奇人丑丑 == 0) {
+                @20 say("主角", "文前辈，这里全是一些尸体骷髅。为什么你总喜欢呆在这里？", portrait = "主角", id = "d55736440f7a762253f17e95")
+                @21 say("文丑丑", "嘻嘻~嘻嘻!!!!我貌丑，如果经常在外活动会吓到别人，人贵有自知之明。在这里虽然阴森恐怖，但是以骷髅为伴，也未尝不是一件好事。至少这里少了人世间的勾心斗角，尔虞我诈。", portrait = "\\head\\邪派\\护法\\001.Img", id = "25ba21d14ec8b0fb718cfaa4")
+                @22 say("主角", "这倒也是。", portrait = "主角", id = "86b62ead9868fae34e2d0522")
+                @23 say("文丑丑", "释武尊这次叫你来请我出山，我怕我心有余而力不足。", portrait = "\\head\\邪派\\护法\\001.Img", id = "d14866fe95e95227c8568a63")
+                @24 say("主角", "这话怎么讲呢？等等…...你怎么知道是释武尊前辈叫我来请你的，我没有提过啊？", portrait = "主角", id = "5d8d5dc8f7e83777e3432887")
+                @25 say("文丑丑", "区区天下事，掐指一握间。其实也没有什么大惊小怪的。", portrait = "\\head\\邪派\\护法\\001.Img", id = "ae98d22e0a8fc466cfd3b4c6")
+                @26 say("主角", "这……", portrait = "主角", id = "5d117700d4ca3aa2e356a97a")
+                @27 say("文丑丑", "我久居密道，身质已转阴，见不得阳光，所以你让我怎么出去？", portrait = "\\head\\邪派\\护法\\001.Img", id = "38ca2bfba8f2a4d693d41fa6")
+                @28 say("主角", "那我怎么向前辈交代呢？不知道有没有别的办法？", portrait = "主角", id = "5e3d7282f88ffe8a66d8423e")
+                @29 say("文丑丑", "办法倒不是没有，只是比较难一点。", portrait = "\\head\\邪派\\护法\\001.Img", id = "1b0b80ab1843f39c19cc463a")
+                @30 say("主角", "哦!那是什么，前辈说来听听。", portrait = "主角", id = "ec6e73e506230d5facde59a2")
+                @31 say("文丑丑", "在<color=255,128,0>武夷山</color>上，有一只<color=255,128,0>龙蜕</color>，它的<color=255,128,0>烈阳内丹</color>可以让我不用再怕阳光了。只是这烈阳内丹十分难得，而且那龙蜕是成精之物。想要得到一颗难上加难。所以我说有办法其实跟没有办法无异。", portrait = "\\head\\邪派\\护法\\001.Img", id = "1544d422a646aca4e2960c2d")
+                @32 prompt_choice(speaker = "主角", portrait = "主角", id = "9d6d9290dc9d95acb720c9e7", [1 => ("fc2ed9f348ada30c0efbee4c", "既然有办法可以让前辈走出密道，我去帮前辈看看吧。"), 2 => ("5b9fe9bf304abbf0213373e7", "晚辈现在也没有能力取得到")], args = ["主角", "主角", "既然有办法可以让前辈走出密道，我去帮前辈看看吧。", "晚辈现在也没有能力取得到", ""])
+                @33 read_choice($Sel)
+                @34 if ($Sel == 1) {
+                    @35 say("文丑丑", "那你要小心一些，龙蜕是一种很危险的动物。", portrait = "\\head\\邪派\\护法\\001.Img", id = "b266478dd4aa620858c2f34d")
+                    @36 say("主角", "放心吧，我知道!", portrait = "主角", id = "679a87ba095ce371e078019f")
+                    @37 AddTaskLog("奇人丑丑")
+                    @38 SetTaskVar($奇人丑丑, 1)
+                    @39 run_task("\\Task\\主线任务\\文丑丑奖励.txt", target = "task\\主线任务\\文丑丑奖励.txt", resolution = "resolved")
+                    @40 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @41 return
+                } @42
+                @43 if ($Sel == 2) {
+                    @44 say("文丑丑", "没关系，没关系。", portrait = "\\head\\邪派\\护法\\001.Img", id = "8a165db875f6533ae9fd3df9")
+                    @45 return
+                } @46
+                @47 return
+            } @48
+            @50 if ($奇人丑丑 == 1) {
+                @51 GetItem("烈阳内丹", 1, $烈阳内丹)
+                @52 if ($烈阳内丹 < 1) {
+                    @53 say("文丑丑", "还没有拿到烈阳内丹么?", portrait = "\\head\\邪派\\护法\\001.Img", id = "54297485e7e677f53ea64ad9")
+                    @54 return
+                } @55
+                @56 say("文丑丑", "啊，真的是烈阳内丹!这怎么可能呢？", portrait = "\\head\\邪派\\护法\\001.Img", id = "53dac4b8e97bd55941839966")
+                @57 say("主角", "那只龙蜕可真是难对付。", portrait = "主角", id = "6abbedc2f2b5ea15fd770847")
+                @58 say("文丑丑", "啊，现在有了这个东西就成了，你回去转告释武尊文丑丑定会出山相助。", portrait = "\\head\\邪派\\护法\\001.Img", id = "b9951bdcf95fa538a68dd4cd")
+                @59 say("主角", "那就先回去了!", portrait = "主角", id = "135836419a71bca67bc1d969")
+                @60 run_task("\\Task\\主线任务\\文丑丑奖励.txt", target = "task\\主线任务\\文丑丑奖励.txt", resolution = "resolved")
+                @61 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @62 return
+            } @63
+            @64 return
+        } @65
+        @67 if ($十步一杀 == 4) {
+            @68 say("文丑丑", "你转告释武尊文丑丑定会出山相助。", portrait = "\\head\\邪派\\护法\\001.Img", id = "1984e0f97e15728bf797042a")
+            @69 return
+        } @70
+        @72 if ($十步一杀 > 4) {
+            @73 say("文丑丑", "人丑心不丑!", portrait = "\\head\\邪派\\护法\\001.Img", id = "0deca41c18af1121c04187c3")
+            @74 return
+        } @75
+    } @77
+}

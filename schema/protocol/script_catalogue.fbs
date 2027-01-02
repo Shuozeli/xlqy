@@ -147,6 +147,7 @@ table ScriptStorage {
   instructions:[InstructionStorage];
   allows_batch:bool;
   from_dsl:bool;
+  solo_team_gate_blocked:bool;
 }
 
 table OpCountStorage {

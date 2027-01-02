@@ -1,0 +1,71 @@
+// Migrated from task\江陵府\道姑请求奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/道姑请求奖励.txt", sha256 = "1b4a53040497d13216db1ee455eac68dd808207b96882dfc89e83e4382186e02", bytes = 1423, encoding = "utf-8-sig")]
+script server "task\\江陵府\\道姑请求奖励.txt" vpath "\\Task\\江陵府\\道姑请求奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 return
+        } @5
+        @7 GetTaskLog($道姑的请求)
+        @8 if ($道姑的请求 == 0) {
+            @9 GetItem("白虎骨", 1, $bhg)
+            @10 GetItem("百年人蛇胆", 4, $rsd)
+            @11 GetItem("黑鹰羽", 8, $hyx)
+            @12 if ($bhg < 1) {
+                @13 return
+            } @14
+            @15 if ($rsd < 4) {
+                @16 return
+            } @17
+            @18 if ($hyx < 8) {
+                @19 return
+            } @20
+            @21 TakeItem("白虎骨", 1)
+            @22 TakeItem("百年人蛇胆", 4)
+            @23 TakeItem("黑鹰羽", 8)
+            @24 SetTaskLog($道姑的请求, 1)
+            @25 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @26 return
+        } @27
+        @29 if ($道姑的请求 == 1) {
+            @30 GetItem("柳鬼的树根", 4, $柳鬼的树根)
+            @31 if ($柳鬼的树根 < 4) {
+                @32 return
+            } @33
+            @34 GetItem("毒火蝎精的内丹", 5, $毒火蝎精的内丹)
+            @35 if ($毒火蝎精的内丹 < 5) {
+                @36 return
+            } @37
+            @38 GetItem("石傀儡的头", 8, $石傀儡的头)
+            @39 if ($石傀儡的头 < 8) {
+                @40 return
+            } @41
+            @42 TakeItem("柳鬼的树根", 4)
+            @43 TakeItem("毒火蝎精的内丹", 5)
+            @44 TakeItem("石傀儡的头", 8)
+            @45 GiveItem("益寿延年的灵药", 1)
+            @46 SetTaskLog($道姑的请求, 2)
+            @47 return
+        } @48
+        @51 if ($道姑的请求 == 2) {
+            @52 GetItem("益寿延年的灵药", 1, $益寿延年的灵药)
+            @53 if ($益寿延年的灵药 < 1) {
+                @54 return
+            } @55
+            @56 TakeItem("益寿延年的灵药", 1)
+            @57 GetSex($S)
+            @58 if ($S == 0) {
+                @59 GiveTaskItem("佛光戒指", 1, 0, 8527876, 1)
+            } @60
+            @61 if ($S == 1) {
+                @62 GiveTaskItem("琥珀戒指", 1, 0, 8527876, 1)
+            } @63
+            @65 AddExp(118500)
+            @66 GiveGold(1730)
+            @67 AddFame(1)
+            @69 SetTaskLog($道姑的请求, 3)
+            @70 DelTaskVar("道姑的请求")
+            @71 return
+        } @72
+    } @75
+}

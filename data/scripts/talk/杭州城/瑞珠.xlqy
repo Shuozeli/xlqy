@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\瑞珠.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/瑞珠.txt", sha256 = "3fa6a4abe1f1d46b54a77fcbf78f69ef6ff2935b53587831a69ee1793bd08417", bytes = 153, encoding = "utf-8-sig")]
+on_talk npc("杭州城/瑞珠") id "talk\\杭州城\\瑞珠.txt" vpath "\\Talk\\杭州城\\瑞珠.txt" {
+    @1 proc Main {
+        @2 say("瑞珠", "玩游戏也要爱护眼睛哦!滴眼液我推荐不含防腐剂的瑞珠滴眼液!", portrait = "\\Head\\主角\\女主角\\003.Img", id = "31d2800f9433f7810b9ba19e")
+    } @3
+}

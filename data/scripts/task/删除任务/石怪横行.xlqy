@@ -1,0 +1,12 @@
+// Migrated from task\删除任务\石怪横行.txt
+#[source(path = "Usr/GameServer/Task/删除任务/石怪横行.txt", sha256 = "5fa9a7ae289f892ce5e4e102e5069112f7d9c80d6ad6f18def5ab74e9fc5aab7", bytes = 185, encoding = "utf-8-sig")]
+script server "task\\删除任务\\石怪横行.txt" vpath "\\Task\\删除任务\\石怪横行.txt" {
+    @1 proc Main {
+        @2 if ($石怪横行 >= 0) {
+            @3 DeleTaskLog($石怪横行)
+            @4 SetTaskVar($石怪横行, 0)
+            @5 SendMsgToSpc("[石怪横行]已删除")
+            @6 return
+        } @7
+    } @8
+}

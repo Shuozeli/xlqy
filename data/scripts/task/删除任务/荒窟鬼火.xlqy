@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\荒窟鬼火.txt
+#[source(path = "Usr/GameServer/Task/删除任务/荒窟鬼火.txt", sha256 = "b1be548f64eba0060339619556b7e302c8edf11d1486b53d31679df3793e6b9c", bytes = 275, encoding = "utf-8-sig")]
+script server "task\\删除任务\\荒窟鬼火.txt" vpath "\\Task\\删除任务\\荒窟鬼火.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($荒窟鬼火)
+        @3 if ($荒窟鬼火 >= 1) {
+            @4 SendMsgToSpc("完成任务『荒窟鬼火』")
+            @5 return
+        } @6
+        @7 DeleTaskLog($荒窟鬼火)
+        @8 SetTaskVar($荒窟鬼火, 0)
+        @9 SendMsgToSpc("『荒窟鬼火』已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

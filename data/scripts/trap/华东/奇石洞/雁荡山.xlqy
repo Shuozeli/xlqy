@@ -1,0 +1,13 @@
+// Migrated from trap\华东\奇石洞\雁荡山.txt
+#[source(path = "Usr/GameServer/Trap/华东/奇石洞/雁荡山.txt", sha256 = "c7e941169b61783354cdfc16319e8a765a8348eebb833c82c5f60d8ec098e44a", bytes = 133, encoding = "utf-8-sig")]
+script server "trap\\华东\\奇石洞\\雁荡山.txt" vpath "\\Trap\\华东\\奇石洞\\雁荡山.txt" {
+    @1 proc Main {
+        @2 SpcInTrap($In)
+        @3 if ($In == 0) {
+            @4 return
+        } @5
+        @6 LoadMap("\\map\\华东\\雁荡山.map")
+        @7 Stand(4429, 6421, 1)
+        @8 FadeIn()
+    } @9
+}

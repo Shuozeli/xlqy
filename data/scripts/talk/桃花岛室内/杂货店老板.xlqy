@@ -1,0 +1,21 @@
+// Migrated from talk\桃花岛室内\杂货店老板.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\桃花岛室内\\杂货店老板.txt", sha256 = "e471a484edd32c4465c6a9439be31532845f0da5efbaefcfc7555ae7ea7a2719", bytes = 415, encoding = "gb18030")]
+on_talk npc("桃花岛室内/杂货店老板") id "talk\\桃花岛室内\\杂货店老板.txt" vpath "\\Talk\\桃花岛室内\\杂货店老板.txt" {
+    @1 proc Main {
+        @2 say("杂货店老板", "本人拓展业务，如今在这桃花岛也开了间分店，专门供应各种补药，少侠随便看看吧", portrait = "\\head\\城镇\\老板\\022.Img", id = "549b5d363c2356fc6b050360")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "075424b604fe08d837e363fe", [1 => ("83aa28a38d95f304d2791f9a", "购买生命药水"), 2 => ("f6700f9648b2473b57d22c71", "购买体力药水"), 3 => ("8c13f476a2fb7f36cac3a510", "购买法力药水")])
+        @4 read_choice($Sel)
+        @5 if ($Sel == 1) {
+            @6 Shop("\\shop\\江陵府\\药铺.txt")
+            @7 return
+        } @8
+        @9 if ($Sel == 2) {
+            @10 Shop("\\shop\\江陵府\\客栈.txt")
+            @11 return
+        } @12
+        @13 if ($Sel == 3) {
+            @14 Shop("\\shop\\江陵府\\酒贩.txt")
+            @15 return
+        } @16
+    } @19
+}

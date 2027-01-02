@@ -1,8 +1,9 @@
 //! Free guild creation through the 智者 / 聚义碑 NPC scripts
 //! (user decision 2026-11-17).
 
-use super::free_guild_creation::SAGE_FREE_TEXT;
 use super::*;
+
+const SAGE_FREE_TEXT: &str = "成立帮派目前非常简单，只要起一个响亮的帮派名称即可。";
 
 struct Catalogues {
     ir: TaskIrCatalogue,

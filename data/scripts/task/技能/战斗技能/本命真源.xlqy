@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\本命真源.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/本命真源.txt", sha256 = "2c78ceb13f511fcfdad8f22b0be698798d1b0f06ba0bc92386899596782289ee", bytes = 170, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\本命真源.txt" vpath "\\Task\\技能\\战斗技能\\本命真源.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 20000) {
+            @4 return
+        } @5
+        @6 TakeGold(20000)
+        @8 AddSkill("\\Skill\\道家\\符术\\016.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

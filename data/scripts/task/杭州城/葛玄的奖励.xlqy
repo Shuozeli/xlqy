@@ -1,0 +1,29 @@
+// Migrated from task\杭州城\葛玄的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/葛玄的奖励.txt", sha256 = "f2f45553e6f01c7d8d569a9b60eb01dadd558b0485f422f149fc76e52f92cee9", bytes = 490, encoding = "utf-8-sig")]
+script server "task\\杭州城\\葛玄的奖励.txt" vpath "\\Task\\杭州城\\葛玄的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 42) {
+            @4 return
+        } @5
+        @6 GetTaskLog($白特之灾)
+        @7 if ($白特之灾 == 0) {
+            @8 GetItem("道童的尸体", 1, $dts)
+            @9 if ($dts < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("道童的尸体", 1)
+            @13 GiveItem("五行通商符", 10)
+            @14 GiveItem("五行定位符", 5)
+            @15 GiveItem("五行传送符", 5)
+            @16 GiveGold(100)
+            @17 AddExp(17050)
+            @18 AddFame(1)
+            @19 SetTaskLog($白特之灾, 1)
+            @20 SetTaskVar($白特之灾, 2)
+            @21 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @22 DelTaskVar("白特之灾")
+            @23 return
+        } @24
+    } @26
+}

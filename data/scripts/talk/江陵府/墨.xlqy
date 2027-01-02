@@ -1,0 +1,12 @@
+// Migrated from talk\江陵府\墨.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/墨.txt", sha256 = "d8b3b342f5c73ded629984963cc75e921c4f78d971d60c9a89e2a26e7497269b", bytes = 382, encoding = "utf-8-sig")]
+on_talk npc("江陵府/墨") id "talk\\江陵府\\墨.txt" vpath "\\Talk\\江陵府\\墨.txt" {
+    @1 proc Main {
+        @3 if ($千里神舟 == 4) {
+            @4 say("墨翟", "如何？三个时辰，一毫不差！哈哈哈，鲁班老头这回一定输得心服口服。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "0dbeaf2d4b8429fde572cf5c")
+            @5 say("主角", "多谢墨前辈的宝船！", portrait = "主角", id = "209072c930977f3cddaa2d7d")
+            @6 say("墨翟", "想回杭州便来找我，顺风顺水，一个时辰便回去了！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "ca6588cf835dba220e1b08d3")
+            @7 return
+        } @8
+    } @9
+}

@@ -1,0 +1,112 @@
+// Migrated from talk\天目山\小牧.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/天目山/小牧.txt", sha256 = "a98f1df2f6c8ece50a59a26ddb83c58c060df0ba13896e2b6931eb86ba97027e", bytes = 4407, encoding = "utf-8-sig")]
+on_talk npc("天目山/小牧") id "talk\\天目山\\小牧.txt" vpath "\\Talk\\天目山\\小牧.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 say("小牧", "我忠于主人...", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "18444c22ff03dcbb47bcd297")
+            @5 return
+        } @6
+        @8 GetTeamNum($人数)
+        @9 if ($人数 != 2) {
+            @10 TellTwoPersonQuest("talk\\天目山\\小牧.txt")
+            @10 say("小牧", "我忠于主人...", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "f7c2713861e2b9a79bef76ff")
+            @11 return
+        } @12
+        @14 GetPartner($情侣)
+        @15 if ($情侣 != 1) {
+            @16 say("小牧", "我忠于主人...", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "8215c63dc2a3cab2441d1140")
+            @17 return
+        } @18
+        @20 GetTeamPartner($队友情侣)
+        @21 if ($队友情侣 != 1) {
+            @22 TellTwoPersonQuest("talk\\天目山\\小牧.txt")
+            @22 say("小牧", "我忠于主人...", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "955d9dc01f53ac1174eb1863")
+            @23 return
+        } @24
+        @26 if ($聚魂灵丹 < 3) {
+            @27 return
+        } @28
+        @29 if ($转危为安 == 0) {
+            @30 GetItem("驱魔珠", "1", $tmp)
+            @31 if ($tmp < 1) {
+                @32 say("小牧", "我忠于主人...", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "79526359df046dc068a6e651")
+                @33 return
+            } @34
+            @35 say("小牧", "你们是谁？再妨碍我，小心对你不客气。", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "e6531bc4b424ed0b77c7d80a")
+            @36 say("主角", "你是萧木吗？还记得我吗？", portrait = "主角", id = "4c2aed0c652a85a286de595b")
+            @37 say("小牧", "根本不晓得你是谁...啊啊啊~~我是怎么了，头疼的厉害…你们，你们...帮帮我啊！", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "1fbb5d1a282570129ff93d8b")
+            @38 prompt_choice(speaker = "主角", portrait = "主角", id = "e54bdf31b398f08d5a47f44f", [1 => ("014f472ef42fc9de9e02bc9a", "1、赶紧用驱魔珠"), 2 => ("c6fc525bf9a32391359401b2", "2、他好可怕哦，快闪")], args = ["主角", "主角", "1、赶紧用驱魔珠", "2、他好可怕哦，快闪", ""])
+            @39 read_choice($Sel)
+            @40 if ($Sel == 1) {
+                @41 AddTaskLog("转危为安")
+                @42 run_task("\\Task\\情侣任务\\转危为安的奖励.txt", target = "task\\情侣任务\\转危为安的奖励.txt", resolution = "resolved")
+                @43 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @44 return
+            } @45
+            @46 if ($Sel == 2) {
+                @47 say("小牧", "你们都不是我的对手。", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "7da8f1a62ee59e36671fbc90")
+                @48 return
+            } @49
+            @50 return
+        } @51
+        @53 if ($转危为安 == 1) {
+            @54 say("主角", "萧木，萧木...", portrait = "主角", id = "b3a00b413bd197cb4e67845e")
+            @55 say("小牧", "怎么是你们二位，我怎么会在这儿？", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "fc032db9fc668875acca72a4")
+            @56 say("主角", "你中了妖怪的咒术，分不清自己是谁，幸亏从普贤大师那找到良方才让你重新恢复意识。", portrait = "主角", id = "89f65caa36b5a78e11b8c8a9")
+            @57 say("小牧", "原来是这样呀~真是多谢二位了，屡次得你们相助，我真是无以为报啊。", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "e688c29f7cfd8f807d00b9d4")
+            @58 say("主角", "不必客气，赶快回去吧，晚娘不知道有多挂心呢", portrait = "主角", id = "2ad6d4b9c88b68c530911c4e")
+            @59 run_task("\\Task\\情侣任务\\转危为安的奖励.txt", target = "task\\情侣任务\\转危为安的奖励.txt", resolution = "resolved")
+            @60 return
+        } @61
+        @63 if ($转危为安 == 2) {
+            @64 say("小牧", "我马上赶回去，多谢二位。", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "94edcb5850e8a9163efc5c60")
+            @65 run_task("\\Task\\情侣任务\\转危为安的奖励.txt", target = "task\\情侣任务\\转危为安的奖励.txt", resolution = "resolved")
+            @66 return
+        } @67
+        @69 if ($转危为安 < 3) {
+            @70 return
+        } @71
+        @72 if ($斩除蝎妖 == 0) {
+            @73 say("主角", "对了，还有件事情要问你，这个妖怪到底是什么来历？", portrait = "主角", id = "5629e51eddf81232f67abca0")
+            @74 say("小牧", "你不提我就快忘了这事了，我亲自看过这个妖怪的幻化过程，原来他的原形居然是只蝎子，据说老窝就在天目山，它法力无边，此次幻化成强盗的模样害人，留下此祸患，还不知道有多少人要深受其害呢！", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "c29c2dbff4247c0fb69e884a")
+            @75 say("主角", "哦？难道是传说中的蝎子王？居然是妖怪的化身？", portrait = "主角", id = "0792d820229a5573ae02d704")
+            @76 say("小牧", "看少侠二人行侠仗义，是不是要为人民除去这一大害呢？", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "445989125f2ce23304fc054e")
+            @77 prompt_choice(speaker = "主角", portrait = "主角", id = "1481e4704bbca60a21b54c79", [1 => ("d644fb5bd47bbf85d157a271", "1、义不容辞"), 2 => ("bcef0bc8ff27dae5e69bfe46", "2、我还不想去找死。")], args = ["主角", "主角", "1、义不容辞", "2、我还不想去找死。", ""])
+            @78 read_choice($Sel)
+            @79 if ($Sel == 1) {
+                @80 AddTaskLog("斩除蝎妖")
+                @81 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @82 run_task("\\Task\\情侣任务\\斩除蝎妖的奖励.txt", target = "task\\情侣任务\\斩除蝎妖的奖励.txt", resolution = "resolved")
+                @83 say("小牧", "二位只需打碎蝎子王的元神取得它体内的重玄晶，自然可使它灰飞烟灭。妖怪魔气尽散，也就不能危害人类了。二位珍重。", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "9651e47576cdc2a26617af16")
+                @84 say("主角", "你等我们的好消息吧！", portrait = "主角", id = "191866dc654a8f9b017443c1")
+                @85 return
+            } @86
+            @87 if ($Sel == 2) {
+                @88 say("小牧", "唉，始终不能斩草除根...", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "4a99bec2fe5941922548a2eb")
+                @89 return
+            } @90
+            @91 return
+        } @92
+        @94 if ($斩除蝎妖 == 1) {
+            @95 GetItem("重玄晶", "1", "$tmp")
+            @96 if ($tmp @raw("$$tmp") < 1) {
+                @97 say("小牧", "蝎子王还会继续做恶的！", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "dc23b3013026a3f76d20e9e6")
+                @98 return
+            } @99
+            @100 say("小牧", "二位的大恩无以为报，只能再次表达我的感谢之情。", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "3b6ee99501d4dad61d584a9e")
+            @101 run_task("\\Task\\情侣任务\\斩除蝎妖的奖励.txt", target = "task\\情侣任务\\斩除蝎妖的奖励.txt", resolution = "resolved")
+            @102 return
+        } @103
+        @105 if ($斩除蝎妖 == 2) {
+            @106 say("小牧", "二位的大恩无以为报，只能再次表达我的感谢之情。", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "890eee94781af7a7876eecb8")
+            @107 run_task("\\Task\\情侣任务\\斩除蝎妖的奖励.txt", target = "task\\情侣任务\\斩除蝎妖的奖励.txt", resolution = "resolved")
+            @108 return
+        } @109
+        @111 if ($斩除蝎妖 == 3) {
+            @112 say("小牧", "得到二位的帮助太多了，真是多谢了~", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "68ff7896515fc3e8fe85be3a")
+            @113 return
+        } @114
+        @115 say("小牧", "年年岁岁，岁岁年年...", portrait = "\\Head\\城镇\\伙计\\002.Img", id = "8d293b075b88e6baa4914157")
+    } @116
+}

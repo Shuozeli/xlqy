@@ -1,0 +1,109 @@
+// Migrated from talk\江陵府\公子禹.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/公子禹.txt", sha256 = "53dcf3682ad8a345564a7d8df23c0bb830f02cb2af7ff27337dac6fc0fc8c4c0", bytes = 5374, encoding = "utf-8-sig")]
+on_talk npc("江陵府/公子禹") id "talk\\江陵府\\公子禹.txt" vpath "\\Talk\\江陵府\\公子禹.txt" {
+    @1 proc Main {
+        @2 GetLevel($等级)
+        @3 GetTaskLog("豹之报", $tmp)
+        @4 if ($tmp >= 1) {
+            @5 say("公子禹", "经历了这一遭,以后我再也不胡闹了!", portrait = "\\head\\城镇\\公子\\017.Img", id = "71e14390d7dfde5875dd5403")
+            @6 return
+        } @7
+        @8 if ($等级 < 52) {
+            @9 say("公子禹", "好宅院,真是好宅院,这三十万两银子花得值!", portrait = "\\head\\城镇\\公子\\017.Img", id = "d4b4052aa5ad1e4e0f923e53")
+            @10 return
+        } @11
+        @12 if ($护院猛兽 == 0) {
+            @13 say("公子禹", "好宅院,可惜不够雅致.", portrait = "\\head\\城镇\\公子\\017.Img", id = "96d2904fa9c511c9d8e21849")
+            @14 say("主角", "这么好的宅院还嫌不够雅致?你想要什么样的雅致?", portrait = "主角", id = "4682e8050b1210bba07f405f")
+            @15 say("公子禹", "一般人护院无非用保镖和猛犬,本公子有的是钱,不能落入俗套.看你是个练武之人,去给本公子抓几只猎豹崽子来,我要把它们从小豢养,调教成护院的猛兽.", portrait = "\\head\\城镇\\公子\\017.Img", id = "3ff43ecc81f7d62f2065bb79")
+            @16 say("主角", "养猎豹?弄不好你会养豹自伤.", portrait = "主角", id = "8e64c4a40378e19acafbffd8")
+            @17 say("公子禹", "本公子有的是钱,弄十只幼豹来给你千两银子够多了吧?其余的不用你操心.", portrait = "\\head\\城镇\\公子\\017.Img", id = "af8e9f1642107d6aed7d561d")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "f1122ca27d732ffd1f0bd01c", [1 => ("2abd295500fef304f9c41d8e", "价钱当然还算合适……"), 2 => ("562b1b166653c975aa5df209", "有钱就了不起啊?哼,懒得理你!")], args = ["主角", "主角", "价钱当然还算合适……", "有钱就了不起啊?哼,懒得理你!", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 say("主角", "幼豹只有从母豹那里弄来了,但这么多猎豹我分不清哪只是母豹……", portrait = "主角", id = "6c209d2c473f5d2e1360cee1")
+                @22 say("公子禹", "闲话不用多说!你只管弄来,我不管你怎么弄.<color=255,128,0>十只幼豹</color>,记好了!快去.", portrait = "\\head\\城镇\\公子\\017.Img", id = "0706824bfc5634cc4ea66681")
+                @23 SetTaskVar($护院猛兽, 1)
+                @24 AddTaskLog("护院猛兽")
+                @25 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @26 return
+            } @27
+            @28 if ($Sel == 2) {
+                @29 say("公子禹", "有钱就是大爷,你不去拉倒,想去的人多了.", portrait = "\\head\\城镇\\公子\\017.Img", id = "a80cb0795c1731b0974eab5c")
+                @30 return
+            } @31
+        } @32
+        @33 if ($护院猛兽 == 1) {
+            @34 GetItem("幼豹", 10, $yb)
+            @35 if ($yb < 10) {
+                @36 say("公子禹", "这<color=255,128,0>十只幼豹</color>你磨蹭到现在还抓不来,小心我扣你工钱!", portrait = "\\head\\城镇\\公子\\017.Img", id = "01a72c6efd74ddc21904c3eb")
+                @37 return
+            } @38
+            @39 say("公子禹", "哈哈,果然牙尖爪利,比狗强多了.钱你拿去,以后这个宅院就叫豹房吧.哈哈哈.", portrait = "\\head\\城镇\\公子\\017.Img", id = "7b00da0c18752319d9c4d035")
+            @40 say("主角", "它们可不好惹,你好自为之吧.", portrait = "主角", id = "981db2aaf72650e1fb570159")
+            @41 run_task("\\Task\\江陵府\\公子禹的奖励.txt", target = "task\\江陵府\\公子禹的奖励.txt", resolution = "resolved")
+            @42 return
+        } @43
+        @44 if ($护院猛兽 > 1) {
+            @45 GetLevel($等级)
+            @46 if ($等级 < 53) {
+                @47 say("公子禹", "威猛!真是威猛!我的豹房真是江陵一大胜景.哈哈哈.", portrait = "\\head\\城镇\\公子\\017.Img", id = "c24892d3d629a8fb1564bced")
+                @48 say("主角", "奉劝你一句,别太得意,但愿养虎为患的故事别在你身上重演.", portrait = "主角", id = "6cded3e89cd037e82f4c1d67")
+                @49 return
+            } @50
+            @51 if ($豹之报 == 0) {
+                @52 say("公子禹", "唉,作孽!作孽!这真是要我的命啊!", portrait = "\\head\\城镇\\公子\\017.Img", id = "15ccfdd9fd47a652b5756168")
+                @53 say("主角", "你不是前些日子养幼豹改豹房的公子禹吗?怎么失魂落魄的?", portrait = "主角", id = "c301806c91eefbed1c70ac14")
+                @54 say("公子禹", "别提了,都是因为那些豹崽子.不知怎么招来了好多黑豹和白豹,冲进院子里咬伤了我的家人,还把我的一箱古玩拖走了.价值连城的一箱古玩啊!", portrait = "\\head\\城镇\\公子\\017.Img", id = "04a40b77b6eea48e270d51d2")
+                @55 say("主角", "整箱古玩都拖走了?", portrait = "主角", id = "58317240ec69a3e474f5ef0b")
+                @56 say("公子禹", "被豹子们撞散了,拖出去好多.你能不能帮我找回来?", portrait = "\\head\\城镇\\公子\\017.Img", id = "3a7833b7d50b4869f7b74a65")
+                @57 prompt_choice(speaker = "主角", portrait = "主角", id = "7d4a45e60dc3f2ff9cde5a60", [1 => ("13b723cae0b97c4a723148dd", "好吧,只要你能吸取教训."), 2 => ("5e65cfbf8578a1be06cacafd", "我不管,这是你咎由自取.")], args = ["主角", "主角", "好吧,只要你能吸取教训.", "我不管,这是你咎由自取.", ""])
+                @58 read_choice($Sel)
+                @59 if ($Sel == 1) {
+                    @60 say("公子禹", "我一定吸取教训,再也不敢胡闹了.", portrait = "\\head\\城镇\\公子\\017.Img", id = "b2c1e125cfb3c66c3ac8803f")
+                    @61 say("主角", "丢失的古玩都有哪些?", portrait = "主角", id = "4862ff7aaeea097ffaa127f9")
+                    @62 say("公子禹", "六个景德镇青花瓶,两把徽宗花鸟扇,四块极品琥珀石,还有三个紫钻镏金镯.我的家人说这些豹子是桐柏山的,你在江陵府肯定找不到.", portrait = "\\head\\城镇\\公子\\017.Img", id = "8d283a0405f9b2406de6fab9")
+                    @63 say("主角", "这么复杂?我去桐柏山帮你找找看吧.", portrait = "主角", id = "fea54ec398ea33d45810a7c1")
+                    @64 say("公子禹", "太感谢了,我全家的希望就系在大侠身上.", portrait = "\\head\\城镇\\公子\\017.Img", id = "da30781b252fedb6fe702d53")
+                    @65 SetTaskVar($豹之报, 1)
+                    @66 AddTaskLog("豹之报")
+                    @67 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                    @68 return
+                } @69
+                @70 if ($Sel == 2) {
+                    @71 say("公子禹", "这可怎么办啊?我明天就要变乞丐了.", portrait = "\\head\\城镇\\公子\\017.Img", id = "cddcc6b59da2b0567c52e904")
+                    @72 return
+                } @73
+            } @74
+            @75 if ($豹之报 == 1) {
+                @76 GetItem("景德镇青花瓶", 6, $jdhp)
+                @77 GetItem("徽宗花鸟扇", 2, $hzhn)
+                @78 GetItem("极品琥珀石", 4, $jphp)
+                @79 GetItem("紫钻镏金镯", 3, $zzlj)
+                @80 if ($jdhp < 6) {
+                    @81 say("公子禹", "还差<color=255,128,0>六个景德镇青花瓶</color>,请大侠务必帮忙.听说黑豹和白豹是桐柏山跑来的.", portrait = "\\head\\城镇\\公子\\017.Img", id = "479cdf4354cfaca3124d7782")
+                    @82 return
+                } @83
+                @84 if ($hzhn < 2) {
+                    @85 say("公子禹", "还差<color=255,128,0>两把徽宗花鸟扇</color>,请大侠务必帮忙.听说黑豹和白豹是桐柏山跑来的.", portrait = "\\head\\城镇\\公子\\017.Img", id = "97a9cfa89dc1ffb04dfee0c7")
+                    @86 return
+                } @87
+                @88 if ($jphp < 4) {
+                    @89 say("公子禹", "还差<color=255,128,0>四块极品琥珀石</color>,请大侠务必帮忙.听说黑豹和白豹是桐柏山跑来的.", portrait = "\\head\\城镇\\公子\\017.Img", id = "997a1469b7ee6675e79faf35")
+                    @90 return
+                } @91
+                @92 if ($zzlj < 3) {
+                    @93 say("公子禹", "还差<color=255,128,0>三个紫钻镏金镯</color>,请大侠务必帮忙.听说黑豹和白豹是桐柏山跑来的.", portrait = "\\head\\城镇\\公子\\017.Img", id = "cc0e1df0409157a2dc8536b5")
+                    @94 return
+                } @95
+                @96 say("公子禹", "大侠真的找回来了!这些礼物不成敬意,我以后一定洗心革面.", portrait = "\\head\\城镇\\公子\\017.Img", id = "07b0847a8707dac5ddc3c3e5")
+                @97 run_task("\\Task\\江陵府\\公子禹的奖励.txt", target = "task\\江陵府\\公子禹的奖励.txt", resolution = "resolved")
+                @98 return
+            } @99
+            @100 if ($豹之报 > 1) {
+                @101 say("公子禹", "经历了这一遭,以后我再也不胡闹了!", portrait = "\\head\\城镇\\公子\\017.Img", id = "d552ca3e01bb113ec9a06e02")
+                @102 return
+            } @103
+        } @104
+    } @105
+}

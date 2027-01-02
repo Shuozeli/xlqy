@@ -1,0 +1,27 @@
+// Migrated from talk\江陵府\兰溪子的椅子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/兰溪子的椅子.txt", sha256 = "523407d455ef3e6cb3079d0f9a17a93bdc70a95fdf291cd74697319fa1da8b24", bytes = 1109, encoding = "utf-8-sig")]
+on_talk npc("江陵府/兰溪子的椅子") id "talk\\江陵府\\兰溪子的椅子.txt" vpath "\\Talk\\江陵府\\兰溪子的椅子.txt" {
+    @1 proc Main {
+        @3 if ($其人之道 == 2) {
+            @4 GetItem("痒粉", 1, $痒粉)
+            @5 if ($痒粉 < 1) {
+                @6 say("兰溪子", "哈哈哈，真是笑死我了，老白的反应真大！", portrait = "\\Head\\天宫\\080.Img", id = "03f5aff32ff6714d3d9766eb")
+                @7 return
+            } @8
+            @9 say("兰溪子", "哈哈哈，真是笑死我了，老白的反应真大！", portrait = "\\Head\\天宫\\080.Img", id = "a91442d3389c69a49c14644d")
+            @10 say("主角", "......", portrait = "主角", id = "6ff8c0a352e2f251fed29bf0")
+            @11 say("兰溪子", "你在做什么呢？", portrait = "\\Head\\天宫\\080.Img", id = "ccbb733194d22081c73ce2de")
+            @12 say("主角", "没...没什么...（糟糕！可别被发现了！）", portrait = "主角", id = "daebac525ca703f201938991")
+            @13 say("兰溪子", "对了，我再想一个好玩的办法，你要帮我去捉弄老白啊！", portrait = "\\Head\\天宫\\080.Img", id = "f2c5d0d27a07b8a445ee840e")
+            @14 say("主角", "好，好！我先走了！（一头冷汗啊！开玩笑，还去恶作剧，惹怒了那个白坤子有几个脑袋都不够掉的！是非之地，还是赶紧闪吧！）", portrait = "主角", id = "7beeca16a21ee976ea20a19f")
+            @15 run_task("\\Task\\主线任务\\其人之道奖励.txt", target = "task\\主线任务\\其人之道奖励.txt", resolution = "resolved")
+            @16 SetTaskVar($其人之道, 3)
+            @17 return
+        } @18
+        @20 if ($其人之道 >= 3) {
+            @21 say("兰溪子", "咦...怎么这么痒啊...", portrait = "\\Head\\天宫\\080.Img", id = "bbb74dbb531b3c03928e172b")
+            @22 return
+        } @23
+        @25 say("兰溪子", "咦...怎么这么痒啊...", portrait = "\\Head\\天宫\\080.Img", id = "e2bca3ad9ea89181583c568f")
+    } @27
+}

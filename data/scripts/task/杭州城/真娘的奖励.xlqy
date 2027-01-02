@@ -1,0 +1,69 @@
+// Migrated from task\杭州城\真娘的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/真娘的奖励.txt", sha256 = "4fa9c5310a45efcaf7f47975099d5bd7981cde88b0ba7b3162c8c6a1cfbf795d", bytes = 1390, encoding = "utf-8-sig")]
+script server "task\\杭州城\\真娘的奖励.txt" vpath "\\Task\\杭州城\\真娘的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 return
+        } @5
+        @6 GetTaskLog($龙女奇缘)
+        @7 if ($龙女奇缘 == 0) {
+            @8 SetTaskLog($龙女奇缘, 1)
+            @9 SetTaskVar($龙女奇缘, 2)
+            @10 return
+        } @11
+        @13 GetTaskLog($龙女奇缘)
+        @14 if ($龙女奇缘 == 3) {
+            @15 GetItem("溪山行旅图", 1, $xsxl)
+            @16 if ($xsxl < 1) {
+                @17 return
+            } @18
+            @19 SetTaskLog($龙女奇缘, 4)
+            @20 SetTaskVar($龙女奇缘, 5)
+            @21 return
+        } @22
+        @24 GetTaskLog($龙女奇缘)
+        @25 if ($龙女奇缘 == 6) {
+            @26 GiveItem("七彩珍珠", 3)
+            @27 GiveItem("混沌绿松石", 1)
+            @28 GiveItem("黑暗闪灵钻", 1)
+            @29 GiveItem("光之堇青石", 1)
+            @30 AddExp(30000)
+            @31 AddFame(1)
+            @33 GetSex($S)
+            @34 GetProfession($P)
+            @35 if ($S == 0) {
+                @36 if ($P == 1) {
+                    @37 GiveTaskItem("曜日法袍", 1, 2, 5242888)
+                    @38 GiveTaskItem("炉顶冠", 1, 0, 16777224)
+                } @39
+                @40 if ($P == 2) {
+                    @41 GiveTaskItem("真武道袍", 1, 2, 5242888)
+                    @42 GiveTaskItem("七星道冠", 1, 0, 16777224)
+                } @43
+                @44 if ($P == 0) {
+                    @45 GiveTaskItem("龙麟圣铠", 1, 2, 3145732)
+                    @46 GiveTaskItem("魔王头盔", 1, 0, 16777220)
+                } @47
+            } @48
+            @49 if ($S == 1) {
+                @50 if ($P == 1) {
+                    @51 GiveTaskItem("万象法袍", 1, 2, 5242888)
+                    @52 GiveTaskItem("银莲冠", 1, 0, 16777224)
+                } @53
+                @54 if ($P == 2) {
+                    @55 GiveTaskItem("粉彩蝶衣", 1, 2, 5242888)
+                    @56 GiveTaskItem("莹星簪", 1, 0, 16777224)
+                } @57
+                @58 if ($P == 0) {
+                    @59 GiveTaskItem("梦幻之铠", 1, 2, 3145732)
+                    @60 GiveTaskItem("金霞冠", 1, 0, 16777220)
+                } @61
+            } @62
+            @64 SetTaskLog($龙女奇缘, 7)
+            @65 SetTaskVar($龙女奇缘, 8)
+            @66 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @67 return
+        } @68
+    } @69
+}

@@ -1,0 +1,903 @@
+// Migrated from talk\仙霞岭\木沐.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\仙霞岭\\木沐.txt", sha256 = "423e5e9bbf61e771883851d5158f00dfc0a5c36645f0d5bb91a346ca162e6c94", bytes = 24737, encoding = "gb18030")]
+on_talk npc("仙霞岭/木沐") id "talk\\仙霞岭\\木沐.txt" vpath "\\Talk\\仙霞岭\\木沐.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("观音托梦", $tmp)
+        @4 if ($tmp == 2) {
+            @5 say("木沐", "急死了，急死了。朝廷命我收集怪物的资料，可我一个文弱书生到哪去收集资料啊？眼看期限将至，我该如何是好啊！", portrait = "\\head\\天宫\\037.Img", id = "809bbacfbc5f11abe322cbe2")
+            @6 say("主角", "正好我来帮你。有什么不懂的尽管问，我必知无不答，言无不尽。", portrait = "主角", id = "9d6320839ab914d0074b03e8")
+            @7 say("木沐", "那太好了。我现在可以问了吗？", portrait = "\\head\\天宫\\037.Img", id = "4f0cbdeb7642673892508ba0")
+            @8 prompt_choice(speaker = "主角", portrait = "主角", id = "d104712be25aad2d44e4c59a", [1 => ("78182f1461d6106fe1e9e054", "问吧"), 2 => ("38f3586e7adcf7e7ca7082cb", "还没准备好……")], args = ["主角", "主角", "问吧", "还没准备好……", ""])
+            @9 read_choice($s)
+            @10 if ($s == 2) {
+                @11 return
+            } @12
+            @13 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @14 call QST
+            @15 return
+        } @16
+        @17 if ($tmp == 21) {
+            @18 say("木沐", "那麻烦大侠去收集一些怪物的标本来。", portrait = "\\head\\天宫\\037.Img", id = "e9d7dcf0b89c65803fe7a7eb")
+            @19 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @20 return
+        } @21
+        @22 if ($tmp == 22) {
+            @23 if ($蝮蛇 < 10) {
+                @24 say("木沐", "没有找到蝮蛇吗？就在武夷山。", portrait = "\\head\\天宫\\037.Img", id = "f632d74f2ab0dc88ed268da5")
+                @25 return
+            } @26
+            @27 if ($水草 < 10) {
+                @28 say("木沐", "没有找到水草吗？就在太湖湖底。", portrait = "\\head\\天宫\\037.Img", id = "2c8f83152cb4d14109539877")
+                @29 return
+            } @30
+            @31 say("木沐", "谢谢大侠！", portrait = "\\head\\天宫\\037.Img", id = "bef660ddbac3c2260fa4fab5")
+            @32 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @33 return
+        } @34
+        @35 if ($tmp == 23) {
+            @36 if ($火岩精 < 10) {
+                @37 say("木沐", "没有找到火岩精吗？就在奇石洞。", portrait = "\\head\\天宫\\037.Img", id = "703d334fc12841b0775b71f5")
+                @38 return
+            } @39
+            @40 if ($蜜蜂 < 10) {
+                @41 say("木沐", "没有找到蜜蜂吗？就在天台山。", portrait = "\\head\\天宫\\037.Img", id = "2b80b520300b909aff40caf1")
+                @42 return
+            } @43
+            @44 say("木沐", "谢谢大侠！", portrait = "\\head\\天宫\\037.Img", id = "fd7eb4c780844c06ea608e18")
+            @45 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @48 if ($tmp == 24) {
+            @49 if ($吸血蝙蝠 < 10) {
+                @50 say("木沐", "没有找到吸血蝙蝠吗？就在七星洞。", portrait = "\\head\\天宫\\037.Img", id = "e74fecf30d65cdf8dfca4d66")
+                @51 return
+            } @52
+            @53 if ($白狼 < 10) {
+                @54 say("木沐", "没有找到白狼吗？就在雁荡山。", portrait = "\\head\\天宫\\037.Img", id = "59c3d0ad825d211ff38ad025")
+                @55 return
+            } @56
+            @57 say("木沐", "谢谢大侠！", portrait = "\\head\\天宫\\037.Img", id = "46cd3959d97eacf41a63aa54")
+            @58 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @59 return
+        } @60
+        @61 if ($tmp == 25) {
+            @62 say("木沐", "在下还有一问，不知当问否？", portrait = "\\head\\天宫\\037.Img", id = "eeaae33597d1388bbee19eb3")
+            @63 prompt_choice(speaker = "主角", portrait = "主角", id = "e4a0f6be210751754b3a6253", [1 => ("e1ce4f8671d2274cd81f61b8", "问吧"), 2 => ("b35d409f05442b777f508bc9", "还没准备好……")], args = ["主角", "主角", "问吧", "还没准备好……", ""])
+            @64 read_choice($s)
+            @65 if ($s == 2) {
+                @66 return
+            } @67
+            @68 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @69 call QST
+            @70 return
+        } @71
+        @72 if ($tmp == 26) {
+            @73 say("木沐", "那麻烦大侠去收集一些怪物的标本来。", portrait = "\\head\\天宫\\037.Img", id = "a86cf11b1b64cf2688c1086d")
+            @74 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @75 return
+        } @76
+        @77 if ($tmp == 27) {
+            @78 if ($杀人蜂 < 10) {
+                @79 say("木沐", "没有找到杀人蜂吗？就在天台山。", portrait = "\\head\\天宫\\037.Img", id = "b1a4e5cd05e73f7f5cb9d7dc")
+                @80 return
+            } @81
+            @82 if ($多目狼蛛 < 10) {
+                @83 say("木沐", "没有找到多目狼蛛吗？就在花雨洞。", portrait = "\\head\\天宫\\037.Img", id = "895a7f2d25e7654f2f7f2f9e")
+                @84 return
+            } @85
+            @86 say("木沐", "多谢大侠相助，在下感激不尽。可资料尚不完善，希望每天都能赐教！", portrait = "\\head\\天宫\\037.Img", id = "36e7612871aeafaa3f6da31e")
+            @87 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @88 return
+        } @89
+        @90 if ($tmp == 28) {
+            @91 if ($蓝毒蛙 < 10) {
+                @92 say("木沐", "没有找到蓝毒蛙吗？就在太湖。", portrait = "\\head\\天宫\\037.Img", id = "f770a63114dd14646434c241")
+                @93 return
+            } @94
+            @95 if ($拾骨骷髅 < 10) {
+                @96 say("木沐", "没有找到拾骨骷髅吗？就在武夷山密道。", portrait = "\\head\\天宫\\037.Img", id = "c8a8aa3221f642bbb7ca0342")
+                @97 return
+            } @98
+            @99 say("木沐", "多谢大侠相助，在下感激不尽。可资料尚不完善，希望每天都能赐教！", portrait = "\\head\\天宫\\037.Img", id = "13850cdfdca1ca4410e61a51")
+            @100 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @101 return
+        } @102
+        @103 if ($tmp == 29) {
+            @104 if ($石锤盗贼 < 10) {
+                @105 say("木沐", "没有找到石锤盗贼吗？就在仙霞岭密道。", portrait = "\\head\\天宫\\037.Img", id = "0c280a9eea36b98b60610c24")
+                @106 return
+            } @107
+            @108 if ($田螺 < 10) {
+                @109 say("木沐", "没有找到田螺吗？就在太湖湖底。", portrait = "\\head\\天宫\\037.Img", id = "6d0527871a3f093c81f8aad5")
+                @110 return
+            } @111
+            @112 say("木沐", "多谢大侠相助，在下感激不尽。可资料尚不完善，希望每天都能赐教！", portrait = "\\head\\天宫\\037.Img", id = "09407981bdf15f96e482bd49")
+            @113 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+            @114 return
+        } @115
+        @116 say("木沐", "愁死了！我一介布衣怎可为之？", portrait = "\\head\\天宫\\037.Img", id = "0febb7b2cc975d4795928df9")
+    } @118
+    @121 proc QST {
+        @122 Random($r, 42)
+        @123 if ($r == 1) {
+            @124 say("木沐", "四角鹿是哪里的怪？", portrait = "\\head\\天宫\\037.Img", id = "554b1753edec748f2d961659")
+            @125 prompt_choice(speaker = "四角鹿是哪里的怪？", portrait = "主角", id = "a81a166029c1d617722aaccd", [1 => ("6293a0827b44ec049cb1242d", "1、天目山"), 2 => ("1cc121ec57de05243b5dbabf", "2、雁荡山"), 3 => ("3a34e8b80a21ea89712bfeb4", "3、巫山")], args = ["主角", "四角鹿是哪里的怪？", "1、天目山", "2、雁荡山", "3、巫山", ""])
+            @126 read_choice($s)
+            @127 if ($s != 1) {
+                @128 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "28439df5d6532b3f7962e960")
+                @129 return
+            } @130
+            @131 if ($s == 1) {
+                @132 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "e8eeed013ca40db64291c47a")
+                @133 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @134 return
+            } @135
+            @136 return
+        } @137
+        @138 if ($r == 2) {
+            @139 say("木沐", "相思藤是哪张地图的怪？", portrait = "\\head\\天宫\\037.Img", id = "31543de79af7ca8782b993bf")
+            @140 prompt_choice(speaker = "相思藤是哪张地图的怪？", portrait = "主角", id = "ef24830030e6acab7fc298c2", [1 => ("7cb23d3d5ff92b7a0a07de7c", "1、仙霞岭"), 2 => ("069a50ba11a18524a946b5b3", "2、奇石洞"), 3 => ("cc84dd113333ddff3494ab6d", "3、江陵府")], args = ["主角", "相思藤是哪张地图的怪？", "1、仙霞岭", "2、奇石洞", "3、江陵府", ""])
+            @141 read_choice($s)
+            @142 if ($s != 3) {
+                @143 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "8c82ee5f4f8489701d208ea7")
+                @144 return
+            } @145
+            @146 if ($s == 3) {
+                @147 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "ac1f17b71b9e9e058064366e")
+                @148 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @149 return
+            } @150
+            @151 return
+        } @152
+        @153 if ($r == 3) {
+            @154 say("木沐", "龙女是哪张地图的怪？", portrait = "\\head\\天宫\\037.Img", id = "fe7973f482ad5dc51a709caa")
+            @155 prompt_choice(speaker = "龙女是哪张地图的怪？", portrait = "主角", id = "f434fadfd4ac6e16e3b084d3", [1 => ("e391faaf3d388a2bdb80c7a3", "1、太湖"), 2 => ("51e750646ffa8d19f9a15951", "2、太湖湖底"), 3 => ("250a2c2bcc299871473cb032", "3、洞庭湖湖底")], args = ["主角", "龙女是哪张地图的怪？", "1、太湖", "2、太湖湖底", "3、洞庭湖湖底", ""])
+            @156 read_choice($s)
+            @157 if ($s != 2) {
+                @158 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "228c24dbcf019287eec111ef")
+                @159 return
+            } @160
+            @161 if ($s == 2) {
+                @162 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "af1ca831eb81e8ae74de8881")
+                @163 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @164 return
+            } @165
+            @166 return
+        } @167
+        @168 if ($r == 4) {
+            @169 say("木沐", "巨斧强盗与吸血蝙蝠哪个怪物等级高些？", portrait = "\\head\\天宫\\037.Img", id = "7fb8428de4aa5a2e92501d9e")
+            @170 prompt_choice(speaker = "巨斧强盗与吸血蝙蝠哪个怪物等级高些？", portrait = "主角", id = "fdf3132b352e14a51c00b8b9", [1 => ("e2ebdd10d2f2c11f84a55782", "1、巨斧强盗"), 2 => ("f35aed6c99f577b66a0f3cb4", "2、吸血蝙蝠"), 3 => ("1a6b720f79e357b5865d9098", "3、一样高")], args = ["主角", "巨斧强盗与吸血蝙蝠哪个怪物等级高些？", "1、巨斧强盗", "2、吸血蝙蝠", "3、一样高", ""])
+            @171 read_choice($s)
+            @172 if ($s != 2) {
+                @173 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "09d76300313ab283e1a187ce")
+                @174 return
+            } @175
+            @176 if ($s == 2) {
+                @177 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "23a9ebf896ad4a63063a7804")
+                @178 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @179 return
+            } @180
+            @181 return
+        } @182
+        @183 if ($r == 5) {
+            @184 say("木沐", "与天目山相邻的是天台山吗？", portrait = "\\head\\天宫\\037.Img", id = "65392dbf992ac5bafbc2099d")
+            @185 prompt_choice(speaker = "与天目山相邻的是天台山吗？", portrait = "主角", id = "b3817d3f818a3f29adca7483", [1 => ("6a0322a4fe25af3d014482fa", "1、是"), 2 => ("853256cc349d4bd68c0ec325", "2、不是")], args = ["主角", "与天目山相邻的是天台山吗？", "1、是", "2、不是", ""])
+            @186 read_choice($s)
+            @187 if ($s != 2) {
+                @188 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "3871ec84681e1bf053b6662c")
+                @189 return
+            } @190
+            @191 if ($s == 2) {
+                @192 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "b0b0d1f7be331c08bd73655c")
+                @193 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @194 return
+            } @195
+            @196 return
+        } @197
+        @198 if ($r == 6) {
+            @199 say("木沐", "游戏中太湖在杭州城哪边？", portrait = "\\head\\天宫\\037.Img", id = "9b37431b2ddf392821c81b77")
+            @200 prompt_choice(speaker = "游戏中太湖在杭州城哪边？", portrait = "主角", id = "f44931c34adf93c17baae1c7", [1 => ("8675977ee65ae384d8879dda", "1、东边"), 2 => ("abab8622c71bf863830a92d3", "2、西边"), 3 => ("b2cdc35dd2cad7726dd9d13b", "3、北边")], args = ["主角", "游戏中太湖在杭州城哪边？", "1、东边", "2、西边", "3、北边", ""])
+            @201 read_choice($s)
+            @202 if ($s != 3) {
+                @203 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "eac5951f43260329df1edc38")
+                @204 return
+            } @205
+            @206 if ($s == 3) {
+                @207 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "bb1b97d8f54f143a0b9942e9")
+                @208 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @209 return
+            } @210
+            @211 return
+        } @212
+        @213 if ($r == 7) {
+            @214 say("木沐", "七星洞在天台山吗？", portrait = "\\head\\天宫\\037.Img", id = "64fa84a59ecd6c335351bb17")
+            @215 prompt_choice(speaker = "七星洞在天台山吗？", portrait = "主角", id = "db24afde2b2001d26e8a2f32", [1 => ("c2faa4554cfb38209da300fd", "1、是的"), 2 => ("bfbffe6c1a7b26d434637dac", "2、不是")], args = ["主角", "七星洞在天台山吗？", "1、是的", "2、不是", ""])
+            @216 read_choice($s)
+            @217 if ($s != 1) {
+                @218 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "d66589c33f4d544b8922afc9")
+                @219 return
+            } @220
+            @221 if ($s == 1) {
+                @222 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "41bd1491d57274ec4d5f1f35")
+                @223 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @224 return
+            } @225
+            @226 return
+        } @227
+        @228 if ($r == 8) {
+            @229 say("木沐", "花雨洞在哪里？", portrait = "\\head\\天宫\\037.Img", id = "adc9370b4a5fdcc81b8dfe62")
+            @230 prompt_choice(speaker = "花雨洞在哪里？", portrait = "主角", id = "4f87917592e21117689e3ca0", [1 => ("14a6724477c2139e0aaf279d", "1、天台山"), 2 => ("5ef8660924d7c7d8637f79d6", "2、天目山"), 3 => ("0ee89b213fdef2c0c597882a", "3、雁荡山")], args = ["主角", "花雨洞在哪里？", "1、天台山", "2、天目山", "3、雁荡山", ""])
+            @231 read_choice($s)
+            @232 if ($s != 2) {
+                @233 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "ba597479319604bc2f2ee1b1")
+                @234 return
+            } @235
+            @236 if ($s == 2) {
+                @237 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "2b1220ad2e0e797382e146fd")
+                @238 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @239 return
+            } @240
+            @241 return
+        } @242
+        @243 if ($r == 9) {
+            @244 say("木沐", "装备的类别由低到高依次是？", portrait = "\\head\\天宫\\037.Img", id = "8703e0c392a349eb07ca3e04")
+            @245 prompt_choice(speaker = "装备的类别由低到高依次是？", portrait = "主角", id = "a3dfdab19dd8e86ae9eacf7e", [1 => ("3155f1b095a417886c3d2401", "1、凡、法、宝、神、仙"), 2 => ("6223189266da3c9505114056", "2、凡、法、仙、宝、神"), 3 => ("a58b7bd089b68b025bc2632c", "3、凡、法、宝、仙、神")], args = ["主角", "装备的类别由低到高依次是？", "1、凡、法、宝、神、仙", "2、凡、法、仙、宝、神", "3、凡、法、宝、仙、神", ""])
+            @246 read_choice($s)
+            @247 if ($s != 3) {
+                @248 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "8cb160c9b16be7ac5ec36f5a")
+                @249 return
+            } @250
+            @251 if ($s == 3) {
+                @252 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "922ba421d74388ca77506609")
+                @253 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @254 return
+            } @255
+            @256 return
+        } @257
+        @258 if ($r == 10) {
+            @259 say("木沐", "加属性点时加力量会增加物理防御吗？", portrait = "\\head\\天宫\\037.Img", id = "ba8f549ddaa749f84c85cf98")
+            @260 prompt_choice(speaker = "加属性点时加力量会增加物理防御吗？", portrait = "主角", id = "267ec50b33735200cb0d512e", [1 => ("a7f2fbc98c42e02ccbd178bd", "1、会"), 2 => ("ef36a1821864b45054370ec1", "2、不会")], args = ["主角", "加属性点时加力量会增加物理防御吗？", "1、会", "2、不会", ""])
+            @261 read_choice($s)
+            @262 if ($s != 1) {
+                @263 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "2404fcb12a9119b59d14450f")
+                @264 return
+            } @265
+            @266 if ($s == 1) {
+                @267 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "bf2e1664200ed2850c7b253d")
+                @268 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @269 return
+            } @270
+            @271 return
+        } @272
+        @273 if ($r == 11) {
+            @274 say("木沐", "五行相克中，火克什么？", portrait = "\\head\\天宫\\037.Img", id = "8f81f4d2682e316f77361bbf")
+            @275 prompt_choice(speaker = "五行相克中，火克什么？", portrait = "主角", id = "1b6502116d53b56775c45ba0", [1 => ("64950becd436aabdee384da5", "1、水"), 2 => ("14eb4a1fec5d1454029d9295", "2、木"), 3 => ("19a2fd7040aebf0509d2188d", "3、金")], args = ["主角", "五行相克中，火克什么？", "1、水", "2、木", "3、金", ""])
+            @276 read_choice($s)
+            @277 if ($s != 3) {
+                @278 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "c195fc8c721082ca61859d20")
+                @279 return
+            } @280
+            @281 if ($s == 3) {
+                @282 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "474bfc748b8999521a84a8e9")
+                @283 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @284 return
+            } @285
+            @286 return
+        } @287
+        @288 if ($r == 12) {
+            @289 say("木沐", "五行相克中，水克什么？", portrait = "\\head\\天宫\\037.Img", id = "cbd0aeaab3024460538f04b1")
+            @290 prompt_choice(speaker = "五行相克中，水克什么？", portrait = "主角", id = "49a4c3914a9cc466fba7ee92", [1 => ("6b53a9b2edde6b477df58b11", "1、火"), 2 => ("3893ee14a4aa9119ea4cde47", "2、木"), 3 => ("df98c3c40584150e3b59029c", "3、土")], args = ["主角", "五行相克中，水克什么？", "1、火", "2、木", "3、土", ""])
+            @291 read_choice($s)
+            @292 if ($s != 1) {
+                @293 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "051e1d0215de2fdbd8f891c3")
+                @294 return
+            } @295
+            @296 if ($s == 1) {
+                @297 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "9f68e99272433e20738b857d")
+                @298 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @299 return
+            } @300
+            @301 return
+        } @302
+        @303 if ($r == 13) {
+            @304 say("木沐", "五行相生中，什么生土？", portrait = "\\head\\天宫\\037.Img", id = "43bb7c963955f7a348956971")
+            @305 prompt_choice(speaker = "五行相生中，什么生土？", portrait = "主角", id = "95d2265e7428ba2df37f1025", [1 => ("7424459e36294d7bb749d2b5", "1、火"), 2 => ("011876ec18d47adf03e38186", "2、木"), 3 => ("a6b08661c37b6aaeca0011d2", "3、金")], args = ["主角", "五行相生中，什么生土？", "1、火", "2、木", "3、金", ""])
+            @306 read_choice($s)
+            @307 if ($s != 1) {
+                @308 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "53644103303a16903c98cea9")
+                @309 return
+            } @310
+            @311 if ($s == 1) {
+                @312 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "b0039c29395e567ecd058554")
+                @313 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @314 return
+            } @315
+            @316 return
+        } @317
+        @318 if ($r == 14) {
+            @319 say("木沐", "五行相生中，什么生金？", portrait = "\\head\\天宫\\037.Img", id = "2a3281a21e923db615200493")
+            @320 prompt_choice(speaker = "五行相生中，什么生金？", portrait = "主角", id = "4820da0ac64116f0aa625051", [1 => ("f92e2add151e3e4332a562d3", "1、火"), 2 => ("72aaf0a5845b262982028690", "2、木"), 3 => ("ba3b854bf39cc4b125daf455", "3、土")], args = ["主角", "五行相生中，什么生金？", "1、火", "2、木", "3、土", ""])
+            @321 read_choice($s)
+            @322 if ($s != 3) {
+                @323 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "25a76d99b34119abaae06fe1")
+                @324 return
+            } @325
+            @326 if ($s == 3) {
+                @327 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "ad4e6db6d5f51dbb269d9831")
+                @328 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @329 return
+            } @330
+            @331 return
+        } @332
+        @333 if ($r == 15) {
+            @334 say("木沐", "与百草堂有关的NPC是？", portrait = "\\head\\天宫\\037.Img", id = "9bb960abb950f82714ba2ab8")
+            @335 prompt_choice(speaker = "与百草堂有关的NPC是？", portrait = "主角", id = "825ab9c0a480548258177a56", [1 => ("2904c3de499167e598a3f5a3", "1、章大夫"), 2 => ("8ceb70161d16c901d0a9f275", "2、官府师爷"), 3 => ("a24756c1c5b42e6dc078da54", "3、白夫子")], args = ["主角", "与百草堂有关的NPC是？", "1、章大夫", "2、官府师爷", "3、白夫子", ""])
+            @336 read_choice($s)
+            @337 if ($s != 2) {
+                @338 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "40726d9b33dbe1e79345d61c")
+                @339 return
+            } @340
+            @341 if ($s == 2) {
+                @342 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "29e30cd24c3f3c25aae8b07c")
+                @343 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @344 return
+            } @345
+            @346 return
+        } @347
+        @348 if ($r == 16) {
+            @349 say("木沐", "千年之恋任务可以重复做吗？", portrait = "\\head\\天宫\\037.Img", id = "f2020f168c6c3b0cd9aa8b66")
+            @350 prompt_choice(speaker = "千年之恋任务可以重复做吗？", portrait = "主角", id = "ef3693cc59b5bb2e4a80e58d", [1 => ("0aa83a6c5d2a8eb6214ba8ea", "1、可以"), 2 => ("6478213bb4ce9e93ea86a9d7", "2、不可以")], args = ["主角", "千年之恋任务可以重复做吗？", "1、可以", "2、不可以", ""])
+            @351 read_choice($s)
+            @352 if ($s != 1) {
+                @353 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "2d1af6124570aefd428980f4")
+                @354 return
+            } @355
+            @356 if ($s == 1) {
+                @357 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "18e49ab9da8e70b32159b94f")
+                @358 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @359 return
+            } @360
+            @361 return
+        } @362
+        @363 if ($r == 17) {
+            @364 say("木沐", "花雨洞二层可以随时进入吗？", portrait = "\\head\\天宫\\037.Img", id = "9e8190b20775e1544123c404")
+            @365 prompt_choice(speaker = "花雨洞二层可以随时进入吗？", portrait = "主角", id = "8ccb2d287b7dc116fc7d704b", [1 => ("d97dbf657c3de137fba16b4f", "1、可以"), 2 => ("d7932f7004439ad9dd89d4dc", "2、不可以")], args = ["主角", "花雨洞二层可以随时进入吗？", "1、可以", "2、不可以", ""])
+            @366 read_choice($s)
+            @367 if ($s != 2) {
+                @368 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "d7b8fa25211e7051aeea7790")
+                @369 return
+            } @370
+            @371 if ($s == 2) {
+                @372 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "c9512ef46ef0340594c0b2fe")
+                @373 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @374 return
+            } @375
+            @376 return
+        } @377
+        @378 if ($r == 18) {
+            @379 say("木沐", "送桂花糕的任务中是把桂花糕送给谁？", portrait = "\\head\\天宫\\037.Img", id = "ffb1dc08203aeeecaf6e7bee")
+            @380 prompt_choice(speaker = "送桂花糕的任务中是把桂花糕送给谁？", portrait = "主角", id = "f6cbf9af8e21562964fdcad6", [1 => ("2eae697bf0f11e408eec91ed", "1、丫鬟月娥"), 2 => ("2628aed4dee4bfdc17757363", "2、丫鬟翠霞"), 3 => ("354e10f81759a74d47baba1f", "3、丫鬟翠玉")], args = ["主角", "送桂花糕的任务中是把桂花糕送给谁？", "1、丫鬟月娥", "2、丫鬟翠霞", "3、丫鬟翠玉", ""])
+            @381 read_choice($s)
+            @382 if ($s != 2) {
+                @383 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "3c0a7dda7fcd6ee63c674b24")
+                @384 return
+            } @385
+            @386 if ($s == 2) {
+                @387 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "cda528756e1c2378f36f1600")
+                @388 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @389 return
+            } @390
+            @391 return
+        } @392
+        @393 if ($r == 19) {
+            @394 say("木沐", "送桂花糕的任务中是帮谁送桂花糕？", portrait = "\\head\\天宫\\037.Img", id = "b18e35b51d5b72925a7bbb0a")
+            @395 prompt_choice(speaker = "送桂花糕的任务中是帮谁送桂花糕？", portrait = "主角", id = "7474a7a1a6a5b20ad93d23d7", [1 => ("62baf8563bb63c6d8b572827", "1、丫鬟月娥"), 2 => ("a381ac9926ab28e1c1e02ff9", "2、丫鬟翠霞"), 3 => ("e1da6658ec226748fa14dc22", "3、丫鬟翠玉")], args = ["主角", "送桂花糕的任务中是帮谁送桂花糕？", "1、丫鬟月娥", "2、丫鬟翠霞", "3、丫鬟翠玉", ""])
+            @396 read_choice($s)
+            @397 if ($s != 1) {
+                @398 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "5a2c2db8da13ff63296a7726")
+                @399 return
+            } @400
+            @401 if ($s == 1) {
+                @402 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "943574fc236d50c4b4caff7f")
+                @403 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @404 return
+            } @405
+            @406 return
+        } @407
+        @408 if ($r == 20) {
+            @409 say("木沐", "兄弟情深任务中，谁是哥哥？", portrait = "\\head\\天宫\\037.Img", id = "b6a5395b522d71ef4656cc5a")
+            @410 prompt_choice(speaker = "兄弟情深任务中，谁是哥哥？", portrait = "主角", id = "30a4f8acfd2d1ace8330e14c", [1 => ("c27917a8af8b70f11557748c", "1、莫再讲"), 2 => ("99855b5ea31f78b0dfc53e01", "2、莫再提")], args = ["主角", "兄弟情深任务中，谁是哥哥？", "1、莫再讲", "2、莫再提", ""])
+            @411 read_choice($s)
+            @412 if ($s != 2) {
+                @413 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "e5e27f1687e1abea072745f7")
+                @414 return
+            } @415
+            @416 if ($s == 2) {
+                @417 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "086e9e2ebef13f842f14375a")
+                @418 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @419 return
+            } @420
+            @421 return
+        } @422
+        @423 if ($r == 21) {
+            @424 say("木沐", "仇恨东来的任务中，东来为什么仇恨狼群？", portrait = "\\head\\天宫\\037.Img", id = "23767b97d261840edaba1220")
+            @425 prompt_choice(speaker = "仇恨东来的任务中，东来为什么仇恨狼群？", portrait = "主角", id = "8fde12a096bff680778436da", [1 => ("94cb6430e5c8d7060c1d11ec", "1、狼群咬伤了自己"), 2 => ("4e206cd96f5117f83c3b68b2", "2、狼群咬死了表妹")], args = ["主角", "仇恨东来的任务中，东来为什么仇恨狼群？", "1、狼群咬伤了自己", "2、狼群咬死了表妹", ""])
+            @426 read_choice($s)
+            @427 if ($s != 2) {
+                @428 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "0291d99b77b05deb451cc474")
+                @429 return
+            } @430
+            @431 if ($s == 2) {
+                @432 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "c829800b44ad367c951e7ad2")
+                @433 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @434 return
+            } @435
+            @436 return
+        } @437
+        @438 if ($r == 22) {
+            @439 say("木沐", "帮助凤仙的任务中，行脚商为什么换掉麝香？", portrait = "\\head\\天宫\\037.Img", id = "1aeac8e4b1c1daa32c99edff")
+            @440 prompt_choice(speaker = "帮助凤仙的任务中，行脚商为什么换掉麝香？", portrait = "主角", id = "8bb8d076335912e7b15d0be7", [1 => ("5c0c34d66c14ef578e214288", "1、为了养家糊口"), 2 => ("cd69e969ab7b41ed3237eabe", "2、被强盗所逼")], args = ["主角", "帮助凤仙的任务中，行脚商为什么换掉麝香？", "1、为了养家糊口", "2、被强盗所逼", ""])
+            @441 read_choice($s)
+            @442 if ($s != 2) {
+                @443 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "c9f1c872445cd93d5b277faa")
+                @444 return
+            } @445
+            @446 if ($s == 2) {
+                @447 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "faf82c2fb265f4d8325dfffe")
+                @448 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @449 return
+            } @450
+            @451 return
+        } @452
+        @453 if ($r == 23) {
+            @454 say("木沐", "孝感动天任务中，宝莲灯是从谁手里得到的？", portrait = "\\head\\天宫\\037.Img", id = "97aab5b313e63f653b30ea24")
+            @455 prompt_choice(speaker = "孝感动天任务中，宝莲灯是从谁手里得到的？", portrait = "主角", id = "43dd1d545f78c54fe982f672", [1 => ("7e25619e182cb0557251a3be", "1、沉香"), 2 => ("b4c295468aee82aa63f33e40", "2、小九"), 3 => ("06a3f68a42c06c3c8e756767", "3、土地佬儿")], args = ["主角", "孝感动天任务中，宝莲灯是从谁手里得到的？", "1、沉香", "2、小九", "3、土地佬儿", ""])
+            @456 read_choice($s)
+            @457 if ($s != 3) {
+                @458 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "d1c916eebb41ca87fdc8d542")
+                @459 return
+            } @460
+            @461 if ($s == 3) {
+                @462 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "b82d44ae4f69b1ac7d2935ca")
+                @463 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @464 return
+            } @465
+            @466 return
+        } @467
+        @468 if ($r == 24) {
+            @469 say("木沐", "上下坐骑的快捷键是哪个键？", portrait = "\\head\\天宫\\037.Img", id = "1c4e2daa01f7913ba1148607")
+            @470 prompt_choice(speaker = "上下坐骑的快捷键是哪个键？", portrait = "主角", id = "0aecdd6143ab71afa0c9ba95", [1 => ("b6f4ddf6cd802720ded9ef3d", "1、Q"), 2 => ("3d609cebe9626fff72b626a8", "2、Z"), 3 => ("98c1780466d6a72255dc394e", "3、O")], args = ["主角", "上下坐骑的快捷键是哪个键？", "1、Q", "2、Z", "3、O", ""])
+            @471 read_choice($s)
+            @472 if ($s != 1) {
+                @473 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "f627e366cbcac09000afc014")
+                @474 return
+            } @475
+            @476 if ($s == 1) {
+                @477 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "af35924a395c91b08808ecae")
+                @478 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @479 return
+            } @480
+            @481 return
+        } @482
+        @483 if ($r == 25) {
+            @484 say("木沐", "查看道具装备的快捷键是哪个？", portrait = "\\head\\天宫\\037.Img", id = "07cf3ce4fa91746eeaaf93eb")
+            @485 prompt_choice(speaker = "查看道具装备的快捷键是哪个？", portrait = "主角", id = "ecf8133c944602e45146ca98", [1 => ("b28142cc0f49b62f2568f217", "1、E"), 2 => ("baa91c2bb475c2dd8ecd3444", "2、C"), 3 => ("430ced18c2966febacec4f5f", "3、I")], args = ["主角", "查看道具装备的快捷键是哪个？", "1、E", "2、C", "3、I", ""])
+            @486 read_choice($s)
+            @487 if ($s != 1) {
+                @488 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "dec3d26f947a362b1e752fa5")
+                @489 return
+            } @490
+            @491 if ($s == 1) {
+                @492 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "7dcfd84e7f3ed87bfab385d1")
+                @493 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @494 return
+            } @495
+            @496 return
+        } @497
+        @498 if ($r == 26) {
+            @499 say("木沐", "野山羊是天台山的吗？", portrait = "\\head\\天宫\\037.Img", id = "852ad431197387e09f329b09")
+            @500 prompt_choice(speaker = "野山羊是天台山的吗？", portrait = "主角", id = "a6da1013a7522ee509e35b26", [1 => ("285e456db3d7dc2100956fe3", "1、是"), 2 => ("c003a543539e5f58a7e14a40", "2、不是")], args = ["主角", "野山羊是天台山的吗？", "1、是", "2、不是", ""])
+            @501 read_choice($s)
+            @502 if ($s != 2) {
+                @503 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "9504bec93f9f5eb92ec4bb54")
+                @504 return
+            } @505
+            @506 if ($s == 2) {
+                @507 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "11032b08efb9bf0c6bbe9984")
+                @508 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @509 return
+            } @510
+            @511 return
+        } @512
+        @513 if ($r == 27) {
+            @514 say("木沐", "杭州城有几种蝴蝶？", portrait = "\\head\\天宫\\037.Img", id = "e44abaaede853eb8f91eedd2")
+            @515 prompt_choice(speaker = "杭州城有几种蝴蝶？", portrait = "主角", id = "2e3e82577e180c3f99ec971e", [1 => ("a627659c82f5f70cf07ee6a8", "1、3种"), 2 => ("844a67520524de5f3ab8c714", "2、4种"), 3 => ("437f2dbdccb3f646f0ba727d", "3、5种")], args = ["主角", "杭州城有几种蝴蝶？", "1、3种", "2、4种", "3、5种", ""])
+            @516 read_choice($s)
+            @517 if ($s != 2) {
+                @518 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "cfded2891b64aee998930812")
+                @519 return
+            } @520
+            @521 if ($s == 2) {
+                @522 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "506702406637d3126f53e4c9")
+                @523 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @524 return
+            } @525
+            @526 return
+        } @527
+        @528 if ($r == 28) {
+            @529 say("木沐", "雁荡山有几种狼？", portrait = "\\head\\天宫\\037.Img", id = "54f360ed9714ac77807e03ad")
+            @530 prompt_choice(speaker = "雁荡山有几种狼？", portrait = "主角", id = "a3caab4cfa47d41c6010e837", [1 => ("c5eee438c40960fe81cb03bf", "1、3种"), 2 => ("56e98de882ef96a7f27cca1a", "2、4种"), 3 => ("4b2877d05b392fa2e31ac220", "3、5种")], args = ["主角", "雁荡山有几种狼？", "1、3种", "2、4种", "3、5种", ""])
+            @531 read_choice($s)
+            @532 if ($s != 2) {
+                @533 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "9b4c8c02f09abc1776707382")
+                @534 return
+            } @535
+            @536 if ($s == 2) {
+                @537 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "f951dbefd3a44a132827a9df")
+                @538 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @539 return
+            } @540
+            @541 return
+        } @542
+        @543 if ($r == 29) {
+            @544 say("木沐", "使用坐骑可以提升移动速度吗？", portrait = "\\head\\天宫\\037.Img", id = "f495d0eee8e87213394f9cc6")
+            @545 prompt_choice(speaker = "使用坐骑可以提升移动速度吗？", portrait = "主角", id = "754c50da3d5ab074f085a7f7", [1 => ("8ab54a93337daa4bf9e583d1", "1、是的"), 2 => ("8612b28501f3b9c8405f07d4", "2、不是")], args = ["主角", "使用坐骑可以提升移动速度吗？", "1、是的", "2、不是", ""])
+            @546 read_choice($s)
+            @547 if ($s != 1) {
+                @548 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "e16787555d88898881e91f3f")
+                @549 return
+            } @550
+            @551 if ($s == 1) {
+                @552 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "4f8489ec248acfde288382d9")
+                @553 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @554 return
+            } @555
+            @556 return
+        } @557
+        @558 if ($r == 30) {
+            @559 say("木沐", "坐骑可以增加人物属性吗？", portrait = "\\head\\天宫\\037.Img", id = "3ca21cecbbd494ef096f249f")
+            @560 prompt_choice(speaker = "坐骑可以增加人物属性吗？", portrait = "主角", id = "2a3851e4010eecf1be486c6e", [1 => ("3edac1ae6bf7ebb096d38eec", "1、是的"), 2 => ("3ee29280a0da15bc3aa53219", "2、不是")], args = ["主角", "坐骑可以增加人物属性吗？", "1、是的", "2、不是", ""])
+            @561 read_choice($s)
+            @562 if ($s != 1) {
+                @563 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "108278d0a7da560e510c707e")
+                @564 return
+            } @565
+            @566 if ($s == 1) {
+                @567 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "e90d0c821bdd99b4b4b04265")
+                @568 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @569 return
+            } @570
+            @571 return
+        } @572
+        @573 if ($r == 31) {
+            @574 say("木沐", "不同职业的装备可以通用吗？", portrait = "\\head\\天宫\\037.Img", id = "66f20ea0878a52b6f65df1d4")
+            @575 prompt_choice(speaker = "不同职业的装备可以通用吗？", portrait = "主角", id = "bf185916ea3e7236f5ee1f75", [1 => ("76a45aaf2071d0900f53dbe1", "1、可以"), 2 => ("02946b6d60f8c7731ad944d6", "2、不可以")], args = ["主角", "不同职业的装备可以通用吗？", "1、可以", "2、不可以", ""])
+            @576 read_choice($s)
+            @577 if ($s != 2) {
+                @578 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "6db04dfbc91fd1b32ede6c56")
+                @579 return
+            } @580
+            @581 if ($s == 2) {
+                @582 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "f27cf76fb1d5181be9989591")
+                @583 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @584 return
+            } @585
+            @586 return
+        } @587
+        @588 if ($r == 32) {
+            @589 say("木沐", "鞋店可以买到多少级以下的鞋？", portrait = "\\head\\天宫\\037.Img", id = "c85fa49d3645c29532b79784")
+            @590 prompt_choice(speaker = "鞋店可以买到多少级以下的鞋？", portrait = "主角", id = "c196cc63b88f3ad44af18628", [1 => ("63a09aaf9ea0798bc00fbd8d", "1、50级以下"), 2 => ("9c0b149d6dc5a251a46b42df", "2、40级以下"), 3 => ("e4d32b9afd0ab0ebaa6bf626", "3、30级以下")], args = ["主角", "鞋店可以买到多少级以下的鞋？", "1、50级以下", "2、40级以下", "3、30级以下", ""])
+            @591 read_choice($s)
+            @592 if ($s != 2) {
+                @593 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "8fa29bd9be62f92c55f80509")
+                @594 return
+            } @595
+            @596 if ($s == 2) {
+                @597 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "6f967b0ea89322395284be7d")
+                @598 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @599 return
+            } @600
+            @601 return
+        } @602
+        @603 if ($r == 33) {
+            @604 say("木沐", "天一居士在杭州城什么位置？", portrait = "\\head\\天宫\\037.Img", id = "1e1d039eb5096ca1b39061ed")
+            @605 prompt_choice(speaker = "天一居士在杭州城什么位置？", portrait = "主角", id = "d2ce77278d8f6709efc6b19e", [1 => ("b00d361c71b65da8e6649446", "1、城南"), 2 => ("9d604ab209ec63e469dce250", "2、城北"), 3 => ("0e87d94970396fc04e30bdbd", "3、四个城门都有")], args = ["主角", "天一居士在杭州城什么位置？", "1、城南", "2、城北", "3、四个城门都有", ""])
+            @606 read_choice($s)
+            @607 if ($s != 3) {
+                @608 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "c81fa978d3442fd451368f87")
+                @609 return
+            } @610
+            @611 if ($s == 3) {
+                @612 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "6555d809f92d4a1c826d299a")
+                @613 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @614 return
+            } @615
+            @616 return
+        } @617
+        @618 if ($r == 34) {
+            @619 say("木沐", "每升5级可到谁那里领取奖励？", portrait = "\\head\\天宫\\037.Img", id = "8bf4bd940602dd401210c1de")
+            @620 prompt_choice(speaker = "每升5级可到谁那里领取奖励？", portrait = "主角", id = "6e0ad46a711fa9c8b77eef68", [1 => ("e27e2769ab788d8602a77031", "1、福星"), 2 => ("fa89ce7ef3a18d7ccb3ca63e", "2、禄星"), 3 => ("33ea08df9f189d9fdd570078", "3、寿星")], args = ["主角", "每升5级可到谁那里领取奖励？", "1、福星", "2、禄星", "3、寿星", ""])
+            @621 read_choice($s)
+            @622 if ($s != 2) {
+                @623 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "0080ee145e0cc8b3c6bab0ca")
+                @624 return
+            } @625
+            @626 if ($s == 2) {
+                @627 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "0362682bf1fcb33311c50ab0")
+                @628 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @629 return
+            } @630
+            @631 return
+        } @632
+        @633 if ($r == 35) {
+            @634 say("木沐", "在哪里兑换谪仙露？", portrait = "\\head\\天宫\\037.Img", id = "3f4d1f87120e3065245b531c")
+            @635 prompt_choice(speaker = "在哪里兑换谪仙露？", portrait = "主角", id = "2390c88b8d2bb77319288de6", [1 => ("d910ebb32f36323b42e193e5", "1、福星"), 2 => ("fd2946a049e2157c35fc45cb", "2、禄星"), 3 => ("54b4dd567580a1a158fb4c88", "3、寿星")], args = ["主角", "在哪里兑换谪仙露？", "1、福星", "2、禄星", "3、寿星", ""])
+            @636 read_choice($s)
+            @637 if ($s != 3) {
+                @638 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "fd2b5fe4946fab1aafa34cf9")
+                @639 return
+            } @640
+            @641 if ($s == 3) {
+                @642 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "ad17566021d5c4cbed2ecb2a")
+                @643 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @644 return
+            } @645
+            @646 return
+        } @647
+        @648 if ($r == 36) {
+            @649 say("木沐", "用天兽令跟谁兑换宠物？", portrait = "\\head\\天宫\\037.Img", id = "7e1e3ba741f9609303edb5c3")
+            @650 prompt_choice(speaker = "用天兽令跟谁兑换宠物？", portrait = "主角", id = "c5f0e43d7a7f5d08107883a3", [1 => ("321292bb7da01345b9b6ef1c", "1、福星"), 2 => ("7e9d7cde76ba4231a29e8ffb", "2、禄星"), 3 => ("9f257b4e3acdd1787ef20324", "3、寿星")], args = ["主角", "用天兽令跟谁兑换宠物？", "1、福星", "2、禄星", "3、寿星", ""])
+            @651 read_choice($s)
+            @652 if ($s != 1) {
+                @653 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "de1f54e1ad5ef8263c743019")
+                @654 return
+            } @655
+            @656 if ($s == 1) {
+                @657 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "2a340e6ee56a3e240856a657")
+                @658 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @659 return
+            } @660
+            @661 return
+        } @662
+        @663 if ($r == 37) {
+            @664 say("木沐", "杂货店卖灵符吗？", portrait = "\\head\\天宫\\037.Img", id = "fdb9d18c8f91da0e5e8d5d93")
+            @665 prompt_choice(speaker = "杂货店卖灵符吗？", portrait = "主角", id = "fb8d812869bee0333ba3a486", [1 => ("bfe3a2d88b3e60206e0e4f21", "1、卖"), 2 => ("169979852306633a2f70408d", "2、不卖")], args = ["主角", "杂货店卖灵符吗？", "1、卖", "2、不卖", ""])
+            @666 read_choice($s)
+            @667 if ($s != 1) {
+                @668 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "225673d8ef5d98b378e81031")
+                @669 return
+            } @670
+            @671 if ($s == 1) {
+                @672 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "26478d75483d3b64d79aba1b")
+                @673 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @674 return
+            } @675
+            @676 return
+        } @677
+        @678 if ($r == 38) {
+            @679 say("木沐", "仙霞岭有收货商人吗？", portrait = "\\head\\天宫\\037.Img", id = "52262954c1486774096c2dcc")
+            @680 prompt_choice(speaker = "仙霞岭有收货商人吗？", portrait = "主角", id = "228007c3ea146aee860dc717", [1 => ("79909c3e8b7618ea91e3e67e", "1、有"), 2 => ("775c3b550f7afcb4da7f8c3b", "2、没有")], args = ["主角", "仙霞岭有收货商人吗？", "1、有", "2、没有", ""])
+            @681 read_choice($s)
+            @682 if ($s != 1) {
+                @683 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "5036a2093ccd16040815fbde")
+                @684 return
+            } @685
+            @686 if ($s == 1) {
+                @687 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "b5014a19c803842829a4241e")
+                @688 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @689 return
+            } @690
+            @691 return
+        } @692
+        @693 if ($r == 39) {
+            @694 say("木沐", "采集树木的时候用的是哪个生活技能？", portrait = "\\head\\天宫\\037.Img", id = "76f55bbd4808b4325a321939")
+            @695 prompt_choice(speaker = "采集树木的时候用的是哪个生活技能？", portrait = "主角", id = "960d4cc52250c2a134283927", [1 => ("324408b2f40abf0f83215550", "1、摘取"), 2 => ("d3ab31524e420e6f3a5a7308", "2、采矿"), 3 => ("39f0de5510db0dd4fe08fecc", "3、剥取")], args = ["主角", "采集树木的时候用的是哪个生活技能？", "1、摘取", "2、采矿", "3、剥取", ""])
+            @696 read_choice($s)
+            @697 if ($s != 1) {
+                @698 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "2545a76633ee91a3b9d3158e")
+                @699 return
+            } @700
+            @701 if ($s == 1) {
+                @702 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "f7e6500a76900ee530632d73")
+                @703 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @704 return
+            } @705
+            @706 return
+        } @707
+        @708 if ($r == 40) {
+            @709 say("木沐", "要剥取武夷山的蛇皮，需要几级的剥取技能？", portrait = "\\head\\天宫\\037.Img", id = "7aee418594d0a45a0b446ece")
+            @710 prompt_choice(speaker = "要剥取武夷山的蛇皮，需要几级的剥取技能？", portrait = "主角", id = "996e6c882f3439f0571d9d86", [1 => ("66e976501c94b5a8d4295ff5", "1、7级"), 2 => ("85c84ff3cd532c817e68c63d", "2、6级"), 3 => ("edd8fccd3b7b1b87f52a22d8", "3、5级")], args = ["主角", "要剥取武夷山的蛇皮，需要几级的剥取技能？", "1、7级", "2、6级", "3、5级", ""])
+            @711 read_choice($s)
+            @712 if ($s != 2) {
+                @713 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "ea7e5abca4d6312f1786bf14")
+                @714 return
+            } @715
+            @716 if ($s == 2) {
+                @717 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "adf1694b91d3f97a0fe5028c")
+                @718 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @719 return
+            } @720
+            @721 return
+        } @722
+        @725 if ($r == 41) {
+            @726 say("木沐", "兄弟情深任务中，谁是弟弟？", portrait = "\\head\\天宫\\037.Img", id = "17c891bc2f34d58e7721e37b")
+            @727 prompt_choice(speaker = "兄弟情深任务中，谁是弟弟？", portrait = "主角", id = "04ce67361e5e7d6f26cbb684", [1 => ("f252e0a8a59c672bdfccc4d8", "1、莫再讲"), 2 => ("569a2ea54699807f04e87653", "2、莫再提")], args = ["主角", "兄弟情深任务中，谁是弟弟？", "1、莫再讲", "2、莫再提", ""])
+            @728 read_choice($s)
+            @729 if ($s != 1) {
+                @730 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "08246d6b70c05a059bb99813")
+                @731 return
+            } @732
+            @733 if ($s == 1) {
+                @734 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "b402445dec68572848644efe")
+                @735 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @736 return
+            } @737
+            @738 return
+        } @739
+        @740 if ($r == 42) {
+            @741 say("木沐", "与《以毒攻毒》任务有关的NPC是？", portrait = "\\head\\天宫\\037.Img", id = "6f058104138f39e4e2941e07")
+            @742 prompt_choice(speaker = "与《以毒攻毒》任务有关的NPC是？", portrait = "主角", id = "019f2ff644718eed979f1b23", [1 => ("b17a27f297a034107e6f3b1c", "1、章大夫"), 2 => ("4516ed524c85d9c4fd40b0b0", "2、薛大夫"), 3 => ("fa255c5ccadd7bc7b9e629cf", "3、白夫子")], args = ["主角", "与《以毒攻毒》任务有关的NPC是？", "1、章大夫", "2、薛大夫", "3、白夫子", ""])
+            @743 read_choice($s)
+            @744 if ($s != 2) {
+                @745 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "4cc0fc2972b946947d316713")
+                @746 return
+            } @747
+            @748 if ($s == 2) {
+                @749 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "3670e735d94cf2795ff79e41")
+                @750 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @751 return
+            } @752
+            @753 return
+        } @754
+        @755 if ($r == 43) {
+            @756 say("木沐", "雪貂是哪张地图的？", portrait = "\\head\\天宫\\037.Img", id = "54b5d4bd4700fc136fd92cbe")
+            @757 prompt_choice(speaker = "雪貂是哪张地图的？", portrait = "主角", id = "58879ab1ad6d3afe360ff711", [1 => ("f2685300bb1b3f600a847d29", "1、江陵府"), 2 => ("b32e2dd4c653b41d88ffb3c9", "2、武夷山"), 3 => ("3411bab99e49cb1280952955", "3、仙霞岭密道")], args = ["主角", "雪貂是哪张地图的？", "1、江陵府", "2、武夷山", "3、仙霞岭密道", ""])
+            @758 read_choice($s)
+            @759 if ($s != 3) {
+                @760 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "6deaccae515790b1c03a564b")
+                @761 return
+            } @762
+            @763 if ($s == 3) {
+                @764 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "04734ecbf384360b67853c7d")
+                @765 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @766 return
+            } @767
+            @768 return
+        } @769
+        @775 if ($r == 44) {
+            @776 say("木沐", "龙蜕是自动攻击的怪吗？", portrait = "\\head\\天宫\\037.Img", id = "38d4cc08ea64e8a92edcab12")
+            @777 prompt_choice(speaker = "龙蜕是自动攻击的怪吗？", portrait = "主角", id = "88efc348f260fcd0ad9ca5a0", [1 => ("c1d89606609264fdcb94075a", "1、是"), 2 => ("a39fb4133f926a7a345c9b83", "2、不是")], args = ["主角", "龙蜕是自动攻击的怪吗？", "1、是", "2、不是", ""])
+            @778 read_choice($s)
+            @779 if ($s != 2) {
+                @780 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "8641bccdf9d6a60f7ec14272")
+                @781 return
+            } @782
+            @783 if ($s == 2) {
+                @784 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "c99aa38d275dfbc21577c9e6")
+                @785 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @786 return
+            } @787
+            @788 return
+        } @789
+        @790 if ($r == 45) {
+            @791 say("木沐", "三色花妖是绿怪还是蓝怪？", portrait = "\\head\\天宫\\037.Img", id = "73b26c8e31ffe3240c22d6fc")
+            @792 prompt_choice(speaker = "三色花妖是绿怪还是蓝怪？", portrait = "主角", id = "09f7d97129b27dad33419f84", [1 => ("09a603c569689ea3603920e0", "1、绿怪"), 2 => ("21b21124367325d3fbda20fb", "2、蓝怪"), 3 => ("5c617bd65dc11c4110824da5", "3、其他")], args = ["主角", "三色花妖是绿怪还是蓝怪？", "1、绿怪", "2、蓝怪", "3、其他", ""])
+            @793 read_choice($s)
+            @794 if ($s != 2) {
+                @795 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "e6bee5ac3ae4a170cf13c6d4")
+                @796 return
+            } @797
+            @798 if ($s == 2) {
+                @799 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "c55151f4c6c094c6f51a9c7f")
+                @800 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @801 return
+            } @802
+            @803 return
+        } @804
+        @805 if ($r == 46) {
+            @806 say("木沐", "火狼精是哪里的怪？", portrait = "\\head\\天宫\\037.Img", id = "78242318229a28a9d3db3e8e")
+            @807 prompt_choice(speaker = "火狼精是哪里的怪？", portrait = "主角", id = "b7eb5ca2eca647a7388ac735", [1 => ("ce06eba5182dc0adce76ab39", "1、雁荡山"), 2 => ("4c08fa626ef5fd1577877743", "2、天目山"), 3 => ("decefe3c20e3865221698781", "3、武陵源")], args = ["主角", "火狼精是哪里的怪？", "1、雁荡山", "2、天目山", "3、武陵源", ""])
+            @808 read_choice($s)
+            @809 if ($s != 3) {
+                @810 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "da4c490fbbad91ff80da065c")
+                @811 return
+            } @812
+            @813 if ($s == 3) {
+                @814 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "dd484881f0b6d5f4b03398b7")
+                @815 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @816 return
+            } @817
+            @818 return
+        } @819
+        @820 if ($r == 47) {
+            @821 say("木沐", "巫山的怪物都是多少级的？", portrait = "\\head\\天宫\\037.Img", id = "e36a13855b06a8d6f9a9add5")
+            @822 prompt_choice(speaker = "巫山的怪物都是多少级的？", portrait = "主角", id = "9029067da4c3f1c65b80d3c2", [1 => ("1ab62018715795a36d3d970b", "1、小于60级"), 2 => ("25bb5c77921a0d7813571e01", "2、等于60级"), 3 => ("bd7507c2545b2e2f27ee6da8", "3、小于等于60级")], args = ["主角", "巫山的怪物都是多少级的？", "1、小于60级", "2、等于60级", "3、小于等于60级", ""])
+            @823 read_choice($s)
+            @824 if ($s != 3) {
+                @825 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "34e2dd3780619df6551c86a0")
+                @826 return
+            } @827
+            @828 if ($s == 3) {
+                @829 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "111f4c7f16b48169c25d373d")
+                @830 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @831 return
+            } @832
+            @833 return
+        } @834
+        @835 if ($r == 48) {
+            @836 say("木沐", "洞庭湖有火蟾妖吗？", portrait = "\\head\\天宫\\037.Img", id = "803805d852a782a6ffa897da")
+            @837 prompt_choice(speaker = "洞庭湖有火蟾妖吗？", portrait = "主角", id = "3015e09bdbf5b7cdce0150ad", [1 => ("6fe146ab0d42fbe02b31fbf9", "1、有"), 2 => ("3ea3ccbf6bb29b7b6a738e17", "2、没有")], args = ["主角", "洞庭湖有火蟾妖吗？", "1、有", "2、没有", ""])
+            @838 read_choice($s)
+            @839 if ($s != 1) {
+                @840 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "0b13dec15577ca2ec3bfd30a")
+                @841 return
+            } @842
+            @843 if ($s == 1) {
+                @844 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "0a86b5cc72af09682942a005")
+                @845 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @846 return
+            } @847
+            @848 return
+        } @849
+        @850 if ($r == 49) {
+            @851 say("木沐", "衡山有黑熊王吗？", portrait = "\\head\\天宫\\037.Img", id = "1eef66aa04021fcd7e72613d")
+            @852 prompt_choice(speaker = "衡山有黑熊王吗？", portrait = "主角", id = "4b2ab0ab9e7d70eb2931cccb", [1 => ("3fabc8d48a762915b91cfa5c", "1、有"), 2 => ("cac660c6e1e5f8577fec6bef", "2、没有")], args = ["主角", "衡山有黑熊王吗？", "1、有", "2、没有", ""])
+            @853 read_choice($s)
+            @854 if ($s != 2) {
+                @855 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "4aad1017d62b6346df8f1b31")
+                @856 return
+            } @857
+            @858 if ($s == 2) {
+                @859 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "287be25e65c6ab4ab8254e1d")
+                @860 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @861 return
+            } @862
+            @863 return
+        } @864
+        @865 if ($r == 50) {
+            @866 say("木沐", "1级生活技能捕捉可以捕捉剧毒蜂吗？", portrait = "\\head\\天宫\\037.Img", id = "8a1e316a7da0b05e93b2655a")
+            @867 prompt_choice(speaker = "雪貂是哪张地图的？", portrait = "主角", id = "17599a34461487d591881fe8", [1 => ("9424ba2d12b9182fd2105374", "1、可以"), 2 => ("abd81c17969b91b802a00ceb", "2、不可以")], args = ["主角", "雪貂是哪张地图的？", "1、可以", "2、不可以", ""])
+            @868 read_choice($s)
+            @869 if ($s != 2) {
+                @870 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "597751f4323a42d1bb891dfc")
+                @871 return
+            } @872
+            @873 if ($s == 2) {
+                @874 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "52ab6e7d940f74132b087632")
+                @875 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @876 return
+            } @877
+            @878 return
+        } @879
+        @880 if ($r == 51) {
+            @881 say("木沐", "仙霞岭可以采集到直原木吗？", portrait = "\\head\\天宫\\037.Img", id = "d43d574c3a2b2dd2cfd7a3b2")
+            @882 prompt_choice(speaker = "仙霞岭可以采集到直原木吗？", portrait = "主角", id = "543f69c541cc15d884724600", [1 => ("1ffabc3abb6b30a1af137c77", "1、可以"), 2 => ("438653c5a46559cd781f8c6e", "2、不可以")], args = ["主角", "仙霞岭可以采集到直原木吗？", "1、可以", "2、不可以", ""])
+            @883 read_choice($s)
+            @884 if ($s != 1) {
+                @885 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "b7b6c26418ea7791e4e00914")
+                @886 return
+            } @887
+            @888 if ($s == 1) {
+                @889 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "4aba935d34c3ac7f6d0d65b0")
+                @890 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @891 return
+            } @892
+            @893 return
+        } @894
+        @895 if ($r == 52) {
+            @896 say("木沐", "下列哪个地方不出产天青石？", portrait = "\\head\\天宫\\037.Img", id = "a32d05cb16ccd4d07cd67a53")
+            @897 prompt_choice(speaker = "下列哪个地方不出产天青石？", portrait = "主角", id = "a7ee56695592ad8985e45f8f", [1 => ("0f774637532fa86f756770dc", "1、花雨洞"), 2 => ("af8c6c356161651a9627d423", "2、奇石洞"), 3 => ("b653a98b0a932a09480447a0", "3、七星洞")], args = ["主角", "下列哪个地方不出产天青石？", "1、花雨洞", "2、奇石洞", "3、七星洞", ""])
+            @898 read_choice($s)
+            @899 if ($s != 3) {
+                @900 say("木沐", "好象不对吧……", portrait = "\\head\\天宫\\037.Img", id = "bb4ef7d2318eab99e4f0b521")
+                @901 return
+            } @902
+            @903 if ($s == 3) {
+                @904 say("木沐", "原来是这样，谢谢赐教", portrait = "\\head\\天宫\\037.Img", id = "ea05aa482dfc908c7bfc25f4")
+                @905 run_task("\\task\\活动\\观音托梦.txt", target = "task\\活动\\观音托梦.txt", resolution = "resolved")
+                @906 return
+            } @907
+            @908 return
+        } @909
+    } @912
+}

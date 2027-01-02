@@ -1,0 +1,14 @@
+// Migrated from talk\杭州城\粮仓管理员.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\粮仓管理员.txt", sha256 = "4cb4f7bef12fb5fee7be40ab1bb11492defab047fa0e44ddbfa4ecd4662da015", bytes = 332, encoding = "gb18030")]
+on_talk npc("杭州城/粮仓管理员") id "talk\\杭州城\\粮仓管理员.txt" vpath "\\Talk\\杭州城\\粮仓管理员.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("天道酬勤", $tmp)
+        @3 if ($tmp == 9) {
+            @4 say("主角", "我是来替店小二来打扫粮仓的。", portrait = "主角", id = "57008fc262a8893a237b38fb")
+            @5 say("粮仓管理员", "那辛苦你了，就用给你的打扫工具打扫一下就好了", portrait = "\\head\\正派\\掌门\\003.Img", id = "a94d0334ee8b66778e26018f")
+            @6 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @7 return
+        } @8
+        @9 say("粮仓管理员", "怎么酒店小二还没有来", portrait = "\\head\\正派\\掌门\\003.Img", id = "0527318b1ea2c052457d3145")
+    } @10
+}

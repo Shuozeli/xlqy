@@ -1,0 +1,38 @@
+// Migrated from task\技能\出生技能.txt
+#[source(path = "Usr/GameServer/Task/技能/出生技能.txt", sha256 = "a40547855f9562519c010a5825a4c1afa3c3726944b089ca8c486585b3301f03", bytes = 1029, encoding = "utf-8-sig")]
+script server "task\\技能\\出生技能.txt" vpath "\\Task\\技能\\出生技能.txt" {
+    @1 proc Main {
+        @2 AddSkill("\\Skill\\生活\\剥取.txt")
+        @3 AddSkill("\\Skill\\生活\\捕捉.txt")
+        @4 AddSkill("\\Skill\\生活\\采集.txt")
+        @5 AddSkill("\\Skill\\生活\\挖矿.txt")
+        @6 GetProfession($P)
+        @7 if ($P == 0) {
+            @8 AddSkill("\\Skill\\释家\\武道\\001.txt")
+            @9 AddSkill("\\Skill\\释家\\禅宗\\001.txt")
+            @10 AddSkill("\\Skill\\释家\\禅宗\\002.txt")
+            @11 AddSkill("\\Skill\\释家\\密宗\\001.txt")
+            @12 return
+        } @13
+        @14 if ($P == 1) {
+            @15 AddSkill("\\Skill\\儒家\\火系\\001.txt")
+            @16 AddSkill("\\Skill\\儒家\\火系\\003.txt")
+            @17 AddSkill("\\Skill\\儒家\\电系\\001.txt")
+            @18 AddSkill("\\Skill\\儒家\\电系\\002.txt")
+            @19 AddSkill("\\Skill\\儒家\\电系\\003.txt")
+            @20 AddSkill("\\Skill\\儒家\\冰系\\001.txt")
+            @21 AddSkill("\\Skill\\儒家\\冰系\\002.txt")
+            @22 AddSkill("\\Skill\\儒家\\冰系\\003.txt")
+            @23 return
+        } @24
+        @25 if ($P == 2) {
+            @26 AddSkill("\\Skill\\道家\\咒术\\001.txt")
+            @27 AddSkill("\\Skill\\道家\\咒术\\002.txt")
+            @28 AddSkill("\\Skill\\道家\\符术\\001.txt")
+            @29 AddSkill("\\Skill\\道家\\符术\\002.txt")
+            @30 AddSkill("\\Skill\\道家\\剑术\\001.txt")
+            @31 AddSkill("\\Skill\\道家\\剑术\\002.txt")
+            @32 return
+        } @33
+    } @34
+}

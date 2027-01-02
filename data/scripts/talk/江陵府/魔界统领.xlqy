@@ -1,0 +1,52 @@
+// Migrated from talk\江陵府\魔界统领.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\魔界统领.txt", sha256 = "ec2ba6425d903f8306d3bc9e2c25d57e3a8ae1ccb006df9cd3532655935a0b51", bytes = 1354, encoding = "gb18030")]
+on_talk npc("江陵府/魔界统领") id "talk\\江陵府\\魔界统领.txt" vpath "\\Talk\\江陵府\\魔界统领.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("殊途同归之飞魔", $tmp)
+        @3 GetClassLevel($cl)
+        @4 if ($cl != 3) {
+            @5 return
+        } @6
+        @7 GetClassType($ct)
+        @8 if ($ct != 2) {
+            @9 say("魔界统领", "非魔勿扰！", portrait = "\\Head\\邪派\\掌门\\010.img", id = "427a726aec7bbc7e149346ce")
+            @10 return
+        } @11
+        @12 GetLevel($l)
+        @13 if ($l < 90) {
+            @14 say("魔界统领", "您的修为还不够呢。", portrait = "\\Head\\邪派\\掌门\\010.img", id = "5495a0bed7a0454e9cd30957")
+            @15 return
+        } @16
+        @17 GetFame($f)
+        @18 if ($f < 500) {
+            @19 say("魔界统领", "您的声望不够500", portrait = "\\Head\\邪派\\掌门\\010.img", id = "01357f594d2b9e9af32f258a")
+            @20 return
+        } @21
+        @22 GetNumen($原神)
+        @23 if ($原神 < 150000) {
+            @24 say("魔界统领", "您的元神不足150000", portrait = "\\Head\\邪派\\掌门\\010.img", id = "b556373ece35d1e08f51417c")
+            @25 return
+        } @26
+        @27 if ($tmp == 5) {
+            @28 say("魔界统领", "你一小小先锋官来此处做什么？", portrait = "\\Head\\邪派\\掌门\\010.img", id = "11c6d1b9687a15a2708bd0c7")
+            @29 say("主角", "想借你的血令用上一用！", portrait = "主角", id = "849f6e7b69f9d852c7cf30d2")
+            @30 say("魔界统领", "你要造反吗？也不掂量一下自己的分量，你去死吧！", portrait = "\\Head\\邪派\\掌门\\010.img", id = "afe15c6711ea86112169b3ca")
+            @31 say("主角", "鹿死谁手还不一定呢，接招！", portrait = "主角", id = "a870e47670fc5f00b67a0db0")
+            @32 run_task("\\task\\飞升\\四飞飞魔.txt", target = "task\\飞升\\四飞飞魔.txt", resolution = "resolved")
+            @33 return
+        } @34
+        @35 if ($tmp == 6) {
+            @36 if ($魔界统领真身 < 1) {
+                @37 say("魔界统领", "你要造反吗？也不掂量一下自己的分量，你去死吧！", portrait = "\\Head\\邪派\\掌门\\010.img", id = "f32d8630960c1100b6e15753")
+                @38 say("主角", "鹿死谁手还不一定呢，接招！", portrait = "主角", id = "fd2934de4ab76c7cbbd704ef")
+                @39 run_task("\\task\\飞升\\四飞飞魔.txt", target = "task\\飞升\\四飞飞魔.txt", resolution = "resolved")
+                @40 return
+            } @41
+            @42 say("魔界统领", "别。。。别动手，血令在这里，留我一命吧", portrait = "\\Head\\邪派\\掌门\\010.img", id = "755ec77b18a1ce348ad0f31f")
+            @43 say("主角", "哼，早这样不就不用受罪了嘛！", portrait = "主角", id = "f0b72508f2a387ef96db2465")
+            @44 run_task("\\task\\飞升\\四飞飞魔.txt", target = "task\\飞升\\四飞飞魔.txt", resolution = "resolved")
+            @45 return
+        } @46
+        @47 say("魔界统领", "怎么魔将那边还没有消息！", portrait = "\\Head\\邪派\\掌门\\010.img", id = "3369ec0c0cfbbb6344a54329")
+    } @48
+}

@@ -1,0 +1,76 @@
+// Migrated from talk\杭州城\上灵仙子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/上灵仙子.txt", sha256 = "4398fca9b06823de993019fb5e2f6aaad46cc8dba5d1791f5cbdb75cfd7109a3", bytes = 2339, encoding = "utf-8-sig")]
+on_talk npc("杭州城/上灵仙子") id "talk\\杭州城\\上灵仙子.txt" vpath "\\Talk\\杭州城\\上灵仙子.txt" {
+    @1 proc Main {
+        @3 say("上灵仙子", "你好，我是上灵仙子，可以帮助你重新分配属性点，也可以召唤我的姐妹来帮助你，请问需要我的帮助吗？", portrait = "\\Head\\天宫\\019.Img", id = "1614cc68976ad72814744571")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "355c0c29ded0f7c880a5e54a", [1 => ("56dcbdadaca1a4bfa3c3ef09", "我需要重新分配属性点。"), 2 => ("9c390cc368b7c95a5827e16c", "我想召唤你的姐妹。"), 3 => ("27cd6751862d05be53013273", "没事，谢谢。")])
+        @5 read_choice($Sel)
+        @7 if ($Sel == 1) {
+            @8 say("上灵仙子", "洗点需要道具《四世开源卷轴》或《泠瑶归源经》，你准备好了吗？", portrait = "\\Head\\天宫\\019.Img", id = "2d56d9b4b7d6e2b11d0d13c1")
+            @9 prompt_choice(speaker = "主角", portrait = "主角", id = "80cd93619a57c28896ef6f1e", [1 => ("22ded6f018f0877e29768460", "我准备好了，我确定要洗点"), 2 => ("5b11ede6f664c0d384da6e8f", "让我再考虑一下吧"), 3 => ("6edd439c2f0a5aa3893de3c2", "谢谢，不用了")])
+            @10 read_choice($Q)
+            @11 if ($Q == 1) {
+                @12 call ResetPoint
+            } @13
+            @14 return
+        } @15
+        @17 if ($Sel == 2) {
+            @18 call Summons
+        } @19
+    } @20
+    @22 proc ResetPoint {
+        @23 ChoiceTitle("属性洗点") @raw("ChoiceTitle(\"属性洗点\");")
+        @24 AddChoice("全部都洗", "所需物品：", "四世开源卷轴") @raw("AddChoice(\"全部都洗\",\"所需物品：\",\"四世开源卷轴\")")
+        @25 AddChoice("力量洗点", "所需物品：", "泠瑶归源经") @raw("AddChoice(\"力量洗点\",\"所需物品：\",\"泠瑶归源经\")")
+        @26 AddChoice("敏捷洗点", "所需物品：", "泠瑶归源经") @raw("AddChoice(\"敏捷洗点\",\"所需物品：\",\"泠瑶归源经\")")
+        @27 AddChoice("体质洗点", "所需物品：", "泠瑶归源经") @raw("AddChoice(\"体质洗点\",\"所需物品：\",\"泠瑶归源经\")")
+        @28 AddChoice("精神洗点", "所需物品：", "泠瑶归源经") @raw("AddChoice(\"精神洗点\",\"所需物品：\",\"泠瑶归源经\")")
+        @29 ShowChoice()
+        @30 GetChoice($S)
+        @31 if ($S == 1) {
+            @32 run_task("\\Task\\洗点\\潜能\\全部.txt", target = "task\\洗点\\潜能\\全部.txt", resolution = "resolved")
+        } @33
+        @34 if ($S == 2) {
+            @35 run_task("\\Task\\洗点\\潜能\\力量.txt", target = "task\\洗点\\潜能\\力量.txt", resolution = "resolved")
+        } @36
+        @37 if ($S == 3) {
+            @38 run_task("\\Task\\洗点\\潜能\\敏捷.txt", target = "task\\洗点\\潜能\\敏捷.txt", resolution = "resolved")
+        } @39
+        @40 if ($S == 4) {
+            @41 run_task("\\Task\\洗点\\潜能\\体质.txt", target = "task\\洗点\\潜能\\体质.txt", resolution = "resolved")
+        } @42
+        @43 if ($S == 5) {
+            @44 run_task("\\Task\\洗点\\潜能\\精神.txt", target = "task\\洗点\\潜能\\精神.txt", resolution = "resolved")
+        } @45
+    } @46
+    @48 proc Summons {
+        @49 say("上灵仙子", "好的，就让我来召唤姐妹协助你进行战斗吧，不过需要收取一些费用来普度天下苍生。", portrait = "\\Head\\天宫\\019.Img", id = "1076a7ff08dfe7ffee00e069")
+        @50 ChoiceTitle("召唤仙子") @raw("ChoiceTitle(\"召唤仙子\");")
+        @51 AddChoice("春灵幽梦", "12级", "100仙币") @raw("AddChoice(\"春灵幽梦\",\"12级\",\"100仙币\")")
+        @52 AddChoice("夏灵花雨", "12级", "100仙币") @raw("AddChoice(\"夏灵花雨\",\"12级\",\"100仙币\")")
+        @53 AddChoice("秋灵依岚", "12级", "100仙币") @raw("AddChoice(\"秋灵依岚\",\"12级\",\"100仙币\")")
+        @54 AddChoice("冬灵霜华", "12级", "100仙币") @raw("AddChoice(\"冬灵霜华\",\"12级\",\"100仙币\")")
+        @55 AddChoice("下灵冥芯", "12级", "100仙币") @raw("AddChoice(\"下灵冥芯\",\"12级\",\"100仙币\")")
+        @56 AddChoice("上灵启娴", "12级", "100仙币") @raw("AddChoice(\"上灵启娴\",\"12级\",\"100仙币\")")
+        @57 ShowChoice()
+        @58 GetChoice($S)
+        @59 if ($S == 1) {
+            @60 run_task("\\Task\\召唤\\春灵幽梦.txt", target = "task\\召唤\\春灵幽梦.txt", resolution = "resolved")
+        } @61
+        @62 if ($S == 2) {
+            @63 run_task("\\Task\\召唤\\夏灵花雨.txt", target = "task\\召唤\\夏灵花雨.txt", resolution = "resolved")
+        } @64
+        @65 if ($S == 3) {
+            @66 run_task("\\Task\\召唤\\秋灵依岚.txt", target = "task\\召唤\\秋灵依岚.txt", resolution = "resolved")
+        } @67
+        @68 if ($S == 4) {
+            @69 run_task("\\Task\\召唤\\冬灵霜华.txt", target = "task\\召唤\\冬灵霜华.txt", resolution = "resolved")
+        } @70
+        @71 if ($S == 5) {
+            @72 run_task("\\Task\\召唤\\下灵冥芯.txt", target = "task\\召唤\\下灵冥芯.txt", resolution = "resolved")
+        } @73
+        @74 if ($S == 6) {
+            @75 run_task("\\Task\\召唤\\上灵启娴.txt", target = "task\\召唤\\上灵启娴.txt", resolution = "resolved")
+        } @76
+    } @77
+}

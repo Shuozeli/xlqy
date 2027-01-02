@@ -1,0 +1,17 @@
+// Migrated from task\传送\杭_武夷山.txt
+#[source(path = "Usr/GameServer/Task/传送/杭_武夷山.txt", sha256 = "c5a94dd0aa03c21fd5f0b3dccd56a2241e7f6da9f36bb330c4f4c3c63b3e4760", bytes = 200, encoding = "utf-8-sig")]
+script server "task\\传送\\杭_武夷山.txt" vpath "\\Task\\传送\\杭_武夷山.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("驿站车夫", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @6 GetGold($tmp)
+        @7 if ($tmp < 131) {
+            @8 return
+        } @9
+        @10 TakeGold(131)
+        @11 LoadMap("\\map\\华东\\武夷山.map")
+        @12 Stand(25105, 374, 1)
+    } @13
+}

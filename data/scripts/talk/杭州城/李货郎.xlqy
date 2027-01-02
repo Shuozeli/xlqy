@@ -1,0 +1,12 @@
+// Migrated from talk\杭州城\李货郎.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/李货郎.txt", sha256 = "2a5532e5a4ec5e504e0008f9452effe5d2b97d418906c206005f8fbaf7a9a3a8", bytes = 506, encoding = "utf-8-sig")]
+on_talk npc("杭州城/李货郎") id "talk\\杭州城\\李货郎.txt" vpath "\\Talk\\杭州城\\李货郎.txt" {
+    @1 proc Main {
+        @2 say("李货郎", "老天爷对每个人都是公平的.", portrait = "\\head\\城镇\\老人\\006.Img", id = "2e6849cf94063c71ea417b15")
+        @3 say("主角", "对,你说的没错.", portrait = "主角", id = "a6346e81b3c09f5f7b31ac33")
+        @4 say("李货郎", "老天爷会把我们身边最好的东西拿走,告诫我们得到的已经太多.", portrait = "\\head\\城镇\\老人\\006.Img", id = "c2fee01e005fec81bc94dc98")
+        @5 say("主角", "老天爷拿走了你什么东西？", portrait = "主角", id = "05834fed58b11b89618bd838")
+        @6 say("李货郎", "拿走了我辛苦挣的银子.", portrait = "\\head\\城镇\\老人\\006.Img", id = "d87f21fb4a2b00a000bdaf07")
+        @7 say("主角", "哦.原来你遇见小偷了.", portrait = "主角", id = "ce4e90864a72e3110ce429ee")
+    } @8
+}

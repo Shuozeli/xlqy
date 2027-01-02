@@ -1,0 +1,18 @@
+// Migrated from talk\江陵府\纳凉老者.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/纳凉老者.txt", sha256 = "af3fb83eb3d9a5d6b3fd6ac70d7bdf7f3629439b8ac5b65802290e105ff15d51", bytes = 454, encoding = "utf-8-sig")]
+on_talk npc("江陵府/纳凉老者") id "talk\\江陵府\\纳凉老者.txt" vpath "\\Talk\\江陵府\\纳凉老者.txt" {
+    @1 proc Main {
+        @2 Random($纳凉老者, 2)
+        @3 if ($纳凉老者 == 1) {
+            @4 say("主角", "这位老先生，您姓什么啊？", portrait = "主角", id = "196b37fc8607625bc0130874")
+            @5 say("纳凉老者", "我姓魏", portrait = "\\head\\城镇\\老人\\005.img", id = "05c2ee298e7dd86e5f4d1afb")
+            @6 say("主角", "魏什么呢？", portrait = "主角", id = "e7255db73006e6e40927da09")
+            @7 say("纳凉老者", "为什么？难道姓魏也要讲原因吗？", portrait = "\\head\\城镇\\老人\\005.img", id = "09bfc5d6158a813b1c4a7b70")
+            @8 return
+        } @9
+        @10 if ($纳凉老者 == 2) {
+            @11 say("纳凉老者", "ZzzzzZzzzz", portrait = "\\head\\城镇\\老人\\005.img", id = "46d3b09920924341926b38dd")
+            @12 return
+        } @13
+    } @14
+}

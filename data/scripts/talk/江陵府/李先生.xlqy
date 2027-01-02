@@ -1,0 +1,15 @@
+// Migrated from talk\江陵府\李先生.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/李先生.txt", sha256 = "74208048177f831e36db053bd043425ce2f28c092e4b14fbc6c167eba4b1bdb1", bytes = 404, encoding = "utf-8-sig")]
+on_talk npc("江陵府/李先生") id "talk\\江陵府\\李先生.txt" vpath "\\Talk\\江陵府\\李先生.txt" {
+    @1 proc Main {
+        @2 Random($李先生, 2)
+        @3 if ($李先生 == 1) {
+            @4 say("李先生", "帮人代写书信、状纸、对联、挽联，价格公道，童叟无欺。", portrait = "\\head\\城镇\\公子\\019.img", id = "3a4978273a447a9ebe2b2d72")
+            @5 return
+        } @6
+        @7 if ($李先生 == 2) {
+            @8 say("李先生", "想我寒窗苦读十余载，连一个秀才都不是，沦落到为人写字来维持生计，可悲可叹啊！", portrait = "\\head\\城镇\\公子\\019.img", id = "f07eb22bc98ab10bba40476c")
+            @9 return
+        } @10
+    } @11
+}

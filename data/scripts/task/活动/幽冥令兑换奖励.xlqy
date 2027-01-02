@@ -1,6 +1,5 @@
 // Migrated from task\活动\幽冥令兑换奖励.txt
 #[source(path = "Usr/GameServer/Task/活动/幽冥令兑换奖励.txt", sha256 = "4bc488fd7271885023b77ed10e79897f53a4d5c7b76c395a8b7f664c3788c9cd", bytes = 1649, encoding = "utf-8-sig")]
-#[allow(legacy_unbalanced)]
 script server "task\\活动\\幽冥令兑换奖励.txt" vpath "\\Task\\活动\\幽冥令兑换奖励.txt" {
     @1 proc Main {
         @2 DelTaskLog($幽冥令兑换奖励)
@@ -14,6 +13,10 @@ script server "task\\活动\\幽冥令兑换奖励.txt" vpath "\\Task\\活动\\�
             @10 SendMsgToSpc("您身上的幽冥令不足10个")
             @11 return
         } @12
+        @13 ClaimDaily("幽冥令兑换", 1)
+        @13 if ($DailyRefused == 1) {
+            @13 return
+        } @13
         @13 TakeItem("幽冥令", 10)
         @14 AddExp(500000)
         @15 AddNumen(1000)
@@ -51,9 +54,10 @@ script server "task\\活动\\幽冥令兑换奖励.txt" vpath "\\Task\\活动\\�
             @53 return
         } @54
         @56 Random($R, 10)
-        @57 GiveItem("仙侣结", 1, 1)
-        @58 return
-        @59 end_if
+        @56 if ($R == 1) {
+            @57 GiveItem("仙侣结", 1, 1)
+            @58 return
+        } @59
         @64 Random($R, 80)
         @65 if ($R == 1) {
             @66 AddFame(10)

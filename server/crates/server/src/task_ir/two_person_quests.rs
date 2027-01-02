@@ -11,12 +11,10 @@
 //! woman. When the wrong one asks and the other one is at that step, a line
 //! tells who has to come.
 
-use super::eight_immortals::{call, find, place};
-use super::event_rewards::replace;
-use super::{
-    source_server_team_member, IrArgument, IrInstruction, IrScript, PlayerTaskHost, TaskIrCatalogue,
-};
-use anyhow::{ensure, Context, Result};
+use super::{source_server_team_member, IrArgument, IrInstruction, PlayerTaskHost};
+#[cfg(test)]
+use super::IrScript;
+use anyhow::{Context, Result};
 use std::ops::RangeInclusive;
 use std::time::{Duration, Instant};
 use xlqy3_shared::models::{Gender, PlayerState};
@@ -32,6 +30,7 @@ pub(super) const PAUSE: Duration = Duration::from_secs(5);
 const NEEDS_TWO: &str = tr!("这是双人任务，要两个人组队后一起来。");
 
 /// The answers that show whether the other one is there.
+#[cfg(test)]
 const WHO_IS_THERE: [&str; 2] = ["GetTeamNum", "GetTeamPartner"];
 
 /// A task variable, and where it stands.
@@ -173,9 +172,6 @@ pub(super) fn people() -> impl Iterator<Item = &'static Person> {
 /// Somebody who deals with one of the two at these steps.
 pub(super) struct OneOfTwo {
     pub(super) script: &'static str,
-    /// Where the script leaves the wrong one: the kind and the line of the
-    /// instruction there.
-    pub(super) leaves: (&'static str, u32),
     pub(super) wanted: Gender,
     /// Where the wanted one stands then.
     pub(super) steps: &'static [Step],
@@ -185,28 +181,24 @@ pub(super) struct OneOfTwo {
 pub(super) static ONE_OF_TWO: [OneOfTwo; 4] = [
     OneOfTwo {
         script: tr!(r"talk\杭州城\文清.txt"),
-        leaves: ("return", 20),
         wanted: Gender::Female,
         steps: &[(tr!("太公垂钓"), 2..=2), (tr!("青炔火玉"), 0..=1)],
         line: tr!("这件事文清只跟女方说，请让女方来跟她谈。"),
     },
     OneOfTwo {
         script: tr!(r"talk\杭州城\太公佑.txt"),
-        leaves: ("dialogue", 86),
         wanted: Gender::Male,
         steps: &[(tr!("太公垂钓"), 2..=2), (tr!("青炔火玉"), 0..=1)],
         line: tr!("这件事太公佑只跟男方说，请让男方来跟他谈。"),
     },
     OneOfTwo {
         script: tr!(r"talk\杭州城\太公佑.txt"),
-        leaves: ("end_if", 67),
         wanted: Gender::Female,
         steps: &[(tr!("太公垂钓"), 2..=2), (tr!("青炔火玉"), 2..=2)],
         line: tr!("这件事太公佑只跟女方说，请让女方来跟他谈。"),
     },
     OneOfTwo {
         script: SCHOLAR,
-        leaves: ("dialogue", 31),
         wanted: Gender::Female,
         steps: &[(tr!("月色五香"), 1..=1)],
         line: tr!("这件事阴阳书生只跟女方说，请让女方来跟他谈。"),
@@ -226,16 +218,9 @@ impl Person {
     }
 }
 
-/// The scripts that hand over the steps of such quests, and the one of
-/// 千年之恋, where 白素贞 waits for two.
-const REWARDS: [&str; 3] = [
-    tr!(r"task\主线任务\"),
-    tr!(r"task\情侣任务\"),
-    tr!(r"task\活动\千年之恋奖励.txt"),
-];
-
 /// The branches of `script` for whoever comes without the other one: where
 /// each begins, and whether it ends without a word.
+#[cfg(test)]
 pub(super) fn refusals(script: &IrScript) -> Vec<(usize, bool)> {
     let mut answers = Vec::new();
     let mut found = Vec::new();
@@ -252,53 +237,6 @@ pub(super) fn refusals(script: &IrScript) -> Vec<(usize, bool)> {
         }
     }
     found
-}
-
-/// Puts `host` before the instruction `at`; `asked` is whose script it is.
-fn tell_at(script: &mut IrScript, at: usize, host: &str, asked: Option<&str>) -> Result<()> {
-    let mut tell = call(host, script.instructions[at].source_line)?;
-    tell.arguments = (asked.into_iter())
-        .map(|id| IrArgument {
-            kind: "string".into(),
-            value: id.into(),
-            ..IrArgument::default()
-        })
-        .collect();
-    replace(script, at..at, vec![tell])
-}
-
-impl TaskIrCatalogue {
-    pub(super) fn tell_that_quests_need_two(&mut self) -> Result<()> {
-        for person in people() {
-            let script = find(&mut self.client_scripts, person.script)?;
-            let refusals = refusals(script);
-            ensure!(
-                refusals.len() == if person.couples { 2 } else { 1 },
-                "{} asks for the other one in another way now",
-                person.script
-            );
-            for (at, _) in refusals.into_iter().rev() {
-                tell_at(script, at, TELL, Some(person.script))?;
-            }
-        }
-        for one in &ONE_OF_TWO {
-            let script = find(&mut self.client_scripts, one.script)?;
-            let at = place(script, |line| {
-                (line.op.as_str(), line.source_line) == one.leaves
-            })?;
-            tell_at(script, at, TELL_WHO, Some(one.script))?;
-        }
-        for script in &mut self.server_scripts {
-            if REWARDS.iter().any(|begins| script.id.starts_with(begins)) {
-                for (at, silent) in refusals(script).into_iter().rev() {
-                    if silent {
-                        tell_at(script, at, TELL, None)?;
-                    }
-                }
-            }
-        }
-        Ok(())
-    }
 }
 
 impl PlayerTaskHost<'_> {

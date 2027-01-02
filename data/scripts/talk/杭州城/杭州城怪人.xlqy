@@ -1,0 +1,10 @@
+// Migrated from talk\杭州城\杭州城怪人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\杭州城怪人.txt", sha256 = "8bf7f1c20c5d6a72bdb725bc4386ba6e4a5de93a6add65b596a66c67a8dc0b79", bytes = 303, encoding = "gb18030")]
+on_talk npc("杭州城/杭州城怪人") id "talk\\杭州城\\杭州城怪人.txt" vpath "\\Talk\\杭州城\\杭州城怪人.txt" {
+    @1 proc Main {
+        @2 say("五损魔君", "你看不见我，你看不见我！。。。。", portrait = "\\head\\邪派\\掌门\\006.img", id = "0d3f2c1ea84caf219fbdbf84")
+        @3 say("五损魔君", "咦？难道你看得到我？？难道高人给的仙叶失效了？不好，得赶紧报告给大王去！", portrait = "\\head\\邪派\\掌门\\006.img", id = "ac50c72116a18631d1af0547")
+        @4 say("主角", "不要跑，我是不会放过你的！", portrait = "主角", id = "be96ad74bc8360a0593a4a07")
+        @5 run_task("\\Task\\活动\\元旦怪人放怪.txt", target = "task\\活动\\元旦怪人放怪.txt", resolution = "resolved")
+    } @6
+}

@@ -1,0 +1,280 @@
+// Migrated from task\自动运行\原始文件\角色登录脚本.txt
+#[source(path = "Usr/GameServer/Task/自动运行/原始文件/角色登录脚本.txt", sha256 = "643f76ddceadb5b8e29e980ef5324d1f277593c62ad44b5932b92a94fa74a531", bytes = 7902, encoding = "utf-8-sig")]
+script server "task\\自动运行\\原始文件\\角色登录脚本.txt" vpath "\\Task\\自动运行\\原始文件\\角色登录脚本.txt" {
+    @1 proc Main {
+        @3 DelTaskValue("Task", "Id")
+        @4 DelTaskValue("Task", "攻击累计")
+        @5 DelTaskValue("Task", "防御累计")
+        @6 DelTaskValue("Task", "金币")
+        @7 DelTaskValue("Task", "胜利")
+        @9 DelTaskValue("任务变量", "temp")
+        @10 DelTaskValue("任务变量", "Name")
+        @11 DelTaskValue("任务变量", "lmtism")
+        @12 DelTaskValue("任务变量", "lmtisp")
+        @13 DelTaskValue("任务变量", "Count")
+        @14 DelTaskValue("任务变量", "lmmt")
+        @15 DelTaskValue("任务变量", "lmpt")
+        @16 DelTaskValue("任务变量", "序言")
+        @18 DelTaskValue("任务记录", "【启缘篇】")
+        @19 DelTaskValue("任务记录", "【序篇】")
+        @20 DelTaskValue("任务记录", "惩恶缉毒")
+        @21 DelTaskValue("任务记录", "远离毒品")
+        @22 DelTaskValue("任务记录", "五子闯天关")
+        @23 DelTaskValue("任务记录", "捉鬼时间")
+        @24 DelTaskValue("任务记录", "捉鬼收魂")
+        @25 DelTaskValue("任务记录", "寒食祭祖")
+        @26 DelTaskValue("任务记录", "赏金种树")
+        @27 DelTaskValue("任务记录", "饺子贺新春")
+        @28 DelTaskValue("任务记录", "鞭炮辞旧岁")
+        @29 DelTaskValue("任务记录", "欢欢喜喜做元宵")
+        @31 GetTaskLog($死债生讨)
+        @32 if ($死债生讨 > 1) {
+            @33 DelTaskValue("杀怪记录", "尸鬼魔人")
+            @34 DelTaskValue("杀怪记录", "魔人手下甲")
+            @35 DelTaskValue("杀怪记录", "魔人手下乙")
+            @36 DelTaskValue("杀怪记录", "魔人手下丙")
+            @37 DelTaskValue("杀怪记录", "魔人手下丁")
+            @38 DelTaskValue("杀怪记录", "魔人手下戊")
+            @39 DelTaskValue("杀怪记录", "魔人手下己")
+        } @40
+        @42 GetTaskLog($青炔火玉)
+        @43 if ($青炔火玉 >= 2) {
+            @44 DelTaskValue("杀怪记录", "火精")
+        } @45
+        @47 GetTaskLog($太湖妖怪)
+        @48 if ($太湖妖怪 >= 1) {
+            @49 DelTaskValue("杀怪记录", "火精")
+            @50 DelTaskValue("杀怪记录", "虾将")
+            @51 DelTaskValue("杀怪记录", "蛙魔")
+            @52 DelTaskValue("杀怪记录", "蟾蜍妖")
+            @53 DelTaskValue("杀怪记录", "蟹魔将")
+        } @54
+        @56 GetTaskLog($柳家大院)
+        @57 if ($柳家大院 >= 2) {
+            @58 DelTaskValue("杀怪记录", "鬼魂")
+        } @59
+        @61 GetTaskLog($月光宝盒)
+        @62 if ($月光宝盒 >= 2) {
+            @63 DelTaskValue("杀怪记录", "守月火蟾精")
+            @64 DelTaskValue("杀怪记录", "守月毒蟾蜍")
+            @65 DelTaskValue("杀怪记录", "守月蓝毒蛙")
+            @66 DelTaskValue("杀怪记录", "守月绿毒蛙")
+        } @67
+        @69 GetTaskLog($红叶剑客)
+        @70 if ($红叶剑客 >= 2) {
+            @71 DelTaskValue("杀怪记录", "魔盗")
+        } @72
+        @74 GetTaskLog($黄雷入魔)
+        @75 if ($黄雷入魔 >= 1) {
+            @76 DelTaskValue("杀怪记录", "黄雷子")
+        } @77
+        @79 GetTaskLog($绿野仙踪)
+        @80 if ($绿野仙踪 > 1) {
+            @81 DelTaskValue("杀怪记录", "飞飞仙女")
+        } @82
+        @84 GetTaskLog($尽释前嫌)
+        @85 if ($尽释前嫌 > 2) {
+            @86 DelTaskValue("杀怪记录", "尸刀鬼魅")
+        } @87
+        @89 GetTaskLog($龙神三护卫)
+        @90 if ($龙神三护卫 > 2) {
+            @91 DelTaskValue("杀怪记录", "邪魔龙神")
+        } @92
+        @94 GetTaskLog($此恨无期)
+        @95 if ($此恨无期 > 1) {
+            @96 DelTaskValue("杀怪记录", "杨玉欢")
+        } @97
+        @99 GetTaskLog($前尘往事)
+        @100 if ($前尘往事 > 1) {
+            @101 DelTaskValue("杀怪记录", "雷啸")
+        } @102
+        @104 GetTaskLog($江陵府悬赏)
+        @105 if ($江陵府悬赏 > 2) {
+            @106 DelTaskValue("杀怪记录", "武梦回")
+        } @107
+        @109 GetTaskLog($蹊跷死因)
+        @110 if ($蹊跷死因 > 2) {
+            @111 DelTaskValue("杀怪记录", "雷啸")
+        } @112
+        @114 GetTaskLog($忍死须臾)
+        @115 if ($忍死须臾 > 2) {
+            @116 DelTaskValue("杀怪记录", "曹正")
+        } @117
+        @119 GetTaskLog($寻找连城璧)
+        @120 if ($寻找连城璧 > 0) {
+            @121 DelTaskValue("杀怪记录", "连城璧")
+        } @122
+        @124 GetTaskLog($瑕璧重圆)
+        @125 if ($瑕璧重圆 > 0) {
+            @126 DelTaskValue("杀怪记录", "清瑶公主")
+        } @127
+        @129 GetTaskLog($寻找皇宇飞)
+        @130 if ($寻找皇宇飞 > 3) {
+            @131 DelTaskValue("杀怪记录", "缚魂塔")
+            @132 DelTaskValue("杀怪记录", "摄魂魔")
+        } @133
+        @135 GetTaskLog($玉环玉魂)
+        @136 if ($玉环玉魂 > 1) {
+            @137 DelTaskValue("杀怪记录", "控灵巫师")
+        } @138
+        @140 GetTaskLog($村中惨案)
+        @141 if ($村中惨案 > 0) {
+            @142 DelTaskValue("杀怪记录", "赤水")
+            @143 DelTaskValue("杀怪记录", "炼火")
+            @144 DelTaskValue("杀怪记录", "乱木")
+            @145 DelTaskValue("杀怪记录", "厚土")
+            @146 DelTaskValue("杀怪记录", "吞金")
+            @147 DelTaskValue("杀怪记录", "西山老妖")
+        } @148
+        @150 GetTaskLog($烟魔的报复)
+        @151 if ($烟魔的报复 >= 2) {
+            @152 DelTaskValue("杀怪记录", "烟魔")
+        } @153
+        @155 GetTaskLog($渡魔之法)
+        @156 if ($渡魔之法 >= 3) {
+            @157 DelTaskValue("杀怪记录", "暗灵恶骨")
+            @158 DelTaskValue("杀怪记录", "拾骨骷髅")
+        } @159
+        @161 GetTaskLog($渡仙之法)
+        @162 if ($渡仙之法 >= 3) {
+            @163 DelTaskValue("杀怪记录", "暗灵恶骨")
+            @164 DelTaskValue("杀怪记录", "拾骨骷髅")
+        } @165
+        @167 GetKillNum($黑寡妇)
+        @168 if ($黑寡妇 >= 100) {
+            @169 DelTaskValue("杀怪记录", "黑寡妇")
+        } @170
+        @171 GetKillNum($多目狼蛛)
+        @172 if ($多目狼蛛 >= 100) {
+            @173 DelTaskValue("杀怪记录", "多目狼蛛")
+        } @174
+        @175 GetKillNum($水蓝妖蛛)
+        @176 if ($水蓝妖蛛 >= 100) {
+            @177 DelTaskValue("杀怪记录", "水蓝妖蛛")
+        } @178
+        @179 GetKillNum($金甲魔蛛)
+        @180 if ($金甲魔蛛 >= 100) {
+            @181 DelTaskValue("杀怪记录", "金甲魔蛛")
+        } @182
+        @183 GetKillNum($蝙蝠)
+        @184 if ($蝙蝠 >= 100) {
+            @185 DelTaskValue("杀怪记录", "蝙蝠")
+        } @186
+        @187 GetKillNum($绿毒蛙)
+        @188 if ($绿毒蛙 >= 100) {
+            @189 DelTaskValue("杀怪记录", "绿毒蛙")
+        } @190
+        @191 GetKillNum($蓝毒蛙)
+        @192 if ($蓝毒蛙 >= 100) {
+            @193 DelTaskValue("杀怪记录", "蓝毒蛙")
+        } @194
+        @195 GetKillNum($石锤盗贼)
+        @196 if ($石锤盗贼 >= 100) {
+            @197 DelTaskValue("杀怪记录", "石锤盗贼")
+        } @198
+        @199 GetKillNum($暗灵恶骨)
+        @200 if ($暗灵恶骨 >= 100) {
+            @201 DelTaskValue("杀怪记录", "暗灵恶骨")
+        } @202
+        @203 GetKillNum($拾骨骷髅)
+        @204 if ($拾骨骷髅 >= 100) {
+            @205 DelTaskValue("杀怪记录", "拾骨骷髅")
+        } @206
+        @207 GetKillNum($流星骷髅)
+        @208 if ($流星骷髅 >= 100) {
+            @209 DelTaskValue("杀怪记录", "流星骷髅")
+        } @210
+        @211 GetKillNum($鬼火骷髅)
+        @212 if ($鬼火骷髅 >= 100) {
+            @213 DelTaskValue("杀怪记录", "鬼火骷髅")
+        } @214
+        @215 GetKillNum($马贼)
+        @216 if ($马贼 >= 100) {
+            @217 DelTaskValue("杀怪记录", "马贼")
+        } @218
+        @219 GetKillNum($蟒蛇王)
+        @220 if ($蟒蛇王 >= 100) {
+            @221 DelTaskValue("杀怪记录", "蟒蛇王")
+        } @222
+        @223 GetKillNum($毒蟾蜍)
+        @224 if ($毒蟾蜍 >= 100) {
+            @225 DelTaskValue("杀怪记录", "毒蟾蜍")
+        } @226
+        @227 GetKillNum($吸血蝙蝠)
+        @228 if ($吸血蝙蝠 >= 100) {
+            @229 DelTaskValue("杀怪记录", "吸血蝙蝠")
+        } @230
+        @231 GetKillNum($金锤盗贼)
+        @232 if ($金锤盗贼 >= 100) {
+            @233 DelTaskValue("杀怪记录", "金锤盗贼")
+        } @234
+        @235 GetKillNum($眼镜蛇)
+        @236 if ($眼镜蛇 >= 100) {
+            @237 DelTaskValue("杀怪记录", "眼镜蛇")
+        } @238
+        @239 GetKillNum($竹叶青)
+        @240 if ($竹叶青 >= 100) {
+            @241 DelTaskValue("杀怪记录", "竹叶青")
+        } @242
+        @243 GetKillNum($黑熊)
+        @244 if ($黑熊 >= 100) {
+            @245 DelTaskValue("杀怪记录", "黑熊")
+        } @246
+        @247 GetKillNum($石藤怪)
+        @248 if ($石藤怪 >= 100) {
+            @249 DelTaskValue("杀怪记录", "石藤怪")
+        } @250
+        @251 GetKillNum($金匙盗贼)
+        @252 if ($金匙盗贼 >= 100) {
+            @253 DelTaskValue("杀怪记录", "金匙盗贼")
+        } @254
+        @255 GetKillNum($雪貂)
+        @256 if ($雪貂 >= 100) {
+            @257 DelTaskValue("杀怪记录", "雪貂")
+        } @258
+        @259 GetKillNum($蝮蛇)
+        @260 if ($蝮蛇 >= 100) {
+            @261 DelTaskValue("杀怪记录", "蝮蛇")
+        } @262
+        @263 GetKillNum($龙虾)
+        @264 if ($龙虾 >= 100) {
+            @265 DelTaskValue("杀怪记录", "龙虾")
+        } @266
+        @267 GetKillNum($野兔)
+        @268 if ($野兔 >= 100) {
+            @269 DelTaskValue("杀怪记录", "野兔")
+        } @270
+        @271 GetKillNum($红蚂蚁)
+        @272 if ($红蚂蚁 >= 100) {
+            @273 DelTaskValue("杀怪记录", "红蚂蚁")
+        } @274
+        @276 GetTaskLog($百草学堂)
+        @277 if ($百草学堂 == 0) {
+            @278 DelTaskValue("杀怪记录", "枯木花妖")
+        } @279
+        @281 GetTaskLog($狼来了)
+        @282 if ($狼来了 == 0) {
+            @283 DelTaskValue("杀怪记录", "天庭追兵")
+            @284 DelTaskValue("杀怪记录", "狐妖小九")
+            @285 DelTaskValue("杀怪记录", "二郎神")
+        } @286
+        @288 GetTaskLog($迷宫时间)
+        @289 if ($迷宫时间 != 0) {
+            @290 DeleTaskLog($迷宫时间)
+        } @291
+        @293 GetTaskLog($千年之恋)
+        @294 if ($千年之恋 == 0) {
+            @295 DelTaskValue("杀怪记录", "东方鬼")
+            @296 DelTaskValue("杀怪记录", "西方鬼")
+            @297 DelTaskValue("杀怪记录", "南方鬼")
+            @298 DelTaskValue("杀怪记录", "北方鬼")
+            @299 DelTaskValue("杀怪记录", "中央鬼")
+            @300 DelTaskValue("杀怪记录", "法海魔身")
+        } @301
+        @303 GetTaskLog($物品时间)
+        @304 if ($物品时间 == 0) {
+            @305 SetTaskLog($物品时间, 1)
+            @306 AddItemDate("2008-05-20 00:00:00", 3)
+        } @307
+    } @308
+}

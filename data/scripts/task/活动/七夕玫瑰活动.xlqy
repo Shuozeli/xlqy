@@ -1,0 +1,265 @@
+// Migrated from task\活动\七夕玫瑰活动.txt
+#[source(path = "Usr/GameServer/Task/活动/七夕玫瑰活动.txt", sha256 = "b2e1b21627373edadc37f5617452d929d83ea230c1eb8ab3576d5295fe7f0a4a", bytes = 5918, encoding = "utf-8-sig")]
+#[keep_raw]
+script server "task\\活动\\七夕玫瑰活动.txt" vpath "\\Task\\活动\\七夕玫瑰活动.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @2 CheckTime("00:00", "12:00", $T) @raw("CheckTime(\"00:00\",\"12:00\",$T)")
+        @3 if ($T != 1) @raw("If($T != 1)") {
+            @4 call B @raw("Call  B")
+            @5 SendMsgToWorld("恭喜你接到了缘助有情人活动，明天上午请来做七夕玫瑰活动！") @raw("SendMsgToWorld(\"恭喜你接到了缘助有情人活动，明天上午请来做七夕玫瑰活动！\")")
+            @6 return @raw("Return")
+        } @7 @raw("EndIf")
+        @8 CheckTime("12:00", "24:00", $T) @raw("CheckTime(\"12:00\",\"24:00\",$T)")
+        @9 if ($T != 1) @raw("If($T != 1)") {
+            @10 call A @raw("Call  A")
+            @11 SendMsgToWorld("恭喜你接到了七夕玫瑰活动，下午请来做缘助有情人活动！") @raw("SendMsgToWorld(\"恭喜你接到了七夕玫瑰活动，下午请来做缘助有情人活动！\")")
+            @12 return @raw("Return")
+        } @13 @raw("EndIf")
+    } @14 @raw("EndProc")
+    @18 proc A @raw("Proc A") {
+        @19 GetTaskValue(raw("Day"), raw("七夕玫瑰"), $D) @raw("GetTaskValue(Day,七夕玫瑰,$D);")
+        @20 if ($D == 1) @raw("If ($D = 1)") {
+            @21 SendMsgToSpc("每天最多只能兑换1次奖励") @raw("SendMsgToSpc(\"每天最多只能兑换1次奖励\");")
+            @22 return @raw("Return")
+        } @23 @raw("EndIf")
+        @24 GetTeamNum($rs) @raw("GetTeamNum($rs)")
+        @25 if ($rs != 2) @raw("If($rs != 2)") {
+            @26 SendMsgToSpc(raw("您的队伍人数不是2人")) @raw("SendMsgToSpc(您的队伍人数不是2人)")
+            @27 return @raw("Return")
+        } @28 @raw("EndIf")
+        @29 GetTeamSex($tx) @raw("GetTeamSex($tx)")
+        @30 GetSex($x) @raw("GetSex($x)")
+        @31 if ($x == 0) @raw("If($x == 0)") {
+            @32 if ($tx == 0) @raw("If($tx == 0)") {
+                @33 SendMsgToSpc(raw("您队友的性别同您相同")) @raw("SendMsgToSpc(您队友的性别同您相同)")
+                @34 return @raw("Return")
+            } @35 @raw("EndIf")
+        } @36 @raw("EndIf")
+        @37 if ($x == 1) @raw("If($x == 1)") {
+            @38 if ($tx == 1) @raw("If($tx == 1)") {
+                @39 SendMsgToSpc(raw("您队友的性别同您相同")) @raw("SendMsgToSpc(您队友的性别同您相同)")
+                @40 return @raw("Return")
+            } @41 @raw("EndIf")
+        } @42 @raw("EndIf")
+        @44 GetLevel($l) @raw("GetLevel($l)")
+        @45 if ($l == invalid("", raw = "")) @raw("If($l  30)") {
+            @46 SendMsgToSpc(raw("您等级不足30级")) @raw("SendMsgToSpc(您等级不足30级)")
+            @47 return @raw("Return")
+        } @48 @raw("EndIf")
+        @49 GetItem(raw("白玫瑰"), 1, $t) @raw("GetItem(白玫瑰,1,$t)")
+        @50 if ($t == invalid("", raw = "")) @raw("If($t  14)") {
+            @51 SendMsgToSpc(raw("您身上的白玫瑰不足14朵")) @raw("SendMsgToSpc(您身上的白玫瑰不足14朵)")
+            @52 return @raw("Return")
+        } @53 @raw("EndIf")
+        @54 GetItem(raw("红玫瑰"), 1, $r) @raw("GetItem(红玫瑰,1,$r)")
+        @55 if ($r == invalid("", raw = "")) @raw("If($r  13)") {
+            @56 SendMsgToSpc(raw("您身上的红玫瑰不足13朵")) @raw("SendMsgToSpc(您身上的红玫瑰不足13朵)")
+            @58 return @raw("Return")
+        } @59 @raw("EndIf")
+        @60 GetItem(raw("仙侣结"), 1, $x) @raw("GetItem(仙侣结,1,$x)")
+        @63 if ($x == invalid("", raw = "")) @raw("If($x  1)") {
+            @64 SendMsgToSpc(raw("您身上的仙侣结不足1个")) @raw("SendMsgToSpc(您身上的仙侣结不足1个)")
+            @65 return @raw("Return")
+        } @66 @raw("EndIf")
+        @67 TakeItem(raw("白玫瑰"), 14) @raw("TakeItem(白玫瑰,14)")
+        @68 TakeItem(raw("红玫瑰"), 13) @raw("TakeItem(红玫瑰,13)")
+        @69 TakeItem(raw("仙侣结"), 1) @raw("TakeItem(仙侣结,1)")
+        @70 GiveItem(raw("心心相印礼盒"), 1, 1) @raw("GiveItem(心心相印礼盒,1,1)")
+        @71 AddTaskValue(raw("Day"), raw("七夕玫瑰"), 1) @raw("AddTaskValue(Day,七夕玫瑰,1);")
+        @72 GetTaskValue(raw("Day"), raw("七夕玫瑰"), $D) @raw("GetTaskValue(Day,七夕玫瑰,$D);")
+        @73 if ($D == 20) @raw("If($D == 20)") {
+            @74 GiveItem(raw("比翼双飞符"), 10, 1) @raw("GiveItem(比翼双飞符,10,1)")
+            @75 GiveItem(raw("龙凤两仪"), 5, 1) @raw("GiveItem(龙凤两仪,5,1)")
+            @76 GiveItem(raw("心心相印"), 5, 1) @raw("GiveItem(心心相印,5,1)")
+        } @77 @raw("EndIf")
+    } @78 @raw("EndProc")
+    @81 proc B @raw("Proc B") {
+        @82 GetTaskValue(raw("Day"), raw("缘助有情人"), $tmp) @raw("GetTaskValue(Day,缘助有情人,$tmp)")
+        @83 if ($tmp == 1) @raw("If($tmp = 1)") {
+            @84 SendMsgToSpc("本任务每对情侣最多可完成1次!") @raw("\tSendMsgToSpc(\"本任务每对情侣最多可完成1次!\")")
+            @85 return @raw("Return")
+        } @86 @raw("EndIf")
+        @88 GetLevel($L) @raw("GetLevel($L)")
+        @89 if ($L == invalid("", raw = "")) @raw("If($L  20)") {
+            @90 SendMsgToSpc(raw("您的等级不足20级，不能参与此活动。")) @raw("\tSendMsgToSpc(您的等级不足20级，不能参与此活动。)")
+            @91 return @raw("Return")
+        } @92 @raw("EndIf")
+        @94 GetTeamNum($人数) @raw("GetTeamNum($人数)")
+        @95 if ($人数 != 2) @raw("If($人数 !=2 )") {
+            @96 SendMsgToSpc(raw("请与情侣组队参与此活动。")) @raw("\tSendMsgToSpc(请与情侣组队参与此活动。)")
+            @97 return @raw("Return")
+        } @98 @raw("EndIf")
+        @100 GetPartner($情侣) @raw("GetPartner($情侣)")
+        @101 if ($情侣 == 0) @raw("If($情侣 == 0)") {
+            @102 SendMsgToSpc(raw("请与情侣组队参与此活动。")) @raw("\tSendMsgToSpc(请与情侣组队参与此活动。)")
+            @103 return @raw("Return")
+        } @104 @raw("EndIf")
+        @106 GetTeamPartner($队友情侣) @raw("GetTeamPartner($队友情侣)")
+        @107 if ($队友情侣 != 1) @raw("If($队友情侣 != 1)") {
+            @108 SendMsgToSpc(raw("请与情侣组队参与此活动。")) @raw("\tSendMsgToSpc(请与情侣组队参与此活动。)")
+            @109 return @raw("Return")
+        } @110 @raw("EndIf")
+        @112 GetTaskLog($缘助有情人) @raw("GetTaskLog($缘助有情人)")
+        @113 GetSex($Sex) @raw("GetSex($Sex)")
+        @114 DelTaskLog($缘助有情人) @raw("DelTaskLog($缘助有情人)")
+        @115 if ($缘助有情人 == 0) @raw("If($缘助有情人 == 0)") {
+            @116 GetNpcNum(raw("月老"), $cy) @raw("\tGetNpcNum(月老,$cy)")
+            @117 if ($cy == invalid("", raw = "")) @raw("        If($cy  1)") {
+                @118 SendMsgToSpc(raw("月老不在附近")) @raw("       \t\tSendMsgToSpc(月老不在附近)")
+                @119 return @raw("        Return")
+            } @120 @raw("        EndIf")
+            @121 GetTeamTaskLog($缘助有情人) @raw("\tGetTeamTaskLog($缘助有情人)")
+            @122 if ($缘助有情人 == invalid("", raw = "")) @raw("\tIf($缘助有情人  1)") {
+                @123 SetTaskLog($缘助有情人, 1) @raw("\t\tSetTaskLog($缘助有情人,1)")
+                @124 SetTeamLog($缘助有情人, 1) @raw("\t\tSetTeamLog($缘助有情人,1)")
+                @125 return @raw("\tReturn")
+            } @126 @raw("\tEndIf")
+            @127 SendMsgToSpc(raw("你情侣的任务还没有做完。")) @raw("\tSendMsgToSpc(你情侣的任务还没有做完。)")
+            @128 return @raw("Return")
+        } @129 @raw("EndIf")
+        @131 if ($缘助有情人 == 1) @raw("If($缘助有情人 == 1)") {
+            @132 GetNpcNum(raw("月老"), $cy) @raw("\tGetNpcNum(月老,$cy)")
+            @133 if ($cy == invalid("", raw = "")) @raw("        If($cy  1)") {
+                @134 SendMsgToSpc(raw("良缘不在附近")) @raw("       \t\tSendMsgToSpc(良缘不在附近)")
+                @135 return @raw("        Return")
+            } @136 @raw("        EndIf")
+            @137 SetTaskLog($缘助有情人, 2) @raw("\tSetTaskLog($缘助有情人,2)")
+            @138 SetTeamLog($缘助有情人, 2) @raw("\tSetTeamLog($缘助有情人,2)")
+            @139 return @raw("Return")
+        } @140 @raw("EndIf")
+        @142 if ($缘助有情人 == 2) @raw("If($缘助有情人 == 2)") {
+            @143 if ($Sex == 0) @raw("\tIf($Sex == 0)") {
+                @144 GetItem(raw("翠玉镯"), 1, $nm) @raw("\t\tGetItem(翠玉镯,1,$nm)")
+                @145 if ($nm >= 1) @raw("\t\tIf($nm=1)") {
+                    @146 SetTaskLog($缘助有情人, 3) @raw("\t\t\tSetTaskLog($缘助有情人,3)")
+                    @147 TakeItem(raw("翠玉镯"), 1) @raw("\t\t\tTakeItem(翠玉镯,1)")
+                    @148 return @raw("\t\tReturn")
+                } @149 @raw("\t\tEndIf")
+                @150 SendMsgToSpc(raw("你身上没有翠玉镯。")) @raw("\t\tSendMsgToSpc(你身上没有翠玉镯。)")
+                @151 return @raw("\tReturn")
+            } @152 @raw("\tEndIf")
+            @153 if ($Sex == 1) @raw("\tIf($Sex == 1)") {
+                @154 GetNpcNum(raw("月老"), $cy) @raw("\t\tGetNpcNum(月老,$cy)")
+                @155 if ($cy == 1) @raw("        \tIf($cy = 1)") {
+                    @156 GetItem(raw("文房四宝"), 1, $nm) @raw("\t\t\tGetItem(文房四宝,1,$nm)")
+                    @157 if ($nm1 == invalid("", raw = "")) @raw("\t\t\tIf($nm1)") {
+                        @158 GiveItem(raw("文房四宝"), 1) @raw("       \t\t\t\tGiveItem(文房四宝,1)")
+                        @159 return @raw("       \t \t\tReturn")
+                    } @160 @raw("        \t\tEndIf")
+                    @161 SendMsgToSpc(raw("你已获得文房四宝。")) @raw("\t\t\tSendMsgToSpc(你已获得文房四宝。)")
+                    @162 return @raw("       \t \tReturn")
+                } @163 @raw("        \tEndIf")
+                @164 GetItem(raw("文房四宝"), 1, $nm) @raw("\t\tGetItem(文房四宝,1,$nm)")
+                @165 if ($nm >= 1) @raw("\t\tIf($nm=1)") {
+                    @166 SetTaskLog($缘助有情人, 3) @raw("\t\t\tSetTaskLog($缘助有情人,3)")
+                    @167 TakeItem(raw("文房四宝"), 1) @raw("\t\t\tTakeItem(文房四宝,1)")
+                    @168 return @raw("\t\tReturn")
+                } @169 @raw("\t\tEndIf")
+                @170 SendMsgToSpc(raw("你身上没有文房四宝。")) @raw("\t\tSendMsgToSpc(你身上没有文房四宝。)")
+                @171 return @raw("\tReturn")
+            } @172 @raw("\tEndIf")
+            @173 return @raw("Return")
+        } @174 @raw("EndIf")
+        @176 if ($缘助有情人 == 3) @raw("If($缘助有情人 == 3)") {
+            @177 GetTeamTaskLog($缘助有情人) @raw("\tGetTeamTaskLog($缘助有情人)")
+            @178 if ($缘助有情人 == invalid("", raw = "")) @raw("\tIf($缘助有情人  3)") {
+                @179 SendMsgToSpc(raw("你的情侣还没有完成上一步")) @raw("\t\tSendMsgToSpc(你的情侣还没有完成上一步)")
+                @180 return @raw("\tReturn")
+            } @181 @raw("\tEndIf")
+            @182 SetTaskLog($缘助有情人, 4) @raw("\tSetTaskLog($缘助有情人,4)")
+            @183 SetTeamLog($缘助有情人, 4) @raw("\tSetTeamLog($缘助有情人,4)")
+            @184 GiveItem(raw("良缘的书信"), 1) @raw("\tGiveItem(良缘的书信,1)")
+            @185 GiveItem(raw("金玉良缘订情物"), 1) @raw("\tGiveItem(金玉良缘订情物,1)")
+            @186 return @raw("Return")
+        } @187 @raw("EndIf")
+        @189 if ($缘助有情人 == 4) @raw("If($缘助有情人 == 4)") {
+            @190 GetItem(raw("良缘的书信"), 1, $hsj) @raw("\tGetItem(良缘的书信,1,$hsj)")
+            @191 if ($hsj1 == invalid("", raw = "")) @raw("\tIf($hsj1)") {
+                @192 SendMsgToSpc(raw("你身上没有良缘的书信。")) @raw("\t\tSendMsgToSpc(你身上没有良缘的书信。)")
+                @193 return @raw("\tReturn")
+            } @194 @raw("\tEndIf")
+            @195 GetItem(raw("金玉良缘订情物"), 1, $hsj) @raw("\tGetItem(金玉良缘订情物,1,$hsj)")
+            @196 if ($hsj1 == invalid("", raw = "")) @raw("\tIf($hsj1)") {
+                @197 SendMsgToSpc(raw("你身上没有金玉良缘订情物。")) @raw("\t\tSendMsgToSpc(你身上没有金玉良缘订情物。)")
+                @198 return @raw("\tReturn")
+            } @199 @raw("\tEndIf")
+            @200 GetNpcNum(raw("月老"), $cy) @raw("\tGetNpcNum(月老,$cy)")
+            @201 if ($cy == invalid("", raw = "")) @raw("        If($cy  1)") {
+                @202 SendMsgToSpc(raw("金玉不在附近")) @raw("       \t\tSendMsgToSpc(金玉不在附近)")
+                @203 return @raw("        Return")
+            } @204 @raw("        EndIf")
+            @205 SetTaskLog($缘助有情人, 5) @raw("\tSetTaskLog($缘助有情人,5)")
+            @206 SetTeamLog($缘助有情人, 5) @raw("\tSetTeamLog($缘助有情人,5)")
+            @207 TakeItem(raw("良缘的书信"), 1) @raw("\tTakeItem(良缘的书信,1)")
+            @208 TakeItem(raw("金玉良缘订情物"), 1) @raw("\tTakeItem(金玉良缘订情物,1)")
+            @209 return @raw("Return")
+        } @210 @raw("EndIf")
+        @212 if ($缘助有情人 == 5) @raw("If($缘助有情人 == 5)") {
+            @213 SetTaskLog($缘助有情人, 6) @raw("\tSetTaskLog($缘助有情人,6)")
+            @214 SetTeamLog($缘助有情人, 6) @raw("\tSetTeamLog($缘助有情人,6)")
+            @215 return @raw("Return")
+        } @216 @raw("EndIf")
+        @218 if ($缘助有情人 == 6) @raw("If($缘助有情人 == 6)") {
+            @219 GetNpcNum(raw("月老"), $cy) @raw("\tGetNpcNum(月老,$cy)")
+            @220 if ($cy == invalid("", raw = "")) @raw("        If($cy  1)") {
+                @221 SendMsgToSpc(raw("良母不在附近")) @raw("       \t\tSendMsgToSpc(良母不在附近)")
+                @222 return @raw("        Return")
+            } @223 @raw("        EndIf")
+            @224 if ($Sex == 0) @raw("\tIf($Sex == 0)") {
+                @225 GetItem(raw("麒麟角"), 1, $nm) @raw("\t\tGetItem(麒麟角,1,$nm)")
+                @226 if ($nm1 == invalid("", raw = "")) @raw("\t\tIf($nm1)") {
+                    @227 SendMsgToSpc(raw("你身上没有麒麟角。")) @raw("\t\t\tSendMsgToSpc(你身上没有麒麟角。)")
+                    @228 return @raw("\t\tReturn")
+                } @229 @raw("\t\tEndIf")
+                @230 GetItem(raw("蛟龙鳞"), 1, $nm) @raw("\t\tGetItem(蛟龙鳞,1,$nm)")
+                @231 if ($nm1 == invalid("", raw = "")) @raw("\t\tIf($nm1)") {
+                    @232 SendMsgToSpc(raw("你身上没有蛟龙鳞。")) @raw("\t\t\tSendMsgToSpc(你身上没有蛟龙鳞。)")
+                    @233 return @raw("\t\tReturn")
+                } @234 @raw("\t\tEndIf")
+                @235 SetTaskLog($缘助有情人, 7) @raw("\t\tSetTaskLog($缘助有情人,7)")
+                @236 TakeItem(raw("麒麟角"), 1) @raw("\t\tTakeItem(麒麟角,1)")
+                @237 TakeItem(raw("蛟龙鳞"), 1) @raw("\t\tTakeItem(蛟龙鳞,1)")
+                @238 return @raw("\tReturn")
+            } @239 @raw("\tEndIf")
+            @240 if ($Sex == 1) @raw("\tIf($Sex == 1)") {
+                @241 GetItem(raw("凤凰胆"), 1, $nm) @raw("\t\tGetItem(凤凰胆,1,$nm)")
+                @242 if ($nm1 == invalid("", raw = "")) @raw("\t\tIf($nm1)") {
+                    @243 SendMsgToSpc(raw("你身上没有凤凰胆。")) @raw("\t\t\tSendMsgToSpc(你身上没有凤凰胆。)")
+                    @244 return @raw("\t\tReturn")
+                } @245 @raw("\t\tEndIf")
+                @246 SetTaskLog($缘助有情人, 7) @raw("\t\tSetTaskLog($缘助有情人,7)")
+                @247 TakeItem(raw("凤凰胆"), 1) @raw("\t\tTakeItem(凤凰胆,1)")
+                @248 return @raw("\tReturn")
+            } @249 @raw("\tEndIf")
+            @250 return @raw("Return")
+        } @251 @raw("EndIf")
+        @253 if ($缘助有情人 == 7) @raw("If($缘助有情人 == 7)") {
+            @254 GetNpcNum(raw("月老"), $cy) @raw("\tGetNpcNum(月老,$cy)")
+            @255 if ($cy == invalid("", raw = "")) @raw("        If($cy  1)") {
+                @256 SendMsgToSpc(raw("月老不在附近")) @raw("       \t\tSendMsgToSpc(月老不在附近)")
+                @257 return @raw("        Return")
+            } @258 @raw("        EndIf")
+            @259 GetTeamTaskLog($缘助有情人) @raw("\tGetTeamTaskLog($缘助有情人)")
+            @260 if ($缘助有情人 == invalid("", raw = "")) @raw("\tIf($缘助有情人  7)") {
+                @261 if ($缘助有情人 == 0) @raw("\t\tIf($缘助有情人 = 0)") {
+                    @262 DelTaskLog($缘助有情人) @raw("\t\t\tDelTaskLog($缘助有情人)")
+                    @263 DeleTaskLog($缘助有情人) @raw("       \t\t\tDeleTaskLog($缘助有情人)")
+                    @264 GiveItem(raw("心心相印礼盒"), 1) @raw("\t\t\tGiveItem(心心相印礼盒,1)")
+                    @265 AddFavor(3000) @raw("\t\t\tAddFavor(3000)")
+                    @266 SendMsgToWorld(raw("恭喜『%s』与情侣完成情人节活动，获得3000好感。")) @raw("\t\t\tSendMsgToWorld(恭喜『%s』与情侣完成情人节活动，获得3000好感。)")
+                    @267 AddTaskValue(raw("Day"), raw("缘助有情人"), 1) @raw("\t\t\tAddTaskValue(Day,缘助有情人,1)")
+                    @268 return @raw("\t\tReturn")
+                } @269 @raw("\t\tEndIf")
+                @270 SendMsgToSpc(raw("你的情侣还没有完成上一步")) @raw("\t\tSendMsgToSpc(你的情侣还没有完成上一步)")
+                @271 return @raw("\tReturn")
+            } @272 @raw("\tEndIf")
+            @273 DelTaskLog($缘助有情人) @raw("\tDelTaskLog($缘助有情人)")
+            @274 DeleTaskLog($缘助有情人) @raw("       \tDeleTaskLog($缘助有情人)")
+            @275 GiveItem(raw("心心相印礼盒"), 1) @raw("\tGiveItem(心心相印礼盒,1)")
+            @276 AddFavor(3000) @raw("\tAddFavor(3000)")
+            @277 SendMsgToWorld(raw("恭喜『%s』与情侣完成情人节活动，获得3000好感。")) @raw("\tSendMsgToWorld(恭喜『%s』与情侣完成情人节活动，获得3000好感。)")
+            @278 AddTaskValue(raw("Day"), raw("缘助有情人"), 1) @raw("\tAddTaskValue(Day,缘助有情人,1)")
+            @280 return @raw("Return")
+        } @281 @raw("EndIf")
+    } @284 @raw("EndProc")
+}

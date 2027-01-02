@@ -1,0 +1,12 @@
+// Migrated from task\删除任务\酒楼供货.txt
+#[source(path = "Usr/GameServer/Task/删除任务/酒楼供货.txt", sha256 = "d125d1631ac834f66e24bfac177b6e234f27cc90882f673b150de0293dc9de22", bytes = 185, encoding = "utf-8-sig")]
+script server "task\\删除任务\\酒楼供货.txt" vpath "\\Task\\删除任务\\酒楼供货.txt" {
+    @1 proc Main {
+        @2 if ($酒楼供货 >= 0) {
+            @3 DeleTaskLog($酒楼供货)
+            @4 SetTaskVar($酒楼供货, 0)
+            @5 SendMsgToSpc("[酒楼供货]已删除")
+            @6 return
+        } @7
+    } @8
+}

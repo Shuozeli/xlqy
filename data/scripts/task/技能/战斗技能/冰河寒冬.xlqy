@@ -1,0 +1,8 @@
+// Migrated from task\技能\战斗技能\冰河寒冬.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/冰河寒冬.txt", sha256 = "093102dab13d93bdaed76d8b052c790230a6653fc3deba19ba64a3490ccab2bf", bytes = 104, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\冰河寒冬.txt" vpath "\\Task\\技能\\战斗技能\\冰河寒冬.txt" {
+    @1 proc Main {
+        @3 AddSkill("\\Skill\\儒家\\冰系\\003.txt")
+        @4 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @5
+}

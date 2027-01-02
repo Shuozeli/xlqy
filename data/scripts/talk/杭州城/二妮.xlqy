@@ -1,0 +1,118 @@
+// Migrated from talk\杭州城\二妮.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/二妮.txt", sha256 = "e3c54495d18225ec990792fa232af7ae04c223b2b15cd482eb456108960d0cf0", bytes = 4771, encoding = "utf-8-sig")]
+on_talk npc("杭州城/二妮") id "talk\\杭州城\\二妮.txt" vpath "\\Talk\\杭州城\\二妮.txt" {
+    @1 proc Main {
+        @3 FadeOut()
+        @4 if ($村中惨案 == 0) {
+            @5 if ($无奈之举 == 0) {
+                @6 say("二妮", "英雄，可否助小女子一臂之力。解我族中的灭族之祸.", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "104e77963ee6c01296f9e969")
+                @7 say("主角", "你说，我定会鼎力相助。", portrait = "主角", id = "9d98ea24145d472b4a3539ad")
+                @8 say("二妮", "我们村中本是一片祥和，不料有一天从西山来了个妖怪，杀死了村中的男女老幼，我也没有办法，只好把自己的魂魄固存在固魂符里。等待有缘人能够给村中老小报仇雪恨。", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "e293e2cce0804ea3b5efe7e8")
+                @9 prompt_choice(speaker = "主角", portrait = "主角", id = "2645888773fdeac37dc048f9", [1 => ("fdd2f931fb427b26c8628e2e", "好的，我就帮你去杀死那个妖怪。"), 2 => ("a189edbfdf6d41412e0360e2", "在帮我报仇去杀西山老妖之前,能满足我一个请求么?"), 3 => ("f2b496d186794205003c761d", "你去找别人吧，我现在忙。这里人多，会有人帮你的.")])
+                @10 read_choice($s)
+                @11 if ($s == 1) {
+                    @12 call B
+                    @13 return
+                } @14
+                @15 if ($s == 2) {
+                    @16 call A
+                    @17 return
+                } @18
+                @19 return
+            } @20
+            @22 if ($无奈之举 == 1) {
+                @23 say("二妮", "赶快帮我去找柳魂道人要一张符纸.", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "06ea73eb0a1cb79f5de59f73")
+                @24 return
+            } @25
+            @26 if ($无奈之举 == 2) {
+                @27 say("二妮", "赶快帮我去找柳魂道人要一张符纸.", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "7a5dd4ebfec876110f3df2c5")
+                @28 return
+            } @29
+            @30 if ($无奈之举 == 3) {
+                @31 say("二妮", "赶快帮我去找柳魂道人要一张符纸.", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "e24d8ef165292ba15d740086")
+                @32 return
+            } @33
+            @35 if ($无奈之举 == 4) {
+                @36 GetItem("固魂之符", 1, $zhf)
+                @37 if ($zhf < 1) {
+                    @38 say("二妮", "你还没有得到固魂之符呢.", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "6b97db27fe5190200d1639f4")
+                    @39 return
+                } @40
+                @41 say("主角", "给你，这是没用过的固魂之符。", portrait = "主角", id = "748b71c02313456f9ae0dab5")
+                @42 run_task("\\task\\触发\\无奈之举奖励.txt", target = "task\\触发\\无奈之举奖励.txt", resolution = "resolved")
+                @43 return
+            } @44
+            @46 if ($无奈之举 == 5) {
+                @47 say("二妮", "英雄，还是不能帮我吗？", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "0bdc659893a69706b06a0052")
+                @48 say("主角", "帮你什么?", portrait = "主角", id = "f262cc705fc322379bf1dc67")
+                @49 say("二妮", "我们村中本是一片祥和，不料有一天从西山来了个妖怪，杀死了村中的男女老幼，我也没有办法，只好把自己的魂魄固存在固魂符里。等待有缘人能够给村中老小报仇雪恨。", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "f24a48f2dba632de6a97cee3")
+                @50 prompt_choice(speaker = "主角", portrait = "主角", id = "1a8b0b915a1ac70c8eb41b7d", [1 => ("dc40fd5ad8bff126336cd1d3", "好的，我就帮你去杀死那个妖怪。"), 2 => ("955561dc4863ed7703119e21", "你去找别人吧，我现在忙。这里人多，会有人帮你的。")], args = ["主角", "主角", "好的，我就帮你去杀死那个妖怪。", "你去找别人吧，我现在忙。这里人多，会有人帮你的。", ""])
+                @51 read_choice($s)
+                @52 if ($s == 1) {
+                    @53 call B
+                    @54 return
+                } @55
+                @56 return
+            } @57
+            @58 return
+        } @59
+        @61 if ($村中惨案 == 1) {
+            @62 if ($赤水 < 1) {
+                @63 say("二妮", "西山老妖的手下不杀死，他是不会出来的.", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "a4511513c8dd90a0f907c9f5")
+                @64 return
+            } @65
+            @66 if ($炼火 < 1) {
+                @67 say("二妮", "西山老妖的手下不杀死，他是不会出来的.", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "8ea27246c02dd9674c12465b")
+                @68 return
+            } @69
+            @70 if ($乱木 < 1) {
+                @71 say("二妮", "西山老妖的手下不杀死，他是不会出来的.", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "bafb84b98d925c4b4539832a")
+                @72 return
+            } @73
+            @74 if ($厚土 < 1) {
+                @75 say("二妮", "西山老妖的手下不杀死，他是不会出来的.", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "d8f7deb51ceea163af718aa5")
+                @76 return
+            } @77
+            @78 if ($吞金 < 1) {
+                @79 say("二妮", "西山老妖的手下不杀死，他是不会出来的.", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "c5d176b26b7854b3ce13ab25")
+                @80 return
+            } @81
+            @82 if ($西山老妖 < 1) {
+                @83 say("二妮", "西山老妖你还没有杀死呢.", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "dedc2d981208f7db63d61bdf")
+                @84 return
+            } @85
+            @86 say("二妮", "多谢英雄杀死这西山老妖。我这里有一张纸，是我们村里长存在张大贵那里的东西的凭据。听说那是好东西，不过张大贵突然间好像心事重重。", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "2a9907c3c2e74472cb4ed965")
+            @87 run_task("\\task\\触发\\村中惨案奖励.txt", target = "task\\触发\\村中惨案奖励.txt", resolution = "resolved")
+            @88 return
+        } @89
+    } @93
+    @96 proc A {
+        @98 say("二妮", "我的魂魄快要散了,帮我找柳魂道人要一张符纸，不然我就魂飞魄散没办法再找有缘人为 村中的父老乡亲报仇了。", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "b1b030c63dfc5fecdee69d52")
+        @99 prompt_choice(speaker = "主角", portrait = "主角", id = "bb95756b5dfa8920cd487d21", [1 => ("5844bdd2b97b503663ac2620", "好的我这就去。你等着我。"), 2 => ("26c92d43808788aa7746e93e", "我有急事要办。")], args = ["主角", "主角", "好的我这就去。你等着我。", "我有急事要办。", ""])
+        @100 read_choice($s)
+        @101 if ($s == 1) {
+            @102 say("二妮", "多谢大侠。", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "4b153d2ff76a9662b17dd8b8")
+            @103 AddEffect("\\Skill\\效果\\任务\\006.txt")
+            @104 AddTaskLog("无奈之举")
+            @105 SetTaskVar($无奈之举, 1)
+            @106 return
+        } @107
+        @108 if ($s == 2) {
+            @109 say("二妮", "希望大侠忙完了能够帮我。", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "2afa28a9b2a265e43ec03877")
+            @110 return
+        } @111
+    } @112
+    @115 proc B {
+        @117 say("二妮", "太感谢了。不过英雄，您得杀死分别藏在天台山赤水，杭州城炼火，仙霞岭吞金，天目山乱木，太湖的厚土。这西山老妖的五个手下，才能引西山老妖出来。", portrait = "\\Head\\城镇\\老板娘\\004.img", id = "4e18890653e425eedb741780")
+        @118 say("主角", "好复杂啊！！我去了.", portrait = "主角", id = "415e8dfb42695409d8af41e0")
+        @119 AddEffect("\\Skill\\效果\\任务\\006.txt")
+        @120 AddTaskLog("村中惨案")
+        @121 ResetKillNum($赤水)
+        @122 ResetKillNum($炼火)
+        @123 ResetKillNum($乱木)
+        @124 ResetKillNum($厚土)
+        @125 ResetKillNum($吞金)
+        @126 ResetKillNum($西山老妖)
+        @127 SetTaskVar($村中惨案, 1)
+    } @128
+}

@@ -1,0 +1,58 @@
+// Migrated from talk\情缘岛室内\如意.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/情缘岛室内/如意.txt", sha256 = "8dd3808190ff56546fda23a7e675e7674465df60855dd41674ee8a49888c80c0", bytes = 1885, encoding = "utf-8-sig")]
+on_talk npc("情缘岛室内/如意") id "talk\\情缘岛室内\\如意.txt" vpath "\\Talk\\情缘岛室内\\如意.txt" {
+    @1 proc Main {
+        @2 if ($发红包 == 0) {
+            @4 if ($结婚礼服 < 2) {
+                @5 say("如意", "发红包之前要订做好结婚礼服！", portrait = "\\Head\\天宫\\039.img", id = "9c987ed3ddaf749f9b6c2cc3")
+                @6 return
+            } @7
+            @8 if ($同心同锁 < 2) {
+                @9 say("如意", "发红包之前要准备好同心锁", portrait = "\\Head\\天宫\\039.img", id = "1e8eb2990c54f43034af60da")
+                @10 return
+            } @11
+            @12 if ($结婚戒指 < 1) {
+                @13 say("如意", "发红包之前要先做结婚戒指", portrait = "\\Head\\天宫\\039.img", id = "5eff0675f7ee0a04be1ad12e")
+                @14 return
+            } @15
+            @16 say("如意", "请稍等，正在检测你的同伴是否已经符合条件……", portrait = "\\Head\\天宫\\039.img", id = "5050ab01ed54c04bacdcfce5")
+            @17 run_task("\\Task\\结婚\\判断礼服.txt", target = "task\\结婚\\判断礼服.txt", resolution = "resolved")
+            @18 return
+        } @19
+        @21 if ($发红包 == 1) {
+            @22 say("如意", "大喜的日子,送宾客红包是再好不过的了!我给人包的红包只收很少的费用,只图个喜庆,也顺便沾染一些喜气!", portrait = "\\Head\\天宫\\039.img", id = "d55bde4d6fc379cff22ad50a")
+            @23 say("如意", "那就多谢了", portrait = "\\Head\\天宫\\039.img", id = "54a7b11b68e0e93211ae9c07")
+            @24 say("如意", "我的红包外表一样,但里面的玄机就多了,在场的宾客我都会发给他们，不过费用方面就得要你自己来支付了.每个红包售价30。", portrait = "\\Head\\天宫\\039.img", id = "a59df87cc8f3c065ab056778")
+            @25 say("如意", "你现在需要向在场的宾客发放红包吗?", portrait = "\\Head\\天宫\\039.img", id = "6def6f3ac96e3552a5f79693")
+            @26 prompt_choice(speaker = "主角", portrait = "主角", id = "16bc528c081a183826979a9c", [1 => ("dd5bc15c78a5908a397c47b0", "我想发放红包"), 2 => ("b2635a67af7b775c7c449cd3", "宾客还没到齐,过一会再发")], args = ["主角", "主角", "我想发放红包", "宾客还没到齐,过一会再发", ""])
+            @27 read_choice($Sel)
+            @28 GetTeamNum($Num)
+            @29 GetTeamPartner($Valen)
+            @30 GetFavor($Favor)
+            @31 GetGold($tmp)
+            @33 if ($Num != 2) {
+                @34 say("如意", "你要和爱人一起来，我才会帮你们发哦。", portrait = "\\Head\\天宫\\039.img", id = "ce2d118cd15fb25d84f4114d")
+                @35 return
+            } @36
+            @37 if ($Valen != 1) {
+                @38 say("如意", "你怎么能随便找个人就来了呢？", portrait = "\\Head\\天宫\\039.img", id = "79eadd6094938ed1aad0e5b2")
+                @39 return
+            } @40
+            @41 if ($Favor < 30000) {
+                @42 say("如意", "你的好感还没到三万啊。", portrait = "\\Head\\天宫\\039.img", id = "0143ef1c25b85322f9d159ff")
+                @43 return
+            } @44
+            @45 if ($tmp < 3000) {
+                @46 say("如意", "你没有带够钱哦。", portrait = "\\Head\\天宫\\039.img", id = "d96654375028a8c4e842d613")
+                @47 return
+            } @48
+            @50 if ($Sel == 2) {
+                @51 return
+            } @52
+            @54 if ($Sel == 1) {
+                @55 run_task("\\Task\\结婚\\发红包.txt", target = "task\\结婚\\发红包.txt", resolution = "resolved")
+                @56 return
+            } @57
+        } @58
+    } @59
+}

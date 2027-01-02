@@ -1,0 +1,29 @@
+// Migrated from task\杭州城\更换戒指.txt
+#[source(path = "Usr/GameServer/Task/杭州城/更换戒指.txt", sha256 = "bab00ee531f8b2a5745b25e076fd9d7f9a35b6cb9ebf038a3f03ccc635869248", bytes = 460, encoding = "utf-8-sig")]
+script server "task\\杭州城\\更换戒指.txt" vpath "\\Task\\杭州城\\更换戒指.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 GetSex($S)
+        @4 if ($l < 36) {
+            @5 return
+        } @6
+        @8 DelTaskLog($更换戒指)
+        @10 if ($S == 0) {
+            @11 GetItem("启缘之戒", 1, $tmp)
+            @12 if ($tmp < 1) {
+                @13 return
+            } @14
+            @15 TakeItem("启缘之戒", 1)
+            @17 GiveTaskItem("启缘之戒", 2, 0, 7340045)
+        } @18
+        @20 if ($S == 1) {
+            @21 GetItem("缘启之戒", 1, $tmp)
+            @22 if ($tmp < 1) {
+                @23 return
+            } @24
+            @25 TakeItem("缘启之戒", 1)
+            @26 GiveTaskItem("缘启之戒", 2, 0, 7340045)
+        } @27
+        @29 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @31
+}

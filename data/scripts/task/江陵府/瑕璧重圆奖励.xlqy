@@ -1,0 +1,25 @@
+// Migrated from task\江陵府\瑕璧重圆奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/瑕璧重圆奖励.txt", sha256 = "aa0f5cf5188e2836e5006c38fe74b45718b24be3447f11f5384c4f5c0fa1cac9", bytes = 361, encoding = "utf-8-sig")]
+script server "task\\江陵府\\瑕璧重圆奖励.txt" vpath "\\Task\\江陵府\\瑕璧重圆奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 return
+        } @5
+        @7 GetTaskLog($瑕璧重圆)
+        @9 if ($瑕璧重圆 == 0) {
+            @10 GetKillNum($清瑶公主)
+            @11 if ($清瑶公主 < 1) {
+                @12 return
+            } @13
+            @14 AddFame(1)
+            @15 AddExp(57000)
+            @16 GiveGold(800)
+            @17 SetTaskLog($瑕璧重圆, 1)
+            @18 DelTaskVar("瑕璧重圆")
+            @19 DelTaskVar("寻找连城璧")
+            @20 DelTaskVar("往生之镜")
+            @21 return
+        } @22
+    } @25
+}

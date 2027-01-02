@@ -1,0 +1,12 @@
+// Migrated from task\删除任务\驱鬼辟邪.txt
+#[source(path = "Usr/GameServer/Task/删除任务/驱鬼辟邪.txt", sha256 = "c8d11e527f7cb3f08cba3af68951c31a7091746e3e5b2570574b1eae6d299594", bytes = 184, encoding = "utf-8-sig")]
+script server "task\\删除任务\\驱鬼辟邪.txt" vpath "\\Task\\删除任务\\驱鬼辟邪.txt" {
+    @1 proc Main {
+        @2 if ($驱鬼辟邪 >= 0) {
+            @3 DeleTaskLog($驱鬼辟邪)
+            @4 SetTaskVar($驱鬼辟邪, 0)
+            @5 SendMsgToSpc("[驱鬼辟邪]已删除")
+            @6 return
+        } @7
+    } @8
+}

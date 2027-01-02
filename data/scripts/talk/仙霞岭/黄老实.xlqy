@@ -1,0 +1,38 @@
+// Migrated from talk\仙霞岭\黄老实.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/仙霞岭/黄老实.txt", sha256 = "6885bd367c20972a41005348de343c80614ce39a44dccb6a5b45aa9aac18a1de", bytes = 1552, encoding = "utf-8-sig")]
+on_talk npc("仙霞岭/黄老实") id "talk\\仙霞岭\\黄老实.txt" vpath "\\Talk\\仙霞岭\\黄老实.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("黄老实的请求", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("黄老实", "还是你的脚力好,没过多久,陈顺就来了.", portrait = "\\Head\\城镇\\老人\\006.Img", id = "636a148ff3d6b0f21dd13e0a")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 21) {
+            @9 say("黄老实", "老实人，说老实话，办老实事...", portrait = "\\Head\\城镇\\老人\\006.Img", id = "bcf9b061570392eb30f1d54a")
+            @10 return
+        } @11
+        @14 if ($黄老实的请求 == 0) {
+            @15 say("黄老实", "陈顺在我这里寄放了一些东西,已经很久了.最近我们会搬家到外地去,你可不可以帮我去给陈顺捎个信,让他快来我这里取回他寄放的东西.要是晚了我可就走了,陈顺的家在<color=255,128,0>杭州城布店</color>那个地方!", portrait = "\\Head\\城镇\\老人\\006.Img", id = "97db1b4df50b3dba30d880df")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "9832c5b03ada161bb1f909ec", [1 => ("c39695a775a95b627a38fb20", "好吧那我就帮你这个忙吧."), 2 => ("f079063b8016203b74073796", "对不起我还有别的事,等有时间的吧.")], args = ["主角", "主角", "好吧那我就帮你这个忙吧.", "对不起我还有别的事,等有时间的吧.", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("黄老实", "不过最近陈顺好像也不在家,你看看<color=255,128,0>陈大嫂</color>在不在,她要是在家的话,你直接跟她说也可以!", portrait = "\\Head\\城镇\\老人\\006.Img", id = "4c5e6f9c6023f26e2a129d4f")
+                @20 AddTaskLog("黄老实的请求")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 SetTaskVar($黄老实的请求, 1)
+                @23 return
+            } @24
+            @25 say("黄老实", "我再去找别人吧!", portrait = "\\Head\\城镇\\老人\\006.Img", id = "0355bac82b5d504118f478d9")
+            @26 return
+        } @27
+        @29 if ($黄老实的请求 == 1) {
+            @30 say("黄老实", "赶快帮我找下陈顺吧,要不来不及了.", portrait = "\\Head\\城镇\\老人\\006.Img", id = "71b5aec1611f71f6ea8131d8")
+            @31 return
+        } @32
+        @34 if ($黄老实的请求 >= 2) {
+            @35 say("黄老实", "还是你的脚力好,没过多久,陈顺就来了.", portrait = "\\Head\\城镇\\老人\\006.Img", id = "b2662c1faf48646fa853c8f9")
+            @36 return
+        } @37
+    } @39
+}

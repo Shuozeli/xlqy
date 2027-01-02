@@ -1,0 +1,30 @@
+// Migrated from task\杭州城\马场风波的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/马场风波的奖励.txt", sha256 = "23070dea7f773fcd98cc8d256a6dc5d0b07568ae2a0f710f04adc2375b465a00", bytes = 452, encoding = "utf-8-sig")]
+script server "task\\杭州城\\马场风波的奖励.txt" vpath "\\Task\\杭州城\\马场风波的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 21) {
+            @4 return
+        } @5
+        @7 GetTaskLog($马场风波)
+        @8 if ($马场风波 == 0) {
+            @9 GetItem("马钱草", 10, $mqc)
+            @10 GetItem("枯草藤", 10, $kct)
+            @11 if ($mqc < 10) {
+                @12 return
+            } @13
+            @14 if ($kct < 10) {
+                @15 return
+            } @16
+            @18 TakeItem("马钱草", 10)
+            @19 TakeItem("枯草藤", 10)
+            @20 GiveGold(120)
+            @21 AddExp(4800)
+            @22 AddFame(1)
+            @23 SetTaskLog($马场风波, 1)
+            @24 SetTaskVar($马场风波, 2)
+            @25 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @26 return
+        } @27
+    } @29
+}

@@ -1,0 +1,54 @@
+// Migrated from task\江陵府\候易的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/候易的奖励.txt", sha256 = "f00c5bc33630db6bdc00be4876bc84094382e10ae8002dff79a71e041b0814c1", bytes = 981, encoding = "utf-8-sig")]
+script server "task\\江陵府\\候易的奖励.txt" vpath "\\Task\\江陵府\\候易的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 56) {
+            @4 return
+        } @5
+        @7 GetTaskLog($碧海情天夜夜心)
+        @8 if ($碧海情天夜夜心 == 2) {
+            @9 GetItem("大力象魔的象拔", 1, $xb)
+            @10 GetItem("金鱼妖的眼球", 2, $yq)
+            @11 GetItem("柳鬼的树根", 4, $sg)
+            @12 GetItem("毒火蝎精的内丹", 5, $nd)
+            @13 GetItem("石傀儡的头", 8, $klt)
+            @14 GetItem("人骨发簪", 1, $rgfz)
+            @15 GetItem("游魂的骨灰", 1, $gh)
+            @16 if ($xb < 1) {
+                @17 return
+            } @18
+            @19 if ($yq < 2) {
+                @20 return
+            } @21
+            @22 if ($sg < 4) {
+                @23 return
+            } @24
+            @25 if ($nd < 5) {
+                @26 return
+            } @27
+            @28 if ($klt < 8) {
+                @29 return
+            } @30
+            @31 if ($rgfz < 1) {
+                @32 return
+            } @33
+            @34 if ($gh < 1) {
+                @35 return
+            } @36
+            @37 TakeItem("大力象魔的象拔", 1)
+            @38 TakeItem("金鱼妖的眼球", 2)
+            @39 TakeItem("柳鬼的树根", 4)
+            @40 TakeItem("毒火蝎精的内丹", 5)
+            @41 TakeItem("石傀儡的头", 8)
+            @42 TakeItem("人骨发簪", 1)
+            @43 TakeItem("游魂的骨灰", 1)
+            @44 AddExp(11350)
+            @45 AddFame(1)
+            @46 SetTaskLog($碧海情天夜夜心, 3)
+            @47 SetTaskVar($碧海情天夜夜心, 3)
+            @48 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @49 return
+        } @50
+    } @51
+}

@@ -1,0 +1,16 @@
+// Migrated from task\杭州城\再找金仆一.txt
+#[source(path = "Usr/GameServer/Task/杭州城/再找金仆一.txt", sha256 = "1f8693fea89683f0fde6e165c00560788c51625d08486c8cb7b9809319dc35c8", bytes = 254, encoding = "utf-8-sig")]
+script server "task\\杭州城\\再找金仆一.txt" vpath "\\Task\\杭州城\\再找金仆一.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 35) {
+            @4 return
+        } @5
+        @7 GetTaskLog($【八仙】金仆一)
+        @9 if ($【八仙】金仆一 == 0) {
+            @10 SetTaskLog($【八仙】金仆一, 1)
+            @11 SetTaskVar($采和归元, 1)
+            @12 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        } @13
+    } @15
+}

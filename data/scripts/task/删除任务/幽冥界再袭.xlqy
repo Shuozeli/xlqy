@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\幽冥界再袭.txt
+#[source(path = "Usr/GameServer/Task/删除任务/幽冥界再袭.txt", sha256 = "076188cd1a914ce5173d7192e2fabcd598d08750325e4913a3167b43ae502e4e", bytes = 235, encoding = "utf-8-sig")]
+script server "task\\删除任务\\幽冥界再袭.txt" vpath "\\Task\\删除任务\\幽冥界再袭.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($幽冥界再袭)
+        @3 if ($幽冥界再袭 < 56) {
+            @4 DeleTaskLog($幽冥界再袭)
+            @5 SendMsgToSpc("『幽冥界再袭』任务已经重置")
+            @6 return
+        } @7
+        @8 SendMsgToSpc("『幽冥界再袭』任务已经完成")
+    } @9
+}

@@ -336,6 +336,6 @@ pub(super) fn decode_script<'a>(
         procedure_indices,
         label_indices,
         instructions,
-        solo_team_gate_blocked: false,
+        solo_team_gate_blocked: script.solo_team_gate_blocked(),
     })
 }

@@ -1,0 +1,147 @@
+// Migrated from talk\杭州城\驿站车夫.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\驿站车夫.txt", sha256 = "9498921c90caa8bb65635f279663f7586dc4bda90de5d67e21b0eebb2e40df75", bytes = 3558, encoding = "gb18030")]
+on_talk npc("杭州城/驿站车夫") id "talk\\杭州城\\驿站车夫.txt" vpath "\\Talk\\杭州城\\驿站车夫.txt" {
+    @1 proc Main {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "3390be3426ea7a0e8092c5ae", [1 => ("e79f05368ff67450873b23fb", "驿站传送"), 2 => ("fd7741530218701f61d0dbaf", "天道酬勤活动")], args = ["主角", "主角", "驿站传送", "天道酬勤活动", ""])
+        @3 read_choice($s)
+        @4 if ($s == 1) {
+            @5 call A
+            @6 return
+        } @7
+        @8 if ($s == 2) {
+            @9 call Huodong
+            @10 return
+        } @11
+    } @12
+    @13 proc A {
+        @14 say("驿站车夫 ", "少侠要去哪里？坐我的车包管又快又便宜。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "fd79f6e7ad2482d915da4aa5")
+        @16 ChoiceTitle("选择要去的地点") @raw("ChoiceTitle(\"选择要去的地点\");")
+        @18 AddChoice("仙霞岭", " ", "33两") @raw("AddChoice(\"仙霞岭\",\" \",\"33两\")")
+        @19 AddChoice("天台山", " ", "30两") @raw("AddChoice(\"天台山\",\" \",\"30两\")")
+        @20 AddChoice("天目山", " ", "36两") @raw("AddChoice(\"天目山\",\" \",\"36两\")")
+        @21 AddChoice("武夷山", " ", "131两") @raw("AddChoice(\"武夷山\",\" \",\"131两\")")
+        @22 AddChoice("雁荡山", " ", "89两") @raw("AddChoice(\"雁荡山\",\" \",\"89两\")")
+        @23 AddChoice("杭州东门", " ", "1两") @raw("AddChoice(\"杭州东门\",\" \",\"1两\")")
+        @24 AddChoice("杭州西门", " ", "1两") @raw("AddChoice(\"杭州西门\",\" \",\"1两\")")
+        @25 AddChoice("杭州南门", " ", "1两") @raw("AddChoice(\"杭州南门\",\" \",\"1两\")")
+        @26 AddChoice("杭州北门", " ", "1两") @raw("AddChoice(\"杭州北门\",\" \",\"1两\")")
+        @27 AddChoice("杭州码头", " ", "8两") @raw("AddChoice(\"杭州码头\",\" \",\"8两\")")
+        @28 ShowChoice()
+        @29 GetChoice($S)
+        @30 if ($S == 1) {
+            @31 GetGold($tmp)
+            @32 if ($tmp < 33) {
+                @33 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "72eaec3213ed8e63944b3975")
+                @34 return
+            } @35
+            @36 run_task("\\Trap\\华东\\杭州城\\车夫\\杭_仙霞岭.txt", target = "trap\\华东\\杭州城\\车夫\\杭_仙霞岭.txt", resolution = "resolved")
+            @37 return
+        } @38
+        @40 if ($S == 2) {
+            @41 GetGold($tmp)
+            @42 if ($tmp < 30) {
+                @43 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "425eba9f1b892c511cdfb52d")
+                @44 return
+            } @45
+            @46 run_task("\\Trap\\华东\\杭州城\\车夫\\杭_天台山.txt", target = "trap\\华东\\杭州城\\车夫\\杭_天台山.txt", resolution = "resolved")
+            @47 return
+        } @48
+        @50 if ($S == 3) {
+            @51 GetGold($tmp)
+            @52 if ($tmp < 36) {
+                @53 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "4b2b72751d63b837012f2b39")
+                @54 return
+            } @55
+            @56 run_task("\\Trap\\华东\\杭州城\\车夫\\杭_天目山.txt", target = "trap\\华东\\杭州城\\车夫\\杭_天目山.txt", resolution = "resolved")
+            @57 return
+        } @58
+        @60 if ($S == 4) {
+            @62 GetGold($tmp)
+            @63 if ($tmp < 131) {
+                @64 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "03f7fbe513915a2300d9962d")
+                @65 return
+            } @66
+            @67 run_task("\\Trap\\华东\\杭州城\\车夫\\杭_武夷山.txt", target = "trap\\华东\\杭州城\\车夫\\杭_武夷山.txt", resolution = "resolved")
+            @68 return
+        } @69
+        @71 if ($S == 5) {
+            @73 GetGold($tmp)
+            @74 if ($tmp < 89) {
+                @75 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "ff42fc7ef6327f2a70aa3a3e")
+                @76 return
+            } @77
+            @78 run_task("\\Trap\\华东\\杭州城\\车夫\\杭_雁荡山.txt", target = "trap\\华东\\杭州城\\车夫\\杭_雁荡山.txt", resolution = "resolved")
+            @79 return
+        } @80
+        @82 if ($S == 6) {
+            @84 GetGold($tmp)
+            @85 if ($tmp < 1) {
+                @86 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "c82802bc12486e1941fd4b91")
+                @87 return
+            } @88
+            @89 run_task("\\Trap\\华东\\杭州城\\车夫\\杭_杭东门.txt", target = "trap\\华东\\杭州城\\车夫\\杭_杭东门.txt", resolution = "resolved")
+            @90 return
+        } @91
+        @93 if ($S == 7) {
+            @95 GetGold($tmp)
+            @96 if ($tmp < 1) {
+                @97 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "abe442ba7cdc083db794b8c8")
+                @98 return
+            } @99
+            @100 run_task("\\Trap\\华东\\杭州城\\车夫\\杭_杭西门.txt", target = "trap\\华东\\杭州城\\车夫\\杭_杭西门.txt", resolution = "resolved")
+            @101 return
+        } @102
+        @104 if ($S == 8) {
+            @105 GetGold($tmp)
+            @106 if ($tmp < 1) {
+                @107 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "6c864ee3bb41bfb9b4edca0a")
+                @108 return
+            } @109
+            @110 run_task("\\Trap\\华东\\杭州城\\车夫\\杭_杭南门.txt", target = "trap\\华东\\杭州城\\车夫\\杭_杭南门.txt", resolution = "resolved")
+            @111 return
+        } @112
+        @114 if ($S == 9) {
+            @116 GetGold($tmp)
+            @117 if ($tmp < 1) {
+                @118 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "790e0b5b61a06e1443a74ed8")
+                @119 return
+            } @120
+            @121 run_task("\\Trap\\华东\\杭州城\\车夫\\杭_杭北门.txt", target = "trap\\华东\\杭州城\\车夫\\杭_杭北门.txt", resolution = "resolved")
+            @122 return
+        } @123
+        @125 if ($S == 10) {
+            @126 GetGold($tmp)
+            @127 if ($tmp < 8) {
+                @128 say("驿站车夫", "少侠，您带的钱不够。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "22a23efaa0b0a45023257614")
+                @129 return
+            } @130
+            @131 run_task("\\Trap\\华东\\杭州城\\车夫\\杭_杭码头.txt", target = "trap\\华东\\杭州城\\车夫\\杭_杭码头.txt", resolution = "resolved")
+            @132 return
+        } @133
+    } @137
+    @139 proc Huodong {
+        @140 GetTaskLog("天道酬勤", $tmp)
+        @141 if ($tmp == 17) {
+            @142 say("驿站车夫", "这两天人可真多啊，我都忙不过来了", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "7295713c04b9b46f1696bb43")
+            @143 say("主角", "这几天旅游的人肯定多，您这几天发财了吧。", portrait = "主角", id = "fa7e3aa9a168bb4587904def")
+            @144 say("驿站车夫", "都没有时间送货了，这不我正愁这些事情呢。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "e85fcfd571b0e976749b017a")
+            @145 say("主角", "我来帮帮你吧。", portrait = "主角", id = "f37a2490b977e88faf847cd4")
+            @146 say("驿站车夫", "那可感情好，那帮我把这些货物送过去吧", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "068791feb0e4b6c29379ad2c")
+            @147 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @148 return
+        } @149
+        @150 if ($tmp == 19) {
+            @151 say("主角", "货物已经送到了，还有什么要帮忙的吗？", portrait = "主角", id = "b43021a1be1f2e6025a6bf89")
+            @152 say("驿站车夫", "辛苦了，不用了，剩下的我自己弄好了，赶紧坐下喝点茶水吧。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "906eebcbe56e78bdd44529e8")
+            @153 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @154 return
+        } @155
+        @156 if ($tmp == 21) {
+            @157 say("主角", "货物已经送到了，还有什么要帮忙的吗？", portrait = "主角", id = "f5be3e0eac679efd8835edfa")
+            @158 say("驿站车夫", "辛苦了，不用了，剩下的我自己弄好了，赶紧坐下喝点茶水吧。", portrait = "\\Head\\城镇\\船夫\\003.Img", id = "d761c1475d52bd998ba81306")
+            @159 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @160 return
+        } @161
+        @162 call A
+    } @163
+}

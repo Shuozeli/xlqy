@@ -1,0 +1,36 @@
+// Migrated from task\杭州城\齐雨拔山奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/齐雨拔山奖励.txt", sha256 = "e34315baf895ec1490ce698a1123fa50da1eab61c62fa84341237cd3198aed88", bytes = 549, encoding = "utf-8-sig")]
+script server "task\\杭州城\\齐雨拔山奖励.txt" vpath "\\Task\\杭州城\\齐雨拔山奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("齐雨", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有齐雨")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 33) {
+            @9 return
+        } @10
+        @12 GetTaskLog($齐雨拔山)
+        @13 if ($齐雨拔山 == 0) {
+            @14 GetItem("盐石", 10, $tmp)
+            @15 GetItem("矾石", 10, $amp)
+            @16 if ($tmp < 10) {
+                @17 return
+            } @18
+            @19 if ($amp < 10) {
+                @20 return
+            } @21
+            @22 TakeItem("盐石", 10)
+            @23 TakeItem("矾石", 10)
+            @24 GiveGold(100)
+            @25 AddExp(13700)
+            @26 AddFame(1)
+            @28 SetTaskLog($齐雨拔山, 1)
+            @29 SetTaskVar($齐雨拔山, 2)
+            @30 DelTaskVar("齐雨拔山")
+            @31 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @32 return
+        } @33
+    } @35
+}

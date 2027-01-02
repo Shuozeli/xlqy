@@ -1,0 +1,14 @@
+// Migrated from talk\江陵府\家丁.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/家丁.txt", sha256 = "c21d3d5fd56894b22924d5555036f08bc2532d09e5292a3fcc303d620bdd161e", bytes = 371, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+on_talk npc("江陵府/家丁") id "talk\\江陵府\\家丁.txt" vpath "\\Talk\\江陵府\\家丁.txt" {
+    @1 proc_open Main
+    @2 Random($家丁, 2)
+    @3 if ($家丁 == 1) {
+        @4 say("家丁", "少侠，我们老爷正在寻求武功高强的侠士相助，少侠如若愿意帮助，我家老爷必有重谢。", portrait = "\\head\\城镇\\家丁\\002.img", id = "feee75f1eedfc868a3701c72")
+        @5 return
+    } @6
+    @7 if_open ($家丁 == 2)
+    @8 say("家丁", "前一段时间来了伙强盗，把老爷最喜欢的马给强走了！", portrait = "\\head\\城镇\\家丁\\002.img", id = "fe3399dff032c0223a287e13")
+    @9 end_proc
+}

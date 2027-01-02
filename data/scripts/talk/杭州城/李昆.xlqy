@@ -1,0 +1,44 @@
+// Migrated from talk\杭州城\李昆.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/李昆.txt", sha256 = "5117f58a35540e817ddadb10524f5655a0fce38a15b9fc2fc62c913a8c89a5f6", bytes = 1898, encoding = "utf-8-sig")]
+on_talk npc("杭州城/李昆") id "talk\\杭州城\\李昆.txt" vpath "\\Talk\\杭州城\\李昆.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("美味的烤兔肉", $tmp)
+        @3 if ($tmp >= 2) {
+            @4 say("李昆", "这次客官真的帮上了大忙，多谢，多谢。", portrait = "\\head\\城镇\\老板\\021.Img", id = "ad29b2fac0329b7cf1388aac")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 48) {
+            @9 say("李昆", "小本生意,还靠客官您多多照顾。", portrait = "\\head\\城镇\\老板\\021.Img", id = "4ed0cc7718486e0a35371770")
+            @10 return
+        } @11
+        @12 if ($美味的烤兔肉 == 0) {
+            @13 say("李昆", "小本生意,还靠客官您多多照顾。", portrait = "\\head\\城镇\\老板\\021.Img", id = "9aa735752c165ae670031806")
+            @14 say("主角", "嗯？你拉我干什么？我不吃饭。", portrait = "主角", id = "16fa87c4d94b7399d0047a9b")
+            @15 say("李昆", "我不是叫你吃饭，请你帮我一个忙。有个客官特喜欢吃烤兔肉，可是现在武夷山上的兔子很难打到，你能帮我打<color=255,128,0>2个海棠兔</color>吗？", portrait = "\\head\\城镇\\老板\\021.Img", id = "fcca746fc456c46dde24aef7")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "646ceb9c6c89aa957cefdd36", [1 => ("f9f02b94bb4fe07f07df173b", "1、呵呵，难怪拉我不放，那我就帮你这个忙吧。"), 2 => ("a9e41f5a218b5a99000c8402", "2、我还有其他事，以后再帮你吧")], args = ["主角", "主角", "1、呵呵，难怪拉我不放，那我就帮你这个忙吧。", "2、我还有其他事，以后再帮你吧", ""])
+            @17 read_choice($S)
+            @18 if ($S == 1) {
+                @19 say("李昆", "那太谢谢客官了，在武夷山上打2只海棠兔就好。", portrait = "\\head\\城镇\\老板\\021.Img", id = "449f7b336f1dc7bef8e5cc92")
+                @20 say("主角", "好的，好的。放心吧。", portrait = "主角", id = "c7272f61102ab789a6dd6468")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 AddTaskLog("美味的烤兔肉")
+                @23 SetTaskVar($美味的烤兔肉, 1)
+                @24 return
+            } @25
+            @26 return
+        } @27
+        @28 if ($美味的烤兔肉 == 1) {
+            @29 GetItem("海棠兔肉", 2, $海棠兔肉)
+            @30 if ($海棠兔肉 < 2) {
+                @31 say("李昆", "2个海棠兔肉还没打到吗？", portrait = "\\head\\城镇\\老板\\021.Img", id = "a8784d7e7c0c93984edcd76d")
+                @32 return
+            } @33
+            @34 say("李昆", "谢谢客官，稍等下，请帮我把这个烤兔肉送给秦公子吧。", portrait = "\\head\\城镇\\老板\\021.Img", id = "f3f8c78e4a0b94c9b2dd2fac")
+            @35 say("主角", "你以后别叫我客官了，我都快成你家的小二了。拿来吧。我帮你送过去。", portrait = "主角", id = "41a8c9e3c36940dff17cb6b5")
+            @36 run_task("\\Task\\杭州城\\美味的兔肉.txt", target = "task\\杭州城\\美味的兔肉.txt", resolution = "resolved")
+            @37 return
+        } @38
+        @39 say("李昆", "小本生意,还靠客官您多多照顾。", portrait = "\\head\\城镇\\老板\\021.Img", id = "d155849373dc6cb0bbc68340")
+    } @40
+}

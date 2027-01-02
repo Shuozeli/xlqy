@@ -1,0 +1,24 @@
+// Migrated from task\删除任务\千里江陵.txt
+#[source(path = "Usr/GameServer/Task/删除任务/千里江陵.txt", sha256 = "6a29fac194bdd80866fa63f4132659e4eb7a8663407cba4dc482d076f7f68e0c", bytes = 555, encoding = "utf-8-sig")]
+script server "task\\删除任务\\千里江陵.txt" vpath "\\Task\\删除任务\\千里江陵.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($尽释前嫌)
+        @3 if ($尽释前嫌 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($序言二)
+        @8 DeleTaskLog($绿野仙踪)
+        @9 DeleTaskLog($悬壶济世)
+        @10 DeleTaskLog($千里江陵)
+        @11 DeleTaskLog($荒原护法)
+        @12 DeleTaskLog($尽释前嫌)
+        @14 SetTaskVar($绿野仙踪, 0)
+        @15 SetTaskVar($悬壶济世, 0)
+        @16 SetTaskVar($千里江陵, 0)
+        @17 SetTaskVar($荒原护法, 0)
+        @18 SetTaskVar($尽释前嫌, 0)
+        @20 SendMsgToSpc("此任务已重置，请找华陀重新接此篇任务！")
+        @21 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @22
+}

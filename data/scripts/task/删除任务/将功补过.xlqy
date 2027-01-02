@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\将功补过.txt
+#[source(path = "Usr/GameServer/Task/删除任务/将功补过.txt", sha256 = "566a14ff109a47ed4ad02050e563b4588027ed6d09318a1be9e1fa5efb0ac9ab", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\将功补过.txt" vpath "\\Task\\删除任务\\将功补过.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($将功补过)
+        @3 if ($将功补过 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($将功补过)
+        @8 SetTaskVar($将功补过, 0)
+        @9 SendMsgToSpc("将功补过已删除")
+    } @10
+}

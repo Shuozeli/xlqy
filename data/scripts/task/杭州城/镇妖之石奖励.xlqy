@@ -1,0 +1,19 @@
+// Migrated from task\杭州城\镇妖之石奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/镇妖之石奖励.txt", sha256 = "a627084a0255092d5d465473015d33bea3b9afe193dec8d7dd1e3e1a6353b2bb", bytes = 251, encoding = "utf-8-sig")]
+script server "task\\杭州城\\镇妖之石奖励.txt" vpath "\\Task\\杭州城\\镇妖之石奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 15) {
+            @4 return
+        } @5
+        @6 GetTaskLog($镇妖之石)
+        @7 if ($镇妖之石 == 1) {
+            @8 GetItem("慧智方丈的禅杖", 1, $cz)
+            @9 if ($慧智方丈的禅杖 < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("慧智方丈的禅杖", 1)
+            @13 return
+        } @14
+    } @15
+}

@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\幽梦还乡.txt
+#[source(path = "Usr/GameServer/Task/删除任务/幽梦还乡.txt", sha256 = "de461ec8acea03e48934ea7ce5e344a202e1f4d9be4f4c1fc21d72c45cc8a33f", bytes = 185, encoding = "utf-8-sig")]
+script server "task\\删除任务\\幽梦还乡.txt" vpath "\\Task\\删除任务\\幽梦还乡.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($幽梦还乡)
+        @3 if ($幽梦还乡 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($幽梦还乡)
+        @8 SetTaskVar($幽梦还乡, 0)
+    } @10
+}

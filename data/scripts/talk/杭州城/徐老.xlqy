@@ -1,0 +1,52 @@
+// Migrated from talk\杭州城\徐老.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/徐老.txt", sha256 = "230f46d9484291eb446018d4470a46d948fd1004fe732ac1f11f93886a9e837a", bytes = 2158, encoding = "utf-8-sig")]
+on_talk npc("杭州城/徐老") id "talk\\杭州城\\徐老.txt" vpath "\\Talk\\杭州城\\徐老.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 23) {
+            @4 say("徐老", "唉,我小儿子的婚期越来越近了，可是还差一些东西不好找,我怎么办啊？", portrait = "\\Head\\城镇\\老人\\003.Img", id = "db410783c726e2024c2358c1")
+            @5 return
+        } @6
+        @7 GetTaskLog("徐二的婚礼", $tmp)
+        @8 if ($tmp >= 1) {
+            @9 say("徐老", "到时候来我家吃喜糖。", portrait = "\\Head\\城镇\\老人\\003.Img", id = "5870f1884d2f2dd2acbd31e0")
+            @10 return
+        } @11
+        @13 if ($徐二的婚礼 == 0) {
+            @14 say("徐老", "唉,我小儿子的婚期越来越近了，可是还差一些东西不好找,我怎么办啊？", portrait = "\\Head\\城镇\\老人\\003.Img", id = "fbf1bd8eed5dcf19ec47fc0e")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "243434af925861ae309b3339", [1 => ("d2b682dc4b629f799c685c28", "1、老伯莫要担忧,我帮你找好了。"), 2 => ("eb2b53dc9a8fa461fc985e1a", "2、又不是我结婚,才不管这事呢。")], args = ["主角", "主角", "1、老伯莫要担忧,我帮你找好了。", "2、又不是我结婚,才不管这事呢。", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 1) {
+                @18 AddTaskLog("徐二的婚礼")
+                @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @20 SetTaskVar($徐二的婚礼, 1)
+                @21 say("徐老", "啊,这真是太好了，聘礼上还差一些<color=255,128,0>白狼皮</color>、<color=255,128,0>红狐皮</color>各5块还要<color=255,128,0>火狼眼</color>1个.", portrait = "\\Head\\城镇\\老人\\003.Img", id = "9c96b68c9b57b4e5bcb7bf77")
+                @22 say("主角", "你大可放心,我这就去找,绝对耽误不了你儿子的婚事.", portrait = "主角", id = "d71b7112f3f41b6a68d7b659")
+                @23 return
+            } @24
+            @25 say("徐老", "唉,我小儿子的婚期越来越近了，可是还差一些东西不好找啊,我怎么办啊？", portrait = "\\Head\\城镇\\老人\\003.Img", id = "00fa5b7e1e03823e2d4c34c2")
+            @26 return
+        } @27
+        @28 if ($徐二的婚礼 == 1) {
+            @29 GetItem("白狼皮", 5, $白狼皮)
+            @30 if ($白狼皮 >= 5) {
+                @31 GetItem("红狐皮", 5, $红狐皮)
+                @32 if ($红狐皮 >= 5) {
+                    @33 GetItem("红狼眼", 1, $红狼眼)
+                    @34 if ($红狼眼 >= 1) {
+                        @35 say("徐老", "太感谢你了,终于找齐了所有的东西了,这下婚礼就好多了。", portrait = "\\Head\\城镇\\老人\\003.Img", id = "00a77772e86cee765887cc57")
+                        @36 run_task("\\task\\杭州城\\徐老的奖励.txt", target = "task\\杭州城\\徐老的奖励.txt", resolution = "resolved")
+                        @37 return
+                    } @38
+                } @39
+            } @40
+            @41 say("徐老", "赶紧帮我找吧,婚事不等人啊！唉,我小儿子的婚期越来越近了，可是还差一些东西不好找啊,我怎么办啊？", portrait = "\\Head\\城镇\\老人\\003.Img", id = "d8dd14906988eba58cbc1e49")
+            @42 return
+        } @43
+        @44 if ($徐二的婚礼 == 2) {
+            @45 say("徐老", "一起来参加婚礼吧,真的很热闹！", portrait = "\\Head\\城镇\\老人\\003.Img", id = "1955022443ccc4b4c1a832f5")
+            @46 say("主角", "对不起,徐老伯,我还有其他事。（心想：还得搭礼钱,还是走为上策。）", portrait = "主角", id = "fe6e82713126d2ad88a8672a")
+            @47 return
+        } @48
+    } @49
+}

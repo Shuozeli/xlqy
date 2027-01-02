@@ -1,0 +1,144 @@
+// Migrated from talk\杭州城\杭州城守将.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\杭州城守将.txt", sha256 = "11b80b4c439318474e6487eaf89316d123fc7032dc3b71e952182b1fa9152e16", bytes = 3674, encoding = "gb18030")]
+on_talk npc("杭州城/杭州城守将") id "talk\\杭州城\\杭州城守将.txt" vpath "\\Talk\\杭州城\\杭州城守将.txt" {
+    @1 proc Main {
+        @2 say("杭州守将", "幽冥界侵袭万邪岭并股东泰山、滇池、竹林等地的妖物袭击人类，形势非常危急，为了保护百姓，朝廷特发布悬赏令，凡是击杀幽冥界众妖，凭借从妖物身上所获得的幽冥令便可从我这里兑换奖励！", portrait = "\\head\\城镇\\特色\\024.Img", id = "d918100e569a75d6a0b2e6ac")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "0ca4fbfcc7d132c47a710c1d", [1 => ("56281e091f970216985f5e23", "我要换取100级神器装备"), 2 => ("a119ecc2c7d0d31acfcd0525", "我是来用幽冥令兑换的"), 3 => ("812fcc3ac9500e2d8edcebff", "我想查询下具体奖励内容")])
+        @4 read_choice($S)
+        @5 if ($S == 2) {
+            @6 run_task("\\Task\\活动\\幽冥令兑换奖励.txt", target = "task\\活动\\幽冥令兑换奖励.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @9 if ($S == 3) {
+            @10 say("杭州守将", "10个幽冥令可以兑换一次奖励", portrait = "\\head\\城镇\\特色\\024.Img", id = "40684a57de9c389a7f04d448")
+            @11 say("杭州守将", "具体奖励包括：大量经验、大量元神、声望、金钱、强化宝石、强化幸运符、强化灵符、神器碎片、仙器碎片等，其中经验和元神为固定奖励，另外随机获取其他奖励一份！", portrait = "\\head\\城镇\\特色\\024.Img", id = "592e98c91bd5d6238837b6f6")
+            @12 return
+        } @13
+        @14 if ($S == 1) {
+            @15 say("杭州守将", "收集5个邪灵元魄、再拥有一定的声望和仙币就可以兑换100级神器装备", portrait = "\\head\\城镇\\特色\\024.Img", id = "23c285eae8bb5a268dec3465")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "c368e078c8298c879b84813d", [1 => ("3efca53ad247e7f46e53b8af", "我有5个邪灵元魄，请让我看下消耗的声望及仙币数量"), 2 => ("31dfa9ef39a2e1a72836a96a", "我再去寻找一下邪灵元魄吧")], args = ["主角", "主角", "我有5个邪灵元魄，请让我看下消耗的声望及仙币数量", "我再去寻找一下邪灵元魄吧", ""])
+            @17 read_choice($s)
+            @18 if ($s == 1) {
+                @19 call A
+                @20 return
+            } @21
+            @22 return
+        } @23
+    } @24
+    @26 proc A {
+        @28 ChoiceTitle("换取100级神器") @raw("ChoiceTitle(\"换取100级神器\");")
+        @29 AddChoice("兑换物品", "所需声望", "所需金钱") @raw("AddChoice(\"兑换物品\",\"所需声望\",\"所需金钱\")")
+        @30 AddChoice("100级神器下品武器", "4000", "300万") @raw("AddChoice(\"100级神器下品武器\",\"4000\",\"300万\")")
+        @31 AddChoice("100级神器下品衣服", "4000", "300万") @raw("AddChoice(\"100级神器下品衣服\",\"4000\",\"300万\")")
+        @32 AddChoice("100级神器下品头盔", "3000", "200万") @raw("AddChoice(\"100级神器下品头盔\",\"3000\",\"200万\")")
+        @33 AddChoice("100级神器下品饰品", "2500", "200万") @raw("AddChoice(\"100级神器下品饰品\",\"2500\",\"200万\")")
+        @34 AddChoice("100级神器下品戒指", "2500", "200万") @raw("AddChoice(\"100级神器下品戒指\",\"2500\",\"200万\")")
+        @35 AddChoice("100级神器下品鞋子", "2000", "200万") @raw("AddChoice(\"100级神器下品鞋子\",\"2000\",\"200万\")")
+        @36 AddChoice("100级神器下品护手", "2000", "200万") @raw("AddChoice(\"100级神器下品护手\",\"2000\",\"200万\")")
+        @37 ShowChoice()
+        @38 GetChoice($swsq)
+        @39 GetItem("邪灵元魄", 1, $tmp)
+        @40 if ($tmp < 5) {
+            @41 say("杭州守将", "你的邪灵元魄不足5个无法换取100级神器！", portrait = "\\head\\城镇\\特色\\024.Img", id = "e0fbabbdf7103110576f2ef8")
+            @42 return
+        } @43
+        @44 if ($swsq == 2) {
+            @45 GetFame($Fame)
+            @46 if ($Fame < 4000) {
+                @47 say("杭州守将", "声望不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "d178e04d40f162e87c2b39a6")
+                @48 return
+            } @49
+            @50 GetGold($temp)
+            @51 if ($temp < 3000000) {
+                @52 say("杭州守将", "金钱不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "df665ee8a9bc326f6df0f609")
+                @53 return
+            } @54
+            @55 run_task("\\Task\\活动\\100神武器.txt", target = "task\\活动\\100神武器.txt", resolution = "resolved")
+            @56 return
+        } @57
+        @59 if ($swsq == 3) {
+            @60 GetFame($Fame)
+            @61 if ($Fame < 4000) {
+                @62 say("杭州守将", "声望不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "b4ab0be44c55175e912d3a2c")
+                @63 return
+            } @64
+            @65 GetGold($temp)
+            @66 if ($temp < 3000000) {
+                @67 say("杭州守将", "金钱不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "fdd0b7d5619fa08011e7738f")
+                @68 return
+            } @69
+            @70 run_task("\\Task\\活动\\100神衣服.txt", target = "task\\活动\\100神衣服.txt", resolution = "resolved")
+            @71 return
+        } @72
+        @74 if ($swsq == 4) {
+            @75 GetFame($Fame)
+            @76 if ($Fame < 3000) {
+                @77 say("杭州守将", "声望不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "c298ff605a079f1a1d145534")
+                @78 return
+            } @79
+            @80 GetGold($temp)
+            @81 if ($temp < 2000000) {
+                @82 say("杭州守将", "金钱不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "6fc2973f4609ab4df6487f20")
+                @83 return
+            } @84
+            @85 run_task("\\Task\\活动\\100神头盔.txt", target = "task\\活动\\100神头盔.txt", resolution = "resolved")
+            @86 return
+        } @87
+        @89 if ($swsq == 5) {
+            @90 GetFame($Fame)
+            @91 if ($Fame < 2500) {
+                @92 say("杭州守将", "声望不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "a7f50a917f1218f471dabe99")
+                @93 return
+            } @94
+            @95 GetGold($temp)
+            @96 if ($temp < 2000000) {
+                @97 say("杭州守将", "金钱不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "e322dc71fe91c3e17d8927d0")
+                @98 return
+            } @99
+            @100 run_task("\\Task\\活动\\100神饰品.txt", target = "task\\活动\\100神饰品.txt", resolution = "resolved")
+            @101 return
+        } @102
+        @104 if ($swsq == 6) {
+            @105 GetFame($Fame)
+            @106 if ($Fame < 2500) {
+                @107 say("杭州守将", "声望不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "c85d78af1e7b393789c716cb")
+                @108 return
+            } @109
+            @110 GetGold($temp)
+            @111 if ($temp < 2000000) {
+                @112 say("杭州守将", "金钱不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "fad6c61bc04a86c5260979b0")
+                @113 return
+            } @114
+            @115 run_task("\\Task\\活动\\100神戒指.txt", target = "task\\活动\\100神戒指.txt", resolution = "resolved")
+            @116 return
+        } @117
+        @119 if ($swsq == 7) {
+            @120 GetFame($Fame)
+            @121 if ($Fame < 2000) {
+                @122 say("杭州守将", "声望不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "f5031a54fdcecbd57b5838f6")
+                @123 return
+            } @124
+            @125 GetGold($temp)
+            @126 if ($temp < 2000000) {
+                @127 say("杭州守将", "金钱不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "81843f92212a8b4d73e1f5a4")
+                @128 return
+            } @129
+            @130 run_task("\\Task\\活动\\100神鞋子.txt", target = "task\\活动\\100神鞋子.txt", resolution = "resolved")
+            @131 return
+        } @132
+        @134 if ($swsq == 8) {
+            @135 GetFame($Fame)
+            @136 if ($Fame < 2000) {
+                @137 say("杭州守将", "声望不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "202e81ddc26c67b0bbd4d74d")
+                @138 return
+            } @139
+            @140 GetGold($temp)
+            @141 if ($temp < 2000000) {
+                @142 say("杭州守将", "金钱不够", portrait = "\\head\\城镇\\特色\\024.Img", id = "20cd9a2fdedffa62dc218e25")
+                @143 return
+            } @144
+            @145 run_task("\\Task\\活动\\100神护手.txt", target = "task\\活动\\100神护手.txt", resolution = "resolved")
+            @146 return
+        } @147
+    } @149
+}

@@ -1,0 +1,24 @@
+// Migrated from task\技能\新增技能\疾雷断月.txt
+#[source(path = "Usr/GameServer/Task/技能/新增技能/疾雷断月.txt", sha256 = "eb96810bec098001b116735f93ffa3882f05c9c0324281762af941e55e128ae2", bytes = 425, encoding = "utf-8-sig")]
+script server "task\\技能\\新增技能\\疾雷断月.txt" vpath "\\Task\\技能\\新增技能\\疾雷断月.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 82) {
+            @4 SendMsgToSpc("您的等级不足82级")
+            @5 return
+        } @6
+        @7 GetProfession($P)
+        @8 if ($P != 1) {
+            @9 SendMsgToSpc("您的职业与技能不符！")
+            @10 return
+        } @11
+        @12 GetItem("天书残卷", 10, $Ts)
+        @13 if ($Ts < 10) {
+            @14 SendMsgToSpc("您身上的天书残卷不足10个")
+            @15 return
+        } @16
+        @17 TakeItem("天书残卷", 10)
+        @18 AddSkill("\\Skill\\儒家\\电系\\016.txt")
+        @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @20
+}

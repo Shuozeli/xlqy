@@ -1,0 +1,53 @@
+// Migrated from talk\杭州城\单道长.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/单道长.txt", sha256 = "3f528e7252dc5e57284ea28be4820943b7c78940b3228d98b453351b546de14b", bytes = 2399, encoding = "utf-8-sig")]
+on_talk npc("杭州城/单道长") id "talk\\杭州城\\单道长.txt" vpath "\\Talk\\杭州城\\单道长.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 say("单道长", "想跟我学炼丹之术.哈哈哈哈哈哈!你知道我是谁吗?我的丹药可是吃死人不负责的，你敢吃?", portrait = "\\Head\\邪派\\弟子\\008.Img", id = "ccef66dbb3e1bdc15bd232e4")
+            @5 return
+        } @6
+        @7 GetTaskLog("怪异的炼丹师 ", $tmp)
+        @8 if ($tmp >= 2) {
+            @9 say("单道长", "恭喜成功了。", portrait = "\\Head\\邪派\\弟子\\008.Img", id = "f811c361698ca023da0e778b")
+            @10 return
+        } @11
+        @12 if ($怪异的炼丹师 == 0) {
+            @13 say("单道长", "想跟我学炼丹之术.哈哈哈哈哈哈!你知道我是谁吗?我的丹药可是吃死人不负责的，你敢吃?", portrait = "\\Head\\邪派\\弟子\\008.Img", id = "167ee452fede0c58cca5f10d")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "84a01f48bcaca34036ad3348", [1 => ("2ca3c2c56179ecfe1802d6ec", "1、我天不怕地不怕,当然敢了。"), 2 => ("4adb2c2430f18c124b35a5cd", "2、算了吧,话可以乱说,东西可不能乱吃啊!我还是走了!")], args = ["主角", "主角", "1、我天不怕地不怕,当然敢了。", "2、算了吧,话可以乱说,东西可不能乱吃啊!我还是走了!", ""])
+            @15 read_choice($Sel)
+            @16 if ($Sel == 1) {
+                @17 AddTaskLog("怪异的炼丹师")
+                @18 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @19 SetTaskVar($怪异的炼丹师, 1)
+                @20 say("单道长", "好有魄力,想跟我学丹道就看你有没有那个造化了。你去找到<color=255,128,0>鲜蛇胆</color>只要带5个回来就可以了。", portrait = "\\Head\\邪派\\弟子\\008.Img", id = "5ce5164a8d878483fa674780")
+                @21 say("主角", "你就等我找到鲜蛇胆吧。", portrait = "主角", id = "ab430d80fb76861ab1fde9f1")
+                @22 return
+            } @23
+            @24 return
+        } @25
+        @26 if ($怪异的炼丹师 == 1) {
+            @27 GetItem("鲜蛇胆", 5, $鲜蛇胆)
+            @28 if ($鲜蛇胆 < 5) {
+                @29 say("单道长", "五个鲜蛇胆,赶快去找吧。", portrait = "\\Head\\邪派\\弟子\\008.Img", id = "cf35c33658d2fc7faaa53d7a")
+                @30 return
+            } @31
+            @32 say("单道长", "不错不错,还能找到鲜蛇胆,不错。但是光是有鲜蛇胆是不够的,还需要收集到树妖的<color=255,128,0>根须</color>。怎么样?还敢不敢啊?", portrait = "\\Head\\邪派\\弟子\\008.Img", id = "3f96886fc2381b57d7da72ed")
+            @33 say("主角", "蛇胆都敢,这个能让我怕,当然敢了。", portrait = "主角", id = "2fad8beb13384291fdaed4c1")
+            @34 run_task("\\task\\杭州城\\单道长的奖励.txt", target = "task\\杭州城\\单道长的奖励.txt", resolution = "resolved")
+            @35 say("单道长", "有胆量,那你去找<color=255,128,0>巨斧强盗</color>吧。", portrait = "\\Head\\邪派\\弟子\\008.Img", id = "8e02f33a589cc50553ad6594")
+            @36 return
+        } @37
+        @38 if ($怪异的炼丹师 == 2) {
+            @39 GetItem("根须", $根须) @raw("\t\tGetItem(\"根须\",$根须)")
+            @40 if ($根须 < 1) {
+                @41 say("单道长", "赶紧去找根须吧。", portrait = "\\Head\\邪派\\弟子\\008.Img", id = "dc0e04671d53cdee36890f09")
+                @42 return
+            } @43
+            @44 say("单道长", "不错不错,总算是找到了根须。少侠前途无量，让老夫刮目相看了。", portrait = "\\Head\\邪派\\弟子\\008.Img", id = "6bb4ddff82f8294b8d2e10f1")
+            @46 run_task("\\task\\杭州城\\单道长的奖励.txt", target = "task\\杭州城\\单道长的奖励.txt", resolution = "resolved")
+            @47 return
+        } @48
+        @49 say("单道长", "你这人还是比较有胆量的。", portrait = "\\Head\\邪派\\弟子\\008.Img", id = "0c2eb7e5768f7d94b77f9337")
+    } @50
+}

@@ -1,0 +1,19 @@
+// Migrated from talk\天目山\树.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\天目山\\树.txt", sha256 = "f5b91b14fbd78932bcd1363cc01501561e8b33a62977ec0792238ab6d0424a08", bytes = 378, encoding = "gb18030")]
+on_talk npc("天目山/树") id "talk\\天目山\\树.txt" vpath "\\Talk\\天目山\\树.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("绿化杭州城", $tmp)
+        @3 if ($树虫 >= 1) {
+            @4 say("主角", "这虫子真厉害！小树好象又长大了。", portrait = "主角", id = "479087bd75d323bd4dc4b582")
+            @5 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @6 run_task("\\task\\活动\\绿化杭州城.txt", target = "task\\活动\\绿化杭州城.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @9 if ($tmp == 5) {
+            @10 say("主角", "坏了，树上好象有虫子了！", portrait = "主角", id = "c207f4469ac8b9141be1850a")
+            @11 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @12 run_task("\\task\\活动\\绿化杭州城.txt", target = "task\\活动\\绿化杭州城.txt", resolution = "resolved")
+            @13 return
+        } @14
+    } @16
+}

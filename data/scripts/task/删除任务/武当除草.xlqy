@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\武当除草.txt
+#[source(path = "Usr/GameServer/Task/删除任务/武当除草.txt", sha256 = "b7080b50873d1222bed06723d17f36d255be5a731bd18aaa901ce9f4b01c43d7", bytes = 214, encoding = "utf-8-sig")]
+script server "task\\删除任务\\武当除草.txt" vpath "\\Task\\删除任务\\武当除草.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($武当除草)
+        @3 if ($武当除草 >= 0) {
+            @4 DeleTaskLog($武当除草)
+            @5 SetTaskVar($武当除草, 0)
+            @6 SendMsgToSpc("[武当除草]已删除")
+            @7 return
+        } @8
+    } @9
+}

@@ -1,0 +1,17 @@
+// Migrated from trap\华中\江陵府\车夫\江_武陵源.txt
+#[source(path = "Usr/GameServer/Trap/华中/江陵府/车夫/江_武陵源.txt", sha256 = "668976ad9616dd0247c80e54b36fc6cbc18e901ad9004fbc4dda88f381d6a84c", bytes = 191, encoding = "utf-8-sig")]
+script server "trap\\华中\\江陵府\\车夫\\江_武陵源.txt" vpath "\\Trap\\华中\\江陵府\\车夫\\江_武陵源.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("驿站车夫", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @6 GetGold($tmp)
+        @7 if ($tmp < 500) {
+            @8 return
+        } @9
+        @10 TakeGold(500)
+        @12 LoadMap("\\map\\华中\\武陵源.map")
+        @13 Stand(25249, 4433, 1)
+    } @15
+}

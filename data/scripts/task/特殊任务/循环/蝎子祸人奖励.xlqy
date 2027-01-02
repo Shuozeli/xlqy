@@ -1,0 +1,48 @@
+// Migrated from task\特殊任务\循环\蝎子祸人奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/蝎子祸人奖励.txt", sha256 = "c69c23f171826101a25df09b3f9f401a67090311b3655fcee2f9a30b728b454d", bytes = 892, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\特殊任务\\循环\\蝎子祸人奖励.txt" vpath "\\Task\\特殊任务\\循环\\蝎子祸人奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskValue("Day", "循环活动", $d)
+        @3 if ($d >= 10) {
+            @4 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+            @5 return
+        } @6
+        @7 DelTaskLog($蝎子祸人奖励)
+        @8 GetTaskLog($蝎子祸人)
+        @9 if ($蝎子祸人 == 0) {
+            @10 GetKillNum($野蝎子)
+            @11 if ($野蝎子 < 14) {
+                @12 return
+            } @13
+            @15 GetClassLevel($cl)
+            @16 if ($cl < 2) {
+                @17 AddExp(14850)
+            } @18
+            @19 if ($cl == 2) {
+                @20 AddExp(29700)
+            } @21
+            @22 if ($cl == 3) {
+                @23 AddExp(43550)
+            } @24
+            @25 GiveGold(650)
+            @26 SetTaskVar($蝎子祸人, 0)
+            @27 GetTaskValue("Day", "循环活动", $d)
+            @28 if ($d >= 10) {
+                @29 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+                @30 return
+            } @31
+            @32 if ($cl == 4) {
+                @33 AddExp(100000)
+            } @34
+            @36 AddTaskValue("Day", "循环活动", 1)
+            @38 DeleTaskLog($蝎子祸人)
+            @39 DelKillNpc("野蝎子")
+            @40 DelTaskVar("蝎子祸人")
+            @41 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @44 return
+        } @45
+        @46 return
+        @47 end_if
+    } @49
+}

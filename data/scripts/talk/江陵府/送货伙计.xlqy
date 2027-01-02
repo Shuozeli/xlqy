@@ -1,0 +1,13 @@
+// Migrated from talk\江陵府\送货伙计.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/送货伙计.txt", sha256 = "4389a17ef789f28fb605d862ffb875b2dc31ae57fc649b016a038f12c2369caa", bytes = 859, encoding = "utf-8-sig")]
+on_talk npc("江陵府/送货伙计") id "talk\\江陵府\\送货伙计.txt" vpath "\\Talk\\江陵府\\送货伙计.txt" {
+    @1 proc Main {
+        @2 say("瓷器商人", "送货的，给我小心点，别把我的瓷器给摔了。", portrait = "\\head\\城镇\\老板\\001.img", id = "44ab80051eccad345aa414f2")
+        @3 say("瓷器商人", "这位客倌，您想要点什么，我们这里什么样的瓷器都有，绝对是货真价实的。", portrait = "\\head\\城镇\\老板\\001.img", id = "a6835a461dbe28a208836ddc")
+        @4 say("送货伙计", "啊！老板。。。我。。。我不小心把那个瓷瓶给摔了。", portrait = "\\head\\城镇\\伙计\\008.img", id = "3bd6c56bc50af8b39052ce9e")
+        @5 say("瓷器商人", "这个月扣你的工钱，气死我了，还不快收拾一下。", portrait = "\\head\\城镇\\老板\\001.img", id = "37b1ea89f95e28710bc96f78")
+        @6 say("送货伙计", "唉，这个月工钱又泡汤了。老板，这个瓶子还能凑货用，能不能给了我？", portrait = "\\head\\城镇\\伙计\\008.img", id = "da8e87c6bff4138f7ba5f432")
+        @7 say("瓷器商人", "不行，去给我放到那边当古董卖掉。", portrait = "\\head\\城镇\\老板\\001.img", id = "a3cb9b98dec3e8d4495445b6")
+        @8 say("主角", "我还是不买的好。。。。。。", portrait = "主角", id = "327741b498f7343b363a313a")
+    } @9
+}

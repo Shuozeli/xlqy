@@ -1,0 +1,58 @@
+// Migrated from task\触发\村中惨案奖励.txt
+#[source(path = "Usr/GameServer/Task/触发/村中惨案奖励.txt", sha256 = "bcaec270523711246f848e6b60a3ac3ac6b3be6f77aa11a87c6ddffae31f4cd7", bytes = 917, encoding = "utf-8-sig")]
+#[keep_raw]
+script server "task\\触发\\村中惨案奖励.txt" vpath "\\Task\\触发\\村中惨案奖励.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @2 GetTaskLog($村中惨案) @raw("GetTaskLog($村中惨案)")
+        @3 if ($村中惨案 == 0) @raw("If($村中惨案==0)") {
+            @4 GetItem("固魂符", 1, $ghf) @raw("GetItem(\"固魂符\",1,$ghf)")
+            @5 if ($ghf < 1) @raw("If($ghf<<1)") {
+                @6 SendMsgToSpc("没有『固魂符』") @raw("SendMsgToSpc(\"没有『固魂符』\")")
+                @7 return @raw("Return")
+            } @8 @raw("EndIf")
+            @9 GetKillNum($赤水) @raw("\tGetKillNum($赤水)")
+            @10 GetKillNum($炼火) @raw("\tGetKillNum($炼火)")
+            @11 GetKillNum($乱木) @raw("\tGetKillNum($乱木)")
+            @12 GetKillNum($厚土) @raw("\tGetKillNum($厚土)")
+            @13 GetKillNum($吞金) @raw("\tGetKillNum($吞金)")
+            @14 GetKillNum($西山老妖) @raw("\tGetKillNum($西山老妖)")
+            @15 if ($赤水 < 1) @raw("\tIf($赤水<<1)") {
+                @16 return @raw("\tReturn")
+            } @17 @raw("\tEndIf")
+            @18 if ($炼火 < 1) @raw("\tIf($炼火<<1)") {
+                @19 return @raw("\tReturn")
+            } @20 @raw("\tEndIf")
+            @21 if ($乱木 < 1) @raw("\tIf($乱木<<1)") {
+                @22 return @raw("\tReturn")
+            } @23 @raw("\tEndIf")
+            @24 if ($厚土 < 1) @raw("\tIf($厚土<<1)") {
+                @25 return @raw("\tReturn")
+            } @26 @raw("\tEndIf")
+            @27 if ($吞金 == invalid("", raw = ")")) @raw("\tIf($吞金<<!)") {
+                @28 return @raw("\tReturn")
+            } @29 @raw("\tEndIf")
+            @30 if ($西山老妖 < 1) @raw("\tIf($西山老妖<<1)\t") {
+                @31 return @raw("\tReturn")
+            } @32 @raw("\tEndIf")
+            @33 GiveItem("村长的纸条", 1) @raw("\tGiveItem(\"村长的纸条\",1)")
+            @34 SetTaskLog($村中惨案, 1) @raw("\tSetTaskLog($村中惨案,1)")
+            @35 SetTaskVar($村中惨案, 2) @raw("\tSetTaskVar($村中惨案,2)")
+            @36 return @raw("Return")
+        } @37 @raw("EndIf")
+        @39 if ($村中惨案 == 1) @raw("If($村中惨案==1)") {
+            @40 GetItem("固魂符", 1, $ghf) @raw("GetItem(\"固魂符\",1,$ghf)")
+            @41 if ($ghf < 1) @raw("If($ghf<<1)") {
+                @42 SendMsgToSpc("没有『固魂符』") @raw("SendMsgToSpc(\"没有『固魂符』\")")
+                @43 return @raw("Return")
+            } @44 @raw("EndIf")
+            @45 GetItem("村长的纸条", 1, $czzt) @raw("\tGetItem(\"村长的纸条\",1,$czzt)")
+            @46 if ($czzt < 1) @raw("\tIf($czzt<<1) ") {
+                @47 return @raw("\tReturn")
+            } @48 @raw("\tEndIf")
+            @49 TakeItem("村长的纸条", 1) @raw("\tTakeItem(\"村长的纸条\",1)")
+            @50 SetTaskLog($村中惨案, 2) @raw("\tSetTaskLog($村中惨案,2)")
+            @51 SetTaskVar($村中惨案, 3) @raw("\tSetTaskVar($村中惨案,3)")
+            @52 return @raw("Return")
+        } @53 @raw("EndIf")
+    } @55 @raw("EndProc")
+}

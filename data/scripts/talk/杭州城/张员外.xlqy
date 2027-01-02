@@ -1,0 +1,14 @@
+// Migrated from talk\杭州城\张员外.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\张员外.txt", sha256 = "66f4247192fd098f816ccf7d692b50c0c5f30f5775352905f7871db59b81d6f8", bytes = 306, encoding = "gb18030")]
+on_talk npc("杭州城/张员外") id "talk\\杭州城\\张员外.txt" vpath "\\Talk\\杭州城\\张员外.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("天道酬勤", $tmp)
+        @3 if ($tmp == 2) {
+            @4 say("主角", "来给您，这是您要的酒水", portrait = "主角", id = "093640290e479ab94aac4deb")
+            @5 say("张员外", "终于送来了，给，这是酒钱。", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "928e7b19cd2b3e857178ccb4", args = [])
+            @6 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @7 return
+        } @8
+        @9 say("张员外", "怎么订的酒水还没有送来。。。。", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "5741abceedda280478b0e4e3", args = [])
+    } @10
+}

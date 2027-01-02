@@ -1,0 +1,18 @@
+// Migrated from task\删除任务\商旅瓷瓶.txt
+#[source(path = "Usr/GameServer/Task/删除任务/商旅瓷瓶.txt", sha256 = "0ae31e04f034f9dbbe2a4d949d0b5df2101796d21adc375c6e7005123594677a", bytes = 311, encoding = "utf-8-sig")]
+#[keep_raw]
+script server "task\\删除任务\\商旅瓷瓶.txt" vpath "\\Task\\删除任务\\商旅瓷瓶.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @2 DelTaskLog($商旅瓷瓶) @raw("DelTaskLog($商旅瓷瓶)")
+        @4 GetTaskLog($商旅瓷瓶) @raw("GetTaskLog($商旅瓷瓶)")
+        @5 if (2 == invalid("", raw = "")) @raw("If(商旅瓷瓶 >= 2)") {
+            @6 SendMsgToSpc("此任务已经完成") @raw("SendMsgToSpc(\"此任务已经完成\")")
+            @7 return @raw("Return")
+        } @8 @raw("EndIf")
+        @9 TakeItem("景德瓷瓶", 1) @raw("TakeItem(\"景德瓷瓶\",1)")
+        @10 DeleTaskLog($商旅瓷瓶) @raw("DeleTaskLog($商旅瓷瓶)")
+        @11 SetTaskVar($商旅, 0) @raw("SetTaskVar($商旅,0)")
+        @12 SendMsgToSpc("商旅瓷瓶已删除") @raw("SendMsgToSpc(\"商旅瓷瓶已删除\")")
+        @13 AddEffect("\\Skill\\效果\\任务\\004.txt") @raw("AddEffect(\"\\Skill\\效果\\任务\\004.txt\")")
+    } @14 @raw("EndProc")
+}

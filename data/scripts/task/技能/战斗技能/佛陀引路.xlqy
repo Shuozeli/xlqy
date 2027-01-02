@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\佛陀引路.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/佛陀引路.txt", sha256 = "c784d6b8f7a22d09efc5e7ffc7f7147b4b95169a11544b296ca45589d36e6405", bytes = 164, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\佛陀引路.txt" vpath "\\Task\\技能\\战斗技能\\佛陀引路.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 40) {
+            @4 return
+        } @5
+        @6 TakeGold(40)
+        @8 AddSkill("\\Skill\\释家\\武道\\009.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

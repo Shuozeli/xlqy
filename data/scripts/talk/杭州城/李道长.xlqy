@@ -1,0 +1,60 @@
+// Migrated from talk\杭州城\李道长.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/李道长.txt", sha256 = "41f61162c5e6e2c11726c9dd401077a68c213ce0c754ff7001d0b12add0c82a4", bytes = 2425, encoding = "utf-8-sig")]
+on_talk npc("杭州城/李道长") id "talk\\杭州城\\李道长.txt" vpath "\\Talk\\杭州城\\李道长.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 22) {
+            @4 say("李道长", "为了三元日，东西还没有找好，我该怎么办啊。", portrait = "\\Head\\城镇\\老人\\010.Img", id = "dbc68e34607193f35c127b81")
+            @5 return
+        } @6
+        @7 GetTaskLog("三元日的筹备", $tmp)
+        @8 if ($tmp >= 1) {
+            @9 say("李道长", "活动终于顺利进行了。", portrait = "\\Head\\城镇\\老人\\010.Img", id = "5e5369f4a1607a4afdf5d78a")
+            @10 return
+        } @11
+        @14 if ($三元日的筹备 == 2) {
+            @15 say("李道长", "多亏了你,要不三元日真的没法再开了.", portrait = "\\Head\\城镇\\老人\\010.Img", id = "70caf35d65115de60fc025df")
+            @16 return
+        } @17
+        @18 if ($三元日的筹备 == 1) {
+            @19 GetItem("青灯", $青灯) @raw("\t\tGetItem(\"青灯\",$青灯)")
+            @20 GetItem("古卷", $古卷) @raw("\t\tGetItem(\"古卷\",$古卷)")
+            @21 GetItem("黄纸", $黄纸) @raw("\t\tGetItem(\"黄纸\",$黄纸)")
+            @22 GetItem("朱砂", $朱砂) @raw("\t\tGetItem(\"朱砂\",$朱砂)")
+            @25 if ($青灯 < 1) {
+                @26 say("李道长", "<color=255,128,64>青灯</color>还没找到么?", portrait = "\\Head\\城镇\\老人\\010.Img", id = "a2082179154dab4b03478915")
+                @27 return
+            } @28
+            @30 if ($古卷 < 1) {
+                @31 say("李道长", "<color=255,128,64>古卷</color>还没找到么?", portrait = "\\Head\\城镇\\老人\\010.Img", id = "259b8bdf21b10f04445c5cf8")
+                @32 return
+            } @33
+            @35 if ($黄纸 < 1) {
+                @36 say("李道长", "<color=255,128,64>黄纸</color>还没找到么?", portrait = "\\Head\\城镇\\老人\\010.Img", id = "f7ab6878b7e43b1a79659308")
+                @37 return
+            } @38
+            @40 if ($朱砂 < 1) {
+                @41 say("李道长", "<color=255,128,64>朱砂</color>还没找到么?", portrait = "\\Head\\城镇\\老人\\010.Img", id = "5516fb873488d9c59b1f84b3")
+                @42 return
+            } @43
+            @44 say("主角", "找到这些东西真是不容易,你看是不是这些.", portrait = "主角", id = "9ffc099066dbfe565caa6254")
+            @45 say("李道长", "这么快就把东西收集好了,这次三元日一定不会比前几届逊色.", portrait = "\\Head\\城镇\\老人\\010.Img", id = "55267d2cd68fe24b654eba02")
+            @47 run_task("\\task\\杭州城\\李道长的奖励.txt", target = "task\\杭州城\\李道长的奖励.txt", resolution = "resolved")
+            @49 return
+        } @50
+        @51 if ($三元日的筹备 == 0) {
+            @52 say("李道长", "这次下山,是为了庆祝三元日而准备东西来了!是这些东西都不太好找,你能帮帮我吗?", portrait = "\\Head\\城镇\\老人\\010.Img", id = "3f1dd3de793b7696a0e990bf")
+            @53 prompt_choice(speaker = "主角", portrait = "主角", id = "2d33b7b385b29ddc8688333f", [1 => ("e7ca8c5c413a542c34622502", "1、好的,我就帮你找找这些材料吧."), 2 => ("444f293138c9310140ff5986", "2、对不起,我还有其他事情,暂时帮不了你.")], args = ["主角", "主角", "1、好的,我就帮你找找这些材料吧.", "2、对不起,我还有其他事情,暂时帮不了你.", ""])
+            @54 read_choice($选择)
+            @55 if ($选择 == 1) {
+                @56 say("李道长", "需要筹备的东西有<color=255,128,64>青灯</color>、<color=255,128,64>古卷</color>、<color=255,128,64>黄纸</color>、<color=255,128,64>朱砂</color>,听说在<color=255,128,64>仙霞岭密道</color>有这样的宝物!", portrait = "\\Head\\城镇\\老人\\010.Img", id = "77faf49b9febcbed30a37422")
+                @57 run_task("\\task\\杭州城\\李道长的奖励.txt", target = "task\\杭州城\\李道长的奖励.txt", resolution = "resolved")
+                @58 AddTaskLog("三元日的筹备")
+                @59 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @60 SetTaskVar($三元日的筹备, 1)
+                @61 return
+            } @62
+            @63 return
+        } @64
+    } @65
+}

@@ -1,0 +1,48 @@
+// Migrated from talk\杭州城\孙婆婆.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/孙婆婆.txt", sha256 = "0be5b5f64f0069ebef41d3f551de4ab21a1899a9ab92e2ce7552a58ab640e15b", bytes = 1833, encoding = "utf-8-sig")]
+on_talk npc("杭州城/孙婆婆") id "talk\\杭州城\\孙婆婆.txt" vpath "\\Talk\\杭州城\\孙婆婆.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("孙婆婆的蜂蜜", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("孙婆婆", "多谢少侠的帮助。", portrait = "\\Head\\城镇\\夫人\\005.Img", id = "e300c77cdc810b37823da5ad")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 18) {
+            @9 say("孙婆婆", "这个季节是采蜂蜜的时候!每年我都要采很多蜂蜜。", portrait = "\\Head\\城镇\\夫人\\005.Img", id = "33de164659e7d8056bd5c355")
+            @10 return
+        } @11
+        @12 if ($孙婆婆的蜂蜜 < 1) {
+            @13 say("孙婆婆", "这个季节是采蜂蜜的时候!每年我都要采很多蜂蜜。不过现在年纪大了，走不动了!想要到野外去采些蜂蜜也不行了。少侠你愿意帮我吗？", portrait = "\\Head\\城镇\\夫人\\005.Img", id = "00631d284dada90a1c3e4d2c")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "77710ffc14cf56ace6c92d36", [1 => ("f08ee221cac1c2263f023211", "接受"), 2 => ("a21e4832272bd8bb0d2d4cdc", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @15 read_choice($Sel)
+            @16 if ($Sel == 1) {
+                @17 say("主角", "没问题,就交给我吧！只是不知道在哪儿有蜂？", portrait = "主角", id = "caa6626803221748cd3716b6")
+                @18 say("孙婆婆", "好，少侠真是好人。你只需要帮我到两个蜂巢就可以了!取蜜还是我自己来，在<color=255,128,0>雁荡山</color>附近有野蜂出没。不过少侠可要小心了，如果被山上的大马蜂蜇了可不好受!", portrait = "\\Head\\城镇\\夫人\\005.Img", id = "55ade8a171d55f34b275e8a8")
+                @19 SetTaskVar($孙婆婆的蜂蜜, 1)
+                @20 AddTaskLog("孙婆婆的蜂蜜")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 return
+            } @23
+            @24 if ($Sel == 2) {
+                @25 say("主角", "对不起老婆婆，我现在还有急事在身，帮不了你！", portrait = "主角", id = "41661e932c1106483f96d0a9")
+                @26 say("孙婆婆", "没关系，年轻人，你忙你的去吧！", portrait = "\\Head\\城镇\\夫人\\005.Img", id = "d5fa837453b84707df3ecc6c")
+                @27 return
+            } @28
+        } @29
+        @30 if ($孙婆婆的蜂蜜 == 1) {
+            @31 GetItem("蜂巢", 2, $fc)
+            @32 if ($fc < 2) {
+                @33 say("孙婆婆", "少侠还没有打够呢！", portrait = "\\Head\\城镇\\夫人\\005.Img", id = "d80b1609f870182d433daba8")
+                @34 return
+            } @35
+            @36 say("孙婆婆", "多谢少侠的帮助.", portrait = "\\Head\\城镇\\夫人\\005.Img", id = "6364fc7cf9c915391458405b")
+            @37 run_task("\\Task\\杭州城\\孙婆婆的奖励.txt", target = "task\\杭州城\\孙婆婆的奖励.txt", resolution = "resolved")
+            @40 return
+        } @41
+        @42 if ($孙婆婆的蜂蜜 >= 2) {
+            @43 say("孙婆婆", "多谢少侠的帮助。", portrait = "\\Head\\城镇\\夫人\\005.Img", id = "821fa56636fe1217b97bb3d5")
+            @44 return
+        } @45
+    } @46
+}

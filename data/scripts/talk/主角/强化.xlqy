@@ -1,0 +1,7 @@
+// Migrated from talk\主角\强化.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\强化.txt", sha256 = "94e72848f0597958579f7db520b005c3e257e6009ce3236da58d4d3c9ac030e8", bytes = 64, encoding = "gb18030")]
+on_talk npc("主角/强化") id "talk\\主角\\强化.txt" vpath "\\Talk\\主角\\强化.txt" {
+    @1 proc Main {
+        @3 run_task("\\task\\活动\\装备强化.txt", target = "task\\活动\\装备强化.txt", resolution = "resolved")
+    } @4
+}

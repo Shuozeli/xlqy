@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\补溪山行旅图.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补溪山行旅图.txt", sha256 = "4ce7f216f120cbdc89b94c2dcdcbebafb85819b4b8f61b19712d1b9e0f027b57", bytes = 48, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补溪山行旅图.txt" vpath "\\Task\\杭州城\\补溪山行旅图.txt" {
+    @1 proc Main {
+        @2 GiveItem("溪山行旅图", 1)
+    } @3
+}

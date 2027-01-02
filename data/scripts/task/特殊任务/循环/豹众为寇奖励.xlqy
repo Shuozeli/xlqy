@@ -1,0 +1,61 @@
+// Migrated from task\特殊任务\循环\豹众为寇奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/豹众为寇奖励.txt", sha256 = "0203ee557cbf03ffefa1b5cc34494ac38a89c03eaee61136942564b97e84c98d", bytes = 1068, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\特殊任务\\循环\\豹众为寇奖励.txt" vpath "\\Task\\特殊任务\\循环\\豹众为寇奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskValue("Day", "循环活动", $d)
+        @3 if ($d >= 10) {
+            @4 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+            @5 return
+        } @6
+        @7 DelTaskLog($豹众为寇奖励)
+        @8 GetTaskLog($豹众为寇)
+        @9 if ($豹众为寇 == 0) {
+            @10 GetKillNum($白豹)
+            @11 GetKillNum($黑豹)
+            @12 GetKillNum($影豹)
+            @13 GetKillNum($花斑豹)
+            @14 if ($白豹 < 4) {
+                @15 return
+            } @16
+            @17 if ($黑豹 < 4) {
+                @18 return
+            } @19
+            @20 if ($影豹 < 4) {
+                @21 return
+            } @22
+            @23 if ($花斑豹 < 4) {
+                @24 return
+            } @25
+            @26 GetClassLevel($cl)
+            @27 if ($cl < 2) {
+                @28 AddExp(15750)
+            } @29
+            @30 if ($cl == 2) {
+                @31 AddExp(31500)
+            } @32
+            @33 if ($cl == 3) {
+                @34 AddExp(47250)
+            } @35
+            @36 GiveGold(700)
+            @37 SetTaskVar($豹众为寇, 0)
+            @38 GetTaskValue("Day", "循环活动", $d)
+            @39 if ($d >= 10) {
+                @40 SendMsgToSpc("您今日10次的杀怪循环任务已完成")
+                @41 return
+            } @42
+            @43 if ($cl == 4) {
+                @44 AddExp(100000)
+            } @45
+            @47 AddTaskValue("Day", "循环活动", 1)
+            @48 DelKillNpc("白豹")
+            @49 DelKillNpc("黑豹")
+            @50 DeleTaskLog($豹众为寇)
+            @51 DelTaskVar("豹众为寇")
+            @52 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @53 return
+        } @54
+        @55 return
+        @56 end_if
+    } @58
+}

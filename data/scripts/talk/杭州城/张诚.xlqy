@@ -1,0 +1,103 @@
+// Migrated from talk\杭州城\张诚.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\张诚.txt", sha256 = "c86926cc305d6c568fa59bac9cb7176572d257a77e94e58ef020f40605c01d76", bytes = 3108, encoding = "gb18030")]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/张诚") id "talk\\杭州城\\张诚.txt" vpath "\\Talk\\杭州城\\张诚.txt" {
+    @1 proc Main {
+        @3 GetLevel($L)
+        @4 if ($L < 20) {
+            @5 say("张诚", "你等级还不够20呢，不是说好了20级以后再来找我吗？", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "21941fe63a5f3d1555d0a335")
+            @6 return
+        } @7
+        @8 GetTaskLog("饺子贺新春", $tmp)
+        @9 if ($tmp >= 3) {
+            @10 say("张诚", "瞧一瞧看一看啦，只要回答我的问题就能得到饺子馅。答的越多，得的越多！大家快点来啊！", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "87b0299dec55fa64e7ca0236")
+            @11 return
+        } @12
+        @14 say("张诚", "大侠找我何事？", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "fda70874008fcdb38f6a7d90")
+        @15 prompt_choice(speaker = "主角", portrait = "主角", id = "dc6c268e53aec0a9b40aae49", [1 => ("e0843564d91090d75b6a21a6", "听说答上你的问题可以得饺子馅，我来试试。"), 2 => ("1228ecf7cc2f40cbffd011fb", "包饺子"), 3 => ("b81256328c159247b80d6c05", "没事")], args = ["主角", "主角", "听说答上你的问题可以得饺子馅，我来试试。", "包饺子", "没事", ""])
+        @16 read_choice($Sel)
+        @17 if ($Sel == 3) {
+            @18 return
+        } @19
+        @20 if ($Sel == 2) {
+            @21 call B
+            @22 return
+        } @23
+        @24 if ($Sel == 1) {
+            @25 if ($tmp >= 1) {
+                @26 say("张诚", "你已经答过题了，快去杂货铺买点饺子皮吧。", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "7996f7e50b16b93eacef4ce5")
+                @27 return
+            } @28
+            @29 call A
+            @30 return
+        } @31
+    } @32
+    @35 proc_open A
+    @38 say("张诚", "回答一个问题收一个仙侣结，全答对了给两个饺子馅。答错了也有一个饺子馅，你要答题吗？", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "e966697545860e63d2b9be1c")
+    @39 prompt_choice(speaker = "主角", portrait = "主角", id = "31ec14689d851ca248f557f8", [1 => ("9b6b6788e232b894a46518e2", "当然，既然来了就是来拿饺子馅的！"), 2 => ("d2595beb6ba4ee0e16268322", "还要仙侣结啊？那算了")], args = ["主角", "主角", "当然，既然来了就是来拿饺子馅的！", "还要仙侣结啊？那算了", ""])
+    @40 read_choice($Sel)
+    @41 if ($Sel == 2) {
+        @42 return
+    } @43
+    @45 if_open ($Sel == 1)
+    @46 GetItem("仙侣结", 1, $xlj)
+    @47 if ($xlj < 1) {
+        @48 say("张诚", "不是告诉你了，没有仙侣结不让答题！", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "e8d4dfbb73dd504b7c78ee07")
+        @49 return
+    } @50
+    @52 say("张诚", "少侠准备好，我要提问了。", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "baae26373826fc4381c73316")
+    @53 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    @55 say("张诚", "民间有祭灶的习俗，灶王爷姓什么？", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "d4038ba176300f00e0c165dd")
+    @56 prompt_choice(speaker = "主角", portrait = "主角", id = "c6d416767ef9cf68236089b9", [1 => ("f5114b0c417617f191e236d8", "张"), 2 => ("b54fbb501a9fe93e58211e99", "赵"), 3 => ("60e196a24df4897264edba31", "王")])
+    @57 read_choice($s)
+    @58 if ($s == 1) {
+        @59 say("张诚", "传说中，“年”是一种动物，每到除夕才出来害人。请问“年”长期生活在哪里？", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "8c2740000ae39c798d5c5aed")
+        @60 prompt_choice(speaker = "主角", portrait = "主角", id = "755c075f6f15e7d95a59dba9", [1 => ("516b820141b9fbed3a48b715", "森林里"), 2 => ("dd11e56d409fec49ebadf5ed", "云里"), 3 => ("51ce9feca6dc23a1994b62f3", "海里")])
+        @61 read_choice($s)
+        @62 if ($s == 3) {
+            @63 say("张诚", "“年”和“夕”是同一种怪物吗？", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "1c06354d2ebff6511dca429c")
+            @64 prompt_choice(speaker = "主角", portrait = "主角", id = "d879d85e27c5ad0b5549c90a", [1 => ("78d8005b01a5c28d33774ebb", "是"), 2 => ("31cc7c32d0170e44e9cb9812", "不是")], args = ["主角", "主角", "是", "不是", ""])
+            @65 read_choice($s)
+            @66 if ($s == 2) {
+                @67 say("张诚", "民间传说中财神是农历初几生日？", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "ecd6a09e27653a730ec2bf5d")
+                @68 prompt_choice(speaker = "主角", portrait = "主角", id = "9cbd750545863efc23d8d483", [1 => ("97aab3c0f6b367f3871302bd", "初一"), 2 => ("d2ccde0e4eb2937cf714fcf6", "初五"), 3 => ("d4da7ba70fa98f093b4f8994", "初十")])
+                @69 read_choice($s)
+                @70 if ($s == 2) {
+                    @71 say("张诚", "饺子是谁发明的？", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "9064f61978458c5c6def42c1")
+                    @72 prompt_choice(speaker = "主角", portrait = "主角", id = "7ca050d00ce601281f5ba82f", [1 => ("a6c504ecace7bdb0a6fd63b6", "张仲景"), 2 => ("e3b3443c0ef959eb81f49acb", "朱元璋"), 3 => ("5b43394cbb176395800c4855", "李世民")])
+                    @73 read_choice($s)
+                    @74 if ($s == 1) {
+                        @75 say("张诚", "厉害厉害，这是先前答应你的饺子馅。去买饺子皮吧，回来我给你包饺子。", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "5b812747191b5b67b078beda")
+                        @76 run_task("\\task\\活动\\饺子正确奖励.txt", target = "task\\活动\\饺子正确奖励.txt", resolution = "missing")
+                        @77 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                        @78 return
+                    } @79
+                } @81
+            } @83
+        } @85
+    } @87
+    @88 say("张诚", "很可惜啊，不过还是会给你一个饺子馅的。", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "0291354606802e83cd911a33")
+    @89 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    @90 run_task("\\task\\活动\\饺子错误奖励.txt", target = "task\\活动\\饺子错误奖励.txt", resolution = "missing")
+    @91 end_proc
+    @95 proc B {
+        @96 GetItem("饺子皮", 1, $cs)
+        @97 GetItem("饺子馅", 1, $ml)
+        @99 if ($ml < 1) {
+            @100 say("张诚", "饺子馅一个也没有啊？快回答我的问题吧，错了也会给你一个的", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "12494f3ab04355506b93023f")
+            @101 return
+        } @102
+        @104 if ($cs < 1) {
+            @105 say("张诚", "你的饺子皮呢？还不快去杂货铺买！", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "9470adcbb5fa818294fd4c6c")
+            @106 return
+        } @107
+        @109 say("张诚", "我这里人手不够，你去找一个38级以上的人一起包饺子吧。", portrait = "\\Head\\城镇\\船夫\\010.Img", id = "c187e6f4856f57e584ec6e94")
+        @110 prompt_choice(speaker = "主角", portrait = "主角", id = "9761db46018a8f3736d96893", [1 => ("f5e5ed59135440a333c28277", "我已经找到帮手了"), 2 => ("edd042c37c5c7e58176fc35c", "我马上去找啊")], args = ["主角", "主角", "我已经找到帮手了", "我马上去找啊", ""])
+        @111 read_choice($Sel)
+        @112 if ($Sel == 1) {
+            @113 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @114 run_task("\\task\\活动\\饺子贺新春奖励.txt", target = "task\\活动\\饺子贺新春奖励.txt", resolution = "missing")
+            @115 return
+        } @116
+    } @117
+}

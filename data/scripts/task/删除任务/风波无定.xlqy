@@ -1,0 +1,20 @@
+// Migrated from task\删除任务\风波无定.txt
+#[source(path = "Usr/GameServer/Task/删除任务/风波无定.txt", sha256 = "e75c7cf60beccb9a10a18cf8695f8e8ccd3e935f72e8b38a037ef082c962c50a", bytes = 432, encoding = "utf-8-sig")]
+script server "task\\删除任务\\风波无定.txt" vpath "\\Task\\删除任务\\风波无定.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($魔种初踪)
+        @3 if ($魔种初踪 >= 5) {
+            @4 SendMsgToSpc("此任务已完成！")
+            @5 return
+        } @6
+        @7 DeleTaskLog($风波无定)
+        @8 DeleTaskLog($南湘之戒)
+        @9 DeleTaskLog($玉剑青桐)
+        @10 DeleTaskLog($魔种初踪)
+        @11 SendMsgToSpc("此任务已重置，请找慧明方丈重新接此篇任务！")
+        @12 SetTaskVar($风波无定, 0)
+        @13 SetTaskVar($南湘之戒, 0)
+        @14 SetTaskVar($玉剑青桐, 0)
+        @15 SetTaskVar($魔种初踪, 0)
+    } @16
+}

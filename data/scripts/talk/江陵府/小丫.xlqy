@@ -1,0 +1,27 @@
+// Migrated from talk\江陵府\小丫.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/小丫.txt", sha256 = "6dd98cd29472f7ef68bbca87ed5469b7f32fdf3fb9de3309d18c86c6ac193750", bytes = 1546, encoding = "utf-8-sig")]
+on_talk npc("江陵府/小丫") id "talk\\江陵府\\小丫.txt" vpath "\\Talk\\江陵府\\小丫.txt" {
+    @1 proc Main {
+        @2 Random($小丫, 2)
+        @3 if ($小丫 == 1) {
+            @4 say("主角", "你们在玩什么啊？", portrait = "主角", id = "3ea670c113a72ddab32a2be1")
+            @5 say("小丫", "我们在玩过家家，我当妈妈，小虎当爸爸，大牛当孩子！", portrait = "\\head\\城镇\\小孩\\002.img", id = "126a1ff9b23932fdf0f4d91d")
+            @6 say("大牛", "不，我不要当孩子！我要当爸爸！", portrait = "\\head\\城镇\\小孩\\004.img", id = "43ada391465cd026558eb407")
+            @7 say("小虎", "不要，不要，我也要当爸爸！", portrait = "\\head\\城镇\\小孩\\008.img", id = "2784d4faa5b6166dd85b0ccc")
+            @8 say("小丫", "不要争了，不要争了！你们谁敢到湖边,去摸那个怪小孩的金色虫子，谁就当爸爸好了！", portrait = "\\head\\城镇\\小孩\\002.img", id = "759dcf9cf63ccdfd04dd1e1f")
+            @9 say("小虎", "他好可怕，我不去！", portrait = "\\head\\城镇\\小孩\\008.img", id = "615e4724cf0a4bc75faf468f")
+            @10 say("大牛", "是啊，是啊！他的虫子也好可怕啊，我也不要去！", portrait = "\\head\\城镇\\小孩\\004.img", id = "c9c0db0bf27d18564ca9264e")
+            @11 say("小丫", "那就听我的，不许再吵了！", portrait = "\\head\\城镇\\小孩\\002.img", id = "c0beda4f2548272a91cf3d02")
+            @12 say("主角", "金色的虫子？会是什么东西呢？", portrait = "主角", id = "192c41c5a33cf4079135b613")
+            @13 return
+        } @14
+        @16 if ($小丫 == 2) {
+            @17 say("小丫", "大牛，快来吃饭了，你看我给你盛了一大碗呢！", portrait = "\\head\\城镇\\小孩\\002.img", id = "95297c41088ded765cfd2273")
+            @18 say("大牛", "好啊，好啊，我饿了！（装出吃饭的样子）", portrait = "\\head\\城镇\\小孩\\004.img", id = "e75e1c899c4be6f9d90e1193")
+            @19 say("小虎", "大牛你怎么不吃啊~别光做动作啊！不听话爸爸打你哦！", portrait = "\\head\\城镇\\小孩\\008.img", id = "c6fa8e80f2890b23f928153e")
+            @20 say("大牛", "你当我跟你一样笨啊，我们这是过家家，又不是真饭！", portrait = "\\head\\城镇\\小孩\\004.img", id = "e2c72297bb94e717e9b279d5")
+            @21 say("主角", "。。。。。。", portrait = "主角", id = "6c0b753dedecf69afa4742fe")
+            @22 return
+        } @23
+    } @24
+}

@@ -1,0 +1,10 @@
+// Migrated from trap\华东\武夷山秘道\修魔飞升.txt
+#[source(path = "Usr/GameServer/Trap/华东/武夷山秘道/修魔飞升.txt", sha256 = "6bba8af11ff2827ff32dbbbab531cfd90f49a0f97600efe68db6e1601beb5eaf", bytes = 105, encoding = "utf-8-sig")]
+script server "trap\\华东\\武夷山秘道\\修魔飞升.txt" vpath "\\Trap\\华东\\武夷山秘道\\修魔飞升.txt" {
+    @1 proc Main {
+        @2 FadeOut()
+        @3 LoadMap("\\map\\华东\\武夷山秘道.map")
+        @4 Stand(6221, 3561, 3)
+        @5 FadeIn()
+    } @6
+}

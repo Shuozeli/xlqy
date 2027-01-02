@@ -1,0 +1,14 @@
+// Migrated from task\洗点\潜能\敏捷.txt
+#[source(path = "Usr/GameServer/Task/洗点/潜能/敏捷.txt", sha256 = "707727cce6eb42ccef7e0f4d6332521664c21996e17107b5d0c262a72f4f4c52", bytes = 216, encoding = "utf-8-sig")]
+script server "task\\洗点\\潜能\\敏捷.txt" vpath "\\Task\\洗点\\潜能\\敏捷.txt" {
+    @1 proc Main {
+        @2 GetItem("泠瑶归源经", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("你没有[泠瑶归源经]")
+            @5 return
+        } @6
+        @7 TakeItem("泠瑶归源经", 1)
+        @8 ResetPoint(2)
+        @9 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @10
+}

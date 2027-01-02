@@ -1,0 +1,28 @@
+// Migrated from talk\天目山\万全.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\天目山\\万全.txt", sha256 = "96e36831d8aa16f461c46564a2a7a5542356cc1b32e548ad06e90af0356de98e", bytes = 954, encoding = "gb18030")]
+on_talk npc("天目山/万全") id "talk\\天目山\\万全.txt" vpath "\\Talk\\天目山\\万全.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("鞭炮辞旧岁", $tmp)
+        @4 if ($tmp == 8) {
+            @5 say("万全", "要麻茎干什么？", portrait = "\\Head\\城镇\\船夫\\013.Img", id = "d4065b70f9c5e347f593b1e5")
+            @6 say("主角", "做鞭炮用的，鞭炮摊贩说你这有……", portrait = "主角", id = "4a30ed0f9d76f1ccb22b40de")
+            @7 say("万全", "拿走拿走，别再来烦我！", portrait = "\\Head\\城镇\\船夫\\013.Img", id = "11fe0c2d5734900c7a896405")
+            @8 say("主角", "你，你，就这样给我了？", portrait = "主角", id = "fdc5746c7785d96af687f26f")
+            @9 say("万全", "不要啊？不要赶紧走！", portrait = "\\Head\\城镇\\船夫\\013.Img", id = "db09bf4472880caef1d1ce3d")
+            @10 say("主角", "要，要，您歇着，我这就走，这就走。", portrait = "主角", id = "fb2dcf3444d843cf344d456e")
+            @11 run_task("\\task\\活动\\鞭炮奖励.txt", target = "task\\活动\\鞭炮奖励.txt", resolution = "missing")
+            @12 return
+        } @13
+        @15 if ($tmp == 22) {
+            @16 say("万全", "要麻茎干什么？", portrait = "\\Head\\城镇\\船夫\\013.Img", id = "307fa955d173eaaae1bd5939")
+            @17 say("主角", "做鞭炮用的，鞭炮摊贩说你这有……", portrait = "主角", id = "e9e30d181c3972fc77aaef23")
+            @18 say("万全", "拿走拿走，别再来烦我！", portrait = "\\Head\\城镇\\船夫\\013.Img", id = "989cd6623e7124baeec905c9")
+            @19 say("主角", "你，你，就这样给我了？", portrait = "主角", id = "4f1083c1673273131a4793d3")
+            @20 say("万全", "不要啊？不要赶紧走！", portrait = "\\Head\\城镇\\船夫\\013.Img", id = "33a66dd7d4a5f1d4e1d99c8c")
+            @21 say("主角", "要，要，您歇着，我这就走，这就走。", portrait = "主角", id = "bcee797e652a1625784dfbd9")
+            @22 run_task("\\task\\活动\\礼花奖励.txt", target = "task\\活动\\礼花奖励.txt", resolution = "missing")
+            @23 return
+        } @24
+        @26 say("万全", "别打搅我，一边玩去！", portrait = "\\Head\\城镇\\船夫\\013.Img", id = "6137c8e05c4410c839a3a911")
+    } @27
+}

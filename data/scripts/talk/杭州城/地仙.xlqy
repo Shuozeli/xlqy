@@ -1,0 +1,96 @@
+// Migrated from talk\杭州城\地仙.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\地仙.txt", sha256 = "41d204b17b7a17c36ba4e6a095d806ed9095770834398adb3a7e6158cea749c0", bytes = 3319, encoding = "gb18030")]
+on_talk npc("杭州城/地仙") id "talk\\杭州城\\地仙.txt" vpath "\\Talk\\杭州城\\地仙.txt" {
+    @1 proc Main {
+        @2 say("地仙", "少侠找在下所为何事？", portrait = "\\Head\\天宫\\028.Img", id = "174e630658e7aad0af0f5366")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "9fc3d285ad5af9c36b9ba81d", [1 => ("090749188d3faee48e330eaf", "我是来参加花雨洞二层的神器活动的"), 2 => ("abc76d2d1638ceedda6e665e", "我是来参加幽冥界再袭的活动"), 3 => ("13d99a9d2231ff5896b6be8f", "我是来兑换七星符的")])
+        @4 read_choice($S)
+        @5 if ($S == 1) {
+            @6 call A
+            @7 return
+        } @8
+        @9 if ($S == 2) {
+            @10 call B
+            @11 return
+        } @12
+        @13 if ($S == 3) {
+            @14 call C
+            @15 return
+        } @16
+    } @17
+    @20 proc B {
+        @21 GetTaskLog("幽冥界再袭", $tmp)
+        @22 if ($tmp == 0) {
+            @23 say("地仙", "人鬼殊途，阴阳相隔。人间界与幽冥界本是不相通的。幽冥鬼王却能率领部下来到人间界，你可知这是为何？", portrait = "\\Head\\天宫\\028.Img", id = "4ce6d3aea7f72b07d1da44ba")
+            @24 say("主角", "还请上仙明示", portrait = "主角", id = "5caa71b0add7f87c6a343cf3")
+            @25 say("地仙", "我也是刚刚发现事情的严重性，原来在天目山不知为何出现了一个连接人间界和幽冥界的洞口，幽冥鬼王因此能进入到人间界。但是这也是需要代价的，因此幽冥鬼王的修为只剩原来的十分之一。但是随着缺口的逐渐变大，幽冥界之鬼将可以不费任何代价进入人间界。到时将是一场巨大的灾难", portrait = "\\Head\\天宫\\028.Img", id = "ecf4acb0595fb8cb250eee8d")
+            @26 say("主角", "难道我们就此束手待毙？", portrait = "主角", id = "20bf52bc0276c3cc03e6c202")
+            @27 say("地仙", "这个消息是由大愚先生发现的，现在他正在天目山处理此事，由于独木难支。现在正在召集各修为高深之士前去帮忙。", portrait = "\\Head\\天宫\\028.Img", id = "a37118ec8c3a06bcf895e72d")
+            @28 prompt_choice(speaker = "主角", portrait = "主角", id = "ccf68900558fc77f05641a8c", [1 => ("841f0ea8d74e71f62dc02111", "我愿前往相助"), 2 => ("333d9c0f5e343122e0e02354", "待我修炼一番再去前往相助。")], args = ["主角", "主角", "我愿前往相助", "待我修炼一番再去前往相助。", ""])
+            @29 read_choice($S)
+            @30 if ($S == 1) {
+                @31 say("地仙", "带着这块侠客令去找天目山的大愚先生吧", portrait = "\\Head\\天宫\\028.Img", id = "e9b81d3feb645809b4a3d656")
+                @32 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+                @33 return
+            } @34
+            @35 if ($S == 2) {
+                @36 return
+            } @37
+            @38 return
+        } @39
+    } @41
+    @46 proc A {
+        @47 say("地仙", "传闻幽冥鬼王兵败幽冥界，带着神器碎片，率其残兵剩卒逃匿花雨洞二层中，为防止它修养生机之后为祸人间，希望少侠能够组成6人的队伍，使用七宝神仙图，就可进入花雨洞中斩妖除魔，杀怪夺宝了。", portrait = "\\Head\\天宫\\028.Img", id = "7c0ebd840297e41c1db23fbe")
+        @48 prompt_choice(speaker = "主角", portrait = "主角", id = "876274f173d80f78774d8370", [1 => ("8298e73bb11b917165b2592f", "我要进入地图。"), 2 => ("0ca46075b1aa00c63a8b5fb6", "如何获得七宝神仙图？"), 3 => ("75f6384dc4be33e46f35bd06", "还是等等再来吧。")])
+        @49 read_choice($Sl)
+        @50 if ($Sl == 1) {
+            @51 run_task("\\Task\\宝洞\\传送.txt", target = "task\\宝洞\\传送.txt", resolution = "resolved")
+            @52 return
+        } @53
+        @54 if ($Sl == 2) {
+            @55 say("地仙", "如果想要七宝神仙图，需要许多特殊的材料，也只有符纸道人才可以制成。你可以去他那里问问。", portrait = "\\Head\\天宫\\028.Img", id = "998c8bbdc78beb08aa5f1311")
+            @56 return
+        } @57
+        @58 if ($Sl == 3) {
+            @59 return
+        } @60
+    } @61
+    @62 say("地仙", "", portrait = "\\Head\\天宫\\028.Img", id = "9d41c4a7f4134a5051797994")
+    @63 say("主角", "", portrait = "主角", id = "86c3c49f4c657d95aad61ea7")
+    @64 prompt_choice(speaker = "主角", portrait = "主角", id = "0dad00cbae083b2324c3706c", [1 => ("ef1796a79de8a2fd0eb038ab", "我愿前往相助"), 2 => ("c6c422ae97b0ca5ce7dc15cf", "待我修炼一番再去前往相助。")], args = ["主角", "主角", "我愿前往相助", "待我修炼一番再去前往相助。", ""])
+    @65 read_choice($S)
+    @66 if ($S == 1) {
+        @67 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+        @68 return
+    } @69
+    @71 proc C {
+        @72 say("地仙", "新版七星洞二层，九幽魔君现世，魔魄、经验、神器碎片新手玩家获得将不再困难。未飞、一飞、二飞玩家将可以在七星洞二层获得丰厚的奖励", portrait = "\\Head\\天宫\\028.Img", id = "d33dc72eff4ed3a0e07aaba4")
+        @73 say("地仙", "每天的13：00—14：00、20：00—22：00七星洞二层地图中的白怪、绿怪和全新的两个金BOSS九幽魔君及双斧魔将都将给未飞、一飞、二飞玩家带来丰厚的奖励", portrait = "\\Head\\天宫\\028.Img", id = "e24de04722974f89668f30ba")
+        @74 say("地仙", "七星符是进入七星洞二层的必备之物，制造它需要1仙侣结和20000仙币，当然如果有七宝神仙图的话也可以兑换获得七星符。", portrait = "\\Head\\天宫\\028.Img", id = "5ac597894cd51101a80fc2c4")
+        @75 prompt_choice(speaker = "主角", portrait = "主角", id = "896fd19ebfc093ad838c283a", [1 => ("8ca740f8fcc7a73c06a2be80", "我想用仙侣结和仙币换取七星符"), 2 => ("9a0ac3f4bf4e76fcba8da8ff", "我想用七宝神仙图兑换七星符"), 3 => ("437c1b0df028c760cdbf7481", "让我考虑一下")])
+        @76 read_choice($S)
+        @77 if ($S == 1) {
+            @78 say("地仙", "你确定要用1个仙侣结和20000仙币兑换一张七星符吗？", portrait = "\\Head\\天宫\\028.Img", id = "b63767b46e65d1471e74f7bc")
+            @79 prompt_choice(speaker = "主角", portrait = "主角", id = "6aee41252496a6c251a3e085", [1 => ("2d87995199dd0bcacbf6d400", "是的，我要用1个仙侣结和20000仙币兑换"), 2 => ("155bc22b3d1a2dbd8be8e8ac", "让我再考虑一下")], args = ["主角", "主角", "是的，我要用1个仙侣结和20000仙币兑换", "让我再考虑一下", ""])
+            @80 read_choice($s)
+            @81 if ($s == 1) {
+                @82 run_task("\\task\\活动\\钱换七星符.txt", target = "task\\活动\\钱换七星符.txt", resolution = "resolved")
+                @83 return
+            } @84
+            @85 return
+        } @86
+        @87 if ($S == 2) {
+            @88 say("地仙", "你确定要用1张七宝神仙图兑换1张七星符吗？", portrait = "\\Head\\天宫\\028.Img", id = "61621240b8f305beaae2ad60")
+            @89 prompt_choice(speaker = "主角", portrait = "主角", id = "5c620c89665e94e6b5e5c059", [1 => ("bfeedae2a11b8bb25208e7ec", "是的，我要用1张七宝神仙图兑换1张七星符"), 2 => ("896d3454b25c9b176f8746b1", "让我再考虑一下")], args = ["主角", "主角", "是的，我要用1张七宝神仙图兑换1张七星符", "让我再考虑一下", ""])
+            @90 read_choice($s)
+            @91 if ($s == 1) {
+                @92 run_task("\\task\\活动\\图换七星符.txt", target = "task\\活动\\图换七星符.txt", resolution = "resolved")
+                @93 return
+            } @94
+            @95 return
+        } @96
+        @97 if ($S == 3) {
+            @98 return
+        } @99
+    } @100
+}

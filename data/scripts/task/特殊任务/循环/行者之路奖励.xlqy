@@ -1,0 +1,68 @@
+// Migrated from task\特殊任务\循环\行者之路奖励.txt
+#[source(path = "Usr/GameServer/Task/特殊任务/循环/行者之路奖励.txt", sha256 = "ce3894095dcb368cd8bd58c8515e8658f5ca1c7f26544f05e5ec13c1236d2861", bytes = 1248, encoding = "utf-8-sig")]
+#[keep_raw]
+#[allow(legacy_unbalanced)]
+script server "task\\特殊任务\\循环\\行者之路奖励.txt" vpath "\\Task\\特殊任务\\循环\\行者之路奖励.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @2 GetTaskValue("Day", "循环活动", $d) @raw("GetTaskValue(\"Day\",\"循环活动\",$d)")
+        @3 if ($d >= 10) @raw("If($d >= 10)") {
+            @4 SendMsgToSpc("您今日10次的杀怪循环任务已完成") @raw("SendMsgToSpc(\"您今日10次的杀怪循环任务已完成\") ")
+            @5 return @raw("Return")
+        } @6 @raw("EndIf")
+        @7 DelTaskLog($行者之路奖励) @raw("\tDelTaskLog($行者之路奖励)")
+        @8 GetTaskLog($行者之路) @raw("\tGetTaskLog($行者之路)")
+        @9 if ($行者之路 == 0) @raw("If($行者之路==0)") {
+            @10 GetKillNum($狼牙猪妖) @raw("    GetKillNum($狼牙猪妖)")
+            @11 GetKillNum($黑猪妖) @raw("    GetKillNum($黑猪妖)")
+            @12 GetKillNum($双斧猪妖) @raw("    GetKillNum($双斧猪妖)")
+            @13 GetKillNum($白猪妖) @raw("    GetKillNum($白猪妖)")
+            @14 GetKillNum($黑狼妖) @raw("    GetKillNum($黑狼妖)")
+            @15 if ($狼牙猪妖 < 3) @raw("If($狼牙猪妖<<3)") {
+                @16 return @raw("Return")
+            } @17 @raw("EndIf")
+            @18 if ($白猪妖 < 3) @raw("If($白猪妖<<3)") {
+                @19 return @raw("Return")
+            } @20 @raw("EndIf")
+            @21 if ($黑猪妖 < 3) @raw("If($黑猪妖<<3)") {
+                @22 return @raw("Return")
+            } @23 @raw("EndIf")
+            @24 if ($黑狼妖 < 3) @raw("If($黑狼妖<<3)") {
+                @25 return @raw("Return")
+            } @26 @raw("EndIf")
+            @27 if ($双斧猪妖 < 3) @raw("If($双斧猪妖<<3)") {
+                @28 return @raw("Return")
+            } @29 @raw("EndIf")
+            @30 GetClassLevel($cl) @raw("GetClassLevel($cl)")
+            @31 if ($cl < 2) @raw("If($cl<<2)") {
+                @32 AddExp(22800) @raw(" AddExp(22800)")
+            } @33 @raw("EndIf")
+            @34 if ($cl == 2) @raw("If($cl==2)") {
+                @35 AddExp(45600) @raw(" AddExp(45600)")
+            } @36 @raw(" EndIf")
+            @37 if ($cl == 3) @raw(" If($cl==3)") {
+                @38 AddExp(68400) @raw(" AddExp(68400)")
+            } @40 @raw("EndIf\t           GiveGold(860)")
+            @40 GiveGold(860) @raw("GiveGold(860)")
+            @41 SetTaskVar($行者之路, 0) @raw("\t           SetTaskVar($行者之路,0)")
+            @42 DelTaskVar("行者之路") @raw("\t\t   DelTaskVar(\"行者之路\")")
+            @43 GetTaskValue("Day", "循环活动", $d) @raw("GetTaskValue(\"Day\",\"循环活动\",$d)")
+            @44 if ($d >= 10) @raw("If($d >= 10)") {
+                @45 SendMsgToSpc("您今日10次的杀怪循环任务已完成") @raw("SendMsgToSpc(\"您今日10次的杀怪循环任务已完成\") ")
+                @46 return @raw("Return")
+            } @47 @raw("EndIf")
+            @48 if ($cl == 4) @raw("If($cl == 4)") {
+                @49 AddExp(100000) @raw("AddExp(100000)")
+            } @50 @raw("EndIf")
+            @52 AddTaskValue("Day", "循环活动", 1) @raw("AddTaskValue(\"Day\",\"循环活动\",1)")
+            @53 DelKillNpc("狼牙猪妖") @raw("\t\t   DelKillNpc(\"狼牙猪妖\")")
+            @54 DelKillNpc("血刀猪妖") @raw("\t\t   DelKillNpc(\"血刀猪妖\")")
+            @55 DelKillNpc("双斧猪妖") @raw("\t\t   DelKillNpc(\"双斧猪妖\")")
+            @56 DelKillNpc("食人妖女") @raw("\t\t   DelKillNpc(\"食人妖女\")")
+            @57 DeleTaskLog($行者之路) @raw("\t DeleTaskLog($行者之路)")
+            @60 AddEffect("\\Skill\\效果\\任务\\007.txt") @raw("\tAddEffect(\"\\Skill\\效果\\任务\\007.txt\");")
+            @63 return @raw("        Return  ")
+        } @64 @raw("\tEndIf")
+        @65 return @raw("Return")
+        @66 end_if @raw("EndIf")
+    } @68 @raw("EndProc")
+}

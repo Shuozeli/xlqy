@@ -1,0 +1,7 @@
+// Migrated from task\杭州城\补送桂花糕.txt
+#[source(path = "Usr/GameServer/Task/杭州城/补送桂花糕.txt", sha256 = "8358e2f88fa592d980f16500f3befb161b6b32919d5109d096c91f9c16ef05ca", bytes = 42, encoding = "utf-8-sig")]
+script server "task\\杭州城\\补送桂花糕.txt" vpath "\\Task\\杭州城\\补送桂花糕.txt" {
+    @1 proc Main {
+        @2 GiveItem("桂花糕", 1)
+    } @3
+}

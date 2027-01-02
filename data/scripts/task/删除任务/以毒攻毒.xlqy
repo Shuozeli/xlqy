@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\以毒攻毒.txt
+#[source(path = "Usr/GameServer/Task/删除任务/以毒攻毒.txt", sha256 = "24eb3b9dfb032a3d9b64cba7fbdf1677e988b1272f74b0f67d2d01f3b543a053", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\以毒攻毒.txt" vpath "\\Task\\删除任务\\以毒攻毒.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($以毒攻毒)
+        @3 if ($以毒攻毒 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($以毒攻毒)
+        @8 SetTaskVar($以毒攻毒, 0)
+        @9 SendMsgToSpc("以毒攻毒已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

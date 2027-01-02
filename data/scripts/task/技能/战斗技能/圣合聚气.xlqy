@@ -1,0 +1,8 @@
+// Migrated from task\技能\战斗技能\圣合聚气.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/圣合聚气.txt", sha256 = "4510e86215130ba6bd25f6e843e1e78923a394e579e61056cd746b1dff1aa2a8", bytes = 104, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\圣合聚气.txt" vpath "\\Task\\技能\\战斗技能\\圣合聚气.txt" {
+    @1 proc Main {
+        @3 AddSkill("\\Skill\\释家\\禅宗\\002.txt")
+        @4 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @5
+}

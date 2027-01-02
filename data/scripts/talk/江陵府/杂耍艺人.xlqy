@@ -1,0 +1,7 @@
+// Migrated from talk\江陵府\杂耍艺人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/杂耍艺人.txt", sha256 = "0b5f8db1930233bbf06f930a9d1f45cbc58cf28b8e408cc29a5b4a5c230afac7", bytes = 119, encoding = "utf-8-sig")]
+on_talk npc("江陵府/杂耍艺人") id "talk\\江陵府\\杂耍艺人.txt" vpath "\\Talk\\江陵府\\杂耍艺人.txt" {
+    @1 proc Main {
+        @2 say("杂耍艺人", "有钱的捧个钱场,没钱的捧个人场.", portrait = "\\head\\城镇\\路人\\005.Img", id = "ebba5ce40a8e50a3403a3c4a")
+    } @3
+}

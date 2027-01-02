@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\菩提一气.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/菩提一气.txt", sha256 = "6a00559037f46090a81e6d41ffb091add89baeca69b0a27c7f7920395a9228bd", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\菩提一气.txt" vpath "\\Task\\技能\\战斗技能\\菩提一气.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 20) {
+            @4 return
+        } @5
+        @6 TakeGold(20)
+        @9 AddSkill("\\Skill\\释家\\武道\\006.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

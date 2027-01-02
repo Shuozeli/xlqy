@@ -1,0 +1,25 @@
+// Migrated from task\江陵府\杨玉欢奖励2.txt
+#[source(path = "Usr/GameServer/Task/江陵府/杨玉欢奖励2.txt", sha256 = "6951d683208e09068caf201f8f56b7f7a3dbc2b14477b433c0ed4e8298d1643d", bytes = 356, encoding = "utf-8-sig")]
+script server "task\\江陵府\\杨玉欢奖励2.txt" vpath "\\Task\\江陵府\\杨玉欢奖励2.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 59) {
+            @4 return
+        } @5
+        @6 GetTaskLog($比翼空愿)
+        @7 if ($比翼空愿 == 2) {
+            @8 GetItem("比翼斗篷", 1, $dp)
+            @9 if ($dp < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("比翼斗篷", 1)
+            @13 GiveGold(820)
+            @14 AddExp(67000)
+            @15 AddFame(1)
+            @16 SetTaskLog($比翼空愿, 3)
+            @17 SetTaskVar($比翼空愿, 4)
+            @18 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @19 return
+        } @20
+    } @21
+}

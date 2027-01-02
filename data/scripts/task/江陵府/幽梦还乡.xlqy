@@ -1,0 +1,26 @@
+// Migrated from task\江陵府\幽梦还乡.txt
+#[source(path = "Usr/GameServer/Task/江陵府/幽梦还乡.txt", sha256 = "1dff6c756372db1cdaa073a1fc1a1cc4f67e74695e9e824805a58f3eed633378", bytes = 380, encoding = "utf-8-sig")]
+script server "task\\江陵府\\幽梦还乡.txt" vpath "\\Task\\江陵府\\幽梦还乡.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 57) {
+            @4 return
+        } @5
+        @6 GetTaskLog($幽梦还乡)
+        @8 if ($幽梦还乡 == 0) {
+            @9 GetItem(raw("(\"尸骨\""), 7, $sg)
+            @10 if ($sg < 7) {
+                @11 return
+            } @12
+            @13 TakeItem(raw("(\"尸骨\""), 7)
+            @14 GiveGold(780)
+            @15 AddExp(59000)
+            @16 AddFame(1)
+            @17 SetTaskLog($幽梦还乡, 1)
+            @18 SetTaskVar($幽梦还乡, 2)
+            @19 DelTaskVar("幽梦还乡")
+            @21 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @22 return
+        } @23
+    } @24
+}

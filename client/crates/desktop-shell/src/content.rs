@@ -17,7 +17,7 @@ const REQUIRED: [(&str, bool); 4] = [
     ("data", true),
     ("assets", true),
     ("assets/asset-registry.json", false),
-    ("data/tasks/task_ir.json", false),
+    ("data/tasks/scripts.fbs", false),
 ];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -121,7 +121,7 @@ mod tests {
         std::fs::create_dir_all(directory.path().join("data/tasks")).unwrap();
         std::fs::create_dir_all(directory.path().join("assets")).unwrap();
         std::fs::write(directory.path().join("assets/asset-registry.json"), "{}").unwrap();
-        std::fs::write(directory.path().join("data/tasks/task_ir.json"), "{}").unwrap();
+        std::fs::write(directory.path().join("data/tasks/scripts.fbs"), "fbs").unwrap();
         directory
     }
 
@@ -168,7 +168,7 @@ mod tests {
         // Arrange
         let packaged = complete("content-fallback");
         let broken = complete("content-broken");
-        std::fs::remove_file(broken.path().join("data/tasks/task_ir.json")).unwrap();
+        std::fs::remove_file(broken.path().join("data/tasks/scripts.fbs")).unwrap();
         let flag = format!("{FLAG}={}", broken.path().display());
 
         // Act
@@ -181,7 +181,7 @@ mod tests {
         .unwrap_err();
 
         // Assert
-        assert!(error.0.contains("缺少 data/tasks/task_ir.json"), "{error}");
+        assert!(error.0.contains("缺少 data/tasks/scripts.fbs"), "{error}");
         assert!(error.0.contains("验证并修复"), "{error}");
     }
 

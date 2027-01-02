@@ -1,0 +1,82 @@
+// Migrated from talk\杭州城\梁老伯.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/梁老伯.txt", sha256 = "d38500857a3ebac2632ad274fcdc80ee31b6fc4608d9107389e158f825fc5300", bytes = 2727, encoding = "utf-8-sig")]
+on_talk npc("杭州城/梁老伯") id "talk\\杭州城\\梁老伯.txt" vpath "\\Talk\\杭州城\\梁老伯.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 50) {
+            @4 return
+        } @5
+        @6 if ($镇妖之石 == 0) {
+            @7 say("梁老伯", "哎,本村的镇妖石被破坏了，最近几日附近的妖怪经常来骚扰村民，请少侠帮帮忙打3种人形怪的灵魂来，好让我们重做一个镇妖石", portrait = "\\head\\城镇\\老人\\003.Img", id = "3a9537533bdfb6b78921dbae")
+            @8 prompt_choice(speaker = "主角", portrait = "主角", id = "5ffcab1e8274ed43c7db1d02", [1 => ("66319e99f6406a844a73a261", "好吧"), 2 => ("87a988cd7e2b79e55631bbb2", "挺可怕的,不去了")], args = ["主角", "主角", "好吧", "挺可怕的,不去了", ""])
+            @9 read_choice($Sel)
+            @10 if ($Sel == 1) {
+                @11 say("主角", "不知老伯所说的灵魂是哪几种?在哪能找到呢?", portrait = "主角", id = "9a26705d2f9a45c61a32dfae")
+                @12 say("梁老伯", "老夫所说的是武夷山秘道那些骷髅的灵魂,正所谓以毒攻毒,集中这些骷髅的魂魄才能达到镇妖的效果.", portrait = "\\head\\城镇\\老人\\003.Img", id = "7c62e3e5fe0a29843b9471d2")
+                @13 say("梁老伯", "少侠只需取回拾骨骷髅,流星骷髅和鬼火骷髅的灵魂各10个即可", portrait = "\\head\\城镇\\老人\\003.Img", id = "f8d335220e68cf25e3e443fe")
+                @14 say("主角", "好的,我知道了", portrait = "主角", id = "b25092a9880d3b5cf515419d")
+                @15 AddTaskLog("镇妖之石")
+                @16 SetTaskVar($镇妖之石, 1)
+                @17 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @18 return
+            } @19
+            @20 if ($Sel == 2) {
+                @21 say("梁老伯", "看来我只有找别人帮忙了.", portrait = "\\head\\城镇\\老人\\003.Img", id = "ef787a357f7b828510922ff2")
+                @22 return
+            } @23
+            @24 return
+        } @25
+        @26 if ($镇妖之石 == 1) {
+            @27 GetItem("拾骨魂魄", 10, $sg)
+            @28 GetItem("流星魂魄", 10, $lx)
+            @29 GetItem("鬼火魂魄", 10, $gh)
+            @30 if ($sg < 10) {
+                @31 say("梁老伯", "拾骨骷髅的魂魄还不够.", portrait = "\\head\\城镇\\老人\\003.Img", id = "fbeb922076c160054d5090d0")
+                @32 return
+            } @33
+            @34 if ($lx < 10) {
+                @35 say("梁老伯", "流星骷髅的魂魄还不够.", portrait = "\\head\\城镇\\老人\\003.Img", id = "8a208d438d67c9be20369125")
+                @36 return
+            } @37
+            @38 if ($gh < 10) {
+                @39 say("梁老伯", "鬼火骷髅的魂魄还不够.", portrait = "\\head\\城镇\\老人\\003.Img", id = "58a1a62c751d535fe45bfcd2")
+                @40 return
+            } @41
+            @42 say("梁老伯", "多谢少侠帮忙.", portrait = "\\head\\城镇\\老人\\003.Img", id = "10d58ceaae0927ce50345150", args = ["\\head\\城镇\\老人\\003.Img", "梁老伯", malformed("多谢少侠帮忙.") @raw("\"多谢少侠帮忙.")])
+            @43 run_task("\\Task\\杭州城\\镇妖之石.txt", target = "task\\杭州城\\镇妖之石.txt", resolution = "resolved")
+            @44 return
+        } @45
+        @47 if ($镇妖之石 < 2) {
+            @48 return
+        } @49
+        @50 if ($云上仙人 == 0) {
+            @51 say("梁老伯", "魂魄虽然收集齐了,可还需要找会法力的人去制作才行,少侠能否拿着这些灵魂到武夷山找云上仙人,请他帮忙制作镇妖石?", portrait = "\\head\\城镇\\老人\\003.Img", id = "dcdc15f8ce7c3610c4c50f89")
+            @52 prompt_choice(speaker = "主角", portrait = "主角", id = "e4cf946bc1ff1924ea7eb003", [1 => ("0a7b62033072fd127a99cc8f", "帮人帮到底"), 2 => ("2931a58bdf7ed51a44b76a27", "好麻烦呀")], args = ["主角", "主角", "帮人帮到底", "好麻烦呀", ""])
+            @53 read_choice($Sel)
+            @54 if ($Sel == 1) {
+                @55 AddTaskLog("云上仙人")
+                @56 SetTaskVar($云上仙人, 1)
+                @57 return
+            } @58
+            @59 if ($Sel == 2) {
+                @60 say("梁老伯", "看来我只有找别人帮忙了.", portrait = "\\head\\城镇\\老人\\003.Img", id = "8a22d344f5fcd7f74e1b5375")
+                @61 return
+            } @62
+            @63 return
+        } @64
+        @66 if ($云上仙人 == 3) {
+            @67 GetItem("镇妖灵石", 1, $zy)
+            @68 if ($zy < 1) {
+                @69 say("梁老伯", "唉,什么时候能寻回镇妖石啊?", portrait = "\\head\\城镇\\老人\\003.Img", id = "c076f36956228d138b5807a6")
+                @70 return
+            } @71
+            @72 say("梁老伯", "实在太好了,村民得救了,多谢少侠!", portrait = "\\head\\城镇\\老人\\003.Img", id = "9aeb2216b0e9a7c3ad30da53")
+            @73 run_task("\\Task\\杭州城\\云上仙人.txt", target = "task\\杭州城\\云上仙人.txt", resolution = "resolved")
+            @74 return
+        } @75
+        @76 if ($云上仙人 > 3) {
+            @77 say("梁老伯", "这西湖的景色真不错.", portrait = "\\head\\城镇\\老人\\003.Img", id = "ecaf19bd84553f1185c70bc7")
+            @78 return
+        } @79
+    } @80
+}

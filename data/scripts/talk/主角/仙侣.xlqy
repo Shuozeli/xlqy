@@ -1,0 +1,24 @@
+// Migrated from talk\主角\仙侣.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\仙侣.txt", sha256 = "34a5676138697bf621713ecf25db6c90d7b73077d57c2c9b242a755f6376b7eb", bytes = 948, encoding = "gb18030")]
+on_talk npc("主角/仙侣") id "talk\\主角\\仙侣.txt" vpath "\\Talk\\主角\\仙侣.txt" {
+    @1 proc Main {
+        @2 FadeOut()
+        @4 say("仙侣使者", "上古传说，神魔大战，不周山折，天陷西北，地陷西南，五色灵石，女娲补天", portrait = "\\Head\\天宫\\036.img", id = "171252fdb4905f0cd46e63b3")
+        @5 say("仙侣使者", "这传说至今已有数千年，然而却有几个秘密一直困扰着世人", portrait = "\\Head\\天宫\\036.img", id = "c78a51a2c489142fe2ec6c68")
+        @6 say("仙侣使者", "当年传说中的神通无穷的神魔今又何在？女娲补天所剩五块灵石又在何处？这五块灵石到底存在着什么秘密？现今流行的修仙修魔之说根据何在？除了艰难的修炼又有否捷径可走......", portrait = "\\Head\\天宫\\036.img", id = "37ab3e7b16a6df6b57832bec")
+        @7 say("仙侣使者", "让我们随着故事老人的娓娓道来,去追寻这一个个亘古相传的神秘传说吧!", portrait = "\\Head\\天宫\\036.img", id = "32501100ee13bd40c51c867d")
+        @8 FadeIn()
+        @9 say("仙侣使者", "我可以免费把你送到故事老人那，少侠是否需要我送你一程呢？", portrait = "\\Head\\天宫\\036.img", id = "58e425991909b6e83835f083")
+        @10 prompt_choice(speaker = "主角", portrait = "主角", id = "2a0c47a68d3a7d96988fbd70", [1 => ("008a89f8e2b54e42eb8e3764", "多谢帮忙"), 2 => ("0b4b546c0b78861d23f5dfb0", "不需要")], args = ["主角", "主角", "多谢帮忙", "不需要", ""])
+        @11 read_choice($Sel)
+        @12 if ($Sel == 1) {
+            @13 run_task("\\trap\\华东\\杭州城\\新手\\故事老人.txt", target = "trap\\华东\\杭州城\\新手\\故事老人.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @16 if ($Sel == 2) {
+            @17 say("仙侣使者", "亘古的传说还需要少侠亲自去揭开哦.", portrait = "\\Head\\天宫\\036.img", id = "2ec030ed176a8b0e1a6cf91e")
+            @18 return
+        } @19
+        @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @22
+}

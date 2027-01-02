@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\【启缘篇】送桂花糕.txt
+#[source(path = "Usr/GameServer/Task/删除任务/【启缘篇】送桂花糕.txt", sha256 = "823280d1a68ab3bc70cb400065ed799a2d3263cce7bd583e3c5fbdf76f2925d3", bytes = 322, encoding = "utf-8-sig")]
+script server "task\\删除任务\\【启缘篇】送桂花糕.txt" vpath "\\Task\\删除任务\\【启缘篇】送桂花糕.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($【启缘篇】送桂花糕)
+        @3 if ($【启缘篇】送桂花糕 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($【启缘篇】送桂花糕)
+        @8 SetTaskVar($送桂花糕, 0)
+        @9 SendMsgToSpc("【启缘篇】送桂花糕已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

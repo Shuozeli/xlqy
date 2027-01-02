@@ -1,0 +1,53 @@
+// Migrated from talk\杭州城\石痴张.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/石痴张.txt", sha256 = "57694868cddf4334e8937ea3db5eebe84e46775392b7d64fa9cfb8c327dd5057", bytes = 1637, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/石痴张") id "talk\\杭州城\\石痴张.txt" vpath "\\Talk\\杭州城\\石痴张.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("收集魔心", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("石痴张", "真是太感谢少侠了!", portrait = "\\head\\城镇\\公子\\007.Img", id = "5522aad0e54f36a95b694952")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 34) {
+            @9 say("石痴张", "不知何日才能完成我的心愿？", portrait = "\\head\\城镇\\公子\\007.Img", id = "82bf2b4872cd18e2a1bab4a4")
+            @10 return
+        } @11
+        @13 if ($收集魔心 == 0) {
+            @14 say("石痴张", "不知何日才能完成我的心愿？", portrait = "\\head\\城镇\\公子\\007.Img", id = "b761f268824292e9451e37a5")
+            @15 say("主角", "你出什么事了？", portrait = "主角", id = "7d694f83b6252c8d64bd0274")
+            @16 say("张石痴", "我这人好收集奇石，数年来我已集齐了杭州城附近的各类奇石，只差一种--<color=255,128,0>岩魔之心</color>。你若能帮我找到我定有重谢。", portrait = "\\head\\城镇\\公子\\007.Img", id = "afb994a23e8fec20d1417e93")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "d71a2132e111e1e884d79513", [1 => ("ba2cfaca97dd21f241e7ba5b", "我这就去."), 2 => ("6fedba65d7672b21f02aae20", "我还有事，你自己去吧.")], args = ["主角", "主角", "我这就去.", "我还有事，你自己去吧.", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("石痴张", "太谢谢您了.", portrait = "\\head\\城镇\\公子\\007.Img", id = "728a67bd18b7c608e35f8505")
+                @21 AddTaskLog("收集魔心")
+                @22 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @23 SetTaskVar($收集魔心, 1)
+                @24 return
+            } @25
+            @26 if ($Sel == 2) {
+                @27 say("石痴张", "那我找别人吧。", portrait = "\\head\\城镇\\公子\\007.Img", id = "de455c3ed7406eef98853fe6")
+                @28 return
+            } @29
+            @30 return
+        } @31
+        @33 if ($收集魔心 == 1) {
+            @34 GetItem("岩魔之心", 1, $ymzx)
+            @35 if ($ymzx < 1) {
+                @36 say("石痴张", "唉，就差一块啊！", portrait = "\\head\\城镇\\公子\\007.Img", id = "a5caf0bc2e5d5d33a7ff4660")
+                @37 return
+            } @38
+            @39 say("主角", "是这块石头吧!", portrait = "主角", id = "e151caa582ec131cc54b1f8d")
+            @40 say("石痴张", "就是它，真是太感谢少侠了!多年心愿终于完成了！", portrait = "\\head\\城镇\\公子\\007.Img", id = "d60dcbf1d3f06f9017a2c762")
+            @42 run_task("\\Task\\杭州城\\石痴张奖励.txt", target = "task\\杭州城\\石痴张奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+        @46 if ($收集魔心 > 2) {
+            @47 say("石痴张", "真是太感谢少侠了!", portrait = "\\head\\城镇\\公子\\007.Img", id = "cdde6a7f154c855f0395ee34")
+            @48 return
+        } @49
+        @50 return
+        @51 end_if
+    } @52
+}

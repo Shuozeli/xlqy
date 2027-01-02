@@ -1,0 +1,55 @@
+// Migrated from task\杭州城\小兰奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/小兰奖励.txt", sha256 = "59992cf2200deb63b58614ae6409dae8661394d234e38103e18d3854cdcf1b4b", bytes = 940, encoding = "utf-8-sig")]
+script server "task\\杭州城\\小兰奖励.txt" vpath "\\Task\\杭州城\\小兰奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 19) {
+            @4 return
+        } @5
+        @7 GetTaskLog($铁匠的烦恼)
+        @9 if ($铁匠的烦恼 == 1) {
+            @10 SetTaskLog($铁匠的烦恼, 2)
+            @11 SetTaskVar($铁匠的烦恼, 3)
+            @12 return
+        } @13
+        @15 if ($铁匠的烦恼 == 2) {
+            @16 SetTaskLog($铁匠的烦恼, 3)
+            @17 SetTaskVar($铁匠的烦恼, 4)
+            @18 return
+        } @19
+        @21 if ($铁匠的烦恼 == 3) {
+            @22 AddExp(2000)
+            @23 GiveGold(150)
+            @24 AddFame(1)
+            @25 GetSex($S)
+            @26 GetProfession($P)
+            @27 if ($S == 0) {
+                @28 if ($P == 1) {
+                    @29 GiveTaskItem("瀚宇法袍", 0, 2, 0)
+                } @30
+                @31 if ($P == 2) {
+                    @32 GiveTaskItem("乾坤战袍", 0, 2, 0)
+                } @33
+                @34 if ($P == 0) {
+                    @35 GiveTaskItem("白虎之铠", 0, 2, 0)
+                } @36
+            } @37
+            @38 if ($S == 1) {
+                @39 if ($P == 1) {
+                    @40 GiveTaskItem("紫魔法裙", 0, 2, 0)
+                } @41
+                @42 if ($P == 2) {
+                    @43 GiveTaskItem("销魂羽衣", 0, 2, 0)
+                } @44
+                @45 if ($P == 0) {
+                    @46 GiveTaskItem("女娲战袍", 0, 2, 0)
+                } @47
+            } @48
+            @49 SetTaskLog($铁匠的烦恼, 4)
+            @50 SetTaskVar($铁匠的烦恼, 5)
+            @51 DelTaskVar("铁匠的烦恼")
+            @52 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @53 return
+        } @54
+    } @56
+}

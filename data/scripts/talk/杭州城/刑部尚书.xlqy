@@ -1,0 +1,76 @@
+// Migrated from talk\杭州城\刑部尚书.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/刑部尚书.txt", sha256 = "0239790a22f6fa8f3050296e57992b9bab69bb716a01beab4451c67c7ff7d4a4", bytes = 2884, encoding = "utf-8-sig")]
+on_talk npc("杭州城/刑部尚书") id "talk\\杭州城\\刑部尚书.txt" vpath "\\Talk\\杭州城\\刑部尚书.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 36) {
+            @4 say("刑部尚书", "身正不怕影斜......", portrait = "\\Head\\城镇\\老板\\028.img", id = "2fbe91d75f6a92cbe5b5f4bd")
+            @5 return
+        } @6
+        @8 if ($无师自通 < 2) {
+            @9 say("刑部尚书", "我现在有公务在身不能与你多说......", portrait = "\\Head\\城镇\\老板\\028.img", id = "4c271dcd6478e6e84c33de39")
+            @10 return
+        } @11
+        @13 if ($刑部尚书 == 0) {
+            @14 run_task("\\Task\\杭州城\\找尚书大人.txt", target = "task\\杭州城\\找尚书大人.txt", resolution = "resolved")
+            @15 say("主角", "尚书大人，我想向你打听一下……", portrait = "主角", id = "7d75a903350a0ed142535742")
+            @16 say("刑部尚书", "你先不要说，我现在正缺人手，刚才接到消息，有四个凶徒犯了案，现在逃到<color=255,128,64>奇石洞</color>去了，你去把他们抓回来,死活不论!", portrait = "\\Head\\城镇\\老板\\028.img", id = "4cca56f36db8c0b86cab2378")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "6eaa07728ae9b82e3cb25dfa", [1 => ("746c5316d3b4da6fc030d76f", "接受"), 2 => ("757be283704c0e5988861fc0", "不接受")], args = ["主角", "主角", "接受", "不接受", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("刑部尚书", "他们四个人都很厉害,你要小心!", portrait = "\\Head\\城镇\\老板\\028.img", id = "317d9e9404e31ae2bc64e720")
+                @21 AddTaskLog("【八仙】缉捕凶徒")
+                @22 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @23 SetTaskVar($刑部尚书, 1)
+                @24 return
+            } @25
+            @27 return
+        } @28
+        @30 if ($刑部尚书 == 1) {
+            @31 GetItem("大凶徒头颅", 1, $大头)
+            @32 GetItem("二凶徒头颅", 1, $二头)
+            @33 GetItem("三凶徒头颅", 1, $三头)
+            @34 GetItem("四凶徒头颅", 1, $四头)
+            @35 if ($大头 < 1) {
+                @36 say("刑部尚书", "人没抓齐啊,再努努力吧!", portrait = "\\Head\\城镇\\老板\\028.img", id = "df43d6f24178afb9de053333")
+                @37 return
+            } @38
+            @39 if ($二头 < 1) {
+                @40 say("刑部尚书", "人没抓齐啊,再努努力吧!", portrait = "\\Head\\城镇\\老板\\028.img", id = "ccac399b7516462f3f279d34")
+                @41 return
+            } @42
+            @43 if ($三头 < 1) {
+                @44 say("刑部尚书", "人没抓齐啊,再努努力吧!", portrait = "\\Head\\城镇\\老板\\028.img", id = "db6d35b520562a9cc0f58523")
+                @45 return
+            } @46
+            @47 if ($四头 < 1) {
+                @48 say("刑部尚书", "人没抓齐啊,再努努力吧!", portrait = "\\Head\\城镇\\老板\\028.img", id = "361cdb49c27287ce21f28e79")
+                @49 return
+            } @50
+            @51 say("刑部尚书", "嗯，人是抓住了，不过我还不能把在世元神给你，听说<color=255,128,64>杭州城</color>里的<color=255,128,64>赵大妈</color>，身子一直有病，你想办法帮帮她吧!", portrait = "\\Head\\城镇\\老板\\028.img", id = "a062e57a34d7f5840f325749")
+            @52 say("主角", "......好吧!", portrait = "主角", id = "1507bdaa3cdc5b07f381153b")
+            @54 AddTaskLog("【八仙】帮助赵大妈")
+            @55 run_task("\\Task\\杭州城\\刑部尚书的奖励.txt", target = "task\\杭州城\\刑部尚书的奖励.txt", resolution = "resolved")
+            @57 return
+        } @58
+        @60 if ($刑部尚书 <= 3) {
+            @61 say("刑部尚书", "赵大妈也不容易，多帮帮她吧！", portrait = "\\Head\\城镇\\老板\\028.img", id = "57b716540ac7ac803e20c70e")
+            @62 return
+        } @63
+        @65 if ($刑部尚书 == 4) {
+            @66 say("刑部尚书", "嗯，不错!我听说你想办法帮赵大妈医好了病，好吧，国舅爷的在世元神就交给你!", portrait = "\\Head\\城镇\\老板\\028.img", id = "1b012c85c51100d82384bfed")
+            @67 run_task("\\Task\\杭州城\\再找尚书.txt", target = "task\\杭州城\\再找尚书.txt", resolution = "resolved")
+            @69 return
+        } @70
+        @72 if ($刑部尚书 >= 5) {
+            @73 GetItem("曹国舅元神", 1, $tmp)
+            @74 if ($tmp < 1) {
+                @75 say("刑部尚书", "请将此物保管好！不要落入坏人的手里！", portrait = "\\Head\\城镇\\老板\\028.img", id = "f8a918eef52beea0df0830a5")
+                @76 run_task("\\Task\\杭州城\\补曹国舅元神.txt", target = "task\\杭州城\\补曹国舅元神.txt", resolution = "resolved")
+                @77 return
+            } @78
+            @79 say("刑部尚书", "事情是一件接着一件，真是累啊......", portrait = "\\Head\\城镇\\老板\\028.img", id = "184aed7c30fbcde07c67ef81")
+            @80 return
+        } @81
+    } @82
+}

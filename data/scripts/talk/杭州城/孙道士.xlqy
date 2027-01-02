@@ -1,0 +1,48 @@
+// Migrated from talk\杭州城\孙道士.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/孙道士.txt", sha256 = "2995ae2aa40360947d97f009ae9bc1173957aa6351cbc9343005b4a95bbd7e85", bytes = 1983, encoding = "utf-8-sig")]
+on_talk npc("杭州城/孙道士") id "talk\\杭州城\\孙道士.txt" vpath "\\Talk\\杭州城\\孙道士.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 30) {
+            @4 say("孙道士", "天意难为啊...", portrait = "\\Head\\城镇\\特色\\004.img", id = "c63449adcb78d2e5592fb635")
+            @5 return
+        } @6
+        @8 if ($寻找翻天印 == 0) {
+            @9 say("孙道士", "天意，莫非这就是天意？", portrait = "\\Head\\城镇\\特色\\004.img", id = "944a4235d957fd72cb8820f3")
+            @10 say("主角", "道长，你说什么天意不天意呢？", portrait = "主角", id = "fc2ee2aba38783a4d57f221c")
+            @11 say("孙道士", "当年孙大圣大闹天宫时，天宫有一神器，名为翻天印，本是玉帝所用。当时不甚掉落凡间，被一妖怪所得。从此魔功大进，近日可能就要破除翻天印上的封印，后果真是不堪设想啊!", portrait = "\\Head\\城镇\\特色\\004.img", id = "98dbdd098582894855cb26f1")
+            @12 say("主角", "有这么厉害？", portrait = "主角", id = "6c84d54e935d0c5abf456c39")
+            @13 say("孙道士", "苍生怕是要有劫难了!", portrait = "\\Head\\城镇\\特色\\004.img", id = "010c78f797896f622b9c0590")
+            @14 say("主角", "那要怎么办才好？", portrait = "主角", id = "6b66b8a2ff2b41aa2f62c0c3")
+            @15 say("孙道士", "此妖怪叫<color=255,128,64>青翼蝠王</color>就在<color=255,128,64>七星洞</color>中，少侠一身武功，贫道希望你去将翻天印夺回来。", portrait = "\\Head\\城镇\\特色\\004.img", id = "775691637a0a21b5c6371f80")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "2a8d3254366d85f150312ace", [1 => ("f2f79e3d000447f695f128de", "好吧，我倒要看看什么好东西！"), 2 => ("9a78e7df42b6b184632042bd", "懒得理你！"), 3 => ("926f23ae3065b42e09ecb027", "\\Head\\城镇\\特色\\004.img")])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 AddTaskLog("翻天印")
+                @20 SetTaskVar($寻找翻天印, 1)
+                @21 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @22 return
+            } @23
+            @24 if ($Sel == 2) {
+                @25 say("孙道士", "一旦被妖怪破除印封，苍生就要遭殃了，贫道只能再寻有志之士拯救了。", portrait = "\\Head\\城镇\\特色\\004.img", id = "9c20292b5d3cc8a6ad8d70f4")
+                @26 return
+            } @27
+            @28 return
+        } @29
+        @32 if ($寻找翻天印 == 1) {
+            @33 GetItem("翻天印", 1, $tmp)
+            @34 if ($tmp < 1) {
+                @35 say("孙道士", "那个妖怪很厉害，少侠一路小心啊！", portrait = "\\Head\\城镇\\特色\\004.img", id = "c0181cd513eb828eeec590cd")
+                @36 return
+            } @37
+            @39 say("孙道士", "少侠真是武功盖世啊，除掉了这些妖怪实乃苍生之幸啊！", portrait = "\\Head\\城镇\\特色\\004.img", id = "184ffde87581da07d0f9a96a")
+            @40 run_task("\\Task\\杭州城\\孙道士的奖励.txt", target = "task\\杭州城\\孙道士的奖励.txt", resolution = "resolved")
+            @41 SetTaskVar($寻找翻天印, 2)
+            @42 return
+        } @43
+        @45 if ($孙道士 >= 2) {
+            @46 say("孙道士", "苍生之幸啊！", portrait = "\\Head\\城镇\\特色\\004.img", id = "61d60295ea1149381a58ef8b")
+            @47 return
+        } @48
+    } @50
+}

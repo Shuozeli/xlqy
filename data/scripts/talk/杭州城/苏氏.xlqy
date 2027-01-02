@@ -1,0 +1,60 @@
+// Migrated from talk\杭州城\苏氏.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/苏氏.txt", sha256 = "95ea0e45964fd928206c6f00de0bd3a065d6a994d2d84c2f63659ef36ac60a84", bytes = 2333, encoding = "utf-8-sig")]
+on_talk npc("杭州城/苏氏") id "talk\\杭州城\\苏氏.txt" vpath "\\Talk\\杭州城\\苏氏.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 10) {
+            @4 say("苏氏", "昨天晚上做了一个奇怪的梦...", portrait = "\\Head\\城镇\\夫人\\013.img", id = "c5ac04123c406b4d747cf0cb")
+            @5 return
+        } @6
+        @8 GetTeamNum($人数)
+        @9 if ($人数 != 2) {
+            @10 TellTwoPersonQuest("talk\\杭州城\\苏氏.txt")
+            @10 say("苏氏", "昨天晚上做了一个奇怪的梦...", portrait = "\\Head\\城镇\\夫人\\013.img", id = "af4fbc9b9bdbc8c88311b425")
+            @11 return
+        } @12
+        @14 GetPartner($情侣)
+        @15 if ($情侣 != 1) {
+            @16 say("苏氏", "昨天晚上做了一个奇怪的梦...", portrait = "\\Head\\城镇\\夫人\\013.img", id = "514136eb8890bbf2c292f607")
+            @17 return
+        } @18
+        @20 GetTeamPartner($队友情侣)
+        @21 if ($队友情侣 != 1) {
+            @22 TellTwoPersonQuest("talk\\杭州城\\苏氏.txt")
+            @22 say("苏氏", "昨天晚上做了一个奇怪的梦...", portrait = "\\Head\\城镇\\夫人\\013.img", id = "4bb799bc15572c2d476e8f46")
+            @23 return
+        } @24
+        @26 if ($梦之所托 == 0) {
+            @27 say("苏氏", "昨晚上做了一个梦….那个白胡子老头说的话是真的吗？", portrait = "\\Head\\城镇\\夫人\\013.img", id = "7af6bd20b5411a86f9065216")
+            @28 say("主角", "发生什么事了吗？", portrait = "主角", id = "e7874f2cfb198fc1cafd7a34")
+            @29 say("苏氏", "一个白发红颜的老人同时托梦给我和丈夫，说只要不怕艰难困苦，就可以去一洞中寻找宝物，用来解救偏远的撒尼寨子中贫苦的百姓，我想也许是老人可怜我们的处境吧~本想与丈夫一起去看看~无奈他这些天身体不适，不能长途跋涉，二位能否代我们夫妻俩去探查一下呢", portrait = "\\Head\\城镇\\夫人\\013.img", id = "e8d8e38f49459f0f1198d2d7")
+            @30 prompt_choice(speaker = "主角", portrait = "主角", id = "4c0823bf7b4e7159fe5e19e4", [1 => ("e4e20d57be44434f626a13f7", "1、好吧，真能造福百姓，我们愿意去"), 2 => ("3d5701a4781d2a52a4b1cf5b", "2、抱歉，我们还有别的事")], args = ["主角", "主角", "1、好吧，真能造福百姓，我们愿意去", "2、抱歉，我们还有别的事", ""])
+            @31 read_choice($Sel)
+            @32 if ($Sel == 1) {
+                @33 AddTaskLog("梦之所托")
+                @34 run_task("\\Task\\情侣任务\\梦之所托的奖励.txt", target = "task\\情侣任务\\梦之所托的奖励.txt", resolution = "resolved")
+                @35 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @36 return
+            } @37
+            @38 say("苏氏", "梦中出现的场景有许多的蝙蝠，宝物的位置大概就是七星洞吧~老人只说路经天台山时要先杀死狩猎毒蜂王，得到一株幻仙紫叶，他才会告诉你们下一步骤该如何去做!", portrait = "\\Head\\城镇\\夫人\\013.img", id = "565a8ea9e852ea2cfc48845c")
+            @39 say("主角", "好的，我们知道了~", portrait = "主角", id = "4991905673972f783db1042a")
+            @40 return
+        } @41
+        @42 if ($Sel == 2) {
+            @43 say("苏氏", "梦中所说的究竟为何事呢？", portrait = "\\Head\\城镇\\夫人\\013.img", id = "1df52e210f8ff588341f4754")
+            @44 return
+        } @45
+        @46 if ($梦之所托 == 1) {
+            @47 say("苏氏", "梦中所说的究竟为何事呢？", portrait = "\\Head\\城镇\\夫人\\013.img", id = "e960bb48be5cbd6f6f015263")
+            @48 return
+        } @49
+        @51 if ($梦之所托 == 2) {
+            @52 say("苏氏", "梦中所说的究竟为何事呢？", portrait = "\\Head\\城镇\\夫人\\013.img", id = "6d047e45db0a13e3a6c80965")
+            @53 return
+        } @54
+        @56 if ($梦之所托 > 2) {
+            @57 say("苏氏", "最近怪事特别多呀!", portrait = "\\Head\\城镇\\夫人\\013.img", id = "64b2317e685a6fc5e65dde52")
+            @59 return
+        } @60
+    } @63
+}

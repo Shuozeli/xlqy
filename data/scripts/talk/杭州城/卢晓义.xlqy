@@ -1,0 +1,95 @@
+// Migrated from talk\杭州城\卢晓义.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\卢晓义.txt", sha256 = "d15aacd4b4aded0e2446e3dfc468723e5a55f72ded50d5d7859e221b3c0df445", bytes = 3410, encoding = "gb18030")]
+on_talk npc("杭州城/卢晓义") id "talk\\杭州城\\卢晓义.txt" vpath "\\Talk\\杭州城\\卢晓义.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("杀虫王", $scw)
+        @3 if ($scw == 0) {
+            @4 GetItem("解毒药方", 1, $jdyf)
+            @5 if ($jdyf >= 1) {
+                @6 say("卢晓义", "你见到百药仙了？", portrait = "\\head\\城镇\\家丁\\001.Img", id = "c8460cad71ba018222ba2301")
+                @7 run_task("\\task\\活动\\杀虫王奖励.txt", target = "task\\活动\\杀虫王奖励.txt", resolution = "resolved")
+                @8 return
+            } @9
+            @11 GetItem("血书", 1, $xs)
+            @12 if ($xs >= 1) {
+                @13 say("卢晓义", "我什么时候把血书给过你了吗？这几天休息不好，头脑不清醒了。你快去找百药仙吧。", portrait = "\\head\\城镇\\家丁\\001.Img", id = "7dd0bb2f985e817ccc9c7fd2")
+                @14 run_task("\\task\\活动\\杀虫王奖励.txt", target = "task\\活动\\杀虫王奖励.txt", resolution = "resolved")
+                @15 return
+            } @16
+            @18 say("卢晓义", "爹！娘！孩儿无能，不能替二老解毒，孩儿不孝啊！5555555", portrait = "\\head\\城镇\\家丁\\001.Img", id = "3c76224fceae735b61a06921")
+            @19 say("主角", "小哥？出什么事了？", portrait = "主角", id = "5c2d5a6ea2d814ee39c91444")
+            @20 say("卢晓义", "最近杭州城内外到处都是毒虫，屡屡伤人毒性猛烈，无人能解。我双亲就是被那毒虫给咬了……5555555", portrait = "\\head\\城镇\\家丁\\001.Img", id = "378c7f131b21747e960d5ffe")
+            @21 say("主角", "难道此毒无人可解吗？", portrait = "主角", id = "fe25f1f84cbd9ea8bfa00324")
+            @22 say("卢晓义", "百药仙有解毒的办法，可我在雁荡山找了3天也没找到他。双亲的毒已不能再拖了，我要留在家照顾他们，总不能连二老的最后一面也……", portrait = "\\head\\城镇\\家丁\\001.Img", id = "ec64156a02629601f31c4d47")
+            @23 say("主角", "那我替你去寻百药仙，你好好照顾老人。", portrait = "主角", id = "a9fd77cd62c84bd094cb8812")
+            @24 say("卢晓义", "大侠可有仙侣结带在身上？城南章大夫说用仙侣结可延缓毒性发作。", portrait = "\\head\\城镇\\家丁\\001.Img", id = "7f9d15f22ba26f25f57a05d3")
+            @25 prompt_choice(speaker = "主角", portrait = "主角", id = "7f00b3bb652d0c6ff6420d44", [1 => ("789698e14fffa670dc369d4f", "正好带了几个在身上，给你"), 2 => ("e62f128560deadcccb0a5808", "谁出门会带仙侣结？我去给你找吧")], args = ["主角", "主角", "正好带了几个在身上，给你", "谁出门会带仙侣结？我去给你找吧", ""])
+            @26 read_choice($s)
+            @27 if ($s == 2) {
+                @28 return
+            } @29
+            @30 GetItem("仙侣结", 1, $xlj)
+            @31 if ($xlj < 1) {
+                @32 say("卢晓义", "大侠怎和我开起玩笑来了，你没有仙侣结啊！", portrait = "\\head\\城镇\\家丁\\001.Img", id = "647164be5582384831734de3")
+                @33 return
+            } @34
+            @35 say("卢晓义", "多谢大侠救命之恩！哦，还有，这是我用血写的书信，你把它交给百药仙，我想他会帮忙的。", portrait = "\\head\\城镇\\家丁\\001.Img", id = "270fe071e6a5f01f354ef0b1")
+            @37 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @38 run_task("\\task\\活动\\杀虫王奖励.txt", target = "task\\活动\\杀虫王奖励.txt", resolution = "resolved")
+            @39 return
+        } @40
+        @42 if ($scw == 1) {
+            @43 say("卢晓义", "大侠可曾在雁荡山找到百药仙？", portrait = "\\head\\城镇\\家丁\\001.Img", id = "5fd23a5748d679ba34200b23")
+            @44 return
+        } @45
+        @47 if ($scw == 2) {
+            @48 GetItem("解毒药方", 1, $jdyf)
+            @49 if ($jdyf < 1) {
+                @50 say("主角", "百药仙给的解毒药方哪去了？？", portrait = "主角", id = "7a88bc22c2e326a8149b67d7")
+                @51 return
+            } @52
+            @53 GetItem("甘草", 5, $gc)
+            @54 if ($gc < 5) {
+                @55 say("主角", "卢晓义父母生命垂危，我得赶快去寻5份甘草来才行。", portrait = "主角", id = "256bd09d92cd9b622518f2ac")
+                @56 return
+            } @57
+            @58 GetItem("防风", 3, $ff)
+            @59 if ($ff < 3) {
+                @60 say("主角", "卢晓义父母生命垂危，我得赶快去寻3份防风来才行。", portrait = "主角", id = "f0f6770ab2c802ff7e575100")
+                @61 return
+            } @62
+            @63 GetItem("毒箭木", 10, $djm)
+            @64 if ($djm < 10) {
+                @65 say("主角", "卢晓义父母生命垂危，我得赶快去太湖毒蟾蜍那里寻10份毒箭木来才行。", portrait = "主角", id = "ad50f2b481bb8dd498cde655")
+                @66 return
+            } @67
+            @68 GetItem("剧毒蜂", 1, $jdf)
+            @69 if ($jdf < 1) {
+                @70 say("主角", "卢晓义父母生命垂危，我得赶快去天台山捕捉一只剧毒蜂回来才行。", portrait = "主角", id = "af0d10c9645244e9cae0e08c")
+                @71 return
+            } @72
+            @73 say("主角", "小哥，这是从百药仙那取来的药方还有药草。使用方法单子上写的很清楚，你快去救你的父母吧！", portrait = "主角", id = "d8e602eab5364047472888c8")
+            @74 say("卢晓义", "这是真的吗？真的？！我，我这就去煎药，爹！娘！你们的毒有解了！", portrait = "\\head\\城镇\\家丁\\001.Img", id = "7e1416365999732b5af02f0f")
+            @75 say("主角", "我还是跟去看看吧", portrait = "主角", id = "01b856a247665a60edbcecbc")
+            @76 say("主角", "二老可曾好些？", portrait = "主角", id = "2fad3c8c7075d6780427a1e1")
+            @77 say("卢晓义", "刚服了药，毒血尽去，面色也好起来了，现在他们已经睡下了。真不知如何感谢才好，这些还请大侠收下，大恩大德小人来世再报！", portrait = "\\head\\城镇\\家丁\\001.Img", id = "85ec7b90ba29724818ca83f6")
+            @78 say("主角", "小哥请起，无须施此大礼，我收下便是。这么多东西我还是收一样吧。", portrait = "主角", id = "350f201e2b8c975bd2b71a22")
+            @79 prompt_choice(speaker = "主角", portrait = "主角", id = "60c837a0ac9cd889c24878f5", [1 => ("6c3a9afdb3f6c1544614ec61", "要经验奖励"), 2 => ("ec91cdeecd22070bb2266209", "要元神奖励"), 3 => ("332e82a4bc18110387424333", "我也不知道要什么，还是随机选吧")], args = ["主角", "主角", "要经验奖励", "要元神奖励", "我也不知道要什么，还是随机选吧", ""])
+            @80 read_choice($s)
+            @81 if ($s == 1) {
+                @82 run_task("\\task\\活动\\杀虫王经验奖励.txt", target = "task\\活动\\杀虫王经验奖励.txt", resolution = "resolved")
+                @83 return
+            } @84
+            @85 if ($s == 2) {
+                @86 run_task("\\task\\活动\\杀虫王元神奖励.txt", target = "task\\活动\\杀虫王元神奖励.txt", resolution = "resolved")
+                @87 return
+            } @88
+            @89 if ($s == 3) {
+                @90 run_task("\\task\\活动\\杀虫王随机奖励.txt", target = "task\\活动\\杀虫王随机奖励.txt", resolution = "resolved")
+                @91 return
+            } @92
+            @93 return
+        } @94
+        @96 say("卢晓义", "爹，娘，你们什么时候才能好起来啊？", portrait = "\\head\\城镇\\家丁\\001.Img", id = "ad9cb7bdcedca0b55c6d4bec")
+    } @98
+}

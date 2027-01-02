@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\三元日的筹备.txt
+#[source(path = "Usr/GameServer/Task/删除任务/三元日的筹备.txt", sha256 = "d968e05e8bcf3f97a042b45419869012dae4690bd6bf34da9e7b35154130ddf7", bytes = 302, encoding = "utf-8-sig")]
+script server "task\\删除任务\\三元日的筹备.txt" vpath "\\Task\\删除任务\\三元日的筹备.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($三元日的筹备)
+        @3 if ($三元日的筹备 == 0) {
+            @4 SetTaskVar($三元日的筹备, 0)
+            @5 SendMsgToSpc("三元日的筹备已删除")
+            @6 DeleTaskLog($三元日的筹备)
+            @7 return
+        } @8
+        @9 SendMsgToSpc("三元日的筹备已经完成")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

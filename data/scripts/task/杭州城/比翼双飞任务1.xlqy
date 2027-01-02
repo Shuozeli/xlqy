@@ -1,0 +1,15 @@
+// Migrated from task\杭州城\比翼双飞任务1.txt
+#[source(path = "Usr/GameServer/Task/杭州城/比翼双飞任务1.txt", sha256 = "eba8b53ef7d6fd768dc55ecf0086b05476955f87f11f6cdd5b185c8e8f0e7527", bytes = 191, encoding = "utf-8-sig")]
+script server "task\\杭州城\\比翼双飞任务1.txt" vpath "\\Task\\杭州城\\比翼双飞任务1.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($两小无猜)
+        @3 if ($两小无猜 != 2) {
+            @4 return
+        } @5
+        @6 GetTaskLog($比翼双飞)
+        @7 if ($比翼双飞 != 0) {
+            @8 return
+        } @9
+        @10 SetTaskLog($比翼双飞, 1)
+    } @11
+}

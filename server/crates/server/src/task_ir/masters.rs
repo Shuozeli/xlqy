@@ -11,27 +11,25 @@
 //! levels of the two when both had agreed; here 天一居士 says at once why it
 //! cannot be.
 
-use super::couple_consent::{host, stop_without_both, ASK, GIVE, MINE, QUESTION, THEIRS, UNFIT};
-use super::eight_immortals::{call, find, is_call, place, stop, when};
-use super::event_rewards::replace;
 use super::{
-    source_server_team_member, IrArgument, IrInstruction, PlayerTaskHost, TaskIrCatalogue,
+    source_server_team_member, IrArgument, IrInstruction, PlayerTaskHost,
     TaskRemoteTeammateMutationIntent, TaskTeammateMutation, TaskWorldAction,
 };
 use crate::task_state::{set_source_value, source_value};
 use crate::world::SourceOnlinePlayerSnapshot;
-use anyhow::{ensure, Context, Result};
+use anyhow::{Context, Result};
 use xlqy3_shared::models::{CouplePurpose, PlayerState};
 use xlqy3_shared::tr;
 
+#[cfg(test)]
 pub(super) const HERMIT: &str = tr!(r"talk\杭州城\天一居士.txt");
+#[cfg(test)]
 pub(super) const BECOME: &str = tr!(r"task\师徒\拜师.txt");
+#[cfg(test)]
 pub(super) const RELEASE: &str = tr!(r"task\师徒\出师.txt");
 
 /// Pays both what one of the rewards of 出师 is worth.
 pub(super) const PAY: &str = "PayRelease";
-/// How many rewards the script has, by level, class and 声望.
-const REWARDS: usize = 24;
 
 /// From this level on one can be a master.
 const MASTER_LEVEL: u8 = 30;
@@ -43,33 +41,6 @@ const APPRENTICE_LEVEL: u8 = 20;
 const SECTION: &str = "MasterRewards";
 const AS_APPRENTICE: &str = "Apprentice";
 const WEEK_AS_MASTER: &str = "MasterWeek";
-
-/// The lines of the source in the talk with 天一居士.
-struct Questions {
-    purpose: CouplePurpose,
-    /// Asks the apprentice.
-    apprentice: u32,
-    /// Notes the yes of the apprentice.
-    agrees: u32,
-    /// Sends the master for the apprentice who has not agreed yet.
-    master: u32,
-}
-
-/// The last one first, so that none moves before its turn.
-const QUESTIONS: [Questions; 2] = [
-    Questions {
-        purpose: CouplePurpose::Release,
-        apprentice: 88,
-        agrees: 93,
-        master: 105,
-    },
-    Questions {
-        purpose: CouplePurpose::Apprentice,
-        apprentice: 38,
-        agrees: 44,
-        master: 59,
-    },
-];
 
 /// What one reward of 出师 gives each of the two.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -157,149 +128,6 @@ pub(super) fn cannot_be_a_pair(
 
 const NOT_AGAIN: &str = tr!("徒弟的出师奖励每人一生只有一次，您已经领过了，这次没有奖励。");
 const NOT_THIS_WEEK: &str = tr!("师傅的出师奖励每周只有一次，您这周已经领过了，这次没有奖励。");
-
-impl TaskIrCatalogue {
-    pub(super) fn ask_master_and_apprentice(&mut self) -> Result<()> {
-        let script = find(&mut self.client_scripts, HERMIT)?;
-        for wanted in QUESTIONS {
-            let Questions {
-                purpose, master, ..
-            } = wanted;
-            let first = place(script, |line| {
-                line.source_line == wanted.apprentice && line.op == "dialogue"
-            })?;
-            let agrees = place(script, |line| {
-                line.source_line == wanted.agrees && is_call(line, "SetTeamVar")
-            })?;
-            let gate = place(script, |line| line.source_line == master && line.op == "if")?;
-            let lines = &script.instructions;
-            let shape: Vec<_> = lines[first..=agrees + 3]
-                .iter()
-                .map(|line| line.op.as_str())
-                .collect();
-            ensure!(
-                shape
-                    == [
-                        "dialogue",
-                        "choice_prompt",
-                        "read_choice",
-                        "if",
-                        "dialogue",
-                        "host_call",
-                        "return",
-                        "end_if",
-                        "dialogue"
-                    ],
-                "{HERMIT} asks in another way now: {shape:?}"
-            );
-            // The master hears the question and the answers that the source
-            // has for the apprentice.
-            let again = |at: usize| {
-                let mut line = lines[at].clone();
-                line.id.push_str("-master");
-                line.source_line = master;
-                line
-            };
-            let mut question = again(first);
-            question.text = format!("${QUESTION}");
-            let answer = again(first + 2);
-            let chosen = answer.target.name.clone();
-            let sent_away = vec![lines[agrees - 1].clone(), stop(wanted.apprentice)?];
-            let mut asks = vec![question, again(first + 1), answer];
-            asks.extend(when(
-                &chosen,
-                1,
-                master,
-                vec![host(GIVE, purpose, master)?],
-            )?);
-            asks.extend(when(
-                MINE,
-                0,
-                master,
-                vec![again(agrees + 3), stop(master)?],
-            )?);
-
-            let no = |line: u32| -> Result<Vec<IrInstruction>> {
-                if purpose != CouplePurpose::Apprentice {
-                    return Ok(Vec::new());
-                }
-                let mut why = lines[first].clone();
-                why.id.push_str("-unfit");
-                why.source_line = line;
-                why.text = format!("${QUESTION}");
-                when(UNFIT, 1, line, vec![why, stop(line)?])
-            };
-            let (no_master, no_apprentice) = (no(master)?, no(wanted.apprentice)?);
-
-            let mut ours = vec![host(ASK, purpose, master)?];
-            ours.extend(no_master);
-            ours.extend(when(MINE, 0, master, asks)?);
-            script.instructions[gate].left.name = THEIRS.into();
-            replace(script, gate..gate, ours)?;
-
-            let line = script.instructions[agrees].source_line;
-            replace(script, agrees..agrees + 1, vec![host(GIVE, purpose, line)?])?;
-
-            script.instructions[first].text = format!("${QUESTION}");
-            let mut ours = vec![host(ASK, purpose, wanted.apprentice)?];
-            ours.extend(no_apprentice);
-            ours.extend(when(MINE, 1, wanted.apprentice, sent_away)?);
-            replace(script, first..first, ours)?;
-        }
-
-        for (id, wanted, purpose) in [
-            (BECOME, "BecomeMaster", CouplePurpose::Apprentice),
-            (RELEASE, "ReleaseMaster", CouplePurpose::Release),
-        ] {
-            let script = find(&mut self.server_scripts, id)?;
-            let at = place(script, |line| is_call(line, wanted))?;
-            let line = script.instructions[at].source_line;
-            replace(script, at..at, stop_without_both(purpose, line)?)?;
-        }
-        self.limit_the_release_reward()
-    }
-
-    fn limit_the_release_reward(&mut self) -> Result<()> {
-        let script = find(&mut self.server_scripts, RELEASE)?;
-        let mut rewards = 0;
-        while let Some(at) = (script.instructions.iter()).position(|line| is_call(line, "AddExp")) {
-            let lines = script.instructions.get(at..at + 8).unwrap_or_default();
-            let hosts: Vec<_> = lines.iter().map(|line| line.host_name.as_str()).collect();
-            ensure!(
-                hosts
-                    == [
-                        "AddExp",
-                        "GiveGold",
-                        "AddFame",
-                        "AddTeamExp",
-                        "GiveTeamGold",
-                        "AddTeamFame",
-                        "SendMsgToWorld",
-                        "MsgLog"
-                    ],
-                "{RELEASE} pays in another way now: {hosts:?}"
-            );
-            let worth = |of: &[IrInstruction]| -> Vec<_> {
-                of.iter()
-                    .map(|line| line.arguments[0].value.clone())
-                    .collect()
-            };
-            ensure!(
-                worth(&lines[..3]) == worth(&lines[3..6]),
-                "{RELEASE} pays the two differently now"
-            );
-            let mut pay = call(PAY, lines[0].source_line)?;
-            pay.arguments = (lines[..3].iter())
-                .map(|line| line.arguments[0].clone())
-                .chain([lines[7].arguments[1].clone()])
-                .collect();
-            replace(script, at..at + 8, vec![pay])?;
-            rewards += 1;
-        }
-        ensure!(rewards == REWARDS, "{RELEASE} has {rewards} rewards");
-        Ok(())
-    }
-}
 
 impl PlayerTaskHost<'_> {
     fn had_master_reward(&self) -> bool {

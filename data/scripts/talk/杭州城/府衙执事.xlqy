@@ -1,0 +1,211 @@
+// Migrated from talk\杭州城\府衙执事.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\府衙执事.txt", sha256 = "bb3161afa7957241d2781abcf03dd767a18c71168e99486dddc4d7fdd3c5dcb0", bytes = 6795, encoding = "gb18030")]
+on_talk npc("杭州城/府衙执事") id "talk\\杭州城\\府衙执事.txt" vpath "\\Talk\\杭州城\\府衙执事.txt" {
+    @1 proc Main {
+        @3 GetItem("赃物", 1, $zw)
+        @4 if ($zw >= 10) {
+            @5 say("主角", "证据已经全了，到底要不要交给执事呢？", portrait = "主角", id = "0d99f6530f0fe5d969be3ce4")
+            @6 prompt_choice(speaker = "主角", portrait = "主角", id = "68d254e244a5bea1e239b9c9", [1 => ("a116d2113ca6346bc6a78664", "1、交给他。"), 2 => ("125dbcedece13a301c4671f0", "2、不交给他。")], args = ["主角", "主角", "1、交给他。", "2、不交给他。", ""])
+            @7 read_choice($gs)
+            @8 if ($gs == 1) {
+                @9 say("主角", "执事请看，这些就是楮太守贪赃枉法，暗地里勾结倭寇投敌卖国，贩毒卖毒的证据！", portrait = "主角", id = "cfe275b5d15f5e6f068e3359")
+                @10 say("府衙执事", "啊！！原来内奸是他！我马上向禁毒官汇报，将其捉拿归案！", portrait = "\\Head\\城镇\\老板\\020.img", id = "4e3ff19736dc5616a6bd5f5b")
+                @11 run_task("\\task\\活动\\赃物奖励.txt", target = "task\\活动\\赃物奖励.txt", resolution = "resolved")
+                @12 return
+            } @13
+        } @14
+        @16 GetTaskLog("惩恶缉毒", $tmp)
+        @17 if ($tmp == 0) {
+            @18 GetItem("缉毒令", 1, $jdl)
+            @19 if ($jdl < 1) {
+                @20 say("主角", "缉毒令哪去了？", portrait = "主角", id = "7f85974ef47499cdacca3b98")
+                @21 return
+            } @22
+            @23 say("主角", "你是本县执事？可找到你了，禁毒官让你给我找点事做。", portrait = "主角", id = "0d8ae1929611efccad2f89d3")
+            @24 say("府衙执事", "少侠深明大义，在下甚是佩服。现下毒品猖獗，我们真有些力不从心了，幸好有少侠相助。少侠稍候，我查查哪里人手不够。", portrait = "\\Head\\城镇\\老板\\020.img", id = "00104c6b409c530ee1bf9343")
+            @25 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @26 return
+        } @27
+        @30 if ($tmp == 1) {
+            @31 GetItem("缉毒令", 1, $jdl)
+            @32 if ($jdl < 1) {
+                @33 say("主角", "缉毒令哪去了？", portrait = "主角", id = "8cb97c93942cdc3caf093687")
+                @34 return
+            } @35
+            @36 say("主角", "你可是本县执事？可找到你了，禁毒官让你给我找点事做。", portrait = "主角", id = "09b5bb1aaa56a58d891ba43a")
+            @37 say("府衙执事", "少侠深明大义，在下甚是佩服。现下毒品猖獗，我们真有些力不从心了，幸好有少侠相助。少侠稍候，我查查哪里人手不够。", portrait = "\\Head\\城镇\\老板\\020.img", id = "1445280cb5a0ef83c086e71a")
+            @38 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @39 return
+        } @40
+        @44 if ($tmp == 2) {
+            @45 GetItem("缉毒令", 1, $jdl)
+            @46 if ($jdl < 1) {
+                @47 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "8f614955f8fc0e945275c26b")
+                @48 return
+            } @49
+            @50 say("府衙执事", "昨天禁毒官亲自带人查封了几家烟馆，只查到了一些富寿膏和烟枪，主事的人早就闻风而逃。一定是有人走漏了消息，难道朝廷里有同党么？哎，不说了。听禁毒官说你武功了得，请你帮我们抓他们回来吧。", portrait = "\\Head\\城镇\\老板\\020.img", id = "04781434461f271143833ff2")
+            @51 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @52 return
+        } @53
+        @54 if ($tmp == 3) {
+            @55 GetItem("缉毒令", 1, $jdl)
+            @56 if ($jdl < 1) {
+                @57 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "9c276bbbf3d53c7a8c6bd9dc")
+                @58 return
+            } @59
+            @60 say("府衙执事", "禁毒就一定要严厉控制毒品入境。现在毒贩子水陆都有人手，真让人头疼啊！你去帮我盘查盘查吧。", portrait = "\\Head\\城镇\\老板\\020.img", id = "5e0484acb5a22dee660c5e24")
+            @61 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @62 return
+        } @63
+        @64 if ($tmp == 4) {
+            @65 GetItem("缉毒令", 1, $jdl)
+            @66 if ($jdl < 1) {
+                @67 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "7b023c1b9a9b65c4033bb7ea")
+                @68 return
+            } @69
+            @70 say("府衙执事", "现在货源已经给他们断了，可最主要的是让那些烟民自己把毒瘾给戒了。还得麻烦你再跑一趟，去劝劝那些烟民。", portrait = "\\Head\\城镇\\老板\\020.img", id = "502679b1e5de2828df7a46c8")
+            @71 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @72 return
+        } @73
+        @78 if ($tmp == 10) {
+            @79 GetItem("缉毒令", 1, $jdl)
+            @80 if ($jdl < 1) {
+                @81 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "4140782711f9147f9b42d266")
+                @82 return
+            } @83
+            @84 say("府衙执事", "少侠可是来寻事做的？", portrait = "\\Head\\城镇\\老板\\020.img", id = "99e0b18418a464632f5284f6")
+            @85 prompt_choice(speaker = "主角", portrait = "主角", id = "0d4fd33ca50737d6fdb625d7", [1 => ("b8e34d620f8bc7f51280424d", "1、正是。"), 2 => ("4a2f0acd23b9667bbbf63d0f", "2、你先忙，我一会再来。")], args = ["主角", "主角", "1、正是。", "2、你先忙，我一会再来。", ""])
+            @86 read_choice($gs)
+            @87 if ($gs == 2) {
+                @88 return
+            } @89
+            @90 say("主角", "还有什么我可以帮忙的吗？", portrait = "主角", id = "624ef0143f43ec8c73156dea")
+            @91 say("府衙执事", "少侠稍等，我去查查。", portrait = "\\Head\\城镇\\老板\\020.img", id = "2c7d149576368577a9dddd14")
+            @92 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @93 return
+        } @94
+        @99 if ($tmp == 11) {
+            @100 GetItem("缉毒令", 1, $jdl)
+            @101 if ($jdl < 1) {
+                @102 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "5bdbc1db513890e059917dd4")
+                @103 return
+            } @104
+            @105 if ($张大头 < 1) {
+                @106 say("府衙执事", "刚有人举报，说张大头曾在仙霞岭出现过，你去那里看看吧。", portrait = "\\Head\\城镇\\老板\\020.img", id = "4cd6d42b1cca8cc9f81e4baf")
+                @107 return
+            } @108
+            @109 say("府衙执事", "少侠好厉害！", portrait = "\\Head\\城镇\\老板\\020.img", id = "de7003bc964fd671f6ce1d9d")
+            @110 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @111 return
+        } @112
+        @113 if ($tmp == 12) {
+            @114 GetItem("缉毒令", 1, $jdl)
+            @115 if ($jdl < 1) {
+                @116 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "ddc191da674b2f92dfd90fd6")
+                @117 return
+            } @118
+            @119 if ($李继富 < 1) {
+                @120 say("府衙执事", "李继富在天目山，你快去捉拿他归案。", portrait = "\\Head\\城镇\\老板\\020.img", id = "aca398638a8c8f949214e37f")
+                @121 return
+            } @122
+            @123 say("府衙执事", "少侠好身手！", portrait = "\\Head\\城镇\\老板\\020.img", id = "bb8358da2fc3d6cd1ecc5873")
+            @124 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @125 return
+        } @126
+        @127 if ($tmp == 13) {
+            @128 GetItem("缉毒令", 1, $jdl)
+            @129 if ($jdl < 1) {
+                @130 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "7d179c4d5e31e4984e690c04")
+                @131 return
+            } @132
+            @133 if ($林天保 < 1) {
+                @134 say("府衙执事", "听闻林天保武功高强，现正在太湖游玩，你要小心啊！", portrait = "\\Head\\城镇\\老板\\020.img", id = "dc5c0afb4ebc2f3a134a428e")
+                @135 return
+            } @136
+            @137 say("府衙执事", "少侠好功夫！", portrait = "\\Head\\城镇\\老板\\020.img", id = "711be9e2f7bca1c0136453d1")
+            @138 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @139 return
+        } @140
+        @141 if ($tmp == 14) {
+            @142 GetItem("缉毒令", 1, $jdl)
+            @143 if ($jdl < 1) {
+                @144 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "a5207374e222dae7ce82b604")
+                @145 return
+            } @146
+            @147 if ($秦虎 < 1) {
+                @148 say("府衙执事", "秦虎为人残暴无比，现正在雁荡山，你去把他捉回来。", portrait = "\\Head\\城镇\\老板\\020.img", id = "1d04f53f396a4b9318664894")
+                @149 return
+            } @150
+            @151 say("府衙执事", "少侠好手段！", portrait = "\\Head\\城镇\\老板\\020.img", id = "bf0fa82f04c2a74ce8e14741")
+            @152 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @153 return
+        } @154
+        @160 if ($tmp == 21) {
+            @161 GetItem("缉毒令", 1, $jdl)
+            @162 if ($jdl < 1) {
+                @163 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "e21694eb8db7d73441c1ea69")
+                @164 return
+            } @165
+            @166 say("府衙执事", "毒贩子很狡猾，一般都隐藏得很深。", portrait = "\\Head\\城镇\\老板\\020.img", id = "5538efb745a4ea2fbdcf5d30")
+            @167 return
+        } @168
+        @169 if ($tmp == 22) {
+            @170 GetItem("缉毒令", 1, $jdl)
+            @171 if ($jdl < 1) {
+                @172 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "1dcaf4f5d72a553a78b3da0b")
+                @173 return
+            } @174
+            @175 say("府衙执事", "毒贩子很狡猾，一般都隐藏得很深。", portrait = "\\Head\\城镇\\老板\\020.img", id = "9bbb0abf5e5de05fc4f13e30")
+            @176 return
+        } @177
+        @178 if ($tmp == 23) {
+            @179 GetItem("缉毒令", 1, $jdl)
+            @180 if ($jdl < 1) {
+                @181 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "3422a84b90dd39dfb3acbd58")
+                @182 return
+            } @183
+            @184 say("府衙执事", "毒贩子很狡猾，一般都隐藏得很深。", portrait = "\\Head\\城镇\\老板\\020.img", id = "b5034c10321e3d403d0f6600")
+            @185 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @186 return
+        } @187
+        @188 if ($tmp == 24) {
+            @189 GetItem("缉毒令", 1, $jdl)
+            @190 if ($jdl < 1) {
+                @191 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "4080e342fbe7cf596e169de6")
+                @192 return
+            } @193
+            @194 say("府衙执事", "毒贩子很狡猾，一般都隐藏得很深。", portrait = "\\Head\\城镇\\老板\\020.img", id = "6f39565fcc9fdbef7033487c")
+            @195 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @196 return
+        } @197
+        @198 if ($tmp == 25) {
+            @199 GetItem("缉毒令", 1, $jdl)
+            @200 if ($jdl < 1) {
+                @201 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "91c2c7804862a5de3bcdc68e")
+                @202 return
+            } @203
+            @204 say("府衙执事", "少侠果然智勇双全！", portrait = "\\Head\\城镇\\老板\\020.img", id = "60cf74338e848557e27ce430")
+            @205 run_task("\\task\\活动\\缉毒奖励.txt", target = "task\\活动\\缉毒奖励.txt", resolution = "resolved")
+            @206 return
+        } @207
+        @210 if ($tmp == 31) {
+            @211 GetItem("缉毒令", 1, $jdl)
+            @212 if ($jdl < 1) {
+                @213 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "09886cc994c5170ed72b9878")
+                @214 return
+            } @215
+            @216 say("府衙执事", "其实这些烟民也是受害者啊……", portrait = "\\Head\\城镇\\老板\\020.img", id = "50281c137900815bac1f2d3b")
+            @217 return
+        } @218
+        @219 if ($tmp == 32) {
+            @220 GetItem("缉毒令", 1, $jdl)
+            @221 if ($jdl < 1) {
+                @222 say("府衙执事", "少侠你的缉毒令呢？没有令牌我可不敢给你分配任务。", portrait = "\\Head\\城镇\\老板\\020.img", id = "98d782dcc9c795bbbf37e1fe")
+                @223 return
+            } @224
+            @225 say("府衙执事", "其实这些烟民也是受害者啊……", portrait = "\\Head\\城镇\\老板\\020.img", id = "355dbe09b72dc0e983d02a0c")
+            @226 return
+        } @227
+        @230 say("府衙执事", "忙死了……", portrait = "\\Head\\城镇\\老板\\020.img", id = "d79b57db9715ad0638c95b2f")
+    } @232
+}

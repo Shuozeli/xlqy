@@ -364,7 +364,32 @@ fn a_wedding_ends_the_answer() {
     player.couple_consent = Some(consent(OTHER, CouplePurpose::Wedding, Duration::ZERO));
     let mut host = PlayerTaskHost::new(&mut player);
     host.online_players = street.online.as_ref();
-    let marry = eight_immortals::call("MakeMarry", 1).unwrap();
+    let marry = IrInstruction {
+        op: "host_call".into(),
+        source_line: 1,
+        raw: "MakeMarry()".into(),
+        source_vm_reachable: true,
+        host_name: "MakeMarry".into(),
+        id: String::new(),
+        name: String::new(),
+        target: IrOperand::default(),
+        value: IrOperand::default(),
+        left: IrOperand::default(),
+        right: IrOperand::default(),
+        operator: IrOperator::default(),
+        arguments: Vec::new(),
+        portrait: String::new(),
+        speaker: String::new(),
+        text: String::new(),
+        choices: Vec::new(),
+        target_runtime: String::new(),
+        normalized_target: String::new(),
+        resolution: String::new(),
+        resolved_sources: Vec::new(),
+        token: String::new(),
+        reason: String::new(),
+        jump_target: None,
+    };
 
     // Act
     host.invoke(&marry, &mut SourceVarList::default()).unwrap();

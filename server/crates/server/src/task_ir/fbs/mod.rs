@@ -25,7 +25,7 @@ pub(super) mod schema {
 
 use schema::xlqy_3::script_ir as fb;
 
-pub const SCRIPT_IR_FBS_SCHEMA_VERSION: u8 = 2;
+pub const SCRIPT_IR_FBS_SCHEMA_VERSION: u8 = 3;
 
 /// Static compilation & audit metrics embedded inside `scripts.fbs`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -215,6 +215,13 @@ pub(super) fn decode_catalogue(
     let task_hierarchies = decode_task_hierarchies(&pool, root)?;
     let dialogue_head_paths = meta::decode_dialogue_head_paths_from_root(&pool, root)?;
 
+    let choice_option_count: usize = client_scripts
+        .iter()
+        .chain(&server_scripts)
+        .flat_map(|s| &s.instructions)
+        .map(|ins| ins.choices.len())
+        .sum();
+
     let catalogue = TaskIrCatalogue {
         schema_version: 1,
         contract: TaskIrContract {
@@ -233,7 +240,7 @@ pub(super) fn decode_catalogue(
             source_vm_reachable_instruction_count: audit.compiled_instruction_count as usize,
             dialogue_count: 0,
             choice_prompt_count: 0,
-            choice_option_count: 0,
+            choice_option_count,
             unsupported_instruction_count: 0,
         },
         client_scripts,
@@ -249,7 +256,6 @@ pub(super) fn decode_catalogue(
 
 #[cfg(test)]
 pub(super) struct PinnedSourceHashes {
-    pub source_ir: String,
     pub presentation: String,
     pub objectives: String,
     pub dialogue_assets: String,
@@ -261,7 +267,6 @@ pub(super) fn read_source_hashes(bytes: &[u8]) -> Result<PinnedSourceHashes> {
     let root = flatbuffers::size_prefixed_root::<fb::ScriptCatalogueStorage>(bytes)
         .map_err(|err| anyhow!("verify compiled script IR FlatBuffer: {err}"))?;
     Ok(PinnedSourceHashes {
-        source_ir: root.source_ir_sha256().unwrap_or_default().to_owned(),
         presentation: root.presentation_sha256().unwrap_or_default().to_owned(),
         objectives: root.objectives_sha256().unwrap_or_default().to_owned(),
         dialogue_assets: root.dialogue_assets_sha256().unwrap_or_default().to_owned(),

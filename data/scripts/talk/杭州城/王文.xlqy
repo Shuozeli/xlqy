@@ -1,0 +1,283 @@
+// Migrated from talk\杭州城\王文.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/王文.txt", sha256 = "9727a019a6702a66525ad68865aedccb393d82f55ed70ecb978f6086c290e176", bytes = 8734, encoding = "utf-8-sig")]
+on_talk npc("杭州城/王文") id "talk\\杭州城\\王文.txt" vpath "\\Talk\\杭州城\\王文.txt" {
+    @1 proc Main {
+        @2 CompDateTime("2006-06-27 18:00", $tmp)
+        @3 if ($tmp > 0) {
+            @4 say("王文", "补偿日期已过！", portrait = "\\Head\\城镇\\老板\\024.img", id = "4fbacd46406cedbefeb8e7e8")
+            @5 return
+        } @6
+        @8 GetClassLevel($l)
+        @9 if ($l == 0) {
+            @10 say("王文", "因为飞升而造成生活技能熟练度消失的玩家，可以从我这里得到一部分的补偿！你并未飞升，所以无法领取补偿！", portrait = "\\Head\\城镇\\老板\\024.img", id = "f7be3911f42b6cb9d3dd1872")
+            @11 return
+        } @12
+        @14 say("王文", "因为飞升而造成生活技能熟练度消失的玩家，可以从我这里得到一部分的补偿！我来说下补偿规则：", portrait = "\\Head\\城镇\\老板\\024.img", id = "f7e1a78cda60bbbb30838242")
+        @15 label L1:
+        @16 say("王文", "<color=255,128,0>补偿次数10次，每次补偿1000熟练度，单个技能最高补偿到7级。请在6月27日18：00前领取完所有补偿。</color>", portrait = "\\Head\\城镇\\老板\\024.img", id = "86b21278d3bd3b3880900786")
+        @17 say("王文", "<color=255,0,0>熟练可能会超出，但升级后不会累计到下一个等级，请在获取熟练度后及时加上生活技能点，否则您将会浪费一次熟练度补偿的机会。</color>", portrait = "\\Head\\城镇\\老板\\024.img", id = "847f5c07a1d44f0bd5e97ea4")
+        @18 prompt_choice(speaker = "主角", portrait = "主角", id = "e3cae043cb61d5937690e9c9", [1 => ("426861c9901458073c2e2733", "请再说一遍，我还没有明白补偿规则！"), 2 => ("f58bdaf7cc7a6bc993de7aa4", "谢谢，我已经明白补偿规则了！")], args = ["主角", "主角", "请再说一遍，我还没有明白补偿规则！", "谢谢，我已经明白补偿规则了！", ""])
+        @19 read_choice($Sel)
+        @20 if ($Sel == 1) {
+            @21 goto L1
+            @22 return
+        } @23
+        @25 say("王文", "你是来领取补偿的吗？", portrait = "\\Head\\城镇\\老板\\024.img", id = "bed7be3821a0318e7479a053")
+        @26 prompt_choice(speaker = "主角", portrait = "主角", id = "3746841c08198eb7e036c43f", [1 => ("66fecc3231fe52b76bd84b0e", "1.是的我是来领取补偿的"), 2 => ("b58152c3e15ac1d3dff4dbf3", "2.我随便逛逛")], args = ["主角", "主角", "1.是的我是来领取补偿的", "2.我随便逛逛", ""])
+        @27 read_choice($Sel)
+        @28 if ($Sel == 1) {
+            @29 say("主角", "请选择你需要补偿的生活技能.", portrait = "主角", id = "fb2e32f4ebc518937faf1cde")
+            @30 ChoiceTitle("选择需要补偿的生活技能") @raw("\tChoiceTitle(\"选择需要补偿的生活技能\");")
+            @31 AddChoice("捕捉宠物", "", "") @raw("\tAddChoice(\"捕捉宠物\",\"\",\"\")")
+            @32 AddChoice("摘取", "", "") @raw("\tAddChoice(\"摘取\",\"\",\"\")")
+            @33 AddChoice("采矿", "", "") @raw("\tAddChoice(\"采矿\",\"\",\"\")")
+            @34 AddChoice("剥取", "", "") @raw("\tAddChoice(\"剥取\",\"\",\"\")")
+            @35 AddChoice("烹饪", "", "") @raw("\tAddChoice(\"烹饪\",\"\",\"\")")
+            @36 AddChoice("酿酒", "", "") @raw("\tAddChoice(\"酿酒\",\"\",\"\")")
+            @37 AddChoice("制药", "", "") @raw("\tAddChoice(\"制药\",\"\",\"\")")
+            @38 AddChoice("炼丹", "", "") @raw("\tAddChoice(\"炼丹\",\"\",\"\")")
+            @39 AddChoice("造帽子", "", "") @raw("\tAddChoice(\"造帽子\",\"\",\"\")")
+            @40 AddChoice("造护腕", "", "") @raw("\tAddChoice(\"造护腕\",\"\",\"\")")
+            @41 AddChoice("造衣服", "", "") @raw("\tAddChoice(\"造衣服\",\"\",\"\")")
+            @42 AddChoice("制造鞋", "", "") @raw("\tAddChoice(\"制造鞋\",\"\",\"\")")
+            @43 AddChoice("造武器", "", "") @raw("\tAddChoice(\"造武器\",\"\",\"\")")
+            @45 ShowChoice()
+            @46 GetChoice($S)
+            @48 if ($S == 1) {
+                @49 GetSkill($捕捉宠物)
+                @50 if ($捕捉宠物 == 0) {
+                    @51 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "31bf21cb244e1b343d18a7b2")
+                    @52 return
+                } @53
+                @55 if ($B >= 10) {
+                    @56 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "aebb5e2d8923c5314a7712f8")
+                    @57 return
+                } @58
+                @60 GetSkillLevel("捕捉宠物", $等级)
+                @61 if ($等级 == 7) {
+                    @62 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "4e34a49ca00125efda4c9bab")
+                    @63 return
+                } @64
+                @66 run_task("\\Task\\补偿\\捕捉宠物.txt", target = "task\\补偿\\捕捉宠物.txt", resolution = "resolved")
+                @67 return
+            } @68
+            @70 if ($S == 2) {
+                @71 GetSkill($摘取)
+                @72 if ($摘取 == 0) {
+                    @73 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "1593c7834252832b378f8a49")
+                    @74 return
+                } @75
+                @77 if ($B >= 10) {
+                    @78 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "728970c255cc285919dd202c")
+                    @79 return
+                } @80
+                @82 GetSkillLevel("摘取", $等级)
+                @83 if ($等级 == 7) {
+                    @84 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "5d53bd0862b5e65a43e7e430")
+                    @85 return
+                } @86
+                @88 run_task("\\Task\\补偿\\摘取.txt", target = "task\\补偿\\摘取.txt", resolution = "resolved")
+                @89 return
+            } @90
+            @92 if ($S == 3) {
+                @93 GetSkill($采矿)
+                @94 if ($采矿 == 0) {
+                    @95 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "efe031a0a3b2bcad2e779d55")
+                    @96 return
+                } @97
+                @99 if ($B >= 10) {
+                    @100 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "5a2ae915cd2279cd5b05b3af")
+                    @101 return
+                } @102
+                @104 GetSkillLevel("采矿", $等级)
+                @105 if ($等级 == 7) {
+                    @106 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "9481a340cdf3c2844611002c")
+                    @107 return
+                } @108
+                @110 run_task("\\Task\\补偿\\采矿.txt", target = "task\\补偿\\采矿.txt", resolution = "resolved")
+                @111 return
+            } @112
+            @114 if ($S == 4) {
+                @115 GetSkill($剥取)
+                @116 if ($剥取 == 0) {
+                    @117 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "ca5caa87507177de2f7e5626")
+                    @118 return
+                } @119
+                @121 if ($B >= 10) {
+                    @122 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "326177973cb7d27af604d712")
+                    @123 return
+                } @124
+                @126 GetSkillLevel("剥取", $等级)
+                @127 if ($等级 == 7) {
+                    @128 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "a0233f374b1fbb4d4e23c922")
+                    @129 return
+                } @130
+                @132 run_task("\\Task\\补偿\\剥取.txt", target = "task\\补偿\\剥取.txt", resolution = "resolved")
+                @133 return
+            } @134
+            @136 if ($S == 5) {
+                @137 GetSkill($烹饪)
+                @138 if ($烹饪 == 0) {
+                    @139 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "d5e1443fbb389de3c2856fb8")
+                    @140 return
+                } @141
+                @143 if ($B >= 10) {
+                    @144 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "7be485627530e4a8d10c3791")
+                    @145 return
+                } @146
+                @148 GetSkillLevel("烹饪", $等级)
+                @149 if ($等级 == 7) {
+                    @150 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "cf9bbd82b77fac88f51d1f52")
+                    @151 return
+                } @152
+                @153 run_task("\\Task\\补偿\\烹饪.txt", target = "task\\补偿\\烹饪.txt", resolution = "resolved")
+                @154 return
+            } @155
+            @157 if ($S == 6) {
+                @158 GetSkill($酿酒)
+                @159 if ($酿酒 == 0) {
+                    @160 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "dae9606edb1955a085156d07")
+                    @161 return
+                } @162
+                @164 if ($B >= 10) {
+                    @165 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "f16819cbe475ddac7d05fc44")
+                    @166 return
+                } @167
+                @169 GetSkillLevel("酿酒", $等级)
+                @170 if ($等级 == 7) {
+                    @171 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "b343b5180fd9832e39d7bbf9")
+                    @172 return
+                } @173
+                @175 run_task("\\Task\\补偿\\酿酒.txt", target = "task\\补偿\\酿酒.txt", resolution = "resolved")
+                @176 return
+            } @177
+            @179 if ($S == 7) {
+                @180 GetSkill($制药)
+                @181 if ($制药 == 0) {
+                    @182 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "b4eb2582746d5609d19be2ac")
+                    @183 return
+                } @184
+                @186 if ($B >= 10) {
+                    @187 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "816699b3bc968f00de4bc41e")
+                    @188 return
+                } @189
+                @191 GetSkillLevel("制药", $等级)
+                @192 if ($等级 == 7) {
+                    @193 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "9948e7e7048cba40b4add516")
+                    @194 return
+                } @195
+                @197 run_task("\\Task\\补偿\\制药.txt", target = "task\\补偿\\制药.txt", resolution = "resolved")
+                @198 return
+            } @199
+            @201 if ($S == 8) {
+                @202 GetSkill($炼丹)
+                @203 if ($炼丹 == 0) {
+                    @204 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "8410ba98cf21eeeee77df3f4")
+                    @205 return
+                } @206
+                @208 if ($B >= 10) {
+                    @209 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "5db0ee7c9efbd47e5e719078")
+                    @210 return
+                } @211
+                @213 GetSkillLevel("炼丹", $等级)
+                @214 if ($等级 == 7) {
+                    @215 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "43517bf93a4ac64def37476a")
+                    @216 return
+                } @217
+                @219 run_task("\\Task\\补偿\\炼丹.txt", target = "task\\补偿\\炼丹.txt", resolution = "resolved")
+                @220 return
+            } @221
+            @223 if ($S == 9) {
+                @224 GetSkill($造帽子)
+                @225 if ($造帽子 == 0) {
+                    @226 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "b2da51b8f567156a95ba4eb3")
+                    @227 return
+                } @228
+                @230 if ($B >= 10) {
+                    @231 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "858a3a6ce93b209e976bc2f7")
+                    @232 return
+                } @233
+                @235 GetSkillLevel("造帽子", $等级)
+                @236 if ($等级 == 7) {
+                    @237 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "b094366b3b598c5050a8b49b")
+                    @238 return
+                } @239
+                @241 run_task("\\Task\\补偿\\造帽子.txt", target = "task\\补偿\\造帽子.txt", resolution = "resolved")
+                @242 return
+            } @243
+            @245 if ($S == 10) {
+                @246 GetSkill($造护腕)
+                @247 if ($造护腕 == 0) {
+                    @248 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "f6d8ea755fd3721b934fa36e")
+                    @249 return
+                } @250
+                @252 if ($B >= 10) {
+                    @253 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "426c5d256200270a9c9878d2")
+                    @254 return
+                } @255
+                @257 GetSkillLevel("造护腕", $等级)
+                @258 if ($等级 == 7) {
+                    @259 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "fc10f67ef015031bc7364db8")
+                    @260 return
+                } @261
+                @263 run_task("\\Task\\补偿\\造护腕.txt", target = "task\\补偿\\造护腕.txt", resolution = "resolved")
+                @264 return
+            } @265
+            @267 if ($S == 11) {
+                @268 GetSkill($造衣服)
+                @269 if ($造衣服 == 0) {
+                    @270 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "c3e0adfe598368006e3b5237")
+                    @271 return
+                } @272
+                @274 if ($B >= 10) {
+                    @275 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "90816d3f34b9485438e76ce5")
+                    @276 return
+                } @277
+                @279 GetSkillLevel("造衣服", $等级)
+                @280 if ($等级 == 7) {
+                    @281 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "b31ccbfdea1c37b2421d3055")
+                    @282 return
+                } @283
+                @285 run_task("\\Task\\补偿\\造衣服.txt", target = "task\\补偿\\造衣服.txt", resolution = "resolved")
+                @286 return
+            } @287
+            @289 if ($S == 12) {
+                @290 GetSkill($制造鞋)
+                @291 if ($制造鞋 == 0) {
+                    @292 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "6c01e134befdf2a569d8b25f")
+                    @293 return
+                } @294
+                @296 if ($B >= 10) {
+                    @297 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "b9bef9635d29a3f43e398ecc")
+                    @298 return
+                } @299
+                @301 GetSkillLevel("制造鞋", $等级)
+                @302 if ($等级 == 7) {
+                    @303 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "22e523edff82db18902a7102")
+                    @304 return
+                } @305
+                @307 run_task("\\Task\\补偿\\制造鞋.txt", target = "task\\补偿\\制造鞋.txt", resolution = "resolved")
+                @308 return
+            } @309
+            @311 if ($S == 13) {
+                @312 GetSkill($造武器)
+                @313 if ($造武器 == 0) {
+                    @314 say("王文", "你还没有学习该技能！", portrait = "\\Head\\城镇\\老板\\024.img", id = "98853feb6d2305bbe368cfd7")
+                    @315 return
+                } @316
+                @318 if ($B >= 10) {
+                    @319 say("王文", "你已经够了十次补偿!不可以再领了。", portrait = "\\Head\\城镇\\老板\\024.img", id = "5eb0b295659d7f31ba5704b1")
+                    @320 return
+                } @321
+                @323 GetSkillLevel("造武器", $等级)
+                @324 if ($等级 == 7) {
+                    @325 say("王文", "该技能暂时无法升级。", portrait = "\\Head\\城镇\\老板\\024.img", id = "682bd41996b40698f362f107")
+                    @326 return
+                } @327
+                @329 run_task("\\Task\\补偿\\造武器.txt", target = "task\\补偿\\造武器.txt", resolution = "resolved")
+                @330 return
+            } @331
+            @333 return
+        } @334
+    } @336
+}

@@ -1,0 +1,30 @@
+// Migrated from talk\江陵府\符纸道人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\符纸道人.txt", sha256 = "ba74d4f55da8236171829a47a1a58ca487217a3d6c10f83e7e1cb1e4d6875ff3", bytes = 1302, encoding = "gb18030")]
+on_talk npc("江陵府/符纸道人") id "talk\\江陵府\\符纸道人.txt" vpath "\\Talk\\江陵府\\符纸道人.txt" {
+    @1 proc Main {
+        @2 say("符纸道人", "天灵灵，地灵灵，求得灵符伴君行，少侠来一张吧？", portrait = "\\Head\\正派\\掌门\\002.img", id = "2fc5f807053fe2b25c4f741e")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "07d78b63f91c3443952b5f6b", [1 => ("9866d6942c1248fc126c7243", "我想要购买符纸。"), 2 => ("181e6ecf1ffaf2e78f0097e3", "请问您能够帮我绘制一张七宝神仙图吗？"), 3 => ("c6979e98d3aac8761b646837", "只是随便看看。")])
+        @4 read_choice($Sel)
+        @5 if ($Sel == 1) {
+            @6 Shop("\\shop\\江陵府\\符纸.txt")
+            @7 return
+        } @8
+        @9 if ($Sel == 2) {
+            @10 say("符纸道人", "你想要制作七宝神仙图？那可是需要不少的东西，不但需要1个<color=255,128,64>谪仙露</color>灌以仙气，还需要1个<color=255,128,64>仙侣结</color>护身以防魔气袭体，最最重要的还需要本道珍藏已久的<color=255,128,64>神纸一张</color>，哎，真有些舍不得啊。", portrait = "\\Head\\正派\\掌门\\002.img", id = "bb08ec98ee94396b70a35c10")
+            @11 prompt_choice(speaker = "主角", portrait = "主角", id = "4cea6a2ebcc225626c6d8910", [1 => ("9999505c0af867ab8cd0b20b", "其他倒是好说，只是那神纸，看来不给他点好处是不会帮我了。"), 2 => ("2c1e1b4902713c37f70a9cb9", "算了，再想想别的办法吧。")], args = ["主角", "主角", "其他倒是好说，只是那神纸，看来不给他点好处是不会帮我了。", "算了，再想想别的办法吧。", ""])
+            @12 read_choice($Se)
+            @13 if ($Se == 1) {
+                @14 say("主角", "<color=255,128,64>谪仙露</color>和<color=255,128,64>仙侣结</color>已经准备好了，不知道道长可不可以用您的神纸帮我绘制一张七宝神仙图呢？当然好处是不会少了道长的。", portrait = "主角", id = "042ae562be20747e3cd86a9c")
+                @15 say("符纸道人", "本来这神纸珍贵无比，看你很诚恳的样子就成全你吧！给我20000两，我就给你绘制一张七宝神仙图吧。", portrait = "\\Head\\正派\\掌门\\002.img", id = "7256b5b350ac15442b8d2556")
+                @16 prompt_choice(speaker = "主角", portrait = "主角", id = "b88043b8774af6051e0dc110", [1 => ("95237473888cd14d116d859d", "这。。。好吧，谪仙露和仙侣结各1个及20000两都在这里了，请快点帮我绘制吧。"), 2 => ("ebeb1ed979be99fe434fb0ff", "太贵了，我再想想别的办法吧。")], args = ["主角", "主角", "这。。。好吧，谪仙露和仙侣结各1个及20000两都在这里了，请快点帮我绘制吧。", "太贵了，我再想想别的办法吧。", ""])
+                @17 read_choice($S)
+                @18 if ($S == 1) {
+                    @19 run_task("\\Task\\宝洞\\宝图.txt", target = "task\\宝洞\\宝图.txt", resolution = "resolved")
+                    @20 return
+                } @21
+                @22 return
+            } @23
+            @24 return
+        } @25
+    } @27
+}

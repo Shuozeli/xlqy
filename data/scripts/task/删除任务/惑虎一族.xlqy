@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\惑虎一族.txt
+#[source(path = "Usr/GameServer/Task/删除任务/惑虎一族.txt", sha256 = "1431df1ff3e0ee4f8d384d3a180f5316b0379ddc071bc033fcdc88ebac3c37d9", bytes = 214, encoding = "utf-8-sig")]
+script server "task\\删除任务\\惑虎一族.txt" vpath "\\Task\\删除任务\\惑虎一族.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($惑虎一族)
+        @3 if ($惑虎一族 >= 0) {
+            @4 DeleTaskLog($惑虎一族)
+            @5 SetTaskVar($惑虎一族, 0)
+            @6 SendMsgToSpc("[惑虎一族]已删除")
+            @7 return
+        } @8
+    } @9
+}

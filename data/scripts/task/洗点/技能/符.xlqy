@@ -1,0 +1,14 @@
+// Migrated from task\洗点\技能\符.txt
+#[source(path = "Usr/GameServer/Task/洗点/技能/符.txt", sha256 = "ca3124b1b21f390383d319e891daa421758500f304dda1d4a094f6c5b589100b", bytes = 221, encoding = "utf-8-sig")]
+script server "task\\洗点\\技能\\符.txt" vpath "\\Task\\洗点\\技能\\符.txt" {
+    @1 proc Main {
+        @2 GetItem("真武返世经", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 SendMsgToSpc("你没有[真武返世经]")
+            @5 return
+        } @6
+        @7 TakeItem("真武返世经", 1)
+        @8 ResetFightPoint(2)
+        @9 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @10
+}

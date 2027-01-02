@@ -1,0 +1,53 @@
+// Migrated from talk\奇石洞\齐雨.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/奇石洞/齐雨.txt", sha256 = "ce8bc227bfe1b0265cf350d48adf69ddb8ba69d45bfa8e48b1605c35498f9fc7", bytes = 1842, encoding = "utf-8-sig")]
+on_talk npc("奇石洞/齐雨") id "talk\\奇石洞\\齐雨.txt" vpath "\\Talk\\奇石洞\\齐雨.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("齐雨拔山", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("齐雨", "已经够了哎，谢谢你了！", portrait = "\\head\\城镇\\路人\\021.Img", id = "201da03634ce7dab5d07e68b")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 33) {
+            @9 say("齐雨", "我只是个过路的！", portrait = "\\head\\城镇\\路人\\021.Img", id = "92d2888825d4f515829576f2")
+            @10 return
+        } @11
+        @13 if ($齐雨拔山 == 0) {
+            @14 say("齐雨", "我和弟弟是从很远的地方不远千里而来，打算在这里收购一些物品，带回我们那儿，你身上有我需要的物品吗？", portrait = "\\head\\城镇\\路人\\021.Img", id = "73924ed3b2a3b90915623c32")
+            @15 say("主角", "那，也不知道你到底需要什么东西？", portrait = "主角", id = "747e4f134f56503320f48f37")
+            @16 say("齐雨", "嗯，我需要盐石和凡石。怎么样，你能帮我找一些来吗？", portrait = "\\head\\城镇\\路人\\021.Img", id = "cc834bc5a334a1e88a04a3a7")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "44ae61cc1eb92deccd183183", [1 => ("27eaf30b3c6dcf2f707c3158", "好，你大老远的来这里一趟，我就帮你找找吧！"), 2 => ("acfb8102da4e7881a48898d5", "我现在还有事在身，帮不了你啊！")], args = ["主角", "主角", "好，你大老远的来这里一趟，我就帮你找找吧！", "我现在还有事在身，帮不了你啊！", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 say("齐雨", "那真是太好了！谢谢你！", portrait = "\\head\\城镇\\路人\\021.Img", id = "013cdc24e547dc994d287661")
+                @22 say("主角", "你需要多少这些东西？", portrait = "主角", id = "355e72f4dc0296920d261d9a")
+                @23 say("齐雨", "各10块就行了！", portrait = "\\head\\城镇\\路人\\021.Img", id = "f2e778f01c64f4cc88c4da22")
+                @25 AddTaskLog("齐雨拔山")
+                @26 SetTaskVar($齐雨拔山, 1)
+                @27 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @28 return
+            } @29
+            @31 if ($Sel == 2) {
+                @32 say("齐雨", "那下次再见！", portrait = "\\head\\城镇\\路人\\021.Img", id = "2143b1e4cd4cc49dd1cf587f")
+                @33 return
+            } @34
+            @36 return
+        } @37
+        @39 if ($齐雨拔山 == 1) {
+            @40 GetItem("盐石", 10, $tmp)
+            @41 GetItem("矾石", 10, $amp)
+            @42 if ($tmp < 10) {
+                @43 say("齐雨", "盐石还不够呢！", portrait = "\\head\\城镇\\路人\\021.Img", id = "13cf6390f3d7ebf704c71ef0")
+                @44 return
+            } @45
+            @46 if ($amp < 10) {
+                @47 say("齐雨", "矾石还不够呢！", portrait = "\\head\\城镇\\路人\\021.Img", id = "2ba00635a13393be83471aa1")
+                @48 return
+            } @49
+            @50 say("齐雨", "已经够了哎，谢谢你了！", portrait = "\\head\\城镇\\路人\\021.Img", id = "42d019827fc58743738df9b2")
+            @51 run_task("\\Task\\杭州城\\齐雨拔山奖励.txt", target = "task\\杭州城\\齐雨拔山奖励.txt", resolution = "resolved")
+            @52 return
+        } @53
+        @54 say("齐雨", "已经够了哎，谢谢你了！", portrait = "\\head\\城镇\\路人\\021.Img", id = "ad25131730f516d99f3d542a")
+    } @55
+}

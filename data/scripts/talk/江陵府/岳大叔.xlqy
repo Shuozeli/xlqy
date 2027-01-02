@@ -1,0 +1,7 @@
+// Migrated from talk\江陵府\岳大叔.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/岳大叔.txt", sha256 = "b366c736da73a5545cbf2d5583a2de766eeba448c98032d3c3a14c0d1b2d5cc6", bytes = 169, encoding = "utf-8-sig")]
+on_talk npc("江陵府/岳大叔") id "talk\\江陵府\\岳大叔.txt" vpath "\\Talk\\江陵府\\岳大叔.txt" {
+    @1 proc Main {
+        @2 say("岳大叔", "到老了，才发现，原来自己什么都明白，也什么都不明白，可惜已经晚了。", portrait = "\\head\\城镇\\老人\\001.img", id = "f841d46f8c948fabd350b2a0")
+    } @3
+}

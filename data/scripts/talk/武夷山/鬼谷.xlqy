@@ -1,0 +1,100 @@
+// Migrated from talk\武夷山\鬼谷.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山/鬼谷.txt", sha256 = "eb395e403733df79f210ad35ad5c9713f5b3a0d566f8f1e02771dd3b08482f1a", bytes = 4179, encoding = "utf-8-sig")]
+on_talk npc("武夷山/鬼谷") id "talk\\武夷山\\鬼谷.txt" vpath "\\Talk\\武夷山\\鬼谷.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 25) {
+            @4 say("鬼谷", "仙友数载未见，今风采依然！", portrait = "\\Head\\天宫\\075.Img", id = "203da1c8e6ea7fbe614434e7")
+            @5 say("黄石老人", "道兄过誉了，道兄也是仙气升腾，怕是要渡劫而去了吧！", portrait = "\\Head\\天宫\\055.Img", id = "e9f55c2c1b8f7c05811a2b6a")
+            @6 say("鬼谷", "仙友有所不知，如今乱世，心有所系，如何去得！", portrait = "\\Head\\天宫\\075.Img", id = "622e8d304afcfde88d09f5e5")
+            @7 say("黄石老人", "嗯，是啊，有缘之人还没出现，我等看来还不能走!", portrait = "\\Head\\天宫\\055.Img", id = "b5b860d020f28155bdf0469c")
+            @8 say("鬼谷", "......", portrait = "\\Head\\天宫\\075.Img", id = "e27860306ce75f4a4ca8a254")
+            @9 return
+        } @10
+        @12 if ($天地之书 == 0) {
+            @13 say("鬼谷", "天下乱，天书应六合而生，应实事而出!少侠可愿意为我寻找天书？", portrait = "\\Head\\天宫\\075.Img", id = "d2dc1a3a7113d33d92141380")
+            @14 say("主角", "什么是天书？", portrait = "主角", id = "7af626819b5c9e0b0ce013c0")
+            @15 say("鬼谷", "天书，一部分是上天体恤万民，传于人间的治世之书，一部分是奇人异士得窥天道，应劫而出之书。", portrait = "\\Head\\天宫\\075.Img", id = "9cab0d790530221f73b5c208")
+            @16 say("鬼谷", "天书共有十本。天书散落在十方，分别在东、南、西、北、东南、东北、西南、西北、以及上下。", portrait = "\\Head\\天宫\\075.Img", id = "e96308f0818570be344a7c06")
+            @17 say("主角", "八方倒是知道，可是这上下，该怎么解释？", portrait = "主角", id = "3ce279388dd82f5bedd5cf3b")
+            @18 say("鬼谷", "呵呵，这就要少侠你自己领悟了，我可以给你一点提示。‘不识庐山真面目，只缘身在此山中!’", portrait = "\\Head\\天宫\\075.Img", id = "fb79b28a1ab99539bb2dea04")
+            @19 prompt_choice(speaker = "主角", portrait = "主角", id = "9b96229fb3b58a417f90cb7d", [1 => ("f08e7837fe24471d0d21106c", "好的，我就帮你找吧。"), 2 => ("ae9822a582bedc80e917a86a", "算了，我对天书没什么兴趣。")], args = ["主角", "主角", "好的，我就帮你找吧。", "算了，我对天书没什么兴趣。", ""])
+            @21 read_choice($选择)
+            @22 if ($选择 == 1) {
+                @23 AddTaskLog("天地之书")
+                @24 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @25 SetTaskVar($天地之书, 1)
+                @26 return
+            } @27
+            @28 return
+        } @29
+        @31 if ($天地之书 == 1) {
+            @32 GetItem("天书卷甲", 1, $ts1)
+            @33 GetItem("天书卷乙", 1, $ts2)
+            @34 GetItem("天书卷丙", 1, $ts3)
+            @35 GetItem("天书卷丁", 1, $ts4)
+            @36 GetItem("天书卷戊", 1, $ts5)
+            @37 GetItem("天书卷己", 1, $ts6)
+            @38 GetItem("天书卷庚", 1, $ts7)
+            @39 GetItem("天书卷辛", 1, $ts8)
+            @40 GetItem("天书卷壬", 1, $ts9)
+            @41 GetItem("天书卷癸", 1, $ts10)
+            @42 if ($ts1 < 1) {
+                @43 say("鬼谷", "缺少天书卷甲!", portrait = "\\Head\\天宫\\075.Img", id = "b8c5d1deea940ab8764b430b")
+                @44 return
+            } @45
+            @46 if ($ts2 < 1) {
+                @47 say("鬼谷", "缺少天书卷乙!", portrait = "\\Head\\天宫\\075.Img", id = "9273f04329631ad853eb341f")
+                @48 return
+            } @49
+            @50 if ($ts3 < 1) {
+                @51 say("鬼谷", "缺少天书卷丙!", portrait = "\\Head\\天宫\\075.Img", id = "51ac628d9adfc277ab26174b")
+                @52 return
+            } @53
+            @54 if ($ts4 < 1) {
+                @55 say("鬼谷", "缺少天书卷丁!", portrait = "\\Head\\天宫\\075.Img", id = "cd5f4e1700ae4c10add97309")
+                @56 return
+            } @57
+            @58 if ($ts5 < 1) {
+                @59 say("鬼谷", "缺少天书卷戊!", portrait = "\\Head\\天宫\\075.Img", id = "34f916d3c042a23e07c1223c")
+                @60 return
+            } @61
+            @62 if ($ts6 < 1) {
+                @63 say("鬼谷", "缺少天书卷己!", portrait = "\\Head\\天宫\\075.Img", id = "eff64b3e98c16f8b5b585f56")
+                @64 return
+            } @65
+            @66 if ($ts7 < 1) {
+                @67 say("鬼谷", "缺少天书卷庚!", portrait = "\\Head\\天宫\\075.Img", id = "b233216153d2b59e6b8486e4")
+                @68 return
+            } @69
+            @70 if ($ts8 < 1) {
+                @71 say("鬼谷", "缺少天书卷辛!", portrait = "\\Head\\天宫\\075.Img", id = "f371e0cfd8eef0940035b62c")
+                @72 return
+            } @73
+            @74 if ($ts9 < 1) {
+                @75 say("鬼谷", "缺少天书卷壬!", portrait = "\\Head\\天宫\\075.Img", id = "70a05884d3b88573a94772ce")
+                @76 return
+            } @77
+            @78 if ($ts10 < 1) {
+                @79 say("鬼谷", "缺少天书卷癸!", portrait = "\\Head\\天宫\\075.Img", id = "74e2c084b7d3864dd9b2b7a6")
+                @80 return
+            } @81
+            @83 say("鬼谷", "呵呵，你终于收集好了十本书。少侠侠肝义胆，前途无量！", portrait = "\\Head\\天宫\\075.Img", id = "f0cf4aea96ca422e5a4d4d59")
+            @84 run_task("\\task\\杭州城\\鬼谷的奖励.txt", target = "task\\杭州城\\鬼谷的奖励.txt", resolution = "resolved")
+            @85 return
+        } @86
+        @88 if ($天地之书 @raw("$$天地之书") == 2) {
+            @89 say("黄石老人", "看少侠年纪轻轻居然能帮鬼老头子找到天书，是否也乐意帮我找找地书呢？", portrait = "\\Head\\天宫\\055.Img", id = "8219f87fe0abd50636fec906")
+            @90 prompt_choice(speaker = "主角", portrait = "主角", id = "4f78111b68a9a3977d454a66", [1 => ("a49cc0d08edeb5cd56cb3daf", "愿意"), 2 => ("5918afb8d30b07324da4486c", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @91 read_choice($Sel)
+            @92 if ($Sel == 1) {
+                @93 say("黄石老人", "还有几句嘱咐，首先地书是根据十二地支来命名的。", portrait = "\\Head\\天宫\\055.Img", id = "713eda24a4f702b56202589e")
+                @94 say("黄石老人", "它们分别为<color=255,128,0>子</color>、<color=255,128,0>丑</color>、<color=255,128,0>寅</color>、<color=255,128,0>卯</color>、<color=255,128,0>辰</color>、<color=255,128,0>巳</color>、<color=255,128,0>午</color>、<color=255,128,0>未</color>、<color=255,128,0>申</color>、<color=255,128,0>酉</color>、<color=255,128,0>戌</color>、<color=255,128,0>亥</color>。其次，据说那<color=255,128,0>七星洞穴</color>内妖魔鬼怪很多，你一定要多注意安全。", portrait = "\\Head\\天宫\\055.Img", id = "18151fdc880117bf62e7eca4")
+                @95 run_task("\\task\\杭州城\\黄石老人的奖励.txt", target = "task\\杭州城\\黄石老人的奖励.txt", resolution = "resolved")
+                @97 return
+            } @98
+            @100 return
+        } @101
+        @103 say("鬼谷", "仙友数载未见，今风采依然！", portrait = "\\Head\\天宫\\075.Img", id = "1960f429030cc4a2001d9e08")
+    } @105
+}

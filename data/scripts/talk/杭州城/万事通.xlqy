@@ -1,0 +1,64 @@
+// Migrated from talk\杭州城\万事通.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/万事通.txt", sha256 = "0a6ad0fe0a50bb3bcf227a8570f225665e067075c95c1d271342db305a3b9523", bytes = 2509, encoding = "utf-8-sig")]
+on_talk npc("杭州城/万事通") id "talk\\杭州城\\万事通.txt" vpath "\\Talk\\杭州城\\万事通.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 50) {
+            @4 say("主角", "天下万事我皆知.", portrait = "主角", id = "80edcaf7c2250bab581c93dc")
+            @5 return
+        } @6
+        @7 if ($厉鬼冤怨 == 1) {
+            @8 say("万事通", "少侠，可是打探居住在武夷山秘道那个吃人的鬼魂的事?", portrait = "\\Head\\城镇\\老人\\001.img", id = "025b2815b4594d9cace1efd5")
+            @9 say("主角", "啊?你怎么知道?", portrait = "主角", id = "e64a948897999f56fa82d85e")
+            @10 say("万事通", "这件事是最近村子里的焦点,看少侠绝非平常之人,我便将这事由说予你听.", portrait = "\\Head\\城镇\\老人\\001.img", id = "69aebf8e4f29e7e3c83c5e58")
+            @11 say("万事通", "那鬼魂本是一被人陷害致死的马秀才，冤魂不散幻化成厉鬼，危害乡里，吃人做恶，少侠去那武夷山秘道先打散他的魂魄,也许还能帮他破解冤屈.", portrait = "\\Head\\城镇\\老人\\001.img", id = "fcd1b611ae1ed47533267803")
+            @12 say("主角", "多谢道长!", portrait = "主角", id = "4c15514cc0ac8f7beca5d145")
+            @13 run_task("\\Task\\杭州城\\厉鬼冤怨.txt", target = "task\\杭州城\\厉鬼冤怨.txt", resolution = "resolved")
+            @14 return
+        } @15
+        @17 if ($厉鬼冤怨 == 2) {
+            @18 GetItem("血衣", 1, $xy)
+            @19 if ($xy < 1) {
+                @20 return
+            } @21
+            @22 say("万事通", "居然是一件血衣....", portrait = "\\Head\\城镇\\老人\\001.img", id = "3fea22844e9b1492a970ec6d")
+            @23 run_task("\\Task\\杭州城\\厉鬼冤怨.txt", target = "task\\杭州城\\厉鬼冤怨.txt", resolution = "resolved")
+            @24 return
+        } @25
+        @27 if ($厉鬼冤怨 < 3) {
+            @28 return
+        } @29
+        @30 if ($血衣迷踪 == 0) {
+            @31 say("万事通", "这血衣来的好蹊跷，上面的文字太模糊，恐怕只有显影草的汁液浸泡血衣才能看到哦.这种草汁只有武夷山秘道的骷髅才有,你帮我收集20瓶吧.", portrait = "\\Head\\城镇\\老人\\001.img", id = "2b4408f32979ff2dc3f7fd98")
+            @32 prompt_choice(speaker = "主角", portrait = "主角", id = "4605c41abf5fb902f9099e18", [1 => ("df406aea46c08c693c97e11b", "好的,我马上找来."), 2 => ("025b4b4f79f041982d8bff82", "真麻烦!")], args = ["主角", "主角", "好的,我马上找来.", "真麻烦!", ""])
+            @33 read_choice($Sel)
+            @34 if ($Sel == 1) {
+                @35 AddTaskLog("血衣迷踪")
+                @36 SetTaskVar($血衣迷踪, 1)
+                @37 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @38 return
+            } @39
+            @41 if ($Sel == 2) {
+                @42 say("主角", "虎头蛇尾...", portrait = "主角", id = "5adfb376e487591f516b10b0")
+                @43 return
+            } @44
+            @46 return
+        } @47
+        @49 if ($血衣迷踪 == 1) {
+            @50 GetItem("显影草汁", 20, $cz)
+            @51 if ($cz < 20) {
+                @52 say("万事通", "这些显影草汁还无法浸透整件血衣.", portrait = "\\Head\\城镇\\老人\\001.img", id = "aedd1b222aaed77e49763ef8")
+                @53 return
+            } @54
+            @56 say("万事通", "果然显现出字来了,写的什么--张杀我....难道,难道会是张秀才做的吗?可据我所知张秀才去年在赴京赶考的途中不幸坠崖身亡.此事也就无法再追究了,看来善恶终有报啊!", portrait = "\\Head\\城镇\\老人\\001.img", id = "e132d5e12da63822ad51b225")
+            @57 say("万事通", "此事能得以揭晓也多亏少侠相助!我且化了这血衣,相信马秀才的冤魂也会安息了!", portrait = "\\Head\\城镇\\老人\\001.img", id = "4594a82d1a138ae5b301068d")
+            @58 say("主角", "是啊!既如此,也无法再追究下去了!善恶终有报.", portrait = "主角", id = "0255e9c809d10dbb62efd065")
+            @59 run_task("\\Task\\杭州城\\血衣迷踪.txt", target = "task\\杭州城\\血衣迷踪.txt", resolution = "resolved")
+            @60 return
+        } @61
+        @62 if ($血衣迷踪 == 2) {
+            @63 say("万事通", "天下万事我皆知.", portrait = "\\Head\\城镇\\老人\\001.img", id = "518448874ce8da7c87486adb")
+            @64 return
+        } @65
+    } @66
+}

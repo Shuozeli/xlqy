@@ -1,0 +1,60 @@
+// Migrated from talk\杭州城\沈三万.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\沈三万.txt", sha256 = "f2b7c362801ca519a2abc31246163ed40dac583edcfeb01f5b9c217de256287f", bytes = 2118, encoding = "gb18030")]
+on_talk npc("杭州城/沈三万") id "talk\\杭州城\\沈三万.txt" vpath "\\Talk\\杭州城\\沈三万.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("商人的烦恼", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("沈三万", "多谢少侠帮我解决了难题！", portrait = "\\Head\\城镇\\老板\\024.Img", id = "463f70f6b27a12b685790549")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 17) {
+            @9 say("沈三万", "真是伤脑筋，这两个人太顽固了！", portrait = "\\Head\\城镇\\老板\\024.Img", id = "6e2a679bb1ff532ea73e7e24")
+            @10 return
+        } @11
+        @13 if ($商人的烦恼 == 0) {
+            @14 say("沈三万", "真是伤脑筋，这两个人太顽固了！", portrait = "\\Head\\城镇\\老板\\024.Img", id = "ddbc7a7b30ef3b21a15449eb")
+            @15 say("主角", "听说沈老爷子你最近遇上烦心的事儿了？", portrait = "主角", id = "6f40171f681b21650f84da1a")
+            @16 say("沈三万", "别提了,一提这事我就火大！", portrait = "\\Head\\城镇\\老板\\024.Img", id = "fbc55f8aa967aea5d4891279")
+            @17 say("主角", "什么事，让你这么火啊?", portrait = "主角", id = "5a560db940452f3908e6d212")
+            @18 say("沈三万", "唉，你不知道，现在生意不好做，城里的贩夫太多，又散乱，商业秩序太混乱，我想开一个商业行会，把这些散乱的<color=255,128,0>贩夫</color>和<color=255,128,0>行货商</color>召集到一起，统一市场……", portrait = "\\Head\\城镇\\老板\\024.Img", id = "e7f7122d738b4d84f287d759")
+            @19 say("主角", "这主意不错啊！怎么？现在遇上什么难事了吗？", portrait = "主角", id = "67ea65dbd7ce79d4cc9a3dde")
+            @20 say("沈三万", "头两天我去找他们，差点说破了嘴皮子，他们俩就是不答应。", portrait = "\\Head\\城镇\\老板\\024.Img", id = "16ff5e6120752cc394c639a9")
+            @21 say("沈三万", "少侠，能不能帮我解决这个头疼的问题？我一定不会亏待你的！", portrait = "\\Head\\城镇\\老板\\024.Img", id = "96ce5faeb7aa9e3d9f90ee8e")
+            @22 prompt_choice(speaker = "主角", portrait = "主角", id = "397f1fc9f3ba6b42197e1157", [1 => ("bcd6da2fb693e4059234b30c", "愿意"), 2 => ("38b3f7553548d9bd6fc20487", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @23 read_choice($Sel)
+            @24 if ($Sel == 1) {
+                @25 say("主角", "就这事儿！真的有像你说的那么难？我才不信呢！我去帮你瞧瞧，嘿嘿，帮你摆平了之后，好处你可得准备好了！", portrait = "主角", id = "dcfdfccf9c0e422386034ce8")
+                @26 SetTaskVar($商人的烦恼, 1)
+                @27 AddTaskLog("商人的烦恼")
+                @28 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @29 return
+            } @30
+            @31 say("主角", "对不起，我还有事帮不了你！", portrait = "主角", id = "87513a7db2fba2c14fc3836a")
+            @32 say("沈三万", "真是伤脑筋啊！", portrait = "\\Head\\城镇\\老板\\024.Img", id = "78bd7a33cf55f2e27c0b6946")
+            @33 return
+        } @34
+        @36 if ($商人的烦恼 == 1) {
+            @37 say("沈三万", "真是伤脑筋啊！", portrait = "\\Head\\城镇\\老板\\024.Img", id = "8d165eb8c8a17ab0f34b76a2")
+            @38 return
+        } @39
+        @41 if ($商人的烦恼 == 2) {
+            @42 if ($贩夫的要求 < 2) {
+                @43 say("沈三万", "贩夫的问题还没解决？", portrait = "\\Head\\城镇\\老板\\024.Img", id = "2eaaa64d836fd3304b43feba")
+                @44 return
+            } @45
+            @46 if ($蛮横行货商 < 2) {
+                @47 say("沈三万", "行货商的问题还没解决？", portrait = "\\Head\\城镇\\老板\\024.Img", id = "15d5b0ef6ecdc762606ef0da")
+                @48 return
+            } @49
+            @50 say("沈三万", "嗯，不错，不错，你果然厉害！", portrait = "\\Head\\城镇\\老板\\024.Img", id = "317e218e4745c5379e37b43f")
+            @51 say("沈三万", "这些东西就算我给你的报答吧！", portrait = "\\Head\\城镇\\老板\\024.Img", id = "c8e925bf0e8413aac7966ab6")
+            @53 run_task("\\Task\\杭州城\\沈三万的奖励.txt", target = "task\\杭州城\\沈三万的奖励.txt", resolution = "resolved")
+            @54 return
+        } @55
+        @57 if ($商人的烦恼 >= 3) {
+            @58 say("沈三万", "多谢少侠帮我解决了难题！", portrait = "\\Head\\城镇\\老板\\024.Img", id = "ee25f591677238a24d9bf4fb")
+            @59 return
+        } @61
+    } @65
+}

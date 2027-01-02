@@ -1,0 +1,22 @@
+// Migrated from task\江陵府\铁卦真人的奖励2.txt
+#[source(path = "Usr/GameServer/Task/江陵府/铁卦真人的奖励2.txt", sha256 = "a7d5fda3fd4c5543981112c356e6444a9de088add4d316c8dd74e9a8473fc966", bytes = 304, encoding = "utf-8-sig")]
+script server "task\\江陵府\\铁卦真人的奖励2.txt" vpath "\\Task\\江陵府\\铁卦真人的奖励2.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 52) {
+            @4 return
+        } @5
+        @6 GetTaskLog($八字纯阳)
+        @7 if ($八字纯阳 == 0) {
+            @8 GetItem("魂鸟之羽", 1, $hnzy)
+            @9 if ($hnzy < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("魂鸟之羽", 1)
+            @13 GiveItem("魂鸟护符", 1)
+            @14 SetTaskLog($八字纯阳, 1)
+            @15 SetTaskVar($八字纯阳, 2)
+            @16 return
+        } @17
+    } @18
+}

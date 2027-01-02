@@ -1,0 +1,22 @@
+// Migrated from talk\江陵府\牛牛.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/牛牛.txt", sha256 = "0830e8e6dab7d1e58f329ae69b4ad45c21b5d5bbfaa07bdb49e1927e05014e01", bytes = 931, encoding = "utf-8-sig")]
+on_talk npc("江陵府/牛牛") id "talk\\江陵府\\牛牛.txt" vpath "\\Talk\\江陵府\\牛牛.txt" {
+    @1 proc Main {
+        @2 GetSex($Sex)
+        @3 say("牛牛", "呜呜...我找不到妈妈了,谁能帮我找妈妈啊!", portrait = "\\Head\\城镇\\小孩\\001.img", id = "f9c6e8f4f0ae94b2de542dfa")
+        @5 if ($Sex == 0) {
+            @6 say("主角", "小弟弟不要哭了,你的家在哪?哥哥带你回家好吗?", portrait = "主角", id = "408efd1020de4ddec6745d82")
+            @7 say("牛牛", "你不会是要绑架我吧?我们家很穷,没有钱付赎金的!", portrait = "\\Head\\城镇\\小孩\\001.img", id = "bcdcf9744f585792c0f00f1c")
+            @8 say("主角", "不会的,我长得有那么象坏人吗?", portrait = "主角", id = "667f46f663859498bda106da")
+            @9 say("牛牛", "其实我在玩迷路小孩的游戏,我自己能回去的!", portrait = "\\Head\\城镇\\小孩\\001.img", id = "e2f0f06d5a6d55dd59f90cf3")
+            @10 say("主角", "......", portrait = "主角", id = "fca5fc94ba488bbb1a1c7161")
+            @11 return
+        } @12
+        @13 if ($Sex == 1) {
+            @14 say("主角", "小弟弟不要哭了,你的家在哪?姐姐带你回家好吗?", portrait = "主角", id = "193bf98d6f1330df767e3a3a")
+            @15 say("牛牛", "姐姐你好漂亮啊!我在玩迷路小孩的游戏,你来当我妈妈好吗?妈妈抱!", portrait = "\\Head\\城镇\\小孩\\001.img", id = "01926138476133274ffaf23d")
+            @16 say("主角", "...... 姐姐还很忙,改天再来陪你玩好了!", portrait = "主角", id = "06feac7753f42089739b8fba")
+            @17 return
+        } @18
+    } @19
+}

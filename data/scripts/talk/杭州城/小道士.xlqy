@@ -1,0 +1,28 @@
+// Migrated from talk\杭州城\小道士.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\小道士.txt", sha256 = "54d9472c7c8dd5bad348a30fa674516bd0a6627be2e2059bbabb650639a24b17", bytes = 825, encoding = "gb18030")]
+on_talk npc("杭州城/小道士") id "talk\\杭州城\\小道士.txt" vpath "\\Talk\\杭州城\\小道士.txt" {
+    @1 proc Main {
+        @3 say("小道士", "少侠留步。少侠与鬼魅有一段异缘未了，可人鬼殊途，少侠未必能见其形。我有一物可让鬼显形。不过物件得来不易，需24个仙侣结换之。你可愿意？", portrait = "\\head\\天宫\\051.Img", id = "1e3900fa097fabfc51f97acb")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "36bc83c408a7031c4594a996", [1 => ("a4e512df60e46310e78f969a", "不就24个仙侣结吗？我换了"), 2 => ("b34345c724f88f0ad6ef4aa6", "骗人的，不理他")], args = ["主角", "主角", "不就24个仙侣结吗？我换了", "骗人的，不理他", ""])
+        @5 read_choice($s)
+        @6 if ($s == 2) {
+            @7 return
+        } @8
+        @9 if ($s == 1) {
+            @10 GetTaskLog("狼来了", $tmp)
+            @11 if ($tmp > 0) {
+                @12 say("小道士", "你不是正在帮大壮的忙吗？还不快去。", portrait = "\\head\\天宫\\051.Img", id = "62edfe2b607da0969a620477")
+                @13 return
+            } @14
+            @15 GetItem("牛眼泪", 1, $nyl)
+            @16 if ($nyl >= 1) {
+                @17 say("小道士", "你已经有牛眼泪了啊。", portrait = "\\head\\天宫\\051.Img", id = "33662994eb4df4688c947649")
+                @18 return
+            } @19
+            @20 say("小道士", "这是牛眼泪，带上它就能见到鬼魅。少侠如有空闲可去西门灵隐寺附近转转。", portrait = "\\head\\天宫\\051.Img", id = "288d2fb3bfa331a0341c2e7e")
+            @21 AddTaskLog("狼来了")
+            @22 run_task("\\task\\活动\\兑换牛眼泪.txt", target = "task\\活动\\兑换牛眼泪.txt", resolution = "resolved")
+            @23 return
+        } @24
+    } @26
+}

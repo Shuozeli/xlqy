@@ -1,0 +1,33 @@
+// Migrated from task\杭州城\意外之喜奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/意外之喜奖励.txt", sha256 = "499dd85dc59280698b840576c57fb7635002a906655c4a2ddfec374f64e8dc88", bytes = 503, encoding = "utf-8-sig")]
+#[keep_raw]
+script server "task\\杭州城\\意外之喜奖励.txt" vpath "\\Task\\杭州城\\意外之喜奖励.txt" {
+    @1 proc Main @raw("Proc Main") {
+        @2 GetLevel($L) @raw("GetLevel($L)")
+        @3 if ($L < 24) @raw("If($L << 24)") {
+            @4 return @raw("Return")
+        } @5 @raw("EndIf")
+        @7 GetTaskLog($意外之喜) @raw("GetTaskLog($意外之喜)")
+        @8 if ($意外之喜 == 0) @raw("If($意外之喜 == 0)") {
+            @10 GetItem("芥草须", 10, $tmp) @raw("GetItem(\"芥草须\",10,$tmp)")
+            @11 if ($tmp < 10) @raw("If($tmp << 10)") {
+                @12 return @raw("Return")
+            } @13 @raw("EndIf")
+            @14 GetItem("莆根叶", 10, $amp) @raw("GetItem(\"莆根叶\",10,$amp)")
+            @15 if ($amp < 10) @raw("If($amp << 10)") {
+                @16 return @raw("Return")
+            } @17 @raw("EndIf")
+            @19 TakeItem("芥草须", 10) @raw("TakeItem(\"芥草须\",10)")
+            @20 TakeItem("莆根叶", 10) @raw("TakeItem(\"莆根叶\",10)")
+            @21 TakeItem("破碗", 1) @raw("TakeItem(\"破碗\",1)")
+            @22 TakeItem("翠松石", 1) @raw("TakeItem(\"翠松石\",1)")
+            @24 GiveGold(160) @raw("GiveGold(160)")
+            @25 AddExp(9000) @raw("AddExp(9000)")
+            @26 AddFame(1) @raw("AddFame(1)")
+            @28 SetTaskLog($意外之喜, 1) @raw("SetTaskLog($意外之喜,1)")
+            @29 SetTaskVar($意外之喜, 2) @raw("SetTaskVar($意外之喜,2)")
+            @30 AddEffect("\\Skill\\效果\\任务\\003.txt") @raw("AddEffect(\"\\Skill\\效果\\任务\\003.txt\");")
+            @31 return @raw("Return")
+        } @32 @raw("EndIf")
+    } @33 @raw("EndProc")
+}

@@ -1,0 +1,8 @@
+// Migrated from talk\江陵府\铁匠.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/铁匠.txt", sha256 = "8a54462d37d3f9507e23f4153b2c05f4a042c5b937583b233f60bdc3139580ae", bytes = 191, encoding = "utf-8-sig")]
+on_talk npc("江陵府/铁匠") id "talk\\江陵府\\铁匠.txt" vpath "\\Talk\\江陵府\\铁匠.txt" {
+    @1 proc Main {
+        @2 say("铁匠", "少侠，如果想要买兵器的话，请找我们老板，我还有很多活要忙！", portrait = "\\head\\城镇\\铁匠\\004.Img", id = "27432bb939585c230ba3581c")
+        @3 say("主角", "好的！", portrait = "主角", id = "d91fb732d4c3e7e43476889c")
+    } @4
+}

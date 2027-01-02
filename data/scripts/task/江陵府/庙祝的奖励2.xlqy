@@ -1,0 +1,40 @@
+// Migrated from task\江陵府\庙祝的奖励2.txt
+#[source(path = "Usr/GameServer/Task/江陵府/庙祝的奖励2.txt", sha256 = "c5c7f6c37b66860954106b97b95132210eff1664e49c89f190afca99e6f5c1d8", bytes = 582, encoding = "utf-8-sig")]
+script server "task\\江陵府\\庙祝的奖励2.txt" vpath "\\Task\\江陵府\\庙祝的奖励2.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 51) {
+            @4 return
+        } @5
+        @6 GetTaskLog($控尸妖法)
+        @7 if ($控尸妖法 == 0) {
+            @8 GetItem("鸡血", 5, $jx)
+            @9 GetItem("狗血", 5, $gx)
+            @10 GetItem("狼毫笔", 1, $lhb)
+            @11 GetItem("符卷", 1, $fj)
+            @12 if ($jx < 5) {
+                @13 return
+            } @14
+            @15 if ($gx < 5) {
+                @16 return
+            } @17
+            @18 if ($lhb < 1) {
+                @19 return
+            } @20
+            @21 if ($fj < 1) {
+                @22 return
+            } @23
+            @24 TakeItem("鸡血", 5)
+            @25 TakeItem("狗血", 5)
+            @26 TakeItem("狼毫笔", 1)
+            @27 TakeItem("符卷", 1)
+            @28 GiveGold(100)
+            @29 AddExp(41000)
+            @30 AddFame(1)
+            @31 SetTaskLog($控尸妖法, 1)
+            @32 SetTaskVar($控尸妖法, 2)
+            @33 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @34 return
+        } @35
+    } @36
+}

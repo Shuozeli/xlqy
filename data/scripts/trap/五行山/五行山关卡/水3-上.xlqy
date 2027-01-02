@@ -1,0 +1,18 @@
+// Migrated from trap\五行山\五行山关卡\水3-上.txt
+#[source(path = "Usr/GameServer/Trap/五行山/五行山关卡/水3-上.txt", sha256 = "4b9ec78c8507f382e274076f3970a3749769e0c8eada1e5df5231d8a3c18c4e6", bytes = 246, encoding = "utf-8-sig")]
+script server "trap\\五行山\\五行山关卡\\水3-上.txt" vpath "\\Trap\\五行山\\五行山关卡\\水3-上.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($混沌五行)
+        @3 if ($混沌五行 == 214) {
+            @4 SpcInTrap($In)
+            @5 if ($In == 0) {
+                @6 return
+            } @7
+            @9 LoadMap("\\Map\\五行山\\青水四层.map")
+            @10 Stand(462, 9305, 5)
+            @11 FadeIn()
+            @12 return
+        } @13
+        @14 SendMsgToSpc("机关未开启，不可传送！")
+    } @16
+}

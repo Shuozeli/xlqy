@@ -19,6 +19,7 @@ pub struct DslAttrs {
     pub allow_legacy_unbalanced: bool,
     pub allow_legacy_truncated: bool,
     pub keep_raw: bool,
+    pub no_implicit_proc: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -155,6 +156,8 @@ pub enum DslStmtKind {
         host_name: String,
         args: Vec<DslArg>,
     },
+    /// Legacy raw comment retained only for raw-replay scripts.
+    Comment(String),
     /// Legacy unsupported instruction (gated by `#[allow(legacy_truncated)]`).
     Unsupported { token: String, reason: String },
 }

@@ -1,0 +1,54 @@
+// Migrated from task\杭州城\手到病除.txt
+#[source(path = "Usr/GameServer/Task/杭州城/手到病除.txt", sha256 = "de2be8f969f288fa306eabbee67bde8c65a1eb59dbcb5077a6af9a4312076170", bytes = 1109, encoding = "utf-8-sig")]
+script server "task\\杭州城\\手到病除.txt" vpath "\\Task\\杭州城\\手到病除.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 45) {
+            @4 return
+        } @5
+        @6 GetTaskLog($手到病除)
+        @7 if ($手到病除 == 0) {
+            @8 GetItem("眼镜蛇肉", 10, $眼镜蛇肉)
+            @9 if ($眼镜蛇肉 < 10) {
+                @10 return
+            } @11
+            @12 DelTaskLog($手到病除)
+            @13 GiveItem("小五的信笺", 1)
+            @14 SetTaskVar($手到病除, 2)
+            @15 SetTaskLog($手到病除, 1)
+            @16 return
+        } @17
+        @18 if ($手到病除 == 1) {
+            @19 GetItem("眼镜蛇肉", 10, $眼镜蛇肉)
+            @20 if ($眼镜蛇肉 < 10) {
+                @21 return
+            } @22
+            @23 GetItem("小五的信笺", 1, $小五的信笺)
+            @24 if ($小五的信笺 < 1) {
+                @25 return
+            } @26
+            @27 TakeItem("小五的信笺", 1)
+            @28 TakeItem("眼镜蛇肉", 10)
+            @29 GiveItem("蛇汤", 1)
+            @30 DelTaskLog($手到病除)
+            @31 SetTaskVar($手到病除, 3)
+            @32 SetTaskLog($手到病除, 2)
+            @33 return
+        } @34
+        @35 if ($手到病除 == 2) {
+            @36 GetItem("蛇汤", 1, $蛇汤)
+            @37 if ($蛇汤 < 1) {
+                @38 return
+            } @39
+            @40 TakeItem("蛇汤", 1)
+            @41 AddExp(100000)
+            @42 GiveGold(600)
+            @43 AddFame(1)
+            @44 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @45 SetTaskVar($手到病除, 4)
+            @46 SetTaskLog($手到病除, 3)
+            @47 DelTaskVar("手到病除")
+            @48 return
+        } @49
+    } @51
+}

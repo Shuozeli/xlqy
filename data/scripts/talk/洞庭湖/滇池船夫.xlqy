@@ -1,0 +1,17 @@
+// Migrated from talk\洞庭湖\滇池船夫.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\洞庭湖\\滇池船夫.txt", sha256 = "2e474ebf0eba9547ece09e3f3f8f9c73b5154c59ee078974b84179838d72dca8", bytes = 313, encoding = "gb18030")]
+on_talk npc("洞庭湖/滇池船夫") id "talk\\洞庭湖\\滇池船夫.txt" vpath "\\Talk\\洞庭湖\\滇池船夫.txt" {
+    @1 proc Main {
+        @2 say("滇池船夫", "少侠要去滇池吗？", portrait = "\\Head\\城镇\\船夫\\001.Img", id = "5b6011efe016feb0cfedbbfb")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "81f8f2ec111a4c1347bcf6ab", [1 => ("434a9d776c0d3e1cd4dd4c5d", "好的，我要去!"), 2 => ("626e2fda4cff5031b8fce367", "我只是在附近转转。")], args = ["主角", "主角", "好的，我要去!", "我只是在附近转转。", ""])
+        @4 read_choice($Sel)
+        @5 if ($Sel == 1) {
+            @6 run_task("\\trap\\华中\\洞庭湖\\滇池.txt", target = "trap\\华中\\洞庭湖\\滇池.txt", resolution = "resolved")
+            @7 return
+        } @8
+        @9 if ($Sel == 2) {
+            @10 say("驿站车夫 ", "", portrait = "\\Head\\城镇\\船夫\\001.Img", id = "d05ec6e874e347bd220b0b27")
+            @11 return
+        } @12
+    } @13
+}

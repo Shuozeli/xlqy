@@ -16,13 +16,11 @@ use std::time::{Duration, Instant};
 use uuid::Uuid;
 #[cfg(test)]
 mod always_open_window_tests;
-mod ascension_exp_pills;
 #[cfg(test)]
 mod ascension_exp_pills_tests;
 pub(crate) mod carried;
 #[cfg(test)]
 mod carried_tests;
-mod cash_menu_pages;
 #[cfg(test)]
 mod cash_menu_pages_tests;
 mod couple_consent;
@@ -50,11 +48,11 @@ pub(crate) mod exp_pill;
 pub(crate) mod soul_exp;
 #[cfg(test)]
 mod exp_pill_tests;
-mod item_use_guards;
+#[cfg(test)]
+mod item_use_guards_tests;
 pub(crate) mod fbs;
 #[cfg(test)]
 mod fbs_tests;
-mod free_guild_creation;
 #[cfg(test)]
 mod free_guild_creation_tests;
 mod gear_class;
@@ -75,7 +73,6 @@ mod ouyezi_enhance;
 #[cfg(test)]
 mod ouyezi_enhance_tests;
 pub(crate) use ouyezi_enhance::CONFIRM_SCRIPT as ENHANCE_CONFIRM_SCRIPT;
-mod ouyezi_upgrade;
 mod quest_pieces;
 #[cfg(test)]
 mod quest_pieces_tests;
@@ -83,7 +80,6 @@ mod quest_pieces_tests;
 mod quoted_name_tests;
 mod solo_team_gate;
 mod source_if;
-mod source_line_repairs;
 #[cfg(test)]
 mod source_line_repairs_tests;
 #[cfg(test)]
@@ -222,34 +218,6 @@ pub struct TaskResetCapability {
     pub delete_task_log_call_count: usize,
 }
 
-#[cfg(test)]
-#[derive(Debug, Deserialize)]
-struct TaskResetPresentationCatalogue {
-    schema_version: u32,
-    contract: TaskResetPresentationContract,
-    summary: TaskResetPresentationSummary,
-    reset_capabilities: Vec<TaskResetCapability>,
-    offer_npcs: Vec<TaskOfferNpc>,
-    maps: Vec<TaskPresentationMap>,
-    #[serde(default)]
-    tasks: Vec<TaskPresentationHierarchy>,
-}
-
-/// Source `[层次]` keys of one task record (TaskLog.cpp:175-186), in file order.
-#[cfg(test)]
-#[derive(Debug, Clone, Deserialize)]
-struct TaskPresentationHierarchy {
-    id: String,
-    #[serde(default)]
-    hierarchy: Vec<TaskPresentationHierarchyLevel>,
-}
-
-#[cfg(test)]
-#[derive(Debug, Clone, Deserialize)]
-struct TaskPresentationHierarchyLevel {
-    value: String,
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TaskQueryRow {
     pub npc: String,
@@ -263,61 +231,6 @@ pub struct TaskQueryDestination {
     pub map: String,
     pub x: i32,
     pub y: i32,
-}
-
-#[cfg(test)]
-#[derive(Debug, Deserialize)]
-struct TaskOfferNpc {
-    name: String,
-    rows: Vec<TaskOfferRow>,
-}
-
-#[cfg(test)]
-#[derive(Debug, Deserialize)]
-struct TaskOfferRow {
-    task_id: String,
-    resolution: String,
-    query_level: i32,
-}
-
-#[cfg(test)]
-#[derive(Debug, Deserialize)]
-struct TaskPresentationMap {
-    name: String,
-    placements: Vec<TaskPresentationPlacement>,
-}
-
-#[cfg(test)]
-#[derive(Debug, Deserialize)]
-struct TaskPresentationPlacement {
-    name: String,
-    x: i32,
-    y: i32,
-}
-
-#[cfg(test)]
-#[derive(Debug, Deserialize)]
-struct TaskResetPresentationContract {
-    format: String,
-    authority: String,
-    reset_execution: String,
-    browser_execution: String,
-}
-
-#[cfg(test)]
-#[derive(Debug, Deserialize)]
-struct TaskResetPresentationSummary {
-    reset_capability_count: usize,
-    task_with_reset_count: usize,
-    task_without_reset_count: usize,
-    reset_without_task_count: usize,
-    offer_npc_count: usize,
-    offer_slot_count: usize,
-    resolved_offer_slot_count: usize,
-    blank_offer_slot_count: usize,
-    unresolved_offer_slot_count: usize,
-    map_count: usize,
-    placement_count: usize,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -616,316 +529,10 @@ impl TaskIrCatalogue {
         let path = data_dir.join("tasks/scripts.fbs");
         let raw = std::fs::read(&path)
             .with_context(|| format!("read compiled script IR {}", path.display()))?;
-        let (mut catalogue, _audit, dialogue_heads) = fbs::decode_catalogue(&raw)
+        let (catalogue, _audit, dialogue_heads) = fbs::decode_catalogue(&raw)
             .with_context(|| format!("decode compiled script IR {}", path.display()))?;
         let _ = DIALOGUE_HEAD_PATHS.set(dialogue_heads);
-        catalogue.apply_load_time_patches(data_dir)?;
-        catalogue.precompute_if_jumps();
         Ok(catalogue)
-    }
-
-    fn apply_load_time_patches(&mut self, data_dir: &Path) -> Result<()> {
-        self.repair_source_lines()?;
-        self.ask_for_one_or_more()?;
-        self.close_gear_conversion()?;
-        self.install_ouyezi_upgrade_window()?;
-        self.install_ouyezi_enhance_prompt()?;
-        self.install_free_guild_creation()?;
-        self.remove_cash_menu_pages(&crate::shop::removed_cash_pages(data_dir)?)?;
-        self.install_exp_pill_value()?;
-        self.install_item_use_guards()?;
-        self.install_daily_soul_exp()?;
-        self.install_weekly_eight_immortals()?;
-        self.install_daily_event_rewards()?;
-        self.pay_couples_once()?;
-        self.ask_both_of_a_couple()?;
-        self.ask_before_a_divorce()?;
-        self.ask_master_and_apprentice()?;
-        self.replace_quest_pieces_once()?;
-        self.tell_that_quests_need_two()?;
-        self.remove_ascension_exp_pills()?;
-        solo_team_gate::mark_handoff_pair_dependencies(self);
-        Ok(())
-    }
-
-    fn precompute_if_jumps(&mut self) {
-        for script in self
-            .client_scripts
-            .iter_mut()
-            .chain(&mut self.server_scripts)
-        {
-            let targets: Vec<Option<usize>> = (0..script.instructions.len())
-                .map(|idx| {
-                    (script.instructions[idx].op == "if")
-                        .then(|| matching_end_if(&script.instructions, idx))
-                        .flatten()
-                })
-                .collect();
-            for (ins, target) in script.instructions.iter_mut().zip(targets) {
-                ins.jump_target = target;
-            }
-        }
-    }
-}
-
-#[cfg(test)]
-impl TaskIrCatalogue {
-    pub(crate) fn load_from_json(data_dir: &Path) -> Result<Self> {
-        let path = data_dir.join("tasks/task_ir.json");
-        let raw = std::fs::read_to_string(&path)
-            .with_context(|| format!("read task IR {}", path.display()))?;
-        let mut catalogue: Self = serde_json::from_str(&raw)
-            .with_context(|| format!("decode task IR {}", path.display()))?;
-        if catalogue.schema_version != 1 {
-            bail!("unsupported task IR schema {}", catalogue.schema_version);
-        }
-        if catalogue.contract.format != "xlqy3-task-ir"
-            || catalogue.contract.authority != "server"
-            || catalogue.contract.client_execution != "forbidden"
-            || catalogue.contract.unsupported_policy
-                != "source parser truncation executes the compiled prefix then stops; other reachable unsupported forms fail closed with exact source diagnostic"
-        {
-            bail!("invalid task IR authority contract");
-        }
-        if catalogue.summary.client_script_count != catalogue.client_scripts.len()
-            || catalogue.summary.server_script_count != catalogue.server_scripts.len()
-            || catalogue.summary.definition_count != catalogue.task_definitions.len()
-        {
-            bail!("task IR summary does not match catalogue payload");
-        }
-        catalogue.load_reset_capabilities(data_dir)?;
-        catalogue.apply_load_time_patches(data_dir)?;
-        catalogue.precompute_if_jumps();
-        Ok(catalogue)
-    }
-
-    fn load_reset_capabilities(&mut self, data_dir: &Path) -> Result<()> {
-        let path = data_dir.join("tasks/task_presentation.json");
-        let raw = std::fs::read_to_string(&path)
-            .with_context(|| format!("read task presentation {}", path.display()))?;
-        let presentation: TaskResetPresentationCatalogue = serde_json::from_str(&raw)
-            .with_context(|| format!("decode task presentation {}", path.display()))?;
-        if presentation.schema_version != 1
-            || presentation.contract.format != "xlqy3-task-presentation"
-            || presentation.contract.authority
-                != "server-state-with-static-client-presentation-data"
-            || presentation.contract.reset_execution
-                != "server-only allowlisted compiled IR capability"
-            || presentation.contract.browser_execution
-                != "presentation data only; reset instructions are intentionally excluded"
-        {
-            bail!("invalid task reset authority contract");
-        }
-        if presentation.summary.reset_capability_count != presentation.reset_capabilities.len()
-            || presentation.summary.reset_capability_count != 400
-            || presentation.summary.task_with_reset_count != 367
-            || presentation.summary.task_without_reset_count != 19
-            || presentation.summary.reset_without_task_count != 33
-        {
-            bail!("task reset summary does not match the selected source package");
-        }
-        if presentation.summary.offer_npc_count != presentation.offer_npcs.len()
-            || presentation.summary.offer_slot_count != 181
-            || presentation.summary.resolved_offer_slot_count != 179
-            || presentation.summary.blank_offer_slot_count != 1
-            || presentation.summary.unresolved_offer_slot_count != 1
-            || presentation.summary.map_count != presentation.maps.len()
-            || presentation.summary.map_count != 80
-            || presentation.summary.placement_count != 1600
-        {
-            bail!("task query summary does not match the selected source package");
-        }
-
-        let mut destinations_by_npc: HashMap<String, Vec<TaskQueryDestination>> = HashMap::new();
-        let mut placement_count = 0usize;
-        for map in &presentation.maps {
-            if map.name.trim().is_empty() {
-                bail!("task query contains an empty map name");
-            }
-            placement_count += map.placements.len();
-            for placement in &map.placements {
-                if placement.name.trim().is_empty() {
-                    continue;
-                }
-                destinations_by_npc
-                    .entry(placement.name.clone())
-                    .or_default()
-                    .push(TaskQueryDestination {
-                        map: map.name.clone(),
-                        x: placement.x,
-                        y: placement.y,
-                    });
-            }
-        }
-        if placement_count != presentation.summary.placement_count {
-            bail!("task query placement count mismatch");
-        }
-
-        // KmSearchTask::ShowSearch lists every declared `任务N`/`等级N` slot
-        // of every TaskNPC.ini section (1..=数量), whether or not the task name
-        // is blank or resolves to a task definition: the row is only an NPC
-        // name for SearchNpc/AutoMove. Blank and unresolved slots are therefore
-        // listed too; only their resolution is validated here.
-        let mut query_rows = Vec::with_capacity(presentation.summary.offer_slot_count);
-        let mut resolved_rows = 0usize;
-        for npc in &presentation.offer_npcs {
-            if npc.name.trim().is_empty() {
-                bail!("task query contains an empty NPC name");
-            }
-            for row in &npc.rows {
-                if row.query_level < 0 {
-                    bail!("task query contains a negative level");
-                }
-                match row.resolution.as_str() {
-                    "resolved" if !row.task_id.trim().is_empty() => resolved_rows += 1,
-                    "blank" if row.task_id.is_empty() => {}
-                    "unresolved" if !row.task_id.trim().is_empty() => {}
-                    "resolved" | "blank" | "unresolved" => {
-                        bail!("task query row does not match its resolution")
-                    }
-                    _ => bail!("task query contains an unknown resolution"),
-                }
-                query_rows.push(TaskQueryRow {
-                    npc: npc.name.clone(),
-                    task_id: row.task_id.clone(),
-                    level: row.query_level,
-                    destinations: destinations_by_npc
-                        .get(&npc.name)
-                        .cloned()
-                        .unwrap_or_default(),
-                });
-            }
-        }
-        if resolved_rows != presentation.summary.resolved_offer_slot_count
-            || query_rows.len() != presentation.summary.offer_slot_count
-        {
-            bail!("task query row count mismatch");
-        }
-
-        let mut server_scripts = HashMap::with_capacity(self.server_scripts.len());
-        for script in &self.server_scripts {
-            if server_scripts.insert(script.id.as_str(), script).is_some() {
-                bail!("duplicate server task IR id '{}'", script.id);
-            }
-        }
-        let definition_ids = self
-            .task_definitions
-            .iter()
-            .filter_map(|definition| (!definition.id.is_empty()).then_some(definition.id.as_str()))
-            .collect::<HashSet<_>>();
-        let selected_reset_ids = self
-            .server_scripts
-            .iter()
-            .filter(|script| script.id.to_lowercase().starts_with("task\\删除任务\\"))
-            .map(|script| script.id.clone())
-            .collect::<HashSet<_>>();
-        if selected_reset_ids.len() != presentation.summary.reset_capability_count {
-            bail!("task reset presentation does not cover every selected reset IR script");
-        }
-
-        let mut seen_capabilities = HashSet::new();
-        let mut seen_ir = HashSet::new();
-        let mut reset_capabilities =
-            HashMap::with_capacity(presentation.summary.task_with_reset_count);
-        let mut reset_only_count = 0usize;
-        for capability in presentation.reset_capabilities {
-            let valid_capability_id = capability
-                .capability_id
-                .strip_prefix("task-reset:")
-                .is_some_and(|suffix| {
-                    suffix.len() == 24
-                        && suffix
-                            .bytes()
-                            .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-                });
-            if !valid_capability_id
-                || !seen_capabilities.insert(capability.capability_id.clone())
-                || !seen_ir.insert(capability.ir_id.clone())
-                || !selected_reset_ids.contains(capability.ir_id.as_str())
-            {
-                bail!("invalid or duplicate task reset capability");
-            }
-            let script = server_scripts
-                .get(capability.ir_id.as_str())
-                .copied()
-                .ok_or_else(|| {
-                    anyhow!(
-                        "task reset capability references missing IR '{}'",
-                        capability.ir_id
-                    )
-                })?;
-            let delete_count = script
-                .instructions
-                .iter()
-                .filter(|instruction| {
-                    instruction.op == "host_call" && instruction.host_name == "DeleTaskLog"
-                })
-                .count();
-            if capability.basename.is_empty()
-                || capability.ir_id
-                    != xlqy3_shared::tr!("task\\删除任务\\{}.txt", capability.basename)
-                || script.runtime != "server"
-                || script.virtual_path != capability.virtual_path
-                || script.source != capability.source
-                || script.source.sha256.len() != 64
-                || !script
-                    .source
-                    .sha256
-                    .bytes()
-                    .all(|byte| byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte))
-                || script.source_vm_parse_status != "source-vm-parseable"
-                || script.source_vm_parse_status != capability.parse_status
-                || script.source_vm_first_invalid_line != capability.first_invalid_line
-                || script.operation_counts != capability.operation_counts
-                || capability.unsupported_instruction_count != 0
-                || script
-                    .operation_counts
-                    .get("unsupported")
-                    .copied()
-                    .unwrap_or(0)
-                    != 0
-                || delete_count != capability.delete_task_log_call_count
-            {
-                bail!(
-                    "task reset capability '{}' does not match its hash-pinned IR",
-                    capability.capability_id
-                );
-            }
-            if let Some(task_id) = capability.task_id.clone() {
-                if task_id != capability.basename
-                    || !definition_ids.contains(task_id.as_str())
-                    || reset_capabilities.insert(task_id, capability).is_some()
-                {
-                    bail!("invalid or duplicate exact task reset mapping");
-                }
-            } else {
-                reset_only_count += 1;
-            }
-        }
-        if seen_ir != selected_reset_ids
-            || reset_capabilities.len() != presentation.summary.task_with_reset_count
-            || reset_only_count != presentation.summary.reset_without_task_count
-        {
-            bail!("task reset allowlist coverage mismatch");
-        }
-        self.reset_capabilities = reset_capabilities;
-        self.query_rows = query_rows;
-        self.task_hierarchies = presentation
-            .tasks
-            .into_iter()
-            .filter(|task| !task.hierarchy.is_empty())
-            .map(|task| {
-                (
-                    task.id.trim().to_string(),
-                    task.hierarchy
-                        .into_iter()
-                        .map(|level| level.value)
-                        .filter(|value| !value.is_empty())
-                        .collect(),
-                )
-            })
-            .collect();
-        Ok(())
     }
 }
 
@@ -9679,7 +9286,7 @@ impl TaskIrHost for PlayerTaskHost<'_> {
                 // this may deliberately publish an unchanged rebuilt state.
                 self.effects.attributes_changed |= outcome.equipment_changed;
             }
-            ouyezi_upgrade::OPEN_HOST => {
+            "OpenEquipmentUpgrade" => {
                 self.effects.equipment_upgrade_opened = true;
             }
             ouyezi_enhance::PROMPT_HOST => {

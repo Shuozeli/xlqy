@@ -1,0 +1,10 @@
+// Migrated from talk\杭州城\莹月.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/莹月.txt", sha256 = "3f597049b34c672e89f15e0b8c9326a610645aaaacac62f9cb594bb879d46e7b", bytes = 346, encoding = "utf-8-sig")]
+on_talk npc("杭州城/莹月") id "talk\\杭州城\\莹月.txt" vpath "\\Talk\\杭州城\\莹月.txt" {
+    @1 proc Main {
+        @2 say("莹月", "听说最近城里不是很太平呢,我要帮助官府缉拿罪犯.", portrait = "\\head\\邪派\\护法\\015.Img", id = "87d0255de8cc621ae6adc3ec")
+        @3 say("主角", "女侠真是义薄云天啊.", portrait = "主角", id = "5563a92b03fa0675d16aeb05")
+        @4 say("莹月", "哪有了!呵呵,这次给的奖金很丰厚呢!", portrait = "\\head\\邪派\\护法\\015.Img", id = "5b2b2c949cc08171f7b4a029")
+        @5 say("主角", "………………", portrait = "主角", id = "690b516ba254bbcf2930b6d5")
+    } @6
+}

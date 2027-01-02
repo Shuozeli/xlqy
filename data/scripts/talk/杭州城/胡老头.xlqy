@@ -1,0 +1,23 @@
+// Migrated from talk\杭州城\胡老头.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/胡老头.txt", sha256 = "0034a1fe381089389163ad4e813531fd605cb16209725272932459cfcefd56e6", bytes = 1177, encoding = "utf-8-sig")]
+on_talk npc("杭州城/胡老头") id "talk\\杭州城\\胡老头.txt" vpath "\\Talk\\杭州城\\胡老头.txt" {
+    @1 proc Main {
+        @2 GetSex($Sex)
+        @3 if ($Sex == 1) {
+            @4 say("胡老头", "小姑娘,我感觉你很面善呢!", portrait = "\\head\\城镇\\老人\\005.Img", id = "391b5526cac6f3e49a89af08")
+            @5 say("主角", "老人家,您认识我吗?", portrait = "主角", id = "bf0a1ee9cfe327ebd66f61cc")
+            @6 say("胡老头", "“风吹仙袂飘飘举,犹似霓裳羽衣舞.玉容寂寞泪阑干,梨花一枝春带雨.”这诗说的就是姑娘你吧?", portrait = "\\head\\城镇\\老人\\005.Img", id = "a9f18fc25a0b7ad4f08581af")
+            @7 say("主角", "老人家您说笑了,这诗里说的是杨贵妃.", portrait = "主角", id = "0d4db5e98f3e393f55e57512")
+        } @8
+        @9 if ($Sex == 0) {
+            @10 say("胡老头", "小伙子,我感觉你很面善呢!", portrait = "\\head\\城镇\\老人\\005.Img", id = "300a6068cfcf432c4a1cab4d")
+            @11 say("主角", "老前辈,您认识我吗?", portrait = "主角", id = "a24cc6524796381f6c43b940")
+            @12 say("胡老头", "莫非你就是那个脚下赤兔追风马!手提青龙偃月刀!万军之中取上将首级易如反掌的大将军?", portrait = "\\head\\城镇\\老人\\005.Img", id = "4d5e13ff2a3fc7a31ba76200")
+            @13 say("主角", "您说的那位是关公!", portrait = "主角", id = "90201fb39a3285b84e066eed")
+            @14 say("胡老头", "哦?那自幼戎马转战,身经大战二百余次,光流的血也足足有几十斗之多,肯定说的就是你了?", portrait = "\\head\\城镇\\老人\\005.Img", id = "2255c15cd2549905d2d64444")
+            @15 say("主角", "也不是我,那是秦琼!", portrait = "主角", id = "d94af0be76d0bbfa80db0530")
+            @16 say("胡老头", "看来我真的是老糊涂了.", portrait = "\\head\\城镇\\老人\\005.Img", id = "c431e0a4808a8b095c9c67bf")
+            @17 return
+        } @18
+    } @19
+}

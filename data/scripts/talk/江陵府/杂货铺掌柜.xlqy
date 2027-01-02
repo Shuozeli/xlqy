@@ -1,0 +1,8 @@
+// Migrated from talk\江陵府\杂货铺掌柜.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/杂货铺掌柜.txt", sha256 = "1bed03c0b1fc91a62615f6076cb78d8a90061164486f7c960cc0bd6de34b27f4", bytes = 208, encoding = "utf-8-sig")]
+on_talk npc("江陵府/杂货铺掌柜") id "talk\\江陵府\\杂货铺掌柜.txt" vpath "\\Talk\\江陵府\\杂货铺掌柜.txt" {
+    @1 proc Main {
+        @2 say("杂货铺掌柜", "客官,您要点儿什么?我们这儿的东西最齐全,应有尽有,居家旅行必备.", portrait = "\\Head\\城镇\\老板\\001.img", id = "a37d2f2c18ed184a77857fbb")
+        @3 Shop("\\shop\\杭州城\\杂货.txt")
+    } @4
+}

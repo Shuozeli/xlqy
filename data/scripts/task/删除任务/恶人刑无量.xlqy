@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\恶人刑无量.txt
+#[source(path = "Usr/GameServer/Task/删除任务/恶人刑无量.txt", sha256 = "d61698bcbeab60520003143c694cfdd86f2df4b3891532409ebf4655496550c9", bytes = 279, encoding = "utf-8-sig")]
+script server "task\\删除任务\\恶人刑无量.txt" vpath "\\Task\\删除任务\\恶人刑无量.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($恶人刑无量)
+        @3 if ($恶人刑无量 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @8 DeleTaskLog($恶人刑无量)
+        @9 SetTaskVar($恶人刑无量, 0)
+        @10 SendMsgToSpc("恶人刑无量已删除")
+        @11 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @12
+}

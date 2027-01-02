@@ -1,0 +1,43 @@
+// Migrated from talk\主角\主角复活.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\主角复活.txt", sha256 = "c10d6fa36c68a7ed5729670b345a861664d262849e42e8ee6b3a91447c4d1086", bytes = 861, encoding = "gb18030")]
+on_talk npc("主角/主角复活") id "talk\\主角\\主角复活.txt" vpath "\\Talk\\主角\\主角复活.txt" {
+    @1 proc Main {
+        @2 label "001":
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "2b05771afeac98396174480b", [1 => ("019f35554be23b1b633fc1f9", "1.回城复活"), 2 => ("9af53a55cd145d0858f967ef", "2.还魂丹原地复活"), 3 => ("35c2fb6c47b55c2efcf77d5d", "3.花费仙币原地复活")])
+        @4 read_choice($s)
+        @6 if ($s == 1) {
+            @7 Sleep(50)
+            @8 AddEffect("\\Skill\\效果\\升级\\001.txt")
+            @9 SendCommand("复活", "0") @raw("SendCommand(\"复活\",\"0\");")
+            @10 return
+        } @11
+        @13 if ($s == 3) {
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "5d63cd6ca880c6274b9a6d44", [1 => ("4967e5cef41e82f8086e896c", "1.原地普通复活，费用为100×等级×飞升次数。"), 2 => ("4e0158aaa07380afe09c2fcb", "2.原地健康复活，费用为150×等级×飞升次数。")], args = ["主角", "主角", "1.原地普通复活，费用为100×等级×飞升次数。", "2.原地健康复活，费用为150×等级×飞升次数。", ""])
+            @15 read_choice($S)
+            @16 if ($S == 1) {
+                @17 Sleep(50)
+                @18 AddEffect("\\Skill\\效果\\升级\\002.txt")
+                @19 SendCommand("复活", "1") @raw("SendCommand(\"复活\",\"1\");")
+                @20 return
+            } @21
+            @23 if ($S == 2) {
+                @24 Sleep(50)
+                @25 AddEffect("\\Skill\\效果\\升级\\003.txt")
+                @26 SendCommand("复活", "2") @raw("SendCommand(\"复活\",\"2\");")
+                @27 return
+            } @28
+            @29 goto "001"
+            @30 return
+        } @31
+        @33 if ($s == 2) {
+            @34 GetItem("还魂丹", 1, $tmp)
+            @35 if ($tmp >= 1) {
+                @36 Sleep(50)
+                @37 run_task("\\Task\\特殊道具\\还魂丹.txt", target = "task\\特殊道具\\还魂丹.txt", resolution = "resolved")
+                @38 return
+            } @39
+            @40 say("主角", "身上好像没有带还魂丹", portrait = "主角", id = "5c3aeff195525f6c0a97ea0b")
+            @41 goto "001"
+        } @42
+    } @44
+}

@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\渡魔之法.txt
+#[source(path = "Usr/GameServer/Task/删除任务/渡魔之法.txt", sha256 = "5e9969e90820e6ab150e4a1a7c0a4b9d4ea877484139159a59069783000536d4", bytes = 207, encoding = "utf-8-sig")]
+script server "task\\删除任务\\渡魔之法.txt" vpath "\\Task\\删除任务\\渡魔之法.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($渡魔之法)
+        @3 if ($渡魔之法 < 3) {
+            @4 DeleTaskLog($渡魔之法)
+            @5 SetTaskVar($渡魔之法, 0)
+            @6 SetTaskVar($修魔, 1)
+            @7 SendMsgToSpc("[渡魔之法]删除")
+            @8 return
+        } @9
+    } @12
+}

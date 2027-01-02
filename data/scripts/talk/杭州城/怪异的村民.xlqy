@@ -1,0 +1,13 @@
+// Migrated from talk\杭州城\怪异的村民.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\怪异的村民.txt", sha256 = "dceef4cfb22058e0db605c70968fb40f4f43441fa046af36c100d7f3ca6cfbd6", bytes = 236, encoding = "gb18030")]
+on_talk npc("杭州城/怪异的村民") id "talk\\杭州城\\怪异的村民.txt" vpath "\\Talk\\杭州城\\怪异的村民.txt" {
+    @1 proc Main {
+        @3 GetItem("密探腰牌", 1, $mtyp)
+        @4 if ($mtyp < 1) {
+            @5 say("主角", "这人好古怪，还是离他远点吧。", portrait = "主角", id = "afaf521b8b971b0445442e26")
+            @6 return
+        } @7
+        @8 say("怪异的村民", "萨系码期啊忒丫路！", portrait = "\\head\\邪派\\弟子\\005.Img", id = "f83c5536933733b95edbb25e")
+        @9 run_task("\\task\\活动\\禁毒出怪.txt", target = "task\\活动\\禁毒出怪.txt", resolution = "missing")
+    } @11
+}

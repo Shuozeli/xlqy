@@ -1,0 +1,98 @@
+// Migrated from talk\江陵府\苏散骑.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/苏散骑.txt", sha256 = "e409d8442a526a6b16f0f37c790997a6ea902a609e5b26ae46c0b1f3e36eef53", bytes = 4331, encoding = "utf-8-sig")]
+on_talk npc("江陵府/苏散骑") id "talk\\江陵府\\苏散骑.txt" vpath "\\Talk\\江陵府\\苏散骑.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("将功补过", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("苏散骑", "唉,通过虞定国这件事我明白一个道理:眼睛看到的未必就是真的.", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "92db066240d848c30dec02de")
+            @5 say("主角", "我可被你害苦了!我明白的道理是:烦恼皆因强出头.", portrait = "主角", id = "3c1807ce13f3602613149e41")
+            @6 return
+        } @7
+        @8 GetLevel($L)
+        @9 if ($L < 52) {
+            @10 say("苏散骑", "虞定国!小人!哼……", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "405907786b0e815ec69d114b")
+            @11 return
+        } @12
+        @14 if ($忘恩负义 < 1) {
+            @15 say("苏散骑", "虞定国真是个无情之人!", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "dacae2c550fd497dd199ab07")
+            @16 say("主角", "老丈这么愤怒,想必是事出有因.", portrait = "主角", id = "ed545b14300e261e97622b6c")
+            @17 say("苏散骑", "前番他落魄时,在老夫家中住了月余,老夫好生款待他,还送他盘缠上路.如今他中了榜眼,竟然说不认得老夫.真是气死我也!年轻人,能否帮老夫教训他?", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "a5d73babef4d2f13e541fcfa")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "bbcad3995e4648fde6c49259", [1 => ("0603750a702b797c437e7e2d", "没问题,这等败类人人得而诛之!"), 2 => ("36277eda3d378063ae7a48b8", "我现在不太方便,老丈稍等几日.")], args = ["主角", "主角", "没问题,这等败类人人得而诛之!", "我现在不太方便,老丈稍等几日.", ""])
+            @19 read_choice($Sel)
+            @20 if ($Sel == 1) {
+                @21 say("主角", "没问题,这等败类人人得而诛之!", portrait = "主角", id = "e6a25516c47b640ab1aa3bbd")
+                @22 say("苏散骑", "虞定国是武榜眼,拳脚很硬,你小心些.", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "39db39e75c1e0583e1421567")
+                @23 SetTaskVar($忘恩负义, 1)
+                @24 AddTaskLog("忘恩负义")
+                @25 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                @26 return
+            } @27
+            @28 if ($Sel == 2) {
+                @29 say("主角", "我现在不太方便,老丈稍等几日.", portrait = "主角", id = "21c4e6ccb03063533f312e0c")
+                @30 say("苏散骑", "罢了,就让我老人家气死好了.", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "6b70a3bcca1eb4825cf0ae1c")
+                @31 return
+            } @32
+            @33 return
+        } @34
+        @36 if ($忘恩负义 == 1) {
+            @37 say("苏散骑", "虞定国拳脚很硬,你小心点!", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "fa6e9625cb551e6a954ba7bf")
+            @38 return
+        } @39
+        @41 if ($忘恩负义 == 2) {
+            @42 say("苏散骑", "虞定国拳脚很硬,你小心点!", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "4c148b1b087f1c89a19a8453")
+            @43 return
+        } @44
+        @46 if ($忘恩负义 == 3) {
+            @47 say("苏散骑", "天下最厚的东西莫过于虞定国的脸皮!", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "05d6a62ff2e25d4c2dddeecc")
+            @48 run_task("\\Task\\江陵府\\苏散骑的奖励1.txt", target = "task\\江陵府\\苏散骑的奖励1.txt", resolution = "resolved")
+            @49 return
+        } @50
+        @52 if ($忘恩负义 > 3) {
+            @53 GetLevel($L)
+            @54 if ($L < 53) {
+                @55 say("苏散骑", "天下最厚的东西莫过于虞定国的脸皮!", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "485ab6a1d1386e7f0e862fb3")
+                @56 return
+            } @57
+            @58 if ($假作真时 == 0) {
+                @59 say("苏散骑", "虞定国脸皮真厚,刚刚又来找老夫借钱.", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "50957b84dfd786560150f4ea")
+                @60 say("主角", "老丈,这是几时的事?", portrait = "主角", id = "d06f66d6428f8433f44b7565")
+                @61 say("苏散骑", "就在刚才,你走了不久他就来了,你没有和他照面?", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "46d4d9342480888eabfc037c")
+                @62 say("主角", "这怎么可能呢?我刚刚教训了他一顿,他没有理由这么快来你这.老丈没有借钱给他吧?", portrait = "主角", id = "5c0e487514e4cd51838dc2a2")
+                @63 say("苏散骑", "没有.", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "887e859ec7a9afdffdc2c2b5")
+                @64 say("主角", "那就好……", portrait = "主角", id = "51118709c6b62f31a80ce182")
+                @65 say("苏散骑", "没有借给他钱,给了他一块碧血宝玉.我太好面子了,见不得别人求我.", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "0801022a2f00c5b748aa886b")
+                @66 say("主角", "这……唉,老丈受骗了!事情有蹊跷,恐怕是什么妖怪假扮的虞定国.", portrait = "主角", id = "3194f63be3dc24c82d145e24")
+                @67 say("苏散骑", "那可糟了,他往武陵源方向去了,你是否愿意再帮老夫一次?", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "52af9e063f4f934c4b339555")
+                @68 prompt_choice(speaker = "主角", portrait = "主角", id = "62040d0c2963afe3361310bc", [1 => ("a5eae6c034af6e365bfe09af", "帮人帮到底,我再给你跑一趟吧!"), 2 => ("24112ec06c9e7e99e42c9f48", "现在我有急事要办,下次再帮你.")], args = ["主角", "主角", "帮人帮到底,我再给你跑一趟吧!", "现在我有急事要办,下次再帮你.", ""])
+                @69 read_choice($Sel)
+                @70 if ($Sel == 1) {
+                    @71 say("苏散骑", "多加小心,请务必帮我讨回那块碧血宝玉.", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "9b521ce7e65db49f28a20afa")
+                    @72 SetTaskVar($假作真时, 1)
+                    @73 AddTaskLog("假作真时")
+                    @74 AddEffect("\\Skill\\效果\\任务\\007.txt")
+                    @75 return
+                } @76
+                @77 if ($Sel == 2) {
+                    @78 say("苏散骑", "唉,都怪老夫心软,我自作自受啊.", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "b7ce320d2c0ab6150f816b11")
+                    @79 return
+                } @80
+            } @81
+            @82 if ($假作真时 == 1) {
+                @83 GetItem("碧血宝玉", 1, $bxby)
+                @84 if ($bxby < 1) {
+                    @85 say("苏散骑", "那个假虞定国往武陵源方向去了,请务必帮我讨回碧血宝玉.", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "0bb388ab76a147fb1639159d")
+                    @86 return
+                } @87
+                @88 say("苏散骑", "多谢少侠!唉,我误会虞定国了,改日要登门道歉才是.", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "c28664cf17b2e789349b6308")
+                @89 say("主角", "我可是无缘无故殴打了朝廷命官,以后有的受了!", portrait = "主角", id = "bd08b1fe4a850cc0d261c8e8")
+                @90 run_task("\\Task\\江陵府\\苏散骑的奖励2.txt", target = "task\\江陵府\\苏散骑的奖励2.txt", resolution = "resolved")
+                @91 return
+            } @92
+            @93 if ($假作真时 > 1) {
+                @94 say("苏散骑", "唉,通过虞定国这件事我明白一个道理:眼睛看到的未必就是真的.", portrait = "\\Head\\城镇\\老爷\\007.Img", id = "e80fe28364194d1fa8336fa1")
+                @95 say("主角", "我可被你害苦了!我明白的道理是:烦恼皆因强出头.", portrait = "主角", id = "ae677ac616949038d76ef34e")
+                @96 return
+            } @97
+        } @98
+    } @99
+}

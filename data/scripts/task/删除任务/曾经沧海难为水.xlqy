@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\曾经沧海难为水.txt
+#[source(path = "Usr/GameServer/Task/删除任务/曾经沧海难为水.txt", sha256 = "66d7015db02e323c5e4880a4f61af0ebf5d17de955bc0094891c392d9f43bc07", bytes = 307, encoding = "utf-8-sig")]
+script server "task\\删除任务\\曾经沧海难为水.txt" vpath "\\Task\\删除任务\\曾经沧海难为水.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($曾经沧海难为水)
+        @3 if ($曾经沧海难为水 >= 3) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($曾经沧海难为水)
+        @8 SetTaskVar($曾经沧海难为水, 0)
+        @9 SendMsgToSpc("曾经沧海难为水已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

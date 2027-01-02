@@ -1,0 +1,18 @@
+// Migrated from trap\华北\泰山-山洞.txt
+#[source(path = "Usr/GameServer/Trap/华北/泰山-山洞.txt", sha256 = "d7c7ae4b56b1c16b3614f1b75aa1572c9b59c098ad2927b25e806d6c85edbdf7", bytes = 259, encoding = "utf-8-sig")]
+script server "trap\\华北\\泰山-山洞.txt" vpath "\\Trap\\华北\\泰山-山洞.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl < 5) {
+            @4 SendMsgToSpc("您还没有完成等级上限开放任务，无法到达该地图")
+            @5 return
+        } @6
+        @7 SpcInTrap($In)
+        @8 if ($In == 0) {
+            @9 return
+        } @10
+        @12 LoadMap("\\map\\华北\\泰山山洞.map")
+        @13 Stand(1250, 18380, 5)
+        @14 FadeIn()
+    } @16
+}

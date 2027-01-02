@@ -1,0 +1,47 @@
+// Migrated from task\杭州城\许季山的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/许季山的奖励.txt", sha256 = "54fecfba0739b606a8bda78e180b22026b75fb585a260aa32bbc7421ade2fc4c", bytes = 780, encoding = "utf-8-sig")]
+script server "task\\杭州城\\许季山的奖励.txt" vpath "\\Task\\杭州城\\许季山的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 43) {
+            @4 return
+        } @5
+        @6 GetTaskLog($吃在西湖)
+        @7 if ($吃在西湖 == 0) {
+            @8 GetItem("蟹肉", 10, $xr)
+            @9 if ($xr < 10) {
+                @10 return
+            } @11
+            @12 TakeItem("蟹肉", 10)
+            @13 GiveGold(200)
+            @14 AddExp(16200)
+            @15 AddFame(1)
+            @16 SetTaskLog($吃在西湖, 1)
+            @17 SetTaskVar($吃在西湖, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @19 return
+        } @20
+        @22 GetTaskLog($千金换蟹)
+        @23 if ($千金换蟹 == 0) {
+            @24 GetItem("蟹黄", 10, $xh)
+            @25 if ($xh < 10) {
+                @26 return
+            } @27
+            @28 TakeItem("蟹黄", 10)
+            @29 GiveGold(500)
+            @30 AddExp(19500)
+            @31 AddFame(1)
+            @32 GetSex($S)
+            @33 if ($S == 0) {
+                @34 GiveTaskItem("护身戒指", 1, 0, 0, 8388610)
+            } @35
+            @36 if ($S == 1) {
+                @37 GiveTaskItem("碧蓝戒指", 1, 0, 0, 8388610)
+            } @38
+            @39 SetTaskLog($千金换蟹, 1)
+            @40 SetTaskVar($千金换蟹, 2)
+            @41 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @42 return
+        } @43
+    } @44
+}

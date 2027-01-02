@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\吃在西湖.txt
+#[source(path = "Usr/GameServer/Task/删除任务/吃在西湖.txt", sha256 = "0222c6a6613e213498ff6b3f3ff98831253332119f9bde93c5dbc2ba159777ab", bytes = 262, encoding = "utf-8-sig")]
+script server "task\\删除任务\\吃在西湖.txt" vpath "\\Task\\删除任务\\吃在西湖.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($吃在西湖)
+        @3 if ($吃在西湖 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($吃在西湖)
+        @8 SetTaskVar($吃在西湖, 0)
+        @9 SendMsgToSpc("吃在西湖已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

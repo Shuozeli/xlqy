@@ -1,0 +1,290 @@
+// Migrated from talk\杭州城\生活技能指导员.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\生活技能指导员.txt", sha256 = "22fd378d631490a84660517a00345c6162d6db527fe64101bc47d6c7327a22fb", bytes = 6934, encoding = "gb18030")]
+on_talk npc("杭州城/生活技能指导员") id "talk\\杭州城\\生活技能指导员.txt" vpath "\\Talk\\杭州城\\生活技能指导员.txt" {
+    @1 proc Main {
+        @3 say("生活技能指导员", "少侠需要帮助吗？", portrait = "\\head\\城镇\\老人\\001.Img", id = "d4521e2c58ec7e63e9c4bffa")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "b8bda59691ba1ec97748d658", [1 => ("d3db1316c283b88a75dfc9d9", "我想学习生活技能。"), 2 => ("d05ac1a04f81ca098587729c", "我想重新分配生活技能点。"), 3 => ("fddef340a6fd1ecb9be903b5", "我想将清冥宝剑改为青冥宝剑")])
+        @5 read_choice($Sel)
+        @7 if ($Sel == 1) {
+            @8 call LearnSkill
+            @9 return
+        } @10
+        @12 if ($Sel == 2) {
+            @13 call ResetSkill
+            @14 return
+        } @15
+        @17 if ($Sel == 3) {
+            @18 say("生活技能指导员", "我可以将打造生成的清冥宝剑改为青冥宝剑", portrait = "\\head\\城镇\\老人\\001.Img", id = "e55f615b3e660536dfbd2c0e")
+            @19 say("生活技能指导员", "请确认生活技能栏内只有一把清冥宝剑，没有其他物品", portrait = "\\head\\城镇\\老人\\001.Img", id = "8b4f06e136acc712c3a7f4d8")
+            @20 prompt_choice(speaker = "主角", portrait = "主角", id = "554874802b3f2e4bb591b03c", [1 => ("412774f0a1d02393826536eb", "好吧，帮我修改！"), 2 => ("05607504b2f9dac3e38dcf79", "让我再检查一下。")], args = ["主角", "主角", "好吧，帮我修改！", "让我再检查一下。", ""])
+            @21 read_choice($S)
+            @22 if ($S == 1) {
+                @23 run_task("\\Task\\活动\\清冥宝剑更名.txt", target = "task\\活动\\清冥宝剑更名.txt", resolution = "missing")
+                @24 return
+            } @25
+            @27 return
+        } @28
+    } @30
+    @34 proc LearnSkill {
+        @36 ChoiceTitle("技能学习") @raw("ChoiceTitle(\"技能学习\");")
+        @37 AddChoice("造帽子", " ", "120两") @raw("AddChoice(\"造帽子\",\" \",\"120两\")")
+        @38 AddChoice("造护腕", " ", "120两") @raw("AddChoice(\"造护腕\",\" \",\"120两\")")
+        @39 AddChoice("造衣物", " ", "120两") @raw("AddChoice(\"造衣物\",\" \",\"120两\")")
+        @40 AddChoice("制造鞋", " ", "120两") @raw("AddChoice(\"制造鞋\",\" \",\"120两\")")
+        @41 AddChoice("造武器", " ", "120两") @raw("AddChoice(\"造武器\",\" \",\"120两\")")
+        @42 AddChoice("烹饪", " ", "120两") @raw("AddChoice(\"烹饪\",\" \",\"120两\")")
+        @43 AddChoice("酿酒", " ", "120两") @raw("AddChoice(\"酿酒\",\" \",\"120两\")")
+        @44 AddChoice("制药", " ", "120两") @raw("AddChoice(\"制药\",\" \",\"120两\")")
+        @45 AddChoice("炼丹", " ", "120两") @raw("AddChoice(\"炼丹\",\" \",\"120两\")")
+        @46 AddChoice("捕捉宠物", " ", "120两") @raw("AddChoice(\"捕捉宠物\",\" \",\"120两\")")
+        @47 AddChoice("摘取", " ", "100两") @raw("AddChoice(\"摘取\",\" \",\"100两\")")
+        @48 AddChoice("采矿", " ", "100两") @raw("AddChoice(\"采矿\",\" \",\"100两\")")
+        @49 AddChoice("剥取", " ", "100两") @raw("AddChoice(\"剥取\",\" \",\"100两\")")
+        @52 ShowChoice()
+        @53 GetChoice($S)
+        @55 if ($S == 1) {
+            @57 GetSkill($造帽子)
+            @58 if ($造帽子 == 1) {
+                @59 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "fa8d54cf1600f441304f138b")
+                @60 return
+            } @61
+            @63 GetGold($tmp)
+            @64 if ($tmp < 120) {
+                @65 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "e34a9e8ed8b576b8d1f129ef")
+                @66 return
+            } @67
+            @68 run_task("\\Task\\技能\\生活技能\\造帽子.txt", target = "task\\技能\\生活技能\\造帽子.txt", resolution = "resolved")
+            @69 return
+        } @70
+        @75 if ($S == 2) {
+            @77 GetSkill($造护腕)
+            @78 if ($造护腕 == 1) {
+                @79 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "6900ef184ca6a46ec0bf659a")
+                @80 return
+            } @81
+            @83 GetGold($tmp)
+            @84 if ($tmp < 120) {
+                @85 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "ce66e0d806042d9e8d829369")
+                @86 return
+            } @87
+            @88 run_task("\\Task\\技能\\生活技能\\造护腕.txt", target = "task\\技能\\生活技能\\造护腕.txt", resolution = "resolved")
+            @89 return
+        } @90
+        @95 if ($S == 3) {
+            @97 GetSkill($造衣物)
+            @98 if ($造衣物 == 1) {
+                @99 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "05596851d1973be331e94b04")
+                @100 return
+            } @101
+            @103 GetGold($tmp)
+            @104 if ($tmp < 120) {
+                @105 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "f7b529e8e86fa4103d64b9e4")
+                @106 return
+            } @107
+            @108 run_task("\\Task\\技能\\生活技能\\造衣物.txt", target = "task\\技能\\生活技能\\造衣物.txt", resolution = "resolved")
+            @109 return
+        } @110
+        @114 if ($S == 4) {
+            @116 GetSkill($制造鞋)
+            @117 if ($制造鞋 == 1) {
+                @118 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "2f5f2ce7ab7847d97f7092a1")
+                @119 return
+            } @120
+            @122 GetGold($tmp)
+            @123 if ($tmp < 120) {
+                @124 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "6e840acc7f3b46e98c77618d")
+                @125 return
+            } @126
+            @127 run_task("\\Task\\技能\\生活技能\\制造鞋.txt", target = "task\\技能\\生活技能\\制造鞋.txt", resolution = "resolved")
+            @128 return
+        } @129
+        @134 if ($S == 5) {
+            @136 GetSkill($造武器)
+            @137 if ($造武器 == 1) {
+                @138 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "1c4bef9034b973f6e739c29b")
+                @139 return
+            } @140
+            @142 GetGold($tmp)
+            @143 if ($tmp < 120) {
+                @144 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "6b2cd5484775b9c433e3199b")
+                @145 return
+            } @146
+            @147 run_task("\\Task\\技能\\生活技能\\造武器.txt", target = "task\\技能\\生活技能\\造武器.txt", resolution = "resolved")
+            @148 return
+        } @149
+        @154 if ($S == 6) {
+            @156 GetSkill($烹饪)
+            @157 if ($烹饪 == 1) {
+                @158 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "de4d732541dc45fc5da22dd0")
+                @159 return
+            } @160
+            @162 GetGold($tmp)
+            @163 if ($tmp < 120) {
+                @164 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "1dc8b0a8d20e79da389d751a")
+                @165 return
+            } @166
+            @167 run_task("\\Task\\技能\\生活技能\\烹饪.txt", target = "task\\技能\\生活技能\\烹饪.txt", resolution = "resolved")
+            @168 return
+        } @169
+        @173 if ($S == 7) {
+            @175 GetSkill($酿酒)
+            @176 if ($酿酒 == 1) {
+                @177 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "e645300e3503c92357daf330")
+                @178 return
+            } @179
+            @181 GetGold($tmp)
+            @182 if ($tmp < 120) {
+                @183 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "6cfaa31bfa72397f328fdbf4")
+                @184 return
+            } @185
+            @186 run_task("\\Task\\技能\\生活技能\\酿酒.txt", target = "task\\技能\\生活技能\\酿酒.txt", resolution = "resolved")
+            @187 return
+        } @188
+        @193 if ($S == 8) {
+            @195 GetSkill($制药)
+            @196 if ($制药 == 1) {
+                @197 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "da39fb7e901c051668f442f5")
+                @198 return
+            } @199
+            @201 GetGold($tmp)
+            @202 if ($tmp < 120) {
+                @203 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "829520c8d5d1ec859b65f23c")
+                @204 return
+            } @205
+            @206 run_task("\\Task\\技能\\生活技能\\制药.txt", target = "task\\技能\\生活技能\\制药.txt", resolution = "resolved")
+            @207 return
+        } @208
+        @212 if ($S == 9) {
+            @214 GetSkill($炼丹)
+            @215 if ($炼丹 == 1) {
+                @216 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "8c4fc9216b273caa21fed4c1")
+                @217 return
+            } @218
+            @221 GetGold($tmp)
+            @222 if ($tmp < 120) {
+                @223 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "7cb3e6f8ce5ce148f579d315")
+                @224 return
+            } @225
+            @226 run_task("\\Task\\技能\\生活技能\\炼丹.txt", target = "task\\技能\\生活技能\\炼丹.txt", resolution = "resolved")
+            @227 return
+        } @228
+        @232 if ($S == 10) {
+            @234 GetSkill($捕捉宠物)
+            @235 if ($捕捉宠物 == 1) {
+                @236 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "ba38fcdc583b4fdd78214c23")
+                @237 return
+            } @238
+            @240 GetGold($tmp)
+            @241 if ($tmp < 120) {
+                @242 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "0752d2c84db1e12ced9f53a0")
+                @243 return
+            } @244
+            @245 run_task("\\Task\\技能\\生活技能\\捕捉宠物.txt", target = "task\\技能\\生活技能\\捕捉宠物.txt", resolution = "resolved")
+            @246 return
+        } @247
+        @252 if ($S == 11) {
+            @254 GetSkill($摘取)
+            @255 if ($摘取 == 1) {
+                @256 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "352944fbc31989cf5c9cddca")
+                @257 return
+            } @258
+            @260 GetGold($tmp)
+            @261 if ($tmp < 100) {
+                @262 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "6b436b1807f3fcdc2917244e")
+                @263 return
+            } @264
+            @265 run_task("\\Task\\技能\\生活技能\\摘取.txt", target = "task\\技能\\生活技能\\摘取.txt", resolution = "resolved")
+            @266 return
+        } @267
+        @272 if ($S == 12) {
+            @274 GetSkill($采矿)
+            @275 if ($采矿 == 1) {
+                @276 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "ff0f29d1197ac78e363a01d3")
+                @277 return
+            } @278
+            @280 GetGold($tmp)
+            @281 if ($tmp < 100) {
+                @282 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "6427466a2591fd2a7bbbfc9b")
+                @283 return
+            } @284
+            @285 run_task("\\Task\\技能\\生活技能\\采矿.txt", target = "task\\技能\\生活技能\\采矿.txt", resolution = "resolved")
+            @286 return
+        } @287
+        @292 if ($S == 13) {
+            @294 GetSkill($剥取)
+            @295 if ($剥取 == 1) {
+                @296 say("生活技能指导员", "您已经学习了该技能", portrait = "\\head\\城镇\\老人\\001.Img", id = "22c9b2a5e15595255a015cc6")
+                @297 return
+            } @298
+            @300 GetGold($tmp)
+            @301 if ($tmp < 100) {
+                @302 say("生活技能指导员", "金钱不够", portrait = "\\head\\城镇\\老人\\001.Img", id = "64103f978ad8efc0b925a48e")
+                @303 return
+            } @304
+            @305 run_task("\\Task\\技能\\生活技能\\剥取.txt", target = "task\\技能\\生活技能\\剥取.txt", resolution = "resolved")
+            @306 return
+        } @307
+    } @309
+    @313 proc ResetSkill {
+        @314 say("生活技能指导员", "这里可以为您重置单项的生活技能点，是否要重置？", portrait = "\\head\\城镇\\老人\\001.Img", id = "b145027c328e96671499209b")
+        @315 prompt_choice(speaker = "主角", portrait = "主角", id = "8feb3cdaa04284654eabaa5e", [1 => ("62a3e8d5e865e0bf04104626", "是的，我确定要洗点。"), 2 => ("f8db72ea9d5c4debca4e1168", "让我再考虑一下吧。")], args = ["主角", "主角", "是的，我确定要洗点。", "让我再考虑一下吧。", ""])
+        @316 read_choice($Q)
+        @318 if ($Q == 1) {
+            @320 ChoiceTitle("生活技能洗点") @raw("ChoiceTitle(\"生活技能洗点\");")
+            @321 AddChoice("造帽子", "所需物品：", "卧龙习心经") @raw("AddChoice(\"造帽子\",\"所需物品：\",\"卧龙习心经\")")
+            @322 AddChoice("造护腕", "所需物品：", "卧龙习心经") @raw("AddChoice(\"造护腕\",\"所需物品：\",\"卧龙习心经\")")
+            @323 AddChoice("造衣物", "所需物品：", "卧龙习心经") @raw("AddChoice(\"造衣物\",\"所需物品：\",\"卧龙习心经\")")
+            @324 AddChoice("制造鞋", "所需物品：", "卧龙习心经") @raw("AddChoice(\"制造鞋\",\"所需物品：\",\"卧龙习心经\")")
+            @325 AddChoice("造武器", "所需物品：", "卧龙习心经") @raw("AddChoice(\"造武器\",\"所需物品：\",\"卧龙习心经\")")
+            @326 AddChoice("烹饪", "所需物品：", "彭祖习心经") @raw("AddChoice(\"烹饪\",\"所需物品：\",\"彭祖习心经\")")
+            @327 AddChoice("酿酒", "所需物品：", "彭祖习心经") @raw("AddChoice(\"酿酒\",\"所需物品：\",\"彭祖习心经\")")
+            @328 AddChoice("制药", "所需物品：", "彭祖习心经") @raw("AddChoice(\"制药\",\"所需物品：\",\"彭祖习心经\")")
+            @329 AddChoice("炼丹", "所需物品：", "彭祖习心经") @raw("AddChoice(\"炼丹\",\"所需物品：\",\"彭祖习心经\")")
+            @330 AddChoice("捕捉宠物", "所需物品：", "神农习心经") @raw("AddChoice(\"捕捉宠物\",\"所需物品：\",\"神农习心经\")")
+            @331 AddChoice("摘取", "所需物品：", "神农习心经") @raw("AddChoice(\"摘取\",\"所需物品：\",\"神农习心经\")")
+            @332 AddChoice("采矿", "所需物品：", "神农习心经") @raw("AddChoice(\"采矿\",\"所需物品：\",\"神农习心经\")")
+            @333 AddChoice("剥取", "所需物品：", "神农习心经") @raw("AddChoice(\"剥取\",\"所需物品：\",\"神农习心经\")")
+            @336 ShowChoice()
+            @337 GetChoice($S)
+            @338 if ($S == 1) {
+                @339 run_task("\\Task\\洗点\\生活\\帽子.txt", target = "task\\洗点\\生活\\帽子.txt", resolution = "resolved")
+            } @340
+            @341 if ($S == 2) {
+                @342 run_task("\\Task\\洗点\\生活\\护腕.txt", target = "task\\洗点\\生活\\护腕.txt", resolution = "resolved")
+            } @343
+            @344 if ($S == 3) {
+                @345 run_task("\\Task\\洗点\\生活\\衣物.txt", target = "task\\洗点\\生活\\衣物.txt", resolution = "resolved")
+            } @346
+            @347 if ($S == 4) {
+                @348 run_task("\\Task\\洗点\\生活\\鞋子.txt", target = "task\\洗点\\生活\\鞋子.txt", resolution = "resolved")
+            } @349
+            @350 if ($S == 5) {
+                @351 run_task("\\Task\\洗点\\生活\\武器.txt", target = "task\\洗点\\生活\\武器.txt", resolution = "resolved")
+            } @352
+            @353 if ($S == 6) {
+                @354 run_task("\\Task\\洗点\\生活\\烹饪.txt", target = "task\\洗点\\生活\\烹饪.txt", resolution = "resolved")
+            } @355
+            @356 if ($S == 7) {
+                @357 run_task("\\Task\\洗点\\生活\\酿酒.txt", target = "task\\洗点\\生活\\酿酒.txt", resolution = "resolved")
+            } @358
+            @359 if ($S == 8) {
+                @360 run_task("\\Task\\洗点\\生活\\制药.txt", target = "task\\洗点\\生活\\制药.txt", resolution = "resolved")
+            } @361
+            @362 if ($S == 9) {
+                @363 run_task("\\Task\\洗点\\生活\\炼丹.txt", target = "task\\洗点\\生活\\炼丹.txt", resolution = "resolved")
+            } @364
+            @365 if ($S == 10) {
+                @366 run_task("\\Task\\洗点\\生活\\捕捉.txt", target = "task\\洗点\\生活\\捕捉.txt", resolution = "resolved")
+            } @367
+            @368 if ($S == 11) {
+                @369 run_task("\\Task\\洗点\\生活\\摘取.txt", target = "task\\洗点\\生活\\摘取.txt", resolution = "resolved")
+            } @370
+            @371 if ($S == 12) {
+                @372 run_task("\\Task\\洗点\\生活\\采矿.txt", target = "task\\洗点\\生活\\采矿.txt", resolution = "resolved")
+            } @373
+            @374 if ($S == 13) {
+                @375 run_task("\\Task\\洗点\\生活\\剥取.txt", target = "task\\洗点\\生活\\剥取.txt", resolution = "resolved")
+            } @376
+        } @378
+    } @379
+}

@@ -1,0 +1,18 @@
+// Migrated from trap\西南\滇池-竹林.txt
+#[source(path = "Usr/GameServer/Trap/西南/滇池-竹林.txt", sha256 = "de6ec0f74b0ffb504b151f30ee665f37ab98a19c53ec86c91e48d8accb87a088", bytes = 263, encoding = "utf-8-sig")]
+script server "trap\\西南\\滇池-竹林.txt" vpath "\\Trap\\西南\\滇池-竹林.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl < 5) {
+            @4 SendMsgToSpc("您还没有完成等级上限开放任务，无法到达该地图")
+            @5 return
+        } @6
+        @7 SpcInTrap($In)
+        @8 if ($tmp < 1) {
+            @9 return
+        } @10
+        @12 LoadMap("\\map\\西南\\苗疆竹林.map")
+        @13 Stand(25056, 18992, 5)
+        @14 FadeIn()
+    } @16
+}

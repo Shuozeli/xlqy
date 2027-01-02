@@ -1,0 +1,93 @@
+// Migrated from talk\杭州城\清明杂货商.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\清明杂货商.txt", sha256 = "6fbaa1d749b77b00c7fb5cf28ca9f5ddb928be575770669b716a69332d479e07", bytes = 2704, encoding = "gb18030")]
+on_talk npc("杭州城/清明杂货商") id "talk\\杭州城\\清明杂货商.txt" vpath "\\Talk\\杭州城\\清明杂货商.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("寒食祭祖", $tmp)
+        @4 if ($tmp == 17) {
+            @5 say("清明杂货商", "瞧一瞧看一看啦，各种拜祭用品，高香，纸钱，果子，白酒，要什么有什么，快来看啊！", portrait = "\\head\\城镇\\船夫\\012.Img", id = "7664238dc40e2236196587e8")
+            @6 say("主角", "东西还挺全啊！", portrait = "主角", id = "e664eaf9a739010a985cc461")
+            @7 say("清明杂货商", "哎，全是全，可没想到卖得这么快，有些东西带少了，顾客们要的东西又五花八门，真是为难啊！", portrait = "\\head\\城镇\\船夫\\012.Img", id = "08b342d63aad98e618041513")
+            @8 say("主角", "我帮你收集一些祭品吧.", portrait = "主角", id = "c412183a639c161ce598fbb2")
+            @9 say("清明杂货商", "这怎么好意思……这样吧，你给我一个仙侣结，等你收集全了我好给你奖励。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "8eade8f32f5014ed3af7feca")
+            @10 prompt_choice(speaker = "主角", portrait = "主角", id = "4ee06c3e8a330f931e7d8354", [1 => ("5138d4a7683ac8ca757fc4f4", "好吧"), 2 => ("1d70aa54e806a8a00adc92c3", "算了，我还有事")], args = ["主角", "主角", "好吧", "算了，我还有事", ""])
+            @11 read_choice($s)
+            @12 if ($s == 2) {
+                @13 return
+            } @14
+            @15 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @16 run_task("\\task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @17 return
+        } @18
+        @20 if ($tmp == 18) {
+            @21 GetItem("甘草白果酒", 10, $gcj)
+            @22 if ($gcj < 10) {
+                @23 say("清明杂货商", "请帮我找10瓶甘草白果酒来。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "b9b2db6f4b156aa6a436c399")
+                @24 return
+            } @25
+            @26 say("清明杂货商", "多谢少侠。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "b5edc79c5bb63a7114bdbd73")
+            @27 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @28 run_task("\\task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @29 return
+        } @30
+        @31 if ($tmp == 19) {
+            @32 GetItem("双花酒", 10, $shj)
+            @33 if ($shj < 10) {
+                @34 say("清明杂货商", "请帮我找10瓶双花酒来。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "d6fca0d27564abf02464c07f")
+                @35 return
+            } @36
+            @37 say("清明杂货商", "多谢少侠。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "42041480ceba429469d7b97c")
+            @38 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @39 run_task("\\task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @40 return
+        } @41
+        @42 if ($tmp == 20) {
+            @43 GetItem("田鸡腿", 20, $tjt)
+            @44 if ($tjt < 20) {
+                @45 say("清明杂货商", "请帮我找20只田鸡腿来。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "fb6d342149b82e4be1165c67")
+                @46 return
+            } @47
+            @48 say("清明杂货商", "多谢少侠。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "5538cc65b38edda30e914d68")
+            @49 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @50 run_task("\\task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @51 return
+        } @52
+        @53 if ($tmp == 21) {
+            @54 GetItem("烤羊肉", 12, $kyr)
+            @55 if ($kyr < 12) {
+                @56 say("清明杂货商", "请帮我找12盘烤羊肉来。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "608a0e503fe22d5d71c1919e")
+                @57 return
+            } @58
+            @59 say("清明杂货商", "多谢少侠。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "51d28f3c0c530e87f3455bc9")
+            @60 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @61 run_task("\\task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @62 return
+        } @63
+        @64 if ($tmp == 22) {
+            @65 GetItem("红花酒", 20, $hhj)
+            @66 if ($hhj < 20) {
+                @67 say("清明杂货商", "请帮我找20瓶红花酒来。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "e2b7f9743e9da541fcabbd48")
+                @68 return
+            } @69
+            @70 say("清明杂货商", "多谢少侠。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "858cb55a9a9de56d66b2e6b8")
+            @71 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @72 run_task("\\task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @73 return
+        } @74
+        @75 if ($tmp == 23) {
+            @76 GetItem("桂花酒", 20, $ghj)
+            @77 if ($ghj < 20) {
+                @78 say("清明杂货商", "请帮我找20瓶桂花酒来。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "53449455b654fe40903bcc20")
+                @79 return
+            } @80
+            @81 say("清明杂货商", "多谢少侠。", portrait = "\\head\\城镇\\船夫\\012.Img", id = "2d98b89058b1f00f4b3bdba4")
+            @82 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @83 run_task("\\task\\活动\\寒食祭祖活动奖励.txt", target = "task\\活动\\寒食祭祖活动奖励.txt", resolution = "missing")
+            @84 return
+        } @85
+        @87 if ($tmp == 24) {
+            @88 say("清明杂货商", "多谢少侠。快回去找柳老头吧", portrait = "\\head\\城镇\\船夫\\012.Img", id = "b5b3c0c713059c37bdb7522a")
+            @89 return
+        } @90
+        @92 say("清明杂货商", "清明祭品，种类齐全……", portrait = "\\head\\城镇\\船夫\\012.Img", id = "9811439a654f2e690766f561")
+    } @94
+}

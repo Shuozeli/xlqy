@@ -10,6 +10,10 @@ script server "task\\活动\\可疑的放火人.txt" vpath "\\Task\\活动\\可�
         @8 if ($Ty < 1) {
             @9 return
         } @10
+        @11 ClaimDaily("天眼灵符", 1)
+        @11 if ($DailyRefused == 1) {
+            @11 return
+        } @11
         @11 TakeItem("天眼灵符", 1)
         @12 HideNpc("可疑的放火人")
         @13 Random($l, 70)

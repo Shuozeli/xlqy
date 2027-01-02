@@ -1,0 +1,21 @@
+// Migrated from task\删除任务\采集仙芝.txt
+#[source(path = "Usr/GameServer/Task/删除任务/采集仙芝.txt", sha256 = "c2713adeac161cc4cebba32244f52e7a383d7e7059a3374f27fc5d9785664652", bytes = 479, encoding = "utf-8-sig")]
+script server "task\\删除任务\\采集仙芝.txt" vpath "\\Task\\删除任务\\采集仙芝.txt" {
+    @1 proc Main {
+        @2 GetTaskLog(var(""))
+        @3 if ($十方之墓 < 2) {
+            @4 SendMsgToSpc("此任务尚未完成")
+            @5 DeleTaskLog($十方之墓)
+            @6 DeleTaskLog($天香毛囊)
+            @7 DeleTaskLog($断龙之石)
+            @8 DeleTaskLog($采集仙芝)
+            @9 SetTaskVar($十方之墓, 0)
+            @10 SetTaskVar($天香毛囊, 0)
+            @11 SetTaskVar($采集仙芝, 0)
+            @12 SendMsgToSpc("此任务已重置，请找妙善重新接此篇任务！")
+            @13 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @14 return
+        } @15
+        @16 SendMsgToSpc("此任务已经完成")
+    } @17
+}

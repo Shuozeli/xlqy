@@ -1,7 +1,7 @@
 //! Input task presentation schema, fail-closed allowlist validation, and
 //! NPC task-mark table projection.
 
-use crate::input::{IrSource, TaskIrFile};
+use crate::input::{IrScript, IrSource};
 use anyhow::{anyhow, bail, ensure, Context, Result};
 use serde::Deserialize;
 use std::collections::{HashMap, HashSet};
@@ -161,7 +161,7 @@ pub struct ValidatedPresentation {
 
 pub fn load_and_validate_presentation(
     path: &Path,
-    ir: &TaskIrFile,
+    dsl_server_scripts: &[&IrScript],
 ) -> Result<(ValidatedPresentation, Vec<u8>)> {
     let raw_bytes =
         std::fs::read(path).with_context(|| format!("read presentation {}", path.display()))?;
@@ -296,25 +296,28 @@ pub fn load_and_validate_presentation(
         });
     }
 
-    let mut server_scripts = HashMap::with_capacity(ir.server_scripts.len());
-    for script in &ir.server_scripts {
+    let mut server_scripts = HashMap::with_capacity(dsl_server_scripts.len());
+    for &script in dsl_server_scripts {
         if server_scripts.insert(script.id.as_str(), script).is_some() {
             bail!("duplicate server task IR id '{}'", script.id);
         }
     }
-    let definition_ids: HashSet<&str> = ir
-        .task_definitions
-        .iter()
-        .filter_map(|def| def.get("id").and_then(serde_json::Value::as_str))
-        .collect();
-    let selected_reset_ids: HashSet<String> = ir
-        .server_scripts
+    let definition_ids: HashSet<&str> = pres.tasks.iter().map(|t| t.id.as_str()).collect();
+    let selected_reset_ids: HashSet<String> = dsl_server_scripts
         .iter()
         .filter(|s| s.id.to_lowercase().starts_with("task\\删除任务\\"))
         .map(|s| s.id.clone())
         .collect();
     if selected_reset_ids.len() != pres.summary.reset_capability_count {
         bail!("task reset presentation does not cover every selected reset IR script");
+    }
+
+    fn op_counts_without_comments(counts: &HashMap<String, usize>) -> HashMap<&str, usize> {
+        counts
+            .iter()
+            .filter(|(k, _)| k.as_str() != "comment")
+            .map(|(k, &v)| (k.as_str(), v))
+            .collect()
     }
 
     let mut seen_caps = HashSet::new();
@@ -356,7 +359,8 @@ pub fn load_and_validate_presentation(
             || script.source_vm_parse_status != "source-vm-parseable"
             || script.source_vm_parse_status != cap.parse_status
             || script.source_vm_first_invalid_line != cap.first_invalid_line
-            || script.operation_counts != cap.operation_counts
+            || op_counts_without_comments(&script.operation_counts)
+                != op_counts_without_comments(&cap.operation_counts)
             || cap.unsupported_instruction_count != 0
             || script.operation_counts.get("unsupported").copied().unwrap_or(0) != 0
             || delete_count != cap.delete_task_log_call_count

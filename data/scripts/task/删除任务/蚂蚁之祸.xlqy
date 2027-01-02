@@ -1,0 +1,12 @@
+// Migrated from task\删除任务\蚂蚁之祸.txt
+#[source(path = "Usr/GameServer/Task/删除任务/蚂蚁之祸.txt", sha256 = "2648ac63fa0572d2d635265e56b3e1e92d65252bff0ebff3adcc111ba4db8f71", bytes = 183, encoding = "utf-8-sig")]
+script server "task\\删除任务\\蚂蚁之祸.txt" vpath "\\Task\\删除任务\\蚂蚁之祸.txt" {
+    @1 proc Main {
+        @2 if ($蚂蚁之祸 >= 0) {
+            @3 DeleTaskLog($蚂蚁之祸)
+            @4 SetTaskVar($蚂蚁之祸, 0)
+            @5 SendMsgToSpc("[蚂蚁之祸]已删除")
+            @6 return
+        } @7
+    } @8
+}

@@ -1,0 +1,57 @@
+// Migrated from task\杭州城\洗生活技能点.txt
+#[source(path = "Usr/GameServer/Task/杭州城/洗生活技能点.txt", sha256 = "9ace037eeaea5c10c39fd9b9d54428e41430222e3758cb7f129973ba097ea05e", bytes = 976, encoding = "utf-8-sig")]
+script server "task\\杭州城\\洗生活技能点.txt" vpath "\\Task\\杭州城\\洗生活技能点.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 GetTaskLog($ResetLivePoints)
+        @4 if ($ResetLivePoints == 0) {
+            @6 if ($tmp < 1000) {
+                @7 return
+            } @8
+            @9 TakeGold(1000)
+            @10 ResetLivePoint()
+            @11 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @12 SetTaskLog($ResetLivePoints, 1)
+            @13 return
+        } @14
+        @16 if ($ResetLivePoints == 1) {
+            @18 if ($tmp < 5000) {
+                @19 return
+            } @20
+            @21 TakeGold(5000)
+            @22 ResetLivePoint()
+            @23 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @24 SetTaskLog($ResetLivePoints, 2)
+            @25 return
+        } @26
+        @28 if ($ResetLivePoints == 2) {
+            @30 if ($tmp < 10000) {
+                @31 return
+            } @32
+            @33 TakeGold(10000)
+            @34 ResetLivePoint()
+            @35 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @36 SetTaskLog($ResetLivePoints, 3)
+            @37 return
+        } @38
+        @40 if ($ResetLivePoints == 3) {
+            @42 if ($tmp < 25000) {
+                @43 return
+            } @44
+            @45 TakeGold(25000)
+            @46 ResetLivePoint()
+            @47 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @48 SetTaskLog($ResetLivePoints, 4)
+            @49 return
+        } @50
+        @52 if ($ResetLivePoints >= 4) {
+            @53 if ($tmp < 50000) {
+                @54 return
+            } @55
+            @57 TakeGold(50000)
+            @58 ResetLivePoint()
+            @59 AddEffect("\\Skill\\效果\\任务\\007.txt")
+            @60 return
+        } @61
+    } @63
+}

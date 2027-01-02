@@ -1,0 +1,12 @@
+// Migrated from talk\杭州城\于公子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/于公子.txt", sha256 = "8e9b359ffd0360b27fb683c76209e3f238a46a74b33167f29328098113e2e68e", bytes = 559, encoding = "utf-8-sig")]
+on_talk npc("杭州城/于公子") id "talk\\杭州城\\于公子.txt" vpath "\\Talk\\杭州城\\于公子.txt" {
+    @1 proc Main {
+        @2 say("于公子", "这可是本公子花五百两银子买的鹦鹉,不但能与人对话,还能背诵诗词呢!", portrait = "\\head\\城镇\\路人\\003.Img", id = "7d2a2df12d949137aa444c02")
+        @3 say("主角", "这鹦鹉真有那么神?", portrait = "主角", id = "a8f213401ce8a42352be32ef")
+        @4 say("于公子", "你不信?今天就让你长长见识!来,乖鹦鹉,叫我“公...子”", portrait = "\\head\\城镇\\路人\\003.Img", id = "cad9897592788f6b0675563e")
+        @5 say("鹦鹉", "废物...废物", portrait = "\\head\\城镇\\路人\\003.Img", id = "19dee60d408befd82f996ae8")
+        @6 say("于公子", "混账鸟儿,不许乱说!!", portrait = "\\head\\城镇\\路人\\003.Img", id = "6f71fe6e74c9781109dae001")
+        @7 say("主角", "哈哈哈,这鹦鹉果然聪明.", portrait = "主角", id = "62c51431a8a1ddcf2a24b4d9")
+    } @8
+}

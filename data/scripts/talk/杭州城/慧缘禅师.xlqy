@@ -1,0 +1,33 @@
+// Migrated from talk\杭州城\慧缘禅师.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\慧缘禅师.txt", sha256 = "df7b37ba860b65b378214038a93e61619d98e8076b39e112d61665dd907d6fd7", bytes = 1188, encoding = "gb18030")]
+on_talk npc("杭州城/慧缘禅师") id "talk\\杭州城\\慧缘禅师.txt" vpath "\\Talk\\杭州城\\慧缘禅师.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("情人节活动", $tmp)
+        @3 GetTeamPartner($dyql)
+        @4 if ($dyql == 0) {
+            @5 say("慧缘禅师", "你还是带你的情侣一起来吧，求东西要心诚才行。", portrait = "\\head\\城镇\\特色\\014.img", id = "eb55fbfe09f29b000eb62bd0")
+            @6 return
+        } @7
+        @9 if ($tmp == 0) {
+            @10 say("慧缘禅师", "一怀愁绪、几年离索，错、错、错！山盟虽在、锦书难托，莫、莫、莫！", portrait = "\\head\\城镇\\特色\\014.img", id = "eb94d71ca6bd9c5110b4222e")
+            @11 say("主角", "原来禅师也是性情中人呐！", portrait = "主角", id = "86804823e0e290f2d56b0efe")
+            @12 say("慧缘禅师", "哪里哪里，只不过想起些陈年旧事罢了。", portrait = "\\head\\城镇\\特色\\014.img", id = "11646338c38cf1644791930d")
+            @13 say("慧缘禅师", "二位也是来求结缘锁的吧？真不巧，刚刚那位施主求走了最后一把。二位可愿替老衲到杭州城铁匠杜衡那里跑一趟，要一把新锁回来？", portrait = "\\head\\城镇\\特色\\014.img", id = "877cc465468b159c4eae7724")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "b3b97bbc5f42ea70fdae38ab", [1 => ("51fc64731d45c5f0efaebd5e", "好的，我这就去"), 2 => ("f64cd5a3f16eb9bb9aabd309", "等等再来吧。")], args = ["主角", "主角", "好的，我这就去", "等等再来吧。", ""])
+            @15 read_choice($Sel)
+            @16 if ($Sel == 1) {
+                @17 say("慧缘禅师", "那就劳烦二位了。", portrait = "\\head\\城镇\\特色\\014.img", id = "31ac0da43d0ea4a060fe6401")
+                @18 run_task("\\Task\\活动\\情人节活动.txt", target = "task\\活动\\情人节活动.txt", resolution = "missing")
+                @19 return
+            } @20
+            @21 say("慧缘禅师", "老衲早课未完，不能接待二位，请自便。", portrait = "\\head\\城镇\\特色\\014.img", id = "951fdae12dcfafb64e9c0020")
+            @22 return
+        } @23
+        @25 if ($tmp == 5) {
+            @26 say("慧缘禅师", "二位稍候，待老衲给二位刻字祈福。", portrait = "\\head\\城镇\\特色\\014.img", id = "09adba1e79cf9fa8974ae7cb")
+            @27 run_task("\\Task\\活动\\情人节活动.txt", target = "task\\活动\\情人节活动.txt", resolution = "missing")
+            @28 return
+        } @29
+        @31 say("慧缘禅师", "无情不似多情苦，一寸还成千万缕；天涯地角有穷时，只有相思无尽处！", portrait = "\\head\\城镇\\特色\\014.img", id = "44b1586be478db307ec97980")
+    } @33
+}

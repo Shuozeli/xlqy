@@ -1,0 +1,78 @@
+// Migrated from talk\杭州城\许季山.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/许季山.txt", sha256 = "2afe7817761a9b44377d5842092e5bbce374e252b81e0fbcc8ebdcd3720ac707", bytes = 3602, encoding = "utf-8-sig")]
+on_talk npc("杭州城/许季山") id "talk\\杭州城\\许季山.txt" vpath "\\Talk\\杭州城\\许季山.txt" {
+    @1 proc Main {
+        @2 GetLevel($等级)
+        @3 if ($等级 < 43) {
+            @4 say("许季山", "欲把西湖比西瓜,横切竖切总好吃.", portrait = "\\head\\城镇\\特色\\013.Img", id = "ef029c7ab31c85eefc55f2fc")
+            @5 return
+        } @6
+        @7 if ($吃在西湖 == 0) {
+            @8 say("许季山", "欲把西湖比西瓜,横切竖切总好吃.", portrait = "\\head\\城镇\\特色\\013.Img", id = "aabd39eeea4b529e75a91111")
+            @9 say("主角", "老兄真是诙谐,游西湖就惦记着吃.", portrait = "主角", id = "579f89f636925198ad4d0146")
+            @10 say("许季山", "哈哈哈,游尽人间名胜,吃遍天下美食是我的夙愿.可惜啊,季节不对,现在不能尝到西湖的螃蟹了.", portrait = "\\head\\城镇\\特色\\013.Img", id = "132018100730e33a97311124")
+            @11 say("主角", "西湖虽然没有,太湖却有很多.不知老兄想吃活蟹还是蟹肉?", portrait = "主角", id = "5d356fb51b5c9e5cec058eeb")
+            @12 say("许季山", "这么说来,你可以帮我实现宿愿,一饱口福?", portrait = "\\head\\城镇\\特色\\013.Img", id = "4844ee6ec60df93a90a4b32e")
+            @13 prompt_choice(speaker = "主角", portrait = "主角", id = "4c1b4128c3f88e7bbfaa65ce", [1 => ("0cf32cdd34d1add33e6d898d", "那当然,去太湖抓蟹对我来说只是举手之劳."), 2 => ("9025ea4c7b6c80dca3a9d470", "我只是随便问问,没有别的意思.")], args = ["主角", "主角", "那当然,去太湖抓蟹对我来说只是举手之劳.", "我只是随便问问,没有别的意思.", ""])
+            @14 read_choice($Sel)
+            @15 if ($Sel == 1) {
+                @16 say("许季山", "倒吃甘蔗,渐入佳境,先来<color=255,128,0>十份蟹肉</color>尝尝看?", portrait = "\\head\\城镇\\特色\\013.Img", id = "47723c6bc309a6d8ef2fcb97")
+                @17 say("主角", "哈哈哈,老兄果然深得饮食真味.我这就帮你达成夙愿.", portrait = "主角", id = "4a34903655d6ee44e909b750")
+                @18 SetTaskVar($吃在西湖, 1)
+                @19 AddTaskLog("吃在西湖")
+                @20 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @21 return
+            } @22
+            @23 if ($Sel == 2) {
+                @24 say("许季山", "你是存心勾我的馋虫啊!", portrait = "\\head\\城镇\\特色\\013.Img", id = "f0de179a4d3efa491cc145a4")
+                @25 return
+            } @26
+        } @27
+        @28 if ($吃在西湖 == 1) {
+            @29 GetItem("蟹肉", 10, $xr)
+            @30 if ($xr < 10) {
+                @31 say("许季山", "不知这<color=255,128,0>十份蟹肉</color>几时才能尝到?", portrait = "\\head\\城镇\\特色\\013.Img", id = "93581a4cbccaae994cf7b128")
+                @32 return
+            } @33
+            @34 say("许季山", "太湖蟹,十分鲜!妙!妙啊!", portrait = "\\head\\城镇\\特色\\013.Img", id = "8a9600f58cab7c83b552c72a")
+            @35 run_task("\\Task\\杭州城\\许季山的奖励.txt", target = "task\\杭州城\\许季山的奖励.txt", resolution = "resolved")
+            @36 return
+        } @37
+        @39 if ($吃在西湖 > 1) {
+            @40 if ($千金换蟹 == 0) {
+                @41 say("许季山", "尝过太湖蟹肉,勾起了我的馋虫.如果能找来蟹黄吃吃看,真是不枉此生!", portrait = "\\head\\城镇\\特色\\013.Img", id = "bd59b4abb36bf8371f94030c")
+                @42 say("主角", "蟹黄虽然味道鲜美,但是实在不容易得到.一来潜入太湖湖底非常危险,二来这个季节太湖有蟹黄的螃蟹真是凤毛麟角……", portrait = "主角", id = "31337ed6588f9273a768696d")
+                @43 say("许季山", "哈哈哈,不用多说了,重赏之下必有勇夫,只要你取<color=255,128,0>十份蟹黄</color>来,我以千金相换.如何?", portrait = "\\head\\城镇\\特色\\013.Img", id = "95d6454f220a6868027fda88")
+                @44 prompt_choice(speaker = "主角", portrait = "主角", id = "5031e76592e41524c2753595", [1 => ("38d59cc46382befca6a77231", "好吧,看在钱的份上……"), 2 => ("58b768f7d4a3cd6ada48673b", "不行,还是我的命更重要.")], args = ["主角", "主角", "好吧,看在钱的份上……", "不行,还是我的命更重要.", ""])
+                @45 read_choice($Sel)
+                @46 if ($Sel == 1) {
+                    @47 say("主角", "也罢,舍命陪君子,我就再去一趟太湖湖底吧.", portrait = "主角", id = "a0a1dc41781f3a65977fee35")
+                    @48 SetTaskVar($千金换蟹, 1)
+                    @49 AddTaskLog("千金换蟹")
+                    @50 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                    @51 return
+                } @52
+                @53 if ($Sel == 2) {
+                    @54 say("许季山", "我以千金换蟹黄,你想通了再来找我吧!", portrait = "\\head\\城镇\\特色\\013.Img", id = "74bcab940529eaeb0609fdf2")
+                    @55 return
+                } @56
+            } @57
+            @58 if ($千金换蟹 == 1) {
+                @59 GetItem("蟹黄", 10, $xh)
+                @60 if ($xh < 10) {
+                    @61 say("许季山", "这<color=255,128,0>十份蟹黄</color>真的这么难找吗?", portrait = "\\head\\城镇\\特色\\013.Img", id = "9b18a4b457e3068c6a0ac1a0")
+                    @62 return
+                } @63
+                @64 say("许季山", "五花马,千金裘,呼儿将出换美酒.古人之风,豪爽啊,豪爽.今日我就一效古人,千金换鲜蟹.", portrait = "\\head\\城镇\\特色\\013.Img", id = "efaf4983d3c490da4575af84")
+                @65 say("主角", "这也太贵了,老兄真是以食为天啊!我收你半价五百金好了.", portrait = "主角", id = "4b3b11a911f1d721ff14b1c6")
+                @66 say("许季山", "哈哈哈,我的一诺也值千金.你收我半价我就再赠你这枚传家宝戒指吧,不要推辞.", portrait = "\\head\\城镇\\特色\\013.Img", id = "a638b010bd470f977dc2df3d")
+                @67 run_task("\\Task\\杭州城\\许季山的奖励.txt", target = "task\\杭州城\\许季山的奖励.txt", resolution = "resolved")
+                @68 return
+            } @69
+            @70 if ($千金换蟹 > 1) {
+                @71 say("许季山", "古来圣贤皆寂寞,惟有食客留其名!哈哈哈,妙啊!", portrait = "\\head\\城镇\\特色\\013.Img", id = "a4c07e7625bfb7b1ad83de38")
+                @72 return
+            } @73
+        } @74
+    } @75
+}

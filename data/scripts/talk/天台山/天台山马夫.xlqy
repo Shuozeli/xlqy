@@ -1,0 +1,15 @@
+// Migrated from talk\天台山\天台山马夫.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\天台山\\天台山马夫.txt", sha256 = "decbe761c081276b0939dfdfea83a1016fe57b33371977e6a334beee41b65ebc", bytes = 408, encoding = "gb18030")]
+on_talk npc("天台山/天台山马夫") id "talk\\天台山\\天台山马夫.txt" vpath "\\Talk\\天台山\\天台山马夫.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("天道酬勤", $tmp)
+        @3 if ($tmp == 18) {
+            @4 say("天台山马夫", "怎么货物还没有送到呢？", portrait = "\\Head\\城镇\\路人\\016.Img", id = "3e600c0a7c9128198b45655e")
+            @5 say("主角", "终于赶到了，这是驿站车夫让我帮忙送来的货物你看看对不对", portrait = "主角", id = "d16e2a69375c08caca4f6fda")
+            @6 say("天台山马夫", "好的，谢谢你了。", portrait = "\\Head\\城镇\\路人\\016.Img", id = "18d3afcf7e28245662f8f954")
+            @7 run_task("\\task\\活动\\领取劳动节活动.txt", target = "task\\活动\\领取劳动节活动.txt", resolution = "missing")
+            @8 return
+        } @9
+        @10 say("天台山马夫", "忙了一年又一年，真想歇歇啊", portrait = "\\Head\\城镇\\路人\\016.Img", id = "c730434373a00c432ab99e30")
+    } @11
+}

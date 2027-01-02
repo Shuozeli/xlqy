@@ -1,0 +1,38 @@
+// Migrated from talk\白木三层\机关摇杆-东.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\白木三层\\机关摇杆-东.txt", sha256 = "31f9bd403d9d650e5522b662f7038c8e478d693f79c8d0912d119041a46ced22", bytes = 737, encoding = "gb18030")]
+on_talk npc("白木三层/机关摇杆-东") id "talk\\白木三层\\机关摇杆-东.txt" vpath "\\Talk\\白木三层\\机关摇杆-东.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("混沌五行", $tmp)
+        @3 if ($tmp == 8) {
+            @4 say("", "地上有一个机关摇杆。", id = "ed7b387050ea7df375b12923")
+            @5 prompt_choice(speaker = "主角", portrait = "主角", id = "4ba9083892abcf81dc70cbbe", [1 => ("769a0871e90f6197c954ee9a", "搬动摇杆"), 2 => ("0eac0a4ed95721e962120d96", "这是陷阱不能动")], args = ["主角", "主角", "搬动摇杆", "这是陷阱不能动", ""])
+            @6 read_choice($Sel)
+            @7 if ($Sel == 2) {
+                @8 return
+            } @9
+            @10 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @11 return
+        } @12
+        @13 if ($tmp == 16) {
+            @14 say("", "地上有一个机关摇杆。", id = "3c873a2a17125090e841669d")
+            @15 prompt_choice(speaker = "主角", portrait = "主角", id = "d22ae72588d91c4333a6aca8", [1 => ("436d1987299a22b63b83952a", "搬动摇杆"), 2 => ("9fcb597b141c7784c5b77fff", "这是陷阱不能动")], args = ["主角", "主角", "搬动摇杆", "这是陷阱不能动", ""])
+            @16 read_choice($Sel)
+            @17 if ($Sel == 2) {
+                @18 return
+            } @19
+            @20 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @21 return
+        } @22
+        @23 if ($tmp == 24) {
+            @24 say("", "地上有一个机关摇杆。", id = "d42d270382746cd0b5b55fce")
+            @25 prompt_choice(speaker = "主角", portrait = "主角", id = "79aaae7bac8f27e32f262036", [1 => ("6ea55fa548dcfb3d9e8feaca", "搬动摇杆"), 2 => ("0e2a281e8292aa425a9dccd7", "这是陷阱不能动")], args = ["主角", "主角", "搬动摇杆", "这是陷阱不能动", ""])
+            @26 read_choice($Sel)
+            @27 if ($Sel == 2) {
+                @28 return
+            } @29
+            @30 run_task("\\task\\活动\\混沌五行奖励.txt", target = "task\\活动\\混沌五行奖励.txt", resolution = "resolved")
+            @31 return
+        } @32
+        @33 say("", "这有一个机关摇杆。", id = "a19ea091c243d82d0be12d49")
+    } @34
+}

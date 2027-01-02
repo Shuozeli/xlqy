@@ -1,0 +1,19 @@
+// Migrated from talk\太湖\泥水工.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\太湖\\泥水工.txt", sha256 = "a86db0973c39f706be867f87fe760403b75cc5fabb2f4fb32bfbbdaba3a21b7d", bytes = 512, encoding = "gb18030")]
+on_talk npc("太湖/泥水工") id "talk\\太湖\\泥水工.txt" vpath "\\Talk\\太湖\\泥水工.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("百草学堂", $tmp)
+        @3 if ($tmp == 10) {
+            @4 GetItem("泥水工地址", 1, $nsg)
+            @5 if ($nsg < 1) {
+                @6 say("泥水工", "你怎么知道我在这里的？", portrait = "\\Head\\城镇\\伙计\\008.img", id = "262e6cd26976b7f364366a2e")
+                @7 return
+            } @8
+            @9 say("主角", "先生，学堂的建设缺少您哪里能行啊。您抓紧时间去吧，就差您一个人了。", portrait = "主角", id = "db7e0407a7116d326addb8da")
+            @10 say("泥水工", "都是隔壁的吴老二，跟我唠叨些没用的小事，给耽误了。我这就动身。", portrait = "\\Head\\城镇\\伙计\\008.img", id = "9a346571c1b49f66ed525b5f")
+            @11 run_task("\\task\\活动\\百草堂奖励.txt", target = "task\\活动\\百草堂奖励.txt", resolution = "resolved")
+            @12 return
+        } @13
+        @14 say("泥水工", "什么鸡毛蒜皮的小事，耽误事。", portrait = "\\Head\\城镇\\伙计\\008.img", id = "7657a83a430d282ccb8fc031")
+    } @15
+}

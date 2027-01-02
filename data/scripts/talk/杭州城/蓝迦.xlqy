@@ -1,0 +1,72 @@
+// Migrated from talk\杭州城\蓝迦.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/蓝迦.txt", sha256 = "28d16c8c31dad60afe10305b033d39254dca2790ec3d9f166a5a9823cf7c3e9b", bytes = 4394, encoding = "utf-8-sig")]
+on_talk npc("杭州城/蓝迦") id "talk\\杭州城\\蓝迦.txt" vpath "\\Talk\\杭州城\\蓝迦.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 36) {
+            @4 say("蓝迦", "月为何明......", portrait = "\\Head\\城镇\\路人\\009.img", id = "8a6e804907b8d3058e0aea46")
+            @5 return
+        } @6
+        @8 if ($手足情深 < 8) {
+            @9 say("蓝迦", "繁星障目......", portrait = "\\Head\\城镇\\路人\\009.img", id = "82d4d451134c56e4e556ce05")
+            @10 return
+        } @11
+        @13 if ($为蓝迦报仇 == 0) {
+            @14 if ($手足情深 == 8) {
+                @15 GetItem("莫再提的信物", 1, $信物)
+                @16 if ($信物 < 1) {
+                    @17 say("蓝迦", "繁星障目......", portrait = "\\Head\\城镇\\路人\\009.img", id = "db67b8d8c157aeaa55cd6f80")
+                    @18 return
+                } @19
+                @20 say("蓝迦", "今夜明月人尽望，不知秋思落谁家？", portrait = "\\Head\\城镇\\路人\\009.img", id = "323b8a2a977116c3f6880e1e")
+                @21 say("主角", "你是蓝迦？", portrait = "主角", id = "4cc0277945c5535a865c1e1f")
+                @22 say("蓝迦", "......", portrait = "\\Head\\城镇\\路人\\009.img", id = "6fa584cb6ce8524ff09244bf")
+                @23 say("主角", "还不理人？莫再提，你听说过吗？", portrait = "主角", id = "d9b72c7d39657103f2fbbd1d")
+                @24 say("蓝迦", "莫大先生？……你是谁？", portrait = "\\Head\\城镇\\路人\\009.img", id = "278ac452558a95ea9ce03621")
+                @25 say("主角", "我是莫再提介绍来找你的！这是他的信物。", portrait = "主角", id = "6ccea6fed25ce419b9b21640")
+                @26 run_task("\\Task\\杭州城\\寻找蓝迦.txt", target = "task\\杭州城\\寻找蓝迦.txt", resolution = "resolved")
+                @27 say("蓝迦", "果真是莫大先生当年所持信物。不知道恩人让你来找我有什么事？", portrait = "\\Head\\城镇\\路人\\009.img", id = "9568e24bc5a6fbb0f8d41720")
+                @28 return
+            } @29
+            @30 if ($手足情深 >= 9) {
+                @31 say("主角", "听说你有<color=255,128,64>铁拐李的元神</color>，能不能给我？", portrait = "主角", id = "78e7002be9d710761ab89ec5")
+                @32 say("蓝迦", "唉！其实我已经被这东西害得家破人亡，妻离子散了，给你又有何难！只是你可知道，我妻子本姓李，是拐李先生李玄的后代。现在我妻子已经过世，我也没有其它的要求，当年我与妻子为了保护元神，遭<color=255,128,64>木魈</color>追杀，我妻子也因此死在了它手里，你现在如果可以将它的头颅取来，为我妻子报仇，我就将元神交给你！", portrait = "\\Head\\城镇\\路人\\009.img", id = "e1084c6e29af115f3d730183")
+                @33 say("主角", "好，没问题!留它在世上也是为祸人间，我现在就去！", portrait = "主角", id = "ca688f64fb5efda391e29ad8")
+                @34 say("蓝迦", "那妖怪就在这<color=255,128,64>武夷山</color>上，多加小心！！", portrait = "\\Head\\城镇\\路人\\009.img", id = "b7e6492cad9fe02df0622d90")
+                @36 AddTaskLog("【八仙】罪魁木魈")
+                @37 run_task("\\Task\\杭州城\\蓝迦的奖励.txt", target = "task\\杭州城\\蓝迦的奖励.txt", resolution = "resolved")
+                @38 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @40 return
+            } @41
+        } @43
+        @46 if ($为蓝迦报仇 == 1) {
+            @47 GetItem("木魈头颅", 1, $头颅)
+            @48 if ($头颅 < 1) {
+                @49 say("蓝迦", "它是个很厉害的怪物!!", portrait = "\\Head\\城镇\\路人\\009.img", id = "93fa70ce16d8858de5c0f58f")
+                @50 return
+            } @51
+            @52 run_task("\\Task\\杭州城\\蓝迦的奖励.txt", target = "task\\杭州城\\蓝迦的奖励.txt", resolution = "resolved")
+            @53 say("蓝迦", "真是苍天有眼啊,多谢少侠了！", portrait = "\\Head\\城镇\\路人\\009.img", id = "76677dca6910ddf86a36f43d")
+            @54 say("蓝迦", "少侠可知道，八仙的元神只有凑齐八个，才能让一个人瞬间飞升。我花了这么多年也没找到其它的几个，少侠你难道还要打算找下去？", portrait = "\\Head\\城镇\\路人\\009.img", id = "b57cfcbbf26ffe7111ec89ee")
+            @55 say("主角", "是的!", portrait = "主角", id = "8fe7e621cc7dd03dd8495330")
+            @56 say("蓝迦", "少侠的勇气可嘉，好吧，我把我知道的关于另外的元神的去处的一些消息告诉你，以感谢你帮我妻子报了仇。传说八仙当年飞升之际，各自分出一部分元神，飞向世间。有一些落在了他们的后人身上，有一些落在了妖魔鬼怪之处。具体在哪里，谁也不知道!我这枚元神，就是因为我妻子和铁拐李是亲缘关系。", portrait = "\\Head\\城镇\\路人\\009.img", id = "de3beb7eb3befa19c7f508a4")
+            @57 say("蓝迦", "我听说八仙里钟离权的元神也是落在了一个叫做<color=255,128,64>钟兴</color>的人手里，听说他现在住在<color=255,128,64>杭州城</color>，你可以去找找看!还有就是韩湘子的元神，落在一个妖物手里，此妖物叫做<color=255,128,64>猪精</color>，在<color=255,128,64>太湖</color>附近.因为我没有能力得到，所以一直以来也没去找过。至于其它的元神，有一个叫做<color=255,128,64>无师通</color>的人他住在<color=255,128,64>天目山</color>，好像知道的很多，不过这个人太怪了，我求见几次都不愿意理我!", portrait = "\\Head\\城镇\\路人\\009.img", id = "f1cccf0fe29037d59ad7d97f")
+            @58 say("主角", "是这样啊，那太好了!谢谢你了!", portrait = "主角", id = "5fdeafb5211ac0ad51c0d078")
+            @59 AddTaskLog("【八仙】寻找钟兴")
+            @60 AddTaskLog("【八仙】杀死猪精")
+            @61 AddTaskLog("【八仙】拜访无师通")
+            @63 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @64 return
+        } @65
+        @67 if ($为蓝迦报仇 >= 2) {
+            @68 GetItem("铁拐李元神", 1, $tmp)
+            @69 if ($tmp < 1) {
+                @70 run_task("\\Task\\杭州城\\补铁拐李元神.txt", target = "task\\杭州城\\补铁拐李元神.txt", resolution = "resolved")
+                @71 say("蓝迦", "请收好这颗元神！", portrait = "\\Head\\城镇\\路人\\009.img", id = "8cccf8e6cae203a6ed73a92d")
+                @72 return
+            } @73
+            @74 say("蓝迦", "多谢少侠为我妻子报仇！", portrait = "\\Head\\城镇\\路人\\009.img", id = "13349293dfecb4c9d2ced340")
+            @75 return
+        } @76
+    } @78
+}

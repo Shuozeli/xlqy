@@ -1,0 +1,51 @@
+// Migrated from talk\江陵府\墨翟.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\江陵府\\墨翟.txt", sha256 = "cb3f5359b70be383c5dbc7041aa59ccd71348f8a728fc1f256d8808696ea0a8a", bytes = 1298, encoding = "gb18030")]
+on_talk npc("江陵府/墨翟") id "talk\\江陵府\\墨翟.txt" vpath "\\Talk\\江陵府\\墨翟.txt" {
+    @1 proc Main {
+        @2 GetClassLevel($cl)
+        @3 if ($cl >= 2) {
+            @4 say("墨翟", "多谢你的帮忙，现在给我200两就可以把你摆渡到杭州城了。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "7fb273a27853de1702c313bd")
+            @5 prompt_choice(speaker = "主角", portrait = "主角", id = "b8b88b1dcd91a0f97bff441f", [1 => ("d7a7e15deed1a8e05a7fd98b", "好的，我现在要去杭州城。"), 2 => ("178214c77db9a1daeeae997d", "我还有事，以后再来吧。")], args = ["主角", "主角", "好的，我现在要去杭州城。", "我还有事，以后再来吧。", ""])
+            @6 read_choice($Sel)
+            @7 if ($Sel == 1) {
+                @8 GetGold($Gold)
+                @9 if ($Gold < 200) {
+                    @10 say("墨翟", "少侠似乎带的钱不够啊。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "921fdca3cc16ed7b2e89f3cf")
+                    @11 return
+                } @12
+                @13 say("墨翟", "抓好扶手，开船喽！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "c97d667757559209db4656f5")
+                @14 run_task("\\Trap\\华中\\江陵府\\船夫\\江_杭.txt", target = "trap\\华中\\江陵府\\船夫\\江_杭.txt", resolution = "resolved")
+                @15 return
+            } @16
+            @17 if ($Sel == 2) {
+                @18 say("墨翟", "好的，随时来找我，都可以把你摆渡到杭州城。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "013c8095bb2d40c6911e1368")
+                @19 return
+            } @20
+            @21 return
+        } @22
+        @25 if ($千里神舟 != 4) {
+            @26 say("墨翟", "......", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "58a6b756f1abb7a4cdb8ac04")
+            @27 return
+        } @28
+        @29 if ($千里神舟 == 4) {
+            @30 say("墨翟", "多谢你的帮忙，现在给我200两就可以把你摆渡到杭州城了。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "00eb484fbd0d8d94b80d9873")
+            @31 prompt_choice(speaker = "主角", portrait = "主角", id = "f34bbaa782bdbd7eb37e5000", [1 => ("d97fe32cf897eea49fb28e47", "好的，我现在要去杭州城。"), 2 => ("4baf2af70957405338bf7a44", "我还有事，以后再来吧。")], args = ["主角", "主角", "好的，我现在要去杭州城。", "我还有事，以后再来吧。", ""])
+            @32 read_choice($Sel)
+            @33 if ($Sel == 1) {
+                @34 GetGold($Gold)
+                @35 if ($Gold < 200) {
+                    @36 say("墨翟", "少侠似乎带的钱不够啊。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "998897608b399d40482b47e1")
+                    @37 return
+                } @38
+                @39 say("墨翟", "抓好扶手，开船喽！", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "3100b9ca114efe17a290cec4")
+                @40 run_task("\\Trap\\华中\\江陵府\\船夫\\江_杭.txt", target = "trap\\华中\\江陵府\\船夫\\江_杭.txt", resolution = "resolved")
+                @41 return
+            } @42
+            @43 if ($Sel == 2) {
+                @44 say("墨翟", "好的，随时来找我，都可以把你摆渡到杭州城。", portrait = "\\Head\\城镇\\船夫\\007.Img", id = "83d6add6df11f57ed3f097a4")
+                @45 return
+            } @46
+            @47 return
+        } @48
+    } @49
+}

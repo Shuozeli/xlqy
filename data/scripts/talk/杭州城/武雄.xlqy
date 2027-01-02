@@ -1,0 +1,70 @@
+// Migrated from talk\杭州城\武雄.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/武雄.txt", sha256 = "dbf2be3be869d40f3935983244c7e1515a4ad24af7112e8c701146f1a437b9f9", bytes = 3571, encoding = "utf-8-sig")]
+on_talk npc("杭州城/武雄") id "talk\\杭州城\\武雄.txt" vpath "\\Talk\\杭州城\\武雄.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("武师的烦恼", $tmp)
+        @3 if ($tmp >= 3) {
+            @4 say("武雄", "唉！看来我是真的老了啊。", portrait = "\\head\\城镇\\路人\\035.Img", id = "5fb199d475c86e51a74d3099")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 47) {
+            @9 say("武雄", "唉！这可如何是好啊？", portrait = "\\head\\城镇\\路人\\035.Img", id = "29022b3aae11b8c336b15347")
+            @10 say("主角", "大侠为什么事而苦恼？", portrait = "主角", id = "80a07f3b3b81c0e1f6a41072")
+            @11 say("武雄", "没什么事，没什么事。", portrait = "\\head\\城镇\\路人\\035.Img", id = "4ab59533813152b9329ea796")
+            @12 return
+        } @13
+        @14 if ($武师的烦恼 == 0) {
+            @15 say("武雄", "唉！这可如何是好啊？", portrait = "\\head\\城镇\\路人\\035.Img", id = "016ea5517f7e9626b9ba12ae")
+            @16 say("主角", "这位大侠为什么事而苦恼？", portrait = "主角", id = "51086bf182ba02aeabd84a3d")
+            @17 say("武雄", "我闯荡江湖三十余年，没想到路过武夷山，居然被龙蜕打败，我的武器也，也被怪抢走了…唉！那可是把可以变化的武器，既可以变成刀，也可变成剑，还可以变成杖。", portrait = "\\head\\城镇\\路人\\035.Img", id = "d63fa3a46631ea432a51a034")
+            @18 prompt_choice(speaker = "主角", portrait = "主角", id = "bedb621ee397bba302a89394", [1 => ("a13e04bb236eaae6745dacd7", "1、老侠客不必担心，让我去看看"), 2 => ("0a4f54565499acec8d751d8a", "2、居然有这么可怕的怪物，等我修炼差不多再帮大侠吧。")], args = ["主角", "主角", "1、老侠客不必担心，让我去看看", "2、居然有这么可怕的怪物，等我修炼差不多再帮大侠吧。", ""])
+            @19 read_choice($S)
+            @20 if ($S == 1) {
+                @21 say("武雄", "啊！少侠居然可以帮我此忙。在下就谢谢少侠了。", portrait = "\\head\\城镇\\路人\\035.Img", id = "9fc4e8252662803c640da7d3")
+                @22 AddTaskLog("武师的烦恼")
+                @23 SetTaskVar($武师的烦恼, 1)
+                @24 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @25 return
+            } @26
+            @27 say("武雄", "我可如何是好啊？", portrait = "\\head\\城镇\\路人\\035.Img", id = "04d67ad4973d31414f604a61")
+            @28 return
+        } @29
+        @30 if ($武师的烦恼 == 1) {
+            @31 GetItem("铁胆", 1, $铁胆)
+            @32 if ($铁胆 < 1) {
+                @33 say("武雄", "那龙蜕在<color=255,128,0>武夷山</color>，麻烦少侠了。", portrait = "\\head\\城镇\\路人\\035.Img", id = "542a76ed46e61a09a3fef5a5")
+                @34 say("主角", "老侠客，我这就过去看看。", portrait = "主角", id = "165352e59bc157f1d182c702")
+                @35 return
+            } @36
+            @37 say("主角", "您看看是不是这个。", portrait = "主角", id = "b5e597cabb2a0f57a628baf9")
+            @38 say("武雄", "可是，我的武器在哪？", portrait = "\\head\\城镇\\路人\\035.Img", id = "22b28d6bb59c735430787979")
+            @39 say("主角", "应该在这个胆里，可是我无论怎么做半天没有打开了，也不知如何打开。", portrait = "主角", id = "6e47f0738ea93eaa8b987dca")
+            @40 say("武雄", "在城北有一名<color=255,128,0>白铁匠</color>。也许他可打开此物，少侠不妨去试下。", portrait = "\\head\\城镇\\路人\\035.Img", id = "0b829a5a1df09b2a1ffb651c")
+            @41 say("主角", "好的我去找找看吧。", portrait = "主角", id = "bb6812b959fd47f77f948ea8")
+            @42 run_task("\\task\\杭州城\\武雄奖励.txt", target = "task\\杭州城\\武雄奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+        @45 if ($武师的烦恼 == 3) {
+            @46 GetItem("破碎的铁胆", 1, $破碎的铁胆)
+            @47 if ($破碎的铁胆 < 1) {
+                @48 say("武雄", "东西带回来了吗？", portrait = "\\head\\城镇\\路人\\035.Img", id = "1cae1d1bce9b226871105c9e")
+                @49 say("主角", "没有，在白铁匠那，马上就好了。（这么好的武器，干脆就不还给他了。）", portrait = "主角", id = "5b5036dfa7c5b821bc5a648b")
+                @50 return
+            } @51
+            @52 say("主角", "大侠，我回来了，总算是撬开了，你看看里面是不是你的武器。", portrait = "主角", id = "8f78f4cee6eeff0b251088c8")
+            @53 say("武雄", "呵呵，不错，不错。终于打开了。我的武器果然还在。其实你打开此物便可获得相应你职业的武器，也不知道是你没发现，还是我没说明白。看来你是不缺武器的吧。送你些其它东西好了。", portrait = "\\head\\城镇\\路人\\035.Img", id = "e25eff27904dd525c71b07c8")
+            @54 prompt_choice(speaker = "主角", portrait = "主角", id = "dc996859fa20c027de45204d", [1 => ("3133204e7765b3dbae28ba6d", "1、那就把这个武器送我好了。"), 2 => ("44421c6987e67936afb9aeb7", "2、嗯，还是给我别的东西吧。")], args = ["主角", "主角", "1、那就把这个武器送我好了。", "2、嗯，还是给我别的东西吧。", ""])
+            @55 read_choice($SL)
+            @56 if ($SL == 1) {
+                @57 say("武雄", "好的，那就把这个武器送你好了。", portrait = "\\head\\城镇\\路人\\035.Img", id = "ee8b8ff4685e602f7bb6afba")
+                @58 run_task("\\Task\\杭州城\\武雄奖励.txt", target = "task\\杭州城\\武雄奖励.txt", resolution = "resolved")
+                @59 return
+            } @60
+            @61 say("武雄", "好的，那就多给点钱做为奖励好了。", portrait = "\\head\\城镇\\路人\\035.Img", id = "db1cf81e70614a66f5739b66")
+            @62 run_task("\\Task\\杭州城\\武雄奖励1.txt", target = "task\\杭州城\\武雄奖励1.txt", resolution = "resolved")
+            @63 return
+        } @64
+        @65 say("武雄", "唉！看来我是真的老了啊。", portrait = "\\head\\城镇\\路人\\035.Img", id = "8c46aa5e7d69dabc47a9d69b")
+    } @66
+}

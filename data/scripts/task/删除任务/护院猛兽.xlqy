@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\护院猛兽.txt
+#[source(path = "Usr/GameServer/Task/删除任务/护院猛兽.txt", sha256 = "03249d0228f5108539e162a7e701a0bf980ac3fb2d40bd38d343692763e9da03", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\护院猛兽.txt" vpath "\\Task\\删除任务\\护院猛兽.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($护院猛兽)
+        @3 if ($护院猛兽 >= 1) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($护院猛兽)
+        @8 SetTaskVar($护院猛兽, 0)
+        @9 SendMsgToSpc("护院猛兽已删除")
+    } @10
+}

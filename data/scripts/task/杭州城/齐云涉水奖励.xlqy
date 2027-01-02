@@ -1,0 +1,36 @@
+// Migrated from task\杭州城\齐云涉水奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/齐云涉水奖励.txt", sha256 = "5fa589713e627dc9ff1f32032dcafe777762e19109a586a8f3b193d23eeba98f", bytes = 558, encoding = "utf-8-sig")]
+script server "task\\杭州城\\齐云涉水奖励.txt" vpath "\\Task\\杭州城\\齐云涉水奖励.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("齐云", $N)
+        @3 if ($N == 0) {
+            @4 SendMsgToSpc("没有齐云")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 33) {
+            @9 return
+        } @10
+        @12 GetTaskLog($齐云涉水)
+        @13 if ($齐云涉水 == 0) {
+            @14 GetItem("寒铁矿", 10, $tmp)
+            @15 GetItem("天青石", 10, $amp)
+            @16 if ($tmp < 10) {
+                @17 return
+            } @18
+            @19 if ($amp < 10) {
+                @20 return
+            } @21
+            @22 TakeItem("寒铁矿", 10)
+            @23 TakeItem("天青石", 10)
+            @24 GiveGold(80)
+            @25 AddExp(13700)
+            @26 AddFame(1)
+            @27 SetTaskLog($齐云涉水, 1)
+            @28 SetTaskVar($齐云涉水, 2)
+            @29 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @30 DelTaskVar("齐云涉水")
+            @31 return
+        } @32
+    } @34
+}

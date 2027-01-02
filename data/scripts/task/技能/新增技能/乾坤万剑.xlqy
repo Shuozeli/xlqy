@@ -1,0 +1,24 @@
+// Migrated from task\技能\新增技能\乾坤万剑.txt
+#[source(path = "Usr/GameServer/Task/技能/新增技能/乾坤万剑.txt", sha256 = "9e5d6b1c4bdb167903a669253aa18b4373d15933ac5d4710f4624fa0516e6b30", bytes = 425, encoding = "utf-8-sig")]
+script server "task\\技能\\新增技能\\乾坤万剑.txt" vpath "\\Task\\技能\\新增技能\\乾坤万剑.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 92) {
+            @4 SendMsgToSpc("您的等级不足92级")
+            @5 return
+        } @6
+        @7 GetProfession($P)
+        @8 if ($P != 2) {
+            @9 SendMsgToSpc("您的职业与技能不符！")
+            @10 return
+        } @11
+        @12 GetItem("天书残卷", 30, $Ts)
+        @13 if ($Ts < 30) {
+            @14 SendMsgToSpc("您身上的天书残卷不足30个")
+            @15 return
+        } @16
+        @17 TakeItem("天书残卷", 30)
+        @18 AddSkill("\\Skill\\道家\\剑术\\017.txt")
+        @19 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @20
+}

@@ -1,0 +1,309 @@
+// Migrated from talk\杭州城\试炼仙子.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\试炼仙子.txt", sha256 = "3c53c6be37e71a6081df1e4998a475daa9504d96334246fd84c186a34401efc0", bytes = 8424, encoding = "gb18030")]
+on_talk npc("杭州城/试炼仙子") id "talk\\杭州城\\试炼仙子.txt" vpath "\\Talk\\杭州城\\试炼仙子.txt" {
+    @1 proc Main {
+        @3 say("试炼仙子", "大侠寻我何事？", portrait = "\\head\\天宫\\023.Img", id = "0db68e622f4cede1d7503199")
+        @4 ChoiceTitle("试炼仙子") @raw("ChoiceTitle(\"试炼仙子\");")
+        @5 AddChoice("1.", "试炼诀任务", "") @raw("AddChoice(\"1.\",\"试炼诀任务\",\"\")")
+        @6 AddChoice("2.", "声望兑换80级神器", "") @raw("AddChoice(\"2.\",\"声望兑换80级神器\",\"\")")
+        @7 AddChoice("3.", "声望兑换宠物", "") @raw("AddChoice(\"3.\",\"声望兑换宠物\",\"\")")
+        @8 AddChoice("4.", "提升70级神器", "") @raw("AddChoice(\"4.\",\"提升70级神器\",\"\")")
+        @9 AddChoice("5.", "领取试炼石奖励", "") @raw("AddChoice(\"5.\",\"领取试炼石奖励\",\"\")")
+        @10 AddChoice("6.", "元神兑换声望", "") @raw("AddChoice(\"6.\",\"元神兑换声望\",\"\")")
+        @11 AddChoice("7.", "神仙图兑换试炼诀", "") @raw("AddChoice(\"7.\",\"神仙图兑换试炼诀\",\"\")")
+        @12 ShowChoice()
+        @13 GetChoice($Sl)
+        @14 if ($Sl == 1) {
+            @15 GetTaskLog("试炼诀任务", $sljrw)
+            @16 if ($sljrw == 0) {
+                @17 say("试炼仙子", "我是试炼仙子，奉天庭之命在此设置试炼幻境考验仙魔修为。只要通过考验就能得到嘉奖。但幻境内强兽林立，试炼之旅凶险异常。你是来参加考验的吗？", portrait = "\\head\\天宫\\023.Img", id = "d939ae998f231045aeb6a133")
+                @18 prompt_choice(speaker = "主角", portrait = "主角", id = "b7149d5127aa5f6f120ac62f", [1 => ("073a6b8b4804d6255e3e95fd", "正是"), 2 => ("75c031a06c3bb9718ca5ac64", "我再考虑考虑")], args = ["主角", "主角", "正是", "我再考虑考虑", ""])
+                @19 read_choice($sa)
+                @20 if ($sa == 2) {
+                    @21 return
+                } @22
+                @23 say("试炼仙子", "试炼幻境不在天界，不在地界亦不在阴界，乃我施法幻化而成。若想进入幻境还需一张试炼诀。你先去江陵府找莫道长寻一张空符纸来。", portrait = "\\head\\天宫\\023.Img", id = "c7cd729d0737abe7770d358a")
+                @24 run_task("\\task\\活动\\试炼诀任务奖励.txt", target = "task\\活动\\试炼诀任务奖励.txt", resolution = "resolved")
+                @25 return
+            } @26
+            @28 if ($sljrw == 1) {
+                @29 say("试炼仙子", "去江陵府找莫道长寻一张空符纸来。", portrait = "\\head\\天宫\\023.Img", id = "a7c17315077381472e18abd7")
+                @30 return
+            } @31
+            @33 if ($sljrw == 2) {
+                @34 GetItem("空符纸", 1, $kfz)
+                @35 if ($kfz < 1) {
+                    @36 say("主角", "空符纸哪去了？？那可是我花重金买来的呀！", portrait = "主角", id = "749ebcec1f13f30e7f37833e")
+                    @37 return
+                } @38
+                @40 say("主角", "仙子，给你符纸……", portrait = "主角", id = "7bc6e96711c3edd8f71de9c5")
+                @41 say("试炼仙子", "大侠莫恼。莫道长的钱全用去做善事了。我现在就给你做法画符，只是还缺一个仙侣结，不知大侠可有？", portrait = "\\head\\天宫\\023.Img", id = "7b06b7d27f96ecfbbd9e75f4")
+                @42 prompt_choice(speaker = "主角", portrait = "主角", id = "555e549065f53ab0eaae79ca", [1 => ("0e1067745e07e56a9f593fff", "正好有一个"), 2 => ("b7912c4007e111d9efbf01e1", "我去给你找吧")], args = ["主角", "主角", "正好有一个", "我去给你找吧", ""])
+                @43 read_choice($s)
+                @44 if ($s == 2) {
+                    @45 return
+                } @46
+                @47 GetItem("仙侣结", 1, $xlj)
+                @48 if ($xlj < 1) {
+                    @49 say("试炼仙子", "大侠真会说笑，你还是快去寻一个仙侣结来吧", portrait = "\\head\\天宫\\023.Img", id = "5ef5d38215148b13ebeebc36")
+                    @50 return
+                } @51
+                @52 say("试炼仙子", "大侠稍等……", portrait = "\\head\\天宫\\023.Img", id = "1c5aa876b7b5d084fbb6146c")
+                @53 say("试炼仙子", "这就是试炼诀，不过试炼幻境中危机四伏，希望大侠能多找一些人再去，一切还需小心。为了证明大侠去过幻境，还请大侠取一些试炼石回来，我也好回去交差。", portrait = "\\head\\天宫\\023.Img", id = "c191df1b3c9cf29d734e49ab")
+                @54 say("主角", "知道了。", portrait = "主角", id = "4124dbcadc072c90b2ef7cff")
+                @55 run_task("\\task\\活动\\试炼诀任务奖励.txt", target = "task\\活动\\试炼诀任务奖励.txt", resolution = "resolved")
+                @56 return
+            } @57
+            @58 say("试炼仙子", "我是试炼仙子，奉天庭之命在此设置试炼幻境考验仙魔修为。", portrait = "\\head\\天宫\\023.Img", id = "016efc233957299bd00d556e")
+            @59 return
+        } @60
+        @62 if ($Sl == 2) {
+            @63 GetClassLevel($cl)
+            @64 if ($cl < 3) {
+                @65 say("试炼仙子", "你还没有三飞，不能兑换。还是等三飞以后再来吧。", portrait = "\\head\\天宫\\023.Img", id = "fe002ac0a47a85709f6871c6")
+                @66 return
+            } @67
+            @68 say("试炼仙子", "你要换哪一件？", portrait = "\\head\\天宫\\023.Img", id = "6a0d58ca163c93fef9ab8a08")
+            @69 call A
+            @70 return
+        } @71
+        @73 if ($Sl == 3) {
+            @74 GetClassLevel($cl)
+            @75 if ($cl < 3) {
+                @76 say("试炼仙子", "你还没有三飞，不能兑换。还是等三飞以后再来吧。", portrait = "\\head\\天宫\\023.Img", id = "d7197de1944133d54d21a122")
+                @77 return
+            } @78
+            @79 say("试炼仙子", "你可以用声望换取宠物，要换哪个？", portrait = "\\head\\天宫\\023.Img", id = "6357bbe3c21e73b855d4375c")
+            @80 call B
+            @81 return
+        } @82
+        @85 if ($Sl == 4) {
+            @86 GetClassLevel($cl)
+            @87 if ($cl < 3) {
+                @88 say("试炼仙子", "你还没有三飞，不能兑换。还是等三飞以后再来吧。", portrait = "\\head\\天宫\\023.Img", id = "517fdeea3a010309360b128e")
+                @89 return
+            } @90
+            @91 say("试炼仙子", "你要将生活技能栏里的70级神器提升至80级神器吗？提升前请确认生活技能栏里只有一件要提升的物品。", portrait = "\\head\\天宫\\023.Img", id = "50a74005a90531a3046c8de7")
+            @92 prompt_choice(speaker = "主角", portrait = "主角", id = "d0a6f7d412f5172ff65f3a72", [1 => ("1035197d2db07d4bc3703802", "我要提升装备"), 2 => ("95e3c9c2dd07d251d793b723", "等等，我再整理整理")], args = ["主角", "主角", "我要提升装备", "等等，我再整理整理", ""])
+            @93 read_choice($s)
+            @94 if ($s == 2) {
+                @95 return
+            } @96
+            @97 run_task("\\task\\活动\\70神升80神.txt", target = "task\\活动\\70神升80神.txt", resolution = "resolved")
+            @98 return
+        } @99
+        @101 if ($Sl == 5) {
+            @102 GetClassLevel($cl)
+            @103 if ($cl < 3) {
+                @104 say("试炼仙子", "你还没有三飞，不能兑换。还是等三飞以后再来吧。", portrait = "\\head\\天宫\\023.Img", id = "ac5f84071427d0b8ea159551")
+                @105 return
+            } @106
+            @107 GetItem("试炼石", 1, $sls)
+            @108 if ($sls < 1) {
+                @109 say("试炼仙子", "你好象没把试炼石带在身上吧……", portrait = "\\head\\天宫\\023.Img", id = "b76d379ed4f31e155144f3b8")
+                @110 return
+            } @111
+            @112 say("试炼仙子", "你确定要用试炼石兑换随机奖励吗？", portrait = "\\head\\天宫\\023.Img", id = "73bd48f6f71da7fdaf5630ae")
+            @113 prompt_choice(speaker = "主角", portrait = "主角", id = "4d2e0a6c7a187baa9d073cf2", [1 => ("0087e17b49f7ee1495b30387", "是的，我确定用试炼石兑换随机奖励"), 2 => ("4c99aa5b584d0d1252ff3925", "让我再考虑一下")], args = ["主角", "主角", "是的，我确定用试炼石兑换随机奖励", "让我再考虑一下", ""])
+            @114 read_choice($S)
+            @115 if ($S == 1) {
+                @116 run_task("\\Task\\活动\\试炼石随机.txt", target = "task\\活动\\试炼石随机.txt", resolution = "resolved")
+                @117 return
+            } @118
+            @119 return
+        } @120
+        @122 if ($Sl == 6) {
+            @123 GetClassLevel($cl)
+            @124 if ($cl < 2) {
+                @125 say("试炼仙子", "你还没有二飞，不能兑换。还是等二飞以后再来吧。", portrait = "\\head\\天宫\\023.Img", id = "93888033e61abca6aba973fa")
+                @126 return
+            } @127
+            @128 say("试炼仙子", "你可以1万元神兑换1点声望。要换吗？", portrait = "\\head\\天宫\\023.Img", id = "403f89151b859480a7d31430")
+            @129 prompt_choice(speaker = "主角", portrait = "主角", id = "5df9f43a593b53733cef471f", [1 => ("f1a2c13b3fed60f849e944b8", "我要换"), 2 => ("cc0168116505f22a1457d873", "我再考虑考虑")], args = ["主角", "主角", "我要换", "我再考虑考虑", ""])
+            @130 read_choice($s)
+            @131 if ($s == 2) {
+                @132 return
+            } @133
+            @134 if ($s == 1) {
+                @135 prompt_choice(speaker = "主角", portrait = "主角", id = "158e62ae1b67cb02b6256dc3", [1 => ("1636f8ca6dfef9aca483b755", "我要换1点声望"), 2 => ("ae2e4b2ea38cec666e1db0f8", "我要换10点声望"), 3 => ("e6e91c9173489491995be24d", "我要换100点声望")])
+                @136 read_choice($S)
+                @137 if ($S == 1) {
+                    @138 run_task("\\task\\活动\\元神换声望.txt", target = "task\\活动\\元神换声望.txt", resolution = "resolved")
+                    @139 return
+                } @140
+                @141 if ($S == 2) {
+                    @142 run_task("\\task\\活动\\元神换声望10.txt", target = "task\\活动\\元神换声望10.txt", resolution = "resolved")
+                    @143 return
+                } @144
+                @145 if ($S == 3) {
+                    @146 run_task("\\task\\活动\\元神换声望100.txt", target = "task\\活动\\元神换声望100.txt", resolution = "resolved")
+                    @147 return
+                } @148
+                @149 return
+            } @150
+            @152 return
+        } @153
+        @155 if ($Sl == 7) {
+            @156 GetItem("七宝神仙图", 1, $qbt)
+            @157 if ($qbt < 1) {
+                @158 say("试炼仙子", "你没有七宝神仙图", portrait = "\\head\\天宫\\023.Img", id = "b3e30bf105b514fffc735397")
+                @159 return
+            } @160
+            @161 say("试炼仙子", "你可以用一个七宝神仙图兑换一个试炼诀。要换吗？", portrait = "\\head\\天宫\\023.Img", id = "d1ac6dc5a41852dc678169bf")
+            @162 prompt_choice(speaker = "主角", portrait = "主角", id = "a6fa097b44807dc2936ce953", [1 => ("28e77d3b65e4afe19930e27e", "我要换"), 2 => ("1d087f1010f0ab2d7aa30454", "我再考虑考虑")], args = ["主角", "主角", "我要换", "我再考虑考虑", ""])
+            @163 read_choice($s)
+            @164 if ($s == 2) {
+                @165 return
+            } @166
+            @167 run_task("\\Task\\活动\\兑换试炼诀.txt", target = "task\\活动\\兑换试炼诀.txt", resolution = "resolved")
+            @168 return
+        } @169
+    } @171
+    @175 proc A {
+        @177 ChoiceTitle("声望换取80级神器") @raw("ChoiceTitle(\"声望换取80级神器\");")
+        @178 AddChoice("兑换物品", "所需声望", "所需金钱") @raw("AddChoice(\"兑换物品\",\"所需声望\",\"所需金钱\")")
+        @179 AddChoice("80级神器下品武器", "2000", "200万") @raw("AddChoice(\"80级神器下品武器\",\"2000\",\"200万\")")
+        @180 AddChoice("80级神器下品衣服", "2000", "200万") @raw("AddChoice(\"80级神器下品衣服\",\"2000\",\"200万\")")
+        @181 AddChoice("80级神器下品头盔", "1500", "150万") @raw("AddChoice(\"80级神器下品头盔\",\"1500\",\"150万\")")
+        @182 AddChoice("80级神器下品饰品", "1500", "150万") @raw("AddChoice(\"80级神器下品饰品\",\"1500\",\"150万\")")
+        @183 AddChoice("80级神器下品戒指", "1500", "150万") @raw("AddChoice(\"80级神器下品戒指\",\"1500\",\"150万\")")
+        @184 AddChoice("80级神器下品鞋子", "1000", "100万") @raw("AddChoice(\"80级神器下品鞋子\",\"1000\",\"100万\")")
+        @185 AddChoice("80级神器下品护手", "1000", "100万") @raw("AddChoice(\"80级神器下品护手\",\"1000\",\"100万\")")
+        @186 ShowChoice()
+        @187 GetChoice($swsq)
+        @188 if ($swsq == 2) {
+            @189 GetFame($Fame)
+            @190 if ($Fame < 2000) {
+                @191 say("试炼仙子", "你的声望不够呀！快去试炼幻境赚取声望吧！", portrait = "\\head\\天宫\\023.Img", id = "7528f7d1e7dce10347a2a7dd")
+                @192 return
+            } @193
+            @194 GetGold($temp)
+            @195 if ($temp < 2000000) {
+                @196 say("试炼仙子", "你的金钱不够啊！看看别的东西有喜欢的吗？", portrait = "\\head\\天宫\\023.Img", id = "4a204dcdfc15c04f8dbeafa3")
+                @197 return
+            } @198
+            @199 run_task("\\Task\\活动\\80神武器.txt", target = "task\\活动\\80神武器.txt", resolution = "resolved")
+            @200 return
+        } @201
+        @203 if ($swsq == 3) {
+            @204 GetFame($Fame)
+            @205 if ($Fame < 2000) {
+                @206 say("试炼仙子", "你的声望不够呀！快去试炼幻境赚取声望吧！", portrait = "\\head\\天宫\\023.Img", id = "85c9f5000316e48e066a61ec")
+                @207 return
+            } @208
+            @209 GetGold($temp)
+            @210 if ($temp < 2000000) {
+                @211 say("试炼仙子", "你的金钱不够啊！看看别的东西有喜欢的吗？", portrait = "\\head\\天宫\\023.Img", id = "2925c6b4ecb39489a732d687")
+                @212 return
+            } @213
+            @214 run_task("\\Task\\活动\\80神衣服.txt", target = "task\\活动\\80神衣服.txt", resolution = "resolved")
+            @215 return
+        } @216
+        @218 if ($swsq == 4) {
+            @219 GetFame($Fame)
+            @220 if ($Fame < 1500) {
+                @221 say("试炼仙子", "你的声望不够呀！快去试炼幻境赚取声望吧！", portrait = "\\head\\天宫\\023.Img", id = "5d90d6db638df39fd766d829")
+                @222 return
+            } @223
+            @224 GetGold($temp)
+            @225 if ($temp < 1500000) {
+                @226 say("试炼仙子", "你的金钱不够啊！看看别的东西有喜欢的吗？", portrait = "\\head\\天宫\\023.Img", id = "740f363be70f3432519a9abc")
+                @227 return
+            } @228
+            @229 run_task("\\Task\\活动\\80神头盔.txt", target = "task\\活动\\80神头盔.txt", resolution = "resolved")
+            @230 return
+        } @231
+        @233 if ($swsq == 5) {
+            @234 GetFame($Fame)
+            @235 if ($Fame < 1500) {
+                @236 say("试炼仙子", "你的声望不够呀！快去试炼幻境赚取声望吧！", portrait = "\\head\\天宫\\023.Img", id = "602d63931bd59b24494a38c1")
+                @237 return
+            } @238
+            @239 GetGold($temp)
+            @240 if ($temp < 1500000) {
+                @241 say("试炼仙子", "你的金钱不够啊！看看别的东西有喜欢的吗？", portrait = "\\head\\天宫\\023.Img", id = "98dcfd961c638cc45c3af457")
+                @242 return
+            } @243
+            @244 run_task("\\Task\\活动\\80神饰品.txt", target = "task\\活动\\80神饰品.txt", resolution = "resolved")
+            @245 return
+        } @246
+        @248 if ($swsq == 6) {
+            @249 GetFame($Fame)
+            @250 if ($Fame < 1500) {
+                @251 say("试炼仙子", "你的声望不够呀！快去试炼幻境赚取声望吧！", portrait = "\\head\\天宫\\023.Img", id = "f4d08df4818e825979bab6b8")
+                @252 return
+            } @253
+            @254 GetGold($temp)
+            @255 if ($temp < 1500000) {
+                @256 say("试炼仙子", "你的金钱不够啊！看看别的东西有喜欢的吗？", portrait = "\\head\\天宫\\023.Img", id = "5e6ac0336d3f155b53eae34b")
+                @257 return
+            } @258
+            @259 run_task("\\Task\\活动\\80神戒指.txt", target = "task\\活动\\80神戒指.txt", resolution = "resolved")
+            @260 return
+        } @261
+        @263 if ($swsq == 7) {
+            @264 GetFame($Fame)
+            @265 if ($Fame < 1000) {
+                @266 say("试炼仙子", "你的声望不够呀！快去试炼幻境赚取声望吧！", portrait = "\\head\\天宫\\023.Img", id = "8fe7f2656d83893c927b4697")
+                @267 return
+            } @268
+            @269 GetGold($temp)
+            @270 if ($temp < 1000000) {
+                @271 say("试炼仙子", "你的金钱不够啊！看看别的东西有喜欢的吗？", portrait = "\\head\\天宫\\023.Img", id = "88027a973e25ebf01784a8f6")
+                @272 return
+            } @273
+            @274 run_task("\\Task\\活动\\80神鞋子.txt", target = "task\\活动\\80神鞋子.txt", resolution = "resolved")
+            @275 return
+        } @276
+        @278 if ($swsq == 8) {
+            @279 GetFame($Fame)
+            @280 if ($Fame < 1000) {
+                @281 say("试炼仙子", "你的声望不够呀！快去试炼幻境赚取声望吧！", portrait = "\\head\\天宫\\023.Img", id = "e577907093930d32b3a02d0b")
+                @282 return
+            } @283
+            @284 GetGold($temp)
+            @285 if ($temp < 1000000) {
+                @286 say("试炼仙子", "你的金钱不够啊！看看别的东西有喜欢的吗？", portrait = "\\head\\天宫\\023.Img", id = "addff185ffa6e951530158d3")
+                @287 return
+            } @288
+            @289 run_task("\\Task\\活动\\80神护手.txt", target = "task\\活动\\80神护手.txt", resolution = "resolved")
+            @290 return
+        } @291
+    } @293
+    @295 proc B {
+        @296 ChoiceTitle("换取宠物") @raw("ChoiceTitle(\"换取宠物\");")
+        @297 AddChoice("兑换物品", "所需声望", "所需金钱") @raw("AddChoice(\"兑换物品\",\"所需声望\",\"所需金钱\")")
+        @298 AddChoice("冬之幻灵", "300", "100万") @raw("AddChoice(\"冬之幻灵\",\"300\",\"100万\")")
+        @299 AddChoice("启娴幻灵", "300", "100万") @raw("AddChoice(\"启娴幻灵\",\"300\",\"100万\")")
+        @300 ShowChoice()
+        @301 GetChoice($swcw)
+        @302 if ($swcw == 2) {
+            @303 GetFame($Fame)
+            @304 if ($Fame < 300) {
+                @305 say("试炼仙子", "你的声望不够呀！快去试炼幻境赚取声望吧！", portrait = "\\head\\天宫\\023.Img", id = "3a8f5ad7d5ce93d2b67af7fb")
+                @306 return
+            } @307
+            @308 GetGold($temp)
+            @309 if ($temp < 1000000) {
+                @310 say("试炼仙子", "你的金钱不够啊！", portrait = "\\head\\天宫\\023.Img", id = "6482b3c12dd4362dc414c772")
+                @311 return
+            } @312
+            @313 run_task("\\Task\\活动\\冬之幻灵.txt", target = "task\\活动\\冬之幻灵.txt", resolution = "resolved")
+            @314 return
+        } @315
+        @316 if ($swcw == 3) {
+            @317 GetFame($Fame)
+            @318 if ($Fame < 300) {
+                @319 say("试炼仙子", "你的声望不够呀！快去试炼幻境赚取声望吧！", portrait = "\\head\\天宫\\023.Img", id = "72ca7707916bbcac27b52616")
+                @320 return
+            } @321
+            @322 GetGold($temp)
+            @323 if ($temp < 1000000) {
+                @324 say("试炼仙子", "你的金钱不够啊！", portrait = "\\head\\天宫\\023.Img", id = "8fb43c950120dde559840b1d")
+                @325 return
+            } @326
+            @327 run_task("\\Task\\活动\\启娴幻灵.txt", target = "task\\活动\\启娴幻灵.txt", resolution = "resolved")
+            @328 return
+        } @329
+    } @331
+}

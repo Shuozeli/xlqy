@@ -1,0 +1,92 @@
+// Migrated from talk\杭州城\媒婆.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/媒婆.txt", sha256 = "29e40af94719131f43bd71caf17b3890fc7829f499fe60cae248cc5ff0d6c6a1", bytes = 5091, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+on_talk npc("杭州城/媒婆") id "talk\\杭州城\\媒婆.txt" vpath "\\Talk\\杭州城\\媒婆.txt" {
+    @1 proc Main {
+        @2 say("媒婆", "欢迎来到仙侣II", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "ab7a1af75f86c6c3d80046dd")
+        @3 run_task("\\Task\\结婚\\清同心同锁.txt", target = "task\\结婚\\清同心同锁.txt", resolution = "resolved")
+        @5 say("媒婆", "结婚！父母之命，媒妁之言。", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "f6337230caf65f1e9cd8946e")
+        @6 say("主角", "听说你是这城里最有名的媒婆，我想请教你，结婚我要做些什么准备呢？", portrait = "主角", id = "3366e2f3d1f0a9899ddd9542")
+        @7 say("媒婆", "我撮合的姻缘无计其数，怎么你想和你的情侣结婚吗？", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "30d6d6138c675b90cae3c9e4")
+        @8 say("主角", "是啊，我和情侣相处日久，很想永远的在一起。但是我不知道结婚前要准备一些什么？而在这方面，你又是前辈，所以特地来向你请教！", portrait = "主角", id = "46f090686a72ac672451f41e")
+        @9 say("媒婆", "当然了，结婚是人一生的大事！一定要好好准备一番才可以！", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "e8ae0d8c4b22fac6b0ea11a4")
+        @10 say("主角", "那还请你告诉我，我需要准备一些什么呢！", portrait = "主角", id = "8bc8babf2b041428cc6ba230")
+        @11 say("媒婆", "结婚有三个最基本的条件，第一个就是你必须是要有一个情侣；第二个是你和你的情侣之间的好感值最好要超过三万；第三个条件就是两个人都要高于三十级。", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "f8c6f8a4609bbb36f1213441")
+        @12 say("媒婆", "结婚呢，除了要准备宾客的筵席钱之外呢，还应该准备另外一些物品，比如一个很大很大的结婚钻戒，一套非常漂亮的结婚礼服.另外，还要找到两件结婚吉祥物同心锁、同心结。", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "5956e064991c154594ed9172")
+        @13 say("主角", "哦？同心锁、同心结？这两件儿东西是做什么用的呢？", portrait = "主角", id = "da3e1e2a718781a71ff5c058")
+        @14 say("媒婆", "同心同锁，是对你们爱情最好的祝福，也代表着永结同心！", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "8a0eb3a3fdf22b3971d98426")
+        @15 say("主角", "既然这样，那我要在哪儿去准备这些东西呢？", portrait = "主角", id = "dcc1e0daa434a6a957c448a2")
+        @16 label L1:
+        @17 prompt_choice(speaker = "主角", portrait = "主角", id = "e82707cab276ac1f8306023e", [1 => ("03e27f56dd1629792eb2ee9a", "1.查询结婚流程!"), 2 => ("15310e21a6005eebb2d0637f", "2.不用了，谢谢")], args = ["主角", "主角", "1.查询结婚流程!", "2.不用了，谢谢", ""])
+        @18 read_choice($Sel)
+        @19 if ($Sel == 1) {
+            @20 ChoiceTitle("你想知道哪样？") @raw("ChoiceTitle(\"你想知道哪样？\");")
+            @21 AddChoice("要做的事情", " ", "相关NPC") @raw("AddChoice(\"要做的事情\",\" \",\"相关NPC\")")
+            @22 AddChoice("结婚戒指", " ", "珠宝商人") @raw("AddChoice(\"结婚戒指\",\" \",\"珠宝商人\")")
+            @23 AddChoice("结婚礼服", " ", "裁缝") @raw("AddChoice(\"结婚礼服\",\" \",\"裁缝\")")
+            @24 AddChoice("同心结和同心锁", " ", "秀姑") @raw("AddChoice(\"同心结和同心锁\",\" \",\"秀姑\")")
+            @25 AddChoice("准备好之后呢？", " ", "其它") @raw("AddChoice(\"准备好之后呢？\",\" \",\"其它\")")
+            @26 ShowChoice()
+            @27 GetChoice($S)
+            @28 if ($S == 1) {
+                @29 goto L1
+            } @30
+            @32 if ($S == 2) {
+                @33 call A
+            } @34
+            @36 if ($S == 3) {
+                @37 call B
+            } @38
+            @40 if ($S == 4) {
+                @41 call C
+            } @42
+            @44 if ($S == 5) {
+                @45 call D
+            } @46
+            @47 goto L1
+        } @48
+        @50 return
+        @51 end_if
+    } @52
+    @54 proc A {
+        @55 say("媒婆", "结婚是人生里一件非常重大的事情。两个人能走在一起，除了相互信任、爱互之外还贵在坚持。", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "55937b288c43157a2d63d216")
+        @56 say("媒婆", "送心爱的人一颗钻石戒指，代表相爱的心如同钻石一般坚固，永远不会变。", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "9f1ca4932c5080b1c1d618ed")
+        @57 say("主角", "那我怎么可以才能得到钻石戒指？", portrait = "主角", id = "017fade2de527e0b73140d03")
+        @58 say("媒婆", "在杭州城里有个<color=255,128,0>珠宝商人</color>。你去找吧！像结婚戒指这么名贵的东西，他那还可以订做的！", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "cd11f926e50aa510be51cdf3")
+        @59 say("媒婆", "是否需要我把你送过去呢？", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "b66c9521b11ba26e36800330")
+        @60 prompt_choice(speaker = "主角", portrait = "主角", id = "046d03c8230657f859ff27b9", [1 => ("9ce4375f760e2991fcf640e2", "需要"), 2 => ("1c684ba3c31bc90f355d5534", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+        @61 read_choice($Sel)
+        @62 if ($Sel == 1) {
+            @63 run_task("\\trap\\华东\\杭州城\\等级\\珠宝商人.txt", target = "trap\\华东\\杭州城\\等级\\珠宝商人.txt", resolution = "resolved")
+            @64 return
+        } @65
+    } @67
+    @69 proc B {
+        @70 say("媒婆", "结婚礼服，要请专门的师傅缝制才可以！", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "186328c57ce9fa99b1bd8cdd")
+        @71 say("主角", "是吗？那不知道这结婚礼服可以在哪儿订做到呢？", portrait = "主角", id = "c8ff3d00586f0d17fb873da0")
+        @72 say("媒婆", "要制作结婚礼服，你可以在杭州城里找<color=255,128,0>裁缝</color>！她的手艺可是远近闻名的！", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "79a7dfdc8cb0b8d4c74d46b2")
+        @73 say("媒婆", "是否需要我把你送过去呢？", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "3ff5944b865ab5431219727e")
+        @74 prompt_choice(speaker = "主角", portrait = "主角", id = "af7dfaefa736b503b2cf838a", [1 => ("48817ab609862b807552e479", "需要"), 2 => ("4aae512f1fc011738855b7eb", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+        @75 read_choice($Sel)
+        @76 if ($Sel == 1) {
+            @77 run_task("\\trap\\华东\\杭州城\\等级\\裁缝.txt", target = "trap\\华东\\杭州城\\等级\\裁缝.txt", resolution = "resolved")
+            @78 return
+        } @79
+    } @81
+    @83 proc C {
+        @84 say("媒婆", "同心结和同心锁，是结婚前必须要准备的物品，这也是对你们爱情的考验。结婚之时要带着这些东西去请情缘仙子为你们主持婚礼的。", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "a371e089454e8ce1ae8f5c45")
+        @85 say("主角", "我要到什么地方去找这两件东西呢？", portrait = "主角", id = "c7bb71c6e806c4e465b24f29")
+        @86 say("媒婆", "你们可以到杭州城里找一个叫做<color=255,128,0>秀姑</color>的人，她知道怎么能得到同心结和同心锁。", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "1e577182ff8827fcb800ed6d")
+        @87 say("媒婆", "是否需要我把你送过去呢？", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "ba74a335d1667d9a9f9b9326")
+        @88 prompt_choice(speaker = "主角", portrait = "主角", id = "6a48d1e9e3222f27f94566a0", [1 => ("2bc111000e71747cfe69af20", "需要"), 2 => ("c5b108980c842f9ba6ad5ef3", "不需要")], args = ["主角", "主角", "需要", "不需要", ""])
+        @89 read_choice($Sel)
+        @90 if ($Sel == 1) {
+            @91 run_task("\\trap\\华东\\杭州城\\等级\\秀姑.txt", target = "trap\\华东\\杭州城\\等级\\秀姑.txt", resolution = "resolved")
+            @92 return
+        } @93
+    } @95
+    @97 proc D {
+        @98 say("媒婆", "当你们把以上所有物品准备好以后，可以到你们想结婚的场景找<color=255,128,0>红娘</color>为你们的朋友发放请柬，婚礼期间可以找<color=255,128,0>吉祥</color>为参加你们婚礼的宾客发放喜糖和喜球！找<color=255,128,0>如意</color>为宾客们发放红包！并请求情缘仙子为你们主持婚礼！", portrait = "\\Head\\城镇\\老板娘\\012.img", id = "cbc7a9c8b68e2b781ef9d35c")
+        @99 say("主角", "多谢！", portrait = "主角", id = "cc19bfbd05c0ac4cd92035e9")
+    } @100
+}

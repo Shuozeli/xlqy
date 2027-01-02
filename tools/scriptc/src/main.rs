@@ -61,6 +61,7 @@ fn matches_filter(script_id: &str, filter: &str) -> bool {
 fn run_decompile(args: &[String]) -> Result<()> {
     let mut data_dir = PathBuf::from("data");
     let mut out_dir: Option<PathBuf> = None;
+    let mut ir_override: Option<PathBuf> = None;
     let mut filter = "phase2".to_owned();
 
     let mut idx = 0;
@@ -69,6 +70,12 @@ fn run_decompile(args: &[String]) -> Result<()> {
             "--data-dir" => {
                 idx += 1;
                 data_dir = PathBuf::from(args.get(idx).context("--data-dir requires a path")?);
+            }
+            "--ir" => {
+                idx += 1;
+                ir_override = Some(PathBuf::from(
+                    args.get(idx).context("--ir requires a path")?,
+                ));
             }
             "--out-dir" => {
                 idx += 1;
@@ -89,7 +96,7 @@ fn run_decompile(args: &[String]) -> Result<()> {
     }
 
     let out_dir = out_dir.unwrap_or_else(|| data_dir.join("scripts"));
-    let ir_path = data_dir.join("tasks/task_ir.json");
+    let ir_path = ir_override.unwrap_or_else(|| data_dir.join("tasks/task_ir.json"));
     let (ir, _) = input::load_task_ir(&ir_path)?;
 
     let mut written = 0usize;
@@ -110,7 +117,7 @@ fn run_decompile(args: &[String]) -> Result<()> {
                 written += 1;
             }
             Err(err) => {
-                eprintln!("  skip {}: {err}", script.id);
+                eprintln!("  skip {}: {err:#}", script.id);
                 skipped += 1;
             }
         }
@@ -123,40 +130,41 @@ fn run_decompile(args: &[String]) -> Result<()> {
 }
 
 fn compile_all(data_dir: &Path) -> Result<(Vec<u8>, compile::AuditStats, usize, dsl::LoadedDslDirectory)> {
-    let ir_path = data_dir.join("tasks/task_ir.json");
     let pres_path = data_dir.join("tasks/task_presentation.json");
     let obj_path = data_dir.join("tasks/task_objectives.json");
     let map_path = data_dir.join("monsters/by_map.json");
     let dialogue_path = data_dir.join("ui/dialogue_assets.json");
     let scripts_dir = data_dir.join("scripts");
 
-    let (ir, ir_bytes) = input::load_task_ir(&ir_path)?;
-    let (pres, pres_bytes) = presentation::load_and_validate_presentation(&pres_path, &ir)?;
+    let dsl = dsl::load_dsl_directory(&scripts_dir)?;
+    let server_scripts: Vec<&input::IrScript> = dsl
+        .scripts
+        .values()
+        .filter(|c| c.script.runtime == "server")
+        .map(|c| &c.script)
+        .collect();
+    let (pres, pres_bytes) = presentation::load_and_validate_presentation(&pres_path, &server_scripts)?;
     let (objectives, obj_bytes) = input::load_task_objectives(&obj_path)?;
     let (placements, map_bytes) = input::load_quest_people_placements(&map_path)?;
     let (head_paths, dialogue_bytes) = input::load_dialogue_head_paths(&dialogue_path)?;
-    let dsl = dsl::load_dsl_directory(&scripts_dir)?;
 
-    let ir_sha256 = sha256_hex(&ir_bytes);
     let pres_sha256 = sha256_hex(&pres_bytes);
     let obj_sha256 = sha256_hex(&obj_bytes);
     let dialogue_sha256 = sha256_hex(&dialogue_bytes);
 
     let (compiled_bytes, stats) = compile::compile_to_flatbuffers(&CompileInputs {
-        ir: &ir,
         pres: &pres,
         objectives: &objectives,
         quest_people_placements: &placements,
         dialogue_head_paths: &head_paths,
         dsl: &dsl,
-        source_ir_sha256: &ir_sha256,
         presentation_sha256: &pres_sha256,
         objectives_sha256: &obj_sha256,
         dialogue_assets_sha256: &dialogue_sha256,
     })?;
 
     let input_total =
-        ir_bytes.len() + pres_bytes.len() + obj_bytes.len() + map_bytes.len() + dialogue_bytes.len();
+        dsl.total_source_bytes + pres_bytes.len() + obj_bytes.len() + map_bytes.len() + dialogue_bytes.len();
     Ok((compiled_bytes, stats, input_total, dsl))
 }
 
@@ -202,7 +210,7 @@ fn main() -> Result<()> {
     let (compiled_bytes, stats, input_total, dsl) = compile_all(&data_dir)?;
 
     let ratio = (compiled_bytes.len() as f64) * 100.0 / (input_total as f64);
-    println!("xlqy3-scriptc Phase 2 hybrid compilation summary:");
+    println!("xlqy3-scriptc Phase 3 pure-.xlqy compilation summary:");
     println!(
         "  scripts: {} client + {} server = {} total ({} .xlqy DSL, {} legacy JSON)",
         stats.source_client_script_count,
@@ -239,7 +247,7 @@ fn main() -> Result<()> {
         dsl.tr_registry.entries.len()
     );
     println!(
-        "  size: {:.2} MiB JSON inputs -> {:.2} MiB FlatBuffers ({:.1}% of original)",
+        "  size: {:.2} MiB .xlqy + metadata inputs -> {:.2} MiB FlatBuffers ({:.1}%)",
         input_total as f64 / (1024.0 * 1024.0),
         compiled_bytes.len() as f64 / (1024.0 * 1024.0),
         ratio

@@ -1,0 +1,15 @@
+// Migrated from task\删除任务\无支祁.txt
+#[source(path = "Usr/GameServer/Task/删除任务/无支祁.txt", sha256 = "28af2340c2e95f44e50d069a20fe0be9d46e663c419ca93d439c0af5fc23be14", bytes = 247, encoding = "utf-8-sig")]
+script server "task\\删除任务\\无支祁.txt" vpath "\\Task\\删除任务\\无支祁.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($无支祁)
+        @3 if ($无支祁 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($无支祁)
+        @8 SetTaskVar($无支祁, 0)
+        @9 SendMsgToSpc("无支祁已删除")
+        @10 AddEffect("\\Skill\\效果\\任务\\004.txt")
+    } @11
+}

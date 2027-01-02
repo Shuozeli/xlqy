@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\乾坤万剑.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/乾坤万剑.txt", sha256 = "963c12582df4fcc45b0f73136fde60a6c19c23ae95917adb4c56732239775c0b", bytes = 170, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\乾坤万剑.txt" vpath "\\Task\\技能\\战斗技能\\乾坤万剑.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 50000) {
+            @4 return
+        } @5
+        @6 TakeGold(50000)
+        @8 AddSkill("\\Skill\\道家\\剑术\\017.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

@@ -5,7 +5,7 @@ use super::couple_rewards_tests::pair;
 use super::event_rewards::{
     ARSONIST, DRUGS, FIELD, FIRECRACKER, HOE, INVITATIONS, STRANGER, TOKENS,
 };
-use super::source_line_repairs::LOOT;
+use super::source_line_repairs_tests::LOOT;
 use super::*;
 use crate::daily_limits::Daily;
 use chrono::TimeZone;

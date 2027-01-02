@@ -1,0 +1,21 @@
+// Migrated from talk\桃花岛\仓库管理员.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\桃花岛\\仓库管理员.txt", sha256 = "a93efc82e3afede8b6b0943f863cce9380752ed383556fb7e7aeeca8159a569e", bytes = 476, encoding = "gb18030")]
+on_talk npc("桃花岛/仓库管理员") id "talk\\桃花岛\\仓库管理员.txt" vpath "\\Talk\\桃花岛\\仓库管理员.txt" {
+    @1 proc Main {
+        @3 say("仓库管理员", "客官,您要存东西吗?本管理员信誉一流,东西交给我保管,绝对没问题.本人业务拓展广泛，在桃花岛也设专点为您提供服务.另外本店新进一批稀有物品，欢迎选购。", portrait = "\\head\\正派\\掌门\\003.Img", id = "3a8092c7c943ce6aa7e6d0d9")
+        @4 prompt_choice(speaker = "主角", portrait = "主角", id = "2c013902a91ed822b7bd559b", [1 => ("030a9a563678d67bfdbadd94", "打开仓库"), 2 => ("916a7e3867775eca6dbe041b", "打开藏珍阁"), 3 => ("df7b8304edd4d1c8da98dc96", "没事，随便走走")])
+        @5 read_choice($Sel)
+        @7 if ($Sel == 1) {
+            @8 Store()
+            @9 run_task("\\Task\\杭州城\\删除变量.txt", target = "task\\杭州城\\删除变量.txt", resolution = "resolved")
+            @10 return
+        } @11
+        @13 if ($Sel == 2) {
+            @14 run_script("\\Talk\\主角\\藏珍阁.txt", target = "talk\\主角\\藏珍阁.txt", resolution = "resolved")
+            @15 return
+        } @16
+        @18 if ($Sel == 3) {
+            @19 return
+        } @20
+    } @22
+}

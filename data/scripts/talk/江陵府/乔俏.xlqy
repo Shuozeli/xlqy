@@ -1,0 +1,16 @@
+// Migrated from talk\江陵府\乔俏.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/乔俏.txt", sha256 = "4a2c76a51031742a3a0c973cdd91bc8428a75b3d1205e810bd8da92f24717611", bytes = 427, encoding = "utf-8-sig")]
+on_talk npc("江陵府/乔俏") id "talk\\江陵府\\乔俏.txt" vpath "\\Talk\\江陵府\\乔俏.txt" {
+    @1 proc Main {
+        @2 say("乔俏", "快来看看啊，上好的胭脂水粉，杭州的雨伞，各种女红啊！这位客倌，您要点什么？", portrait = "\\head\\城镇\\小姐\\033.img", id = "9bbcbf9928564b14dc6fd029")
+        @3 GetSex($Sex)
+        @4 if ($Sex == 0) {
+            @5 say("主角", "不用了不用了，一个男人买这些东西有什么用啊。", portrait = "主角", id = "b1091cc133825ca114a11f88")
+            @6 return
+        } @7
+        @8 if ($Sex == 1) {
+            @9 say("主角", "江湖儿女，要这些做什么用？还是不要了。", portrait = "主角", id = "7a1e90a833c5b99aa4ad381b")
+            @10 return
+        } @11
+    } @12
+}

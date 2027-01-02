@@ -20,6 +20,7 @@ fn outcome(actor_id: &str, result: u8, ability: &str) -> xlqy_wire::ActionOutcom
         direction: 3,
         target_life: 1,
         target_life_max: 1,
+        critical: false,
         reason: String::new(),
     }
 }

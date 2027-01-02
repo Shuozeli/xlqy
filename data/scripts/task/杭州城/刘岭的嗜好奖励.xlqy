@@ -1,0 +1,32 @@
+// Migrated from task\杭州城\刘岭的嗜好奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/刘岭的嗜好奖励.txt", sha256 = "52f1b6f0137fd9c32d7ab7de668169d811bf33f8fe2091d6b9302ec9e4463aed", bytes = 494, encoding = "utf-8-sig")]
+script server "task\\杭州城\\刘岭的嗜好奖励.txt" vpath "\\Task\\杭州城\\刘岭的嗜好奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 27) {
+            @4 return
+        } @5
+        @7 GetTaskLog($刘岭的嗜好)
+        @8 if ($刘岭的嗜好 == 0) {
+            @9 GetItem("天妖图", 50, $tyt)
+            @10 if ($tyt < 50) {
+                @11 return
+            } @12
+            @13 TakeItem("天妖图", 50)
+            @14 AddExp(10200)
+            @15 AddFame(1)
+            @16 GetSex($S)
+            @17 if ($S == 0) {
+                @18 GiveTaskItem("耀光戒指", 0, 2, 0)
+            } @19
+            @20 if ($S == 1) {
+                @21 GiveTaskItem("黄金戒指", 0, 2, 0)
+            } @22
+            @23 SetTaskLog($刘岭的嗜好, 1)
+            @24 SetTaskVar($刘岭, 2)
+            @25 DelTaskVar("刘岭")
+            @26 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @27 return
+        } @28
+    } @29
+}

@@ -1,0 +1,33 @@
+// Migrated from talk\桐柏山\大酒坛.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/桐柏山/大酒坛.txt", sha256 = "38ab589caf4115f962a81b670f1d61dd9cd1aa856f0a984c8490fdf92d2b2530", bytes = 1261, encoding = "utf-8-sig")]
+on_talk npc("桐柏山/大酒坛") id "talk\\桐柏山\\大酒坛.txt" vpath "\\Talk\\桐柏山\\大酒坛.txt" {
+    @1 proc Main {
+        @4 if ($快意恩仇 == 2) {
+            @5 GetItem("伪装符", 1, $wzf)
+            @6 if ($wzf < 1) {
+                @7 say("大酒坛", "……", id = "3e56844bdc88a59ba91840ee")
+                @8 return
+            } @9
+            @10 GetItem("烈性泻药", 1, $xy)
+            @11 if ($xy < 1) {
+                @12 say("大酒坛", "……", id = "c8d38ca98ff170ac0fd51f31")
+                @13 return
+            } @14
+            @15 GetBodyChange($kind, $file)
+            @16 if ($kind != 2) {
+                @17 say("尸鬼魔人", "你还赖在这里做什么！我们正在喝酒，没空杀你，想死的话就回家洗干净脖子等着！哈哈哈！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "200475733ce23f82b92f3192")
+                @18 say("主角", "…………（哼！赶快想办法化妆进去，看我怎么治你们！）", portrait = "主角", id = "e56d42037e5eb580bde9fa8f")
+                @19 return
+            } @20
+            @22 say("尸鬼魔人", "你还愣着干什么？快给兄弟们倒酒！干杯！哈哈哈！痛快！痛快！", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "7dfd4e5b654b33d72548b952")
+            @23 say("主角", "这么一大包，一下子全用了吧！", portrait = "主角", id = "17f2d8f2fbeac55d047e11ce")
+            @24 say("尸鬼魔人", "继续喝！都把酒干了，谁也不许剩！哎哟——我的肚子——", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "15bdcfd8eecbee28a518c320")
+            @25 say("魔人手下甲", "哎哟，肚子疼啊！", portrait = "\\Head\\野外\\007.Img", id = "289db970a441030dff4f0d47")
+            @26 say("魔人手下乙", "疼！快去茅厕！", portrait = "\\Head\\野外\\006.Img", id = "2e83eac2708747b092e249db")
+            @27 say("主角", "是时候了！看我怎么收拾你们", portrait = "主角", id = "5ccd7a1ae22a1daa8a326b8b")
+            @28 run_task("\\Task\\主线任务\\快意恩仇.txt", target = "task\\主线任务\\快意恩仇.txt", resolution = "resolved")
+            @29 return
+        } @30
+        @32 say("尸鬼魔人", "……", portrait = "\\Head\\邪派\\弟子\\018.Img", id = "55c45a9881ed19ae7645c6e2")
+    } @34
+}

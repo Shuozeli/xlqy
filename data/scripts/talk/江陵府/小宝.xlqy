@@ -1,0 +1,14 @@
+// Migrated from talk\江陵府\小宝.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/小宝.txt", sha256 = "92ba60c8e357ada83e3434acae981f54d3eda59387e63eb241192b688aa176a5", bytes = 857, encoding = "utf-8-sig")]
+on_talk npc("江陵府/小宝") id "talk\\江陵府\\小宝.txt" vpath "\\Talk\\江陵府\\小宝.txt" {
+    @1 proc Main {
+        @2 say("小宝", "来来来，瞧一瞧，看一看，停一停,站一站了啊!真正出血大甩卖了啊,行走江湖的绝对好用的东西。", portrait = "\\Head\\城镇\\小孩\\009.Img", id = "4f87303bf75c531374fb1de6")
+        @3 say("主角", "哦，你这小孩还会有什么好东西？从小骗人可不好。", portrait = "主角", id = "5a486a82b46bc645d412287f")
+        @4 say("小宝", "嘿嘿，大侠们，你别开玩笑了，我这里当然有好多好东西哦。不信给你看看，就怕你光看不买。", portrait = "\\Head\\城镇\\小孩\\009.Img", id = "2708aa37edb2b01f02cc8bf6")
+        @5 say("主角", "是吗？货物不好自然不买了。来让我看看，你那卖什么好宝贝吧。", portrait = "主角", id = "c8e3e11eae2fc28e917a22bf")
+        @6 say("主角", "是吗？货物不好自然不买了。来让我看看，你那卖什么好宝贝吧。", portrait = "主角", id = "02cdbf8e84527b21f1807120")
+        @7 say("小宝", "好吧，您请上眼。", portrait = "\\Head\\城镇\\小孩\\009.Img", id = "3d1a1c334e05d56302d57779")
+        @8 ShowItemShop("\\Shop\\藏珍阁\\特价.txt")
+        @9 run_task("\\Task\\活动\\兑换奖励.txt", target = "task\\活动\\兑换奖励.txt", resolution = "missing")
+    } @10
+}

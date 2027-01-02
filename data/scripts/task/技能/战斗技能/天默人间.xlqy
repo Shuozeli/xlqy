@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\天默人间.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/天默人间.txt", sha256 = "79c09c77d632a063243c0a085dd6f8f9f9ef22308f579fd70d523b5fd7a2b136", bytes = 168, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\天默人间.txt" vpath "\\Task\\技能\\战斗技能\\天默人间.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 10000) {
+            @4 return
+        } @5
+        @6 TakeGold(10000)
+        @7 AddSkill("\\Skill\\儒家\\火系\\015.txt")
+        @8 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @9
+}

@@ -1,0 +1,13 @@
+// Migrated from task\删除任务\洞庭湖水怪.txt
+#[source(path = "Usr/GameServer/Task/删除任务/洞庭湖水怪.txt", sha256 = "7be71647940ce74531c4b0bf7d324f692b7738928938ad6038a16323b6d7f472", bytes = 230, encoding = "utf-8-sig")]
+script server "task\\删除任务\\洞庭湖水怪.txt" vpath "\\Task\\删除任务\\洞庭湖水怪.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($洞庭湖水怪)
+        @3 if ($洞庭湖水怪 >= 0) {
+            @4 DeleTaskLog($洞庭湖水怪)
+            @5 SetTaskVar($洞庭湖水怪, 0)
+            @6 SendMsgToSpc("[洞庭湖水怪]已删除")
+            @7 return
+        } @8
+    } @9
+}

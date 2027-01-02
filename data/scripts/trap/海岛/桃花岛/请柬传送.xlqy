@@ -1,0 +1,8 @@
+// Migrated from trap\海岛\桃花岛\请柬传送.txt
+#[source(path = "Usr/GameServer/Trap/海岛/桃花岛/请柬传送.txt", sha256 = "4458aedbcbd50dca3da66768147f6638311fe21156c164fc99165a226d4f9f65", bytes = 74, encoding = "utf-8-sig")]
+script server "trap\\海岛\\桃花岛\\请柬传送.txt" vpath "\\Trap\\海岛\\桃花岛\\请柬传送.txt" {
+    @1 proc Main {
+        @2 LoadMap("\\map\\海岛\\桃花岛.map")
+        @3 Stand(12356, 9545, 3)
+    } @4
+}

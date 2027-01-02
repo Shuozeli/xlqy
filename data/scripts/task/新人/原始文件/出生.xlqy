@@ -1,0 +1,79 @@
+// Migrated from task\新人\原始文件\出生.txt
+#[source(path = "Usr/GameServer/Task/新人/原始文件/出生.txt", sha256 = "23e1a3dc8d448f2bc0a6c824b30e9dd432b76cf0ce6638486dd16c5bc7ac8852", bytes = 1743, encoding = "utf-8-sig")]
+script server "task\\新人\\原始文件\\出生.txt" vpath "\\Task\\新人\\原始文件\\出生.txt" {
+    @1 proc Main {
+        @3 AddFirework(14)
+        @4 GiveItem("回城符", 100, 1)
+        @5 GiveItem("止血散", 100, 1)
+        @6 GiveItem("清酒", 100, 1)
+        @7 GiveItem("馒头", 100, 1)
+        @8 GiveGold(100)
+        @9 SetFlagTime(0, 3600)
+        @11 GetSex($性别)
+        @12 GetProfession($职业)
+        @13 if ($性别 == 0) {
+            @14 if ($职业 == 0) {
+                @15 AddEquipItem("古铜甲", 1, 1)
+                @16 AddEquipItem("金鳞刀", 1, 1)
+                @17 GiveItem("暗光护腕", 1, 1)
+                @18 GiveItem("运和三才", 1, 1)
+                @19 GiveItem("迎风头盔", 1, 1)
+                @20 GiveItem("急速靴", 1, 1)
+                @21 GiveItem("浮云", 1, 1)
+                @22 return
+            } @23
+            @25 if ($职业 == 1) {
+                @26 AddEquipItem("夕云法袍", 1, 1)
+                @27 AddEquipItem("金顶杖", 1, 1)
+                @28 GiveItem("虎纹护腕", 1, 1)
+                @29 GiveItem("运和三才", 1, 1)
+                @30 GiveItem("暗龙冠", 1, 1)
+                @31 GiveItem("步云靴", 1, 1)
+                @32 GiveItem("荆棘", 1, 1)
+                @33 return
+            } @34
+            @36 if ($职业 == 2) {
+                @37 AddEquipItem("蓝缎道袍", 1, 1)
+                @38 AddEquipItem("青锋剑", 1, 1)
+                @39 GiveItem("兽魂护腕", 1, 1)
+                @40 GiveItem("运和三才", 1, 1)
+                @41 GiveItem("蓝染巾", 1, 1)
+                @42 GiveItem("无尘靴", 1, 1)
+                @43 GiveItem("苍松", 1, 1)
+                @44 return
+            } @45
+        } @46
+        @48 if ($性别 == 1) {
+            @49 if ($职业 == 0) {
+                @50 AddEquipItem("紫罗衫", 1, 1)
+                @51 AddEquipItem("百炼刀", 1, 1)
+                @52 GiveItem("银光手镯", 1, 1)
+                @53 GiveItem("藤花项链", 1, 1)
+                @54 GiveItem("深绿巾", 1, 1)
+                @55 GiveItem("豹纹靴", 1, 1)
+                @56 GiveItem("浮云", 1, 1)
+                @57 return
+            } @58
+            @60 if ($职业 == 1) {
+                @61 AddEquipItem("珍珠法裙", 1, 1)
+                @62 AddEquipItem("星辉杖", 1, 1)
+                @63 GiveItem("柏光镯", 1, 1)
+                @64 GiveItem("藤花项链", 1, 1)
+                @65 GiveItem("无形钗", 1, 1)
+                @66 GiveItem("暗云靴", 1, 1)
+                @67 GiveItem("荆棘", 1, 1)
+                @68 return
+            } @69
+            @71 if ($职业 == 2) {
+                @72 AddEquipItem("仙舞之裙", 1, 1)
+                @73 AddEquipItem("青霜剑", 1, 1)
+                @74 GiveItem("曙光镯", 1, 1)
+                @75 GiveItem("藤花项链", 1, 1)
+                @76 GiveItem("碧玉笄", 1, 1)
+                @77 GiveItem("紫玉连珠靴", 1, 1)
+                @78 GiveItem("苍松", 1, 1)
+                @79 return
+            } @80
+        } @81
+    } @82
+}

@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\鸠摩罗什刃.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/鸠摩罗什刃.txt", sha256 = "8121a38bade5ad985e355884924c069fb01bdf2c89457a4d2ec6e44ba6cacb75", bytes = 168, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\鸠摩罗什刃.txt" vpath "\\Task\\技能\\战斗技能\\鸠摩罗什刃.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 20) {
+            @4 return
+        } @5
+        @7 TakeGold(20)
+        @10 AddSkill("\\Skill\\释家\\密宗\\006.txt")
+        @11 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @12
+}

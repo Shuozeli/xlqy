@@ -1,0 +1,26 @@
+// Migrated from task\杭州城\胡猎人的请求.txt
+#[source(path = "Usr/GameServer/Task/杭州城/胡猎人的请求.txt", sha256 = "486a22d52fe462b1221709cc0a139b5d5c8213840464f7ce8b9a6930038a6749", bytes = 506, encoding = "utf-8-sig")]
+script server "task\\杭州城\\胡猎人的请求.txt" vpath "\\Task\\杭州城\\胡猎人的请求.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($胡猎人的请求)
+        @3 if ($胡猎人的请求 == 0) {
+            @4 SetKillNum($玉桂兔, 0)
+            @5 SetTaskVar($胡猎人的请求, 1)
+            @6 SetTaskLog($胡猎人的请求, 1)
+            @7 return
+        } @8
+        @9 if ($胡猎人的请求 == 1) {
+            @10 GetKillNum($玉桂兔)
+            @11 if ($玉桂兔 < 10) {
+                @12 return
+            } @13
+            @14 GiveGold(310)
+            @15 AddExp(40000)
+            @16 SetTaskVar($胡猎人的请求, 2)
+            @17 SetTaskLog($胡猎人的请求, 2)
+            @18 DelKillNpc("玉桂兔")
+            @19 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @20 return
+        } @21
+    } @22
+}

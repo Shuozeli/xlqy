@@ -1,0 +1,29 @@
+// Migrated from talk\武夷山\杨柴夫.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/武夷山/杨柴夫.txt", sha256 = "3fbe8e11cbfbe1ea846b8a3aa5b107be7a8a8b9ccf5b2d0e13d83d2549a0b00b", bytes = 1716, encoding = "utf-8-sig")]
+on_talk npc("武夷山/杨柴夫") id "talk\\武夷山\\杨柴夫.txt" vpath "\\Talk\\武夷山\\杨柴夫.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 48) {
+            @4 say("杨柴夫", "前些日子我是见到让人恐怖的一幕，看见很多的龙蜕啊。", portrait = "\\head\\城镇\\路人\\001.Img", id = "450bc809814987c00c523779")
+            @5 return
+        } @6
+        @7 if ($死心彻底 == 2) {
+            @8 say("杨柴夫", "前些日子我是见到让人恐怖的一幕，看见很多的龙蜕啊。", portrait = "\\head\\城镇\\路人\\001.Img", id = "2bfcab3310281dfbd811868c")
+            @9 say("主角", "请问，你知道三天前在这里发生的事情吗？", portrait = "主角", id = "6f6a63b90eefbcddc191f828")
+            @10 say("杨柴夫", "啊，你是说三天前那个白衣道士？那搏斗可算得上是天昏地暗啊。", portrait = "\\head\\城镇\\路人\\001.Img", id = "5c2d47baee468b5ba88e4818")
+            @11 say("主角", "莫非你见过那个道士？", portrait = "主角", id = "2b17c6741b9da5ce6f71dffe")
+            @12 say("杨柴夫", "是啊，是啊，他的武功很是了得。", portrait = "\\head\\城镇\\路人\\001.Img", id = "d7c78dcae671328677570c4c")
+            @13 say("主角", "那道士现在何处？", portrait = "主角", id = "2fbb4c7dc792aa2faafabf6c")
+            @14 say("杨柴夫", "我就见那道士被好多的龙蜕包围，他不知使得什么招数，最后天旋地转，我当时也被震晕了。", portrait = "\\head\\城镇\\路人\\001.Img", id = "6dd57324172737cfb1ca60f1")
+            @15 say("主角", "那，后来呢，后来呢？？", portrait = "主角", id = "de093ccbd075680c6232186c")
+            @16 say("杨柴夫", "后来嘛，当我醒来，看见满地的龙蜕尸体，哦还有个帽子。", portrait = "\\head\\城镇\\路人\\001.Img", id = "a30dfee478110181b6d7a8b0")
+            @17 say("主角", "让我看看，果然是个道帽，你能把这个道帽给我吗？", portrait = "主角", id = "ecbd2a8a44effa873ec65906")
+            @18 say("杨柴夫", "可以啊。这个东西也没有什么用。", portrait = "\\head\\城镇\\路人\\001.Img", id = "708cf26a5e4d19469af46c88")
+            @19 say("主角", "但是对其它人是有用的。我还得赶紧回去给她报个信，谢谢你了啊。", portrait = "主角", id = "776691fee4d7ab7305d07dce")
+            @20 say("杨柴夫", "不用谢。", portrait = "\\head\\城镇\\路人\\001.Img", id = "342a9a658019603e1b48b77e")
+            @21 run_task("\\Task\\杭州城\\死心彻底.txt", target = "task\\杭州城\\死心彻底.txt", resolution = "resolved")
+            @22 return
+        } @23
+        @24 say("杨柴夫", "前些日子我是见到让人恐怖的一幕，看见很多的龙蜕啊。", portrait = "\\head\\城镇\\路人\\001.Img", id = "a00ae8450d68da0654c2a421")
+    } @25
+}

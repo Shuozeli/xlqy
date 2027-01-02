@@ -1,0 +1,11 @@
+// Migrated from task\杭州城\收回麝香.txt
+#[source(path = "Usr/GameServer/Task/杭州城/收回麝香.txt", sha256 = "92fefaa5f15615e68a6b640ac0869d4317461cc5498ff5d5325bda472d6d5920", bytes = 95, encoding = "utf-8-sig")]
+script server "task\\杭州城\\收回麝香.txt" vpath "\\Task\\杭州城\\收回麝香.txt" {
+    @1 proc Main {
+        @2 GetItem("麝香", 1, $tmp)
+        @3 if ($tmp < 1) {
+            @4 return
+        } @5
+        @6 TakeItem("麝香", 1)
+    } @7
+}

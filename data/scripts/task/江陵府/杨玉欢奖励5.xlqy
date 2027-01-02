@@ -1,0 +1,26 @@
+// Migrated from task\江陵府\杨玉欢奖励5.txt
+#[source(path = "Usr/GameServer/Task/江陵府/杨玉欢奖励5.txt", sha256 = "7469b4c0f7fe3c31a507954a497862b06fbfdd42fe0d4eb2ed78f255e591636c", bytes = 373, encoding = "utf-8-sig")]
+script server "task\\江陵府\\杨玉欢奖励5.txt" vpath "\\Task\\江陵府\\杨玉欢奖励5.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 59) {
+            @4 return
+        } @5
+        @6 GetTaskLog($此恨无期)
+        @7 if ($此恨无期 == 0) {
+            @8 SetTaskLog($此恨无期, 1)
+            @9 SetTaskVar($此恨无期, 2)
+            @10 return
+        } @11
+        @13 if ($此恨无期 == 1) {
+            @14 GetKillNum($杨玉欢)
+            @15 if ($杨玉欢 < 1) {
+                @16 return
+            } @17
+            @18 GiveItem("丹凤锦佩", 1)
+            @19 SetTaskLog($此恨无期, 2)
+            @20 SetTaskVar($此恨无期, 3)
+            @21 return
+        } @22
+    } @23
+}

@@ -3,7 +3,7 @@
 
 use super::couple_rewards_tests::pair;
 use super::event_rewards_tests::{hero, Street};
-use super::source_line_repairs::{FILIAL, ROSES, SURPRISE};
+use super::source_line_repairs_tests::{FILIAL, ROSES, SURPRISE};
 use super::*;
 use crate::daily_limits::Daily;
 use crate::task_state::{set_source_log, set_source_var, source_log};

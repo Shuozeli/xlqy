@@ -59,6 +59,16 @@ pub(crate) fn dispatch_event(
             world::catalogue(items, skills, visuals, query, recipes);
         }
         xlqy_wire::S2cKind::ActionResult(outcome) => action::dispatch(outcome, transport.send),
+        xlqy_wire::S2cKind::PlayerHit {
+            target, is_crit, ..
+        } => {
+            let local_name = inbox::FBS_WORLD
+                .lock()
+                .unwrap()
+                .as_ref()
+                .map(|w| w.char.name.clone());
+            inbox::record_player_hit_crit(&target, is_crit, local_name.as_deref());
+        }
         xlqy_wire::S2cKind::RankingList { category, rows } => {
             crate::ranking_inbox::receive(category, rows);
         }

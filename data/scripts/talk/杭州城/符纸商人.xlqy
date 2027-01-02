@@ -1,0 +1,39 @@
+// Migrated from talk\杭州城\符纸商人.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\符纸商人.txt", sha256 = "d578b53e1f0e4176d2e3142ee494338ee4e93f614c87b782f41f56163b7c2a73", bytes = 1372, encoding = "gb18030")]
+on_talk npc("杭州城/符纸商人") id "talk\\杭州城\\符纸商人.txt" vpath "\\Talk\\杭州城\\符纸商人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("幽冥界再袭", $tmp)
+        @3 if ($tmp == 12) {
+            @4 say("符纸商人", "来看一下吧，你肯定会用到这些灵符。", portrait = "\\Head\\正派\\掌门\\002.img", id = "18438e4c7da30d76b98309f2")
+            @5 say("主角", "不知道您这里可有金刚符纸卖？", portrait = "主角", id = "4da4ba69b6e67df0f405023b")
+            @6 say("符纸商人", "金刚符纸？我也一直想要制作这种符纸。奈何一直没得到其制作方法。只是听说慧海禅师会制作这种符纸。", portrait = "\\Head\\正派\\掌门\\002.img", id = "72eeb5ad169c2de242d9d891")
+            @7 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @8 return
+        } @9
+        @11 if ($tmp == 19) {
+            @12 GetItem("神符图录", 1, $sftl)
+            @13 if ($sftl < 1) {
+                @14 say("符纸商人", "找到金刚符纸的制作方法了吗？", portrait = "\\Head\\正派\\掌门\\002.img", id = "b9b3ab13bba3201bb44b7c67")
+                @15 return
+            } @16
+            @17 say("符纸商人", "金刚符纸的制作方法找到了么？", portrait = "\\Head\\正派\\掌门\\002.img", id = "aaea575c0a06145c84e32ac0")
+            @18 say("主角", "金刚符纸的制作方法我帮你要来了，可否麻烦你帮我制作十张金刚符纸。", portrait = "主角", id = "aa1dbd34c1ef152b5cbde568")
+            @19 say("符纸商人", "太好了，我看看，原来如此。为了表达我的谢意，这些符纸我免费帮你制作。不过还需要十份无根水来画符纸。", portrait = "\\Head\\正派\\掌门\\002.img", id = "c14071b4e520d08719cdc15b")
+            @20 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @21 return
+        } @22
+        @24 if ($tmp == 20) {
+            @25 GetItem("无根水", 10, $wgs)
+            @26 if ($wgs < 1) {
+                @27 say("符纸商人", "找到无根水了吗？", portrait = "\\Head\\正派\\掌门\\002.img", id = "a1cc3d46e6c35bae9b4dc0e3")
+                @28 return
+            } @29
+            @30 say("符纸商人", "无根水找到了么？", portrait = "\\Head\\正派\\掌门\\002.img", id = "3b91db6a7cc968a565a3ecd8")
+            @31 say("主角", "十份无根水已经找到了，下面就麻烦您了。", portrait = "主角", id = "3a2e562d3d20d183f31f1453")
+            @32 say("符纸商人", "好的，请稍等。", portrait = "\\Head\\正派\\掌门\\002.img", id = "105a4175520de02f45399bbf")
+            @33 say("符纸商人", "这是您要的十张金刚符纸，请收好。", portrait = "\\Head\\正派\\掌门\\002.img", id = "b42f798cd92b7faadc85d7bd")
+            @34 run_task("\\task\\活动\\幽冥界再袭.txt", target = "task\\活动\\幽冥界再袭.txt", resolution = "resolved")
+            @35 return
+        } @36
+    } @38
+}

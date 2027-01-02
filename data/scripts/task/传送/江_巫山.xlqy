@@ -1,0 +1,12 @@
+// Migrated from task\传送\江_巫山.txt
+#[source(path = "Usr/GameServer/Task/传送/江_巫山.txt", sha256 = "1e39d546dd33aba9afadd41cdf30b6a1694f7b3b84ff94ddab0a5e9dcb4a8873", bytes = 124, encoding = "utf-8-sig")]
+script server "task\\传送\\江_巫山.txt" vpath "\\Task\\传送\\江_巫山.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 47) {
+            @4 return
+        } @5
+        @6 TakeGold(47)
+        @7 run_task("\\trap\\华中\\江陵府\\巫山.txt", target = "trap\\华中\\江陵府\\巫山.txt", resolution = "resolved")
+    } @8
+}

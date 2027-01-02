@@ -1,0 +1,57 @@
+// Migrated from talk\太湖\张遗家人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖/张遗家人.txt", sha256 = "5f5966ddcdb1b18f14eb62c1e47a65bcaa404841d62289e012e8dbe53f9155a4", bytes = 2237, encoding = "utf-8-sig")]
+on_talk npc("太湖/张遗家人") id "talk\\太湖\\张遗家人.txt" vpath "\\Talk\\太湖\\张遗家人.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("红眼魅", $tmp)
+        @3 if ($tmp >= 4) {
+            @4 say("张遗家人", "我这就备轿去接老爷,太感谢少侠了!", portrait = "\\Head\\城镇\\老人\\009.Img", id = "02a9d9db241a633dccf55fd1")
+            @5 return
+        } @6
+        @7 GetLevel($L)
+        @8 if ($L < 44) {
+            @9 say("张遗家人", "老爷啊!谁能救救我家老爷!", portrait = "\\Head\\城镇\\老人\\009.Img", id = "b98939d0ad2000a3ae1f9c6d")
+            @10 return
+        } @11
+        @12 if ($红眼魅 < 1) {
+            @13 say("张遗家人", "少侠,求你救救我家老爷!", portrait = "\\Head\\城镇\\老人\\009.Img", id = "378dbec2a54449b4bbc0c95c")
+            @14 say("主角", "老人家有话慢讲,到底是怎么回事?", portrait = "主角", id = "181aef371ca30427694136e8")
+            @15 say("张遗家人", "我和老爷张遗赶路,突然出现一只有着血红眼珠的怪物追我们,我们跑出二里地才摆脱它.后来路上有个年轻人与我们同行,老爷和他讲了刚才遇怪物的事.那个年轻人便对老爷说:“你看我的眼睛!”说完就变成了红眼怪物,抱起我家老爷跳下太湖底了.少侠,求你去救救我家老爷吧!", portrait = "\\Head\\城镇\\老人\\009.Img", id = "c595bfde3f6e5773f712f92f")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "8c28667984abce2db1bc764f", [1 => ("654acd4ac5f00e2968535fd4", "老人家别急,包在我身上."), 2 => ("df76c5d93b4936ba861ad79f", "我是心有余而力不足,请老人家原谅.")], args = ["主角", "主角", "老人家别急,包在我身上.", "我是心有余而力不足,请老人家原谅.", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("主角", "是什么妖怪在这里害人?我先去太湖湖底找到你家老爷再说.", portrait = "主角", id = "5723d74d262c4f9311e28759")
+                @20 SetTaskVar($红眼魅, 1)
+                @21 AddTaskLog("红眼魅")
+                @22 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @23 return
+            } @24
+            @25 if ($Sel == 2) {
+                @26 say("张遗家人", "这可如何是好?老爷啊!谁能救救我家老爷?", portrait = "\\Head\\城镇\\老人\\009.Img", id = "3dc5580800726c37b2c2c468")
+                @27 return
+            } @28
+            @29 return
+        } @30
+        @31 if ($红眼魅 == 1) {
+            @32 say("张遗家人", "少侠,找到我家老爷了吗?", portrait = "\\Head\\城镇\\老人\\009.Img", id = "c28e7333071beefbce498ea2")
+            @33 return
+        } @34
+        @35 if ($红眼魅 == 2) {
+            @36 say("张遗家人", "少侠,找到我家老爷了吗?", portrait = "\\Head\\城镇\\老人\\009.Img", id = "50a8a679a642c1fb80914537")
+            @37 return
+        } @38
+        @39 if ($红眼魅 == 3) {
+            @40 say("张遗家人", "少侠,找到我家老爷了吗?", portrait = "\\Head\\城镇\\老人\\009.Img", id = "7be058c09252f3f798f5fe07")
+            @41 return
+        } @42
+        @43 if ($红眼魅 == 4) {
+            @44 say("张遗家人", "我马上去接老爷,这些礼物请务必收下,谢谢你救了我家老爷的命.", portrait = "\\Head\\城镇\\老人\\009.Img", id = "783fffc9558a1c9821d97e5b")
+            @45 run_task("\\Task\\杭州城\\张遗家人的奖励.txt", target = "task\\杭州城\\张遗家人的奖励.txt", resolution = "resolved")
+            @46 return
+        } @47
+        @48 if ($红眼魅 > 4) {
+            @49 say("张遗家人", "我这就备轿去接老爷,太感谢少侠了!", portrait = "\\Head\\城镇\\老人\\009.Img", id = "c8ecf91dcb14a83ba8588f25")
+            @50 say("主角", "举手之劳,老人家不必客气.", portrait = "主角", id = "917de025ed1bde442e16b11f")
+            @51 return
+        } @52
+    } @53
+}

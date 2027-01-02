@@ -1,0 +1,48 @@
+// Migrated from task\召唤\冬灵霜华.txt
+#[source(path = "Usr/GameServer/Task/召唤/冬灵霜华.txt", sha256 = "0f55b6d9d0c769e7b38578d9ce2655d85aec4882176a2721a54be88d4cc06d0a", bytes = 891, encoding = "utf-8-sig")]
+script server "task\\召唤\\冬灵霜华.txt" vpath "\\Task\\召唤\\冬灵霜华.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 12) {
+            @4 SendMsgToSpc("等级不够")
+            @5 return
+        } @6
+        @8 GetGold($G)
+        @9 if ($G <= 100) {
+            @10 SendMsgToSpc("仙币不够")
+            @11 return
+        } @12
+        @14 if ($L < 20) {
+            @15 Summon("\\Skill\\物品\\冬灵霜华.txt", 1)
+        } @16
+        @17 if ($L < 28) {
+            @18 Summon("\\Skill\\物品\\冬灵霜华.txt", 2)
+        } @19
+        @20 if ($L < 36) {
+            @21 Summon("\\Skill\\物品\\冬灵霜华.txt", 3)
+        } @22
+        @23 if ($L < 44) {
+            @24 Summon("\\Skill\\物品\\冬灵霜华.txt", 4)
+        } @25
+        @26 if ($L < 52) {
+            @27 Summon("\\Skill\\物品\\冬灵霜华.txt", 5)
+        } @28
+        @29 if ($L < 60) {
+            @30 Summon("\\Skill\\物品\\冬灵霜华.txt", 6)
+        } @31
+        @32 if ($L < 68) {
+            @33 Summon("\\Skill\\物品\\冬灵霜华.txt", 7)
+        } @34
+        @35 if ($L < 76) {
+            @36 Summon("\\Skill\\物品\\冬灵霜华.txt", 8)
+        } @37
+        @38 if ($L < 82) {
+            @39 Summon("\\Skill\\物品\\冬灵霜华.txt", 9)
+        } @40
+        @41 if ($L >= 82) {
+            @42 Summon("\\Skill\\物品\\冬灵霜华.txt", 10)
+        } @43
+        @44 TakeGold(100)
+        @45 AddEffect("\\Skill\\效果\\任务\\001.txt")
+    } @46
+}

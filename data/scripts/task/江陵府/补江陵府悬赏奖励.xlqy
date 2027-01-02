@@ -1,0 +1,7 @@
+// Migrated from task\江陵府\补江陵府悬赏奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/补江陵府悬赏奖励.txt", sha256 = "4a7782138e45ecba40457077396f5da14fa42babb8565b0e5a296ab54f4b2d59", bytes = 46, encoding = "utf-8-sig")]
+script server "task\\江陵府\\补江陵府悬赏奖励.txt" vpath "\\Task\\江陵府\\补江陵府悬赏奖励.txt" {
+    @1 proc Main {
+        @2 GiveItem("疑案书信", 1)
+    } @3
+}

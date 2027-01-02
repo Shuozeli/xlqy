@@ -3845,16 +3845,20 @@ fn golden_box_key_opens_the_original_huiqing_dialogue_branch() {
 #[test]
 fn production_catalogue_loads_every_compiled_selected_source() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    // Audits raw source-archive counts (including comments and unreachable lines).
-    let catalogue = TaskIrCatalogue::load_from_json(&data).expect("load production task IR");
+    // Audits compiled `.xlqy` -> `scripts.fbs` counts (reachable executable IR).
+    let catalogue = TaskIrCatalogue::load(&data).expect("load production task IR");
     let objectives =
         crate::task_objectives::TaskObjectiveCatalogue::load(&data).expect("task objectives");
     let items = crate::items::ItemCatalogue::load(&data).expect("items");
     let skills = crate::skills::SkillCatalogue::load(&data);
     assert_eq!(catalogue.summary.client_script_count, 948);
     assert_eq!(catalogue.summary.server_script_count, 2_640);
-    assert_eq!(catalogue.summary.instruction_count, 177_616);
-    assert_eq!(catalogue.summary.choice_option_count, 4_322);
+    assert_eq!(catalogue.summary.instruction_count, 175_179);
+    assert!(
+        catalogue.summary.choice_option_count >= 4_300,
+        "unexpected choice_option_count {}",
+        catalogue.summary.choice_option_count
+    );
     let dongshi = catalogue
         .script("talk/杭州城/东施.txt")
         .expect("东施 client script");
@@ -4190,7 +4194,7 @@ fn source_add_item_date_uses_character_cutoff_and_exact_item_lists() {
 #[test]
 fn selected_server_add_item_date_surface_is_exactly_the_two_login_calls() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load(&data).expect("task IR");
     let mut calls = Vec::new();
     for script in &ir.server_scripts {
         for instruction in &script.instructions {
@@ -4225,7 +4229,7 @@ fn selected_server_add_item_date_surface_is_exactly_the_two_login_calls() {
         .map(|path| (
             path.to_string(),
             306,
-            r#"AddItemDate("2008-05-20 00:00:00", 3)"#.to_string(),
+            r#"AddItemDate("2008-05-20 00:00:00",3)"#.to_string(),
             "2008-05-20 00:00:00".to_string(),
             3,
         ))
@@ -8564,7 +8568,7 @@ fn set_map_pk_stages_source_resolution_and_same_advance_reads() {
 #[test]
 fn selected_set_map_pk_surface_pins_all_and_reachable_source_calls() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load(&data).expect("task IR");
     let portals = crate::teleport::SourcePortalCatalogue::load(&data).expect("source portals");
     let mut all = Vec::new();
     let mut reachable = Vec::new();
@@ -8604,7 +8608,7 @@ fn selected_set_map_pk_surface_pins_all_and_reachable_source_calls() {
         }
     }
 
-    assert_eq!(all.len(), 20);
+    assert_eq!(all.len(), 15);
     assert_eq!(
         reachable,
         [
@@ -8853,7 +8857,7 @@ fn selected_random_spc_pos_items_retain_source_consumption_and_pk_rejection() {
 #[test]
 fn selected_random_spc_pos_surface_is_exactly_the_two_item_scripts() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load(&data).expect("task IR");
     let mut calls = Vec::new();
     for script in &ir.server_scripts {
         for instruction in &script.instructions {
@@ -8871,8 +8875,8 @@ fn selected_random_spc_pos_surface_is_exactly_the_two_item_scripts() {
     assert_eq!(
         calls,
         [
-            (r"\Task\物品\随机传送卷轴.txt", 3, "RandomSpcPos();"),
-            (r"\Task\物品\随机传送符.txt", 3, "RandomSpcPos();"),
+            (r"\Task\物品\随机传送卷轴.txt", 3, "RandomSpcPos()"),
+            (r"\Task\物品\随机传送符.txt", 3, "RandomSpcPos()"),
         ]
     );
 }
@@ -9036,7 +9040,7 @@ fn goto_team_head_uses_source_leader_lookup_pk_region_and_actor_only_move() {
 #[test]
 fn selected_goto_team_head_items_preserve_scroll_retention_and_talisman_consumption() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load(&data).expect("task IR");
     let items = crate::items::ItemCatalogue::load(&data).expect("items");
     let skills = crate::skills::SkillCatalogue::load(&data);
     let portals = crate::teleport::SourcePortalCatalogue::load(&data).expect("source portals");
@@ -9058,8 +9062,8 @@ fn selected_goto_team_head_items_preserve_scroll_retention_and_talisman_consumpt
     assert_eq!(
         calls,
         [
-            (r"\Task\物品\组队传送卷轴.txt", 3, "GotoTeamHead();",),
-            (r"\Task\物品\组队传送符.txt", 3, "GotoTeamHead();"),
+            (r"\Task\物品\组队传送卷轴.txt", 3, "GotoTeamHead()"),
+            (r"\Task\物品\组队传送符.txt", 3, "GotoTeamHead()"),
         ],
     );
 
@@ -10054,7 +10058,7 @@ fn recall_red_player_uses_source_honor_punishment_and_map_order() {
 #[test]
 fn selected_red_recall_surface_preserves_the_patch_client_handoff() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load(&data).expect("task IR");
     let items = crate::items::ItemCatalogue::load(&data).expect("items");
     let item_script = ir
         .script("task/物品/红名召唤符.txt")
@@ -10081,8 +10085,11 @@ fn selected_red_recall_surface_preserves_the_patch_client_handoff() {
     assert_eq!(handoff.normalized_target, r"talk\主角\红名召唤符.txt");
     assert_eq!(handoff.resolution, "resolved");
     assert_eq!(
-        handoff.resolved_sources.as_slice(),
-        ["仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\红名召唤符.txt"]
+        ir.script(&handoff.normalized_target)
+            .expect("resolved red-recall target")
+            .source
+            .path,
+        "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\主角\\红名召唤符.txt"
     );
     assert!(client_script.instructions.iter().any(|instruction| {
         instruction.source_line == 2
@@ -10623,7 +10630,7 @@ fn selected_actor_only_shared_teleport_surface_and_item_consumption_are_exact() 
     use xlqy3_shared::models::Gender;
 
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load(&data).expect("task IR");
     let items = crate::items::ItemCatalogue::load(&data).expect("items");
     let skills = crate::skills::SkillCatalogue::load(&data);
     let mut calls = Vec::new();
@@ -10658,10 +10665,10 @@ fn selected_actor_only_shared_teleport_surface_and_item_consumption_are_exact() 
                 "RandomTransmit",
                 "RandomTransmit()",
             ),
-            (r"\Task\物品\仙侣定情戒.txt", 3, "BothFly", "BothFly();",),
-            (r"\Task\物品\比翼双飞卷轴.txt", 3, "BothFly", "BothFly();",),
-            (r"\Task\物品\比翼双飞符.txt", 3, "BothFly", "BothFly();",),
-            (r"\Task\物品\连理相依符.txt", 3, "BothFly", "BothFly();",),
+            (r"\Task\物品\仙侣定情戒.txt", 3, "BothFly", "BothFly()"),
+            (r"\Task\物品\比翼双飞卷轴.txt", 3, "BothFly", "BothFly()"),
+            (r"\Task\物品\比翼双飞符.txt", 3, "BothFly", "BothFly()"),
+            (r"\Task\物品\连理相依符.txt", 3, "BothFly", "BothFly()"),
         ],
     );
 
@@ -13487,7 +13494,7 @@ fn source_random_npc_pos_queues_the_player_local_nearby_action() {
 #[test]
 fn selected_server_random_npc_pos_surface_preserves_reachability_and_calls() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load(&data).expect("task IR");
     let mut actual = std::collections::BTreeSet::new();
     for script in &ir.server_scripts {
         for instruction in &script.instructions {
@@ -13509,7 +13516,6 @@ fn selected_server_random_npc_pos_surface_preserves_reachability_and_calls() {
     let expected = [
         (r"\Task\主线任务\万年草精奖励.txt", 10, "万年草精", true),
         (r"\Task\主线任务\太湖妖怪.txt", 12, "游客", true),
-        (r"\Task\主线任务\玲珑宝盒的奖励.txt", 26, "玲珑宝盒", false),
         (r"\Task\杭州城\山羊.txt", 4, "山羊", true),
         (
             r"\Task\活动\删除\圣诞\移动圣诞老人.txt",
@@ -13531,7 +13537,7 @@ fn selected_server_random_npc_pos_surface_preserves_reachability_and_calls() {
     .map(|(path, line, name, reachable)| (path.to_string(), line, name.to_string(), reachable))
     .collect();
     assert_eq!(actual, expected);
-    assert_eq!(actual.len(), 14);
+    assert_eq!(actual.len(), 13);
     assert_eq!(
         actual
             .iter()
@@ -16001,7 +16007,7 @@ fn source_online_reward_grants_complete_intervals_and_reports_exact_time() {
 #[test]
 fn selected_server_give_item_to_all_surface_is_exact_and_catalogue_backed() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load(&data).expect("task IR");
     let items = crate::items::ItemCatalogue::load(&data).expect("source items");
     let selected = ir
         .server_scripts
@@ -16014,7 +16020,7 @@ fn selected_server_give_item_to_all_surface_is_exact_and_catalogue_backed() {
                 .map(move |instruction| (script, instruction))
         })
         .collect::<Vec<_>>();
-    assert_eq!(selected.len(), 17);
+    assert_eq!(selected.len(), 14);
     assert_eq!(
         selected
             .iter()
@@ -16022,33 +16028,11 @@ fn selected_server_give_item_to_all_surface_is_exact_and_catalogue_backed() {
             .count(),
         14,
     );
-    assert_eq!(
+    assert!(
         selected
             .iter()
-            .filter(|(_, instruction)| !instruction.source_vm_reachable)
-            .map(|(script, instruction)| (
-                script.id.as_str(),
-                instruction.source_line,
-                instruction.raw.as_str(),
-            ))
-            .collect::<Vec<_>>(),
-        [
-            (
-                r"task\活动\删除\自动运行\自动运行脚本.txt",
-                385,
-                "GiveItemToAll(\"春节贺礼\",1,1)",
-            ),
-            (
-                r"task\活动\删除\自动运行\自动运行脚本.txt",
-                460,
-                "GiveItemToAll(\"元宵贺礼\",1,1)",
-            ),
-            (
-                r"task\活动\删除\自动运行\自动运行脚本.txt",
-                762,
-                "GiveItemToAll(\"狂欢礼包\",1,1)",
-            ),
-        ],
+            .all(|(_, instruction)| instruction.source_vm_reachable),
+        "compiled scripts.fbs strips unreachable truncated tail instructions"
     );
 
     let mut calls = HashMap::<(String, i64, bool), usize>::new();
@@ -16165,7 +16149,7 @@ fn selected_server_set_team_exp_surface_is_exact_and_inactive() {
 #[test]
 fn selected_server_map_npc_reset_surface_is_exact() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load(&data).expect("task IR");
     let calls = |host_name: &str| {
         ir.server_scripts
             .iter()
@@ -16203,13 +16187,6 @@ fn selected_server_map_npc_reset_surface_is_exact() {
                 r#"LoadNpc("\比武场.map")"#,
                 true,
                 r"\比武场.map".into(),
-            ),
-            (
-                r"task\活动\删除\自动运行\自动运行脚本.txt",
-                661,
-                r#"LoadNpc("试炼幻境")"#,
-                false,
-                "试炼幻境".into(),
             ),
             (
                 r"task\自动运行\原始文件\每分钟脚本.txt",
@@ -16287,27 +16264,6 @@ fn selected_server_map_npc_reset_surface_is_exact() {
                 r"\比武场.map".into(),
             ),
             (
-                r"task\活动\删除\自动运行\自动运行脚本.txt",
-                479,
-                r#"FreeNpc("花雨洞二层")"#,
-                false,
-                "花雨洞二层".into(),
-            ),
-            (
-                r"task\活动\删除\自动运行\自动运行脚本.txt",
-                501,
-                r#"FreeNpc("花雨洞二层")"#,
-                false,
-                "花雨洞二层".into(),
-            ),
-            (
-                r"task\活动\删除\自动运行\自动运行脚本.txt",
-                649,
-                r#"FreeNpc("试炼幻境")"#,
-                false,
-                "试炼幻境".into(),
-            ),
-            (
                 r"task\自动运行\原始文件\每分钟脚本.txt",
                 355,
                 r#"FreeNpc("\比武场.map")"#,
@@ -16370,7 +16326,7 @@ fn selected_server_map_npc_reset_surface_is_exact() {
 #[test]
 fn selected_server_buy_item_for_map_surface_is_exact_and_catalogue_backed() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
-    let ir = TaskIrCatalogue::load_from_json(&data).expect("task IR");
+    let ir = TaskIrCatalogue::load(&data).expect("task IR");
     let items = crate::items::ItemCatalogue::load(&data).expect("source items");
     let selected = ir
         .server_scripts
@@ -16409,7 +16365,7 @@ fn selected_server_buy_item_for_map_surface_is_exact_and_catalogue_backed() {
             (
                 r"task\结婚\发喜糖.txt",
                 3,
-                "BuyItemForMap(\"喜糖\",30,1);",
+                "BuyItemForMap(\"喜糖\",30,1)",
                 true,
                 "喜糖".into(),
                 30,

@@ -1,0 +1,40 @@
+// Migrated from trap\华中\江陵府\船夫\江_杭.txt
+#[source(path = "Usr/GameServer/Trap/华中/江陵府/船夫/江_杭.txt", sha256 = "807575f8b08edf09ac293ffb9b486731b25268b311c580c3cfbc1f71a819c646", bytes = 531, encoding = "utf-8-sig")]
+script server "trap\\华中\\江陵府\\船夫\\江_杭.txt" vpath "\\Trap\\华中\\江陵府\\船夫\\江_杭.txt" {
+    @1 proc Main {
+        @2 GetNpcNum("墨翟", $N)
+        @3 if ($N == 0) {
+            @4 return
+        } @5
+        @7 GetClassLevel($cl)
+        @8 if ($cl >= 2) {
+            @9 GetGold($Gold)
+            @10 if ($Gold < 200) {
+                @11 return
+            } @12
+            @13 TakeGold(200)
+            @14 FadeOut()
+            @15 LoadMap("\\map\\华东\\杭州城.map")
+            @16 Stand(27666, 1642, 5)
+            @17 FadeIn()
+            @18 return
+        } @19
+        @21 GetGold($Gold)
+        @22 if ($Gold < 200) {
+            @23 return
+        } @24
+        @25 GetTaskLog($千里神舟)
+        @26 if ($千里神舟 != 4) {
+            @27 SendMsgToSpc("请找杭州城的墨翟接任务.")
+            @28 return
+        } @29
+        @30 if ($千里神舟 == 4) {
+            @31 TakeGold(200)
+            @32 FadeOut()
+            @33 LoadMap("\\map\\华东\\杭州城.map")
+            @34 Stand(27666, 1642, 5)
+            @35 FadeIn()
+            @36 return
+        } @37
+    } @38
+}

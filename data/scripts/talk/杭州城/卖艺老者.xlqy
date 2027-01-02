@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\卖艺老者.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/卖艺老者.txt", sha256 = "a0821eb08f4d4354c81ea9cb39352ab7e17f7d4263aa4c554dd689124da8c790", bytes = 235, encoding = "utf-8-sig")]
+on_talk npc("杭州城/卖艺老者") id "talk\\杭州城\\卖艺老者.txt" vpath "\\Talk\\杭州城\\卖艺老者.txt" {
+    @1 proc Main {
+        @2 say("卖艺老者", "江湖恶！江湖险，一入江湖身难免！走南闯北任来去，腥风血雨凭肝胆！~~~~~~~~~~~~江湖恶！江湖险,又一位少侠升了天......", portrait = "\\head\\城镇\\老人\\004.Img", id = "2a7f60f001ce12b4bba23c3c")
+    } @3
+}

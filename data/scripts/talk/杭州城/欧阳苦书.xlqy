@@ -1,0 +1,49 @@
+// Migrated from talk\杭州城\欧阳苦书.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/欧阳苦书.txt", sha256 = "d425e6a2e4c253435dc9d2cc217751de0e7b445e957b8835b20e3f5f9da50cb4", bytes = 2057, encoding = "utf-8-sig")]
+on_talk npc("杭州城/欧阳苦书") id "talk\\杭州城\\欧阳苦书.txt" vpath "\\Talk\\杭州城\\欧阳苦书.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("万卷书", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("欧阳苦书", "谢谢少侠!小生他日高中定当报答你的恩德!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "ea97904ab3ba479288eec07c")
+            @5 return
+        } @6
+        @7 GetLevel($l)
+        @8 if ($l < 19) {
+            @9 say("欧阳苦书", "今年又落榜了!已经是第六次了!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "47db67ebab121771f90dae76")
+            @10 return
+        } @11
+        @12 if ($万卷书 == 0) {
+            @13 say("欧阳苦书", "今年又落榜了!已经是第六次了!不瞒少侠，只因我此番科考又落榜，心中十分苦恼。我本出生于仕家，后家道中落，终日寄人篱下。我不愿一直这样，于是发奋读书本想考取功名。怎奈考次全都落榜，现如今已经是心灰意冷。前几日一个老者告诉我，因为我功底太差，还需读万卷书，方能感召天地之神。可是现在我家徒四壁，哪里还有钱买纸笔……", portrait = "\\Head\\城镇\\公子\\024.Img", id = "5ad121df51b6f66d2893f6d5")
+            @14 say("主角", "我想这也要不了多少钱吧？不如我给你些银两，你好继续读书怎么样？", portrait = "主角", id = "69f5bf2107dd3de3953acab6")
+            @15 say("欧阳苦书", "使不得，使不得，所谓无功不受禄，如果少侠真愿意帮助在下，就帮我到<color=255,128,0>雁荡山</color>找二十<color=255,128,0>细丝卷轴</color>来吧!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "663ae1bdc53bbc1e444bc575")
+            @16 prompt_choice(speaker = "主角", portrait = "主角", id = "6e993a9f10183bf6af58edcc", [1 => ("c3c51a12d743cd4f194b8223", "愿意"), 2 => ("394707ce33923ecf5384cbd5", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @17 read_choice($Sel)
+            @18 if ($Sel == 1) {
+                @19 say("主角", ".......好吧!", portrait = "主角", id = "d23a214441c6c418c469defc")
+                @20 AddTaskLog("万卷书")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 SetTaskVar($万卷书, 1)
+                @23 return
+            } @24
+            @25 if ($Sel == 2) {
+                @26 say("主角", "我还有事，帮不了你！", portrait = "主角", id = "db9b6f4d97f1abe7ae975b8d")
+                @27 return
+            } @28
+            @29 return
+        } @30
+        @31 if ($万卷书 >= 2) {
+            @32 say("欧阳苦书", "谢谢少侠!小生他日高中定当报答你的恩德!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "c43ca5a1e49b148205f80453")
+            @33 return
+        } @34
+        @35 if ($万卷书 == 1) {
+            @36 GetItem("细丝卷轴", 20, $mdh)
+            @37 if ($mdh < 20) {
+                @38 say("欧阳苦书", "少侠是不是太少了点？", portrait = "\\Head\\城镇\\公子\\024.Img", id = "2f8813904b91859e2d07c0c7")
+                @39 return
+            } @40
+            @41 say("欧阳苦书", "谢谢少侠!小生他日高中定当报答你的恩德!", portrait = "\\Head\\城镇\\公子\\024.Img", id = "5aee1530da01a29e4230c347")
+            @42 run_task("\\Task\\杭州城\\苦书奖励.txt", target = "task\\杭州城\\苦书奖励.txt", resolution = "resolved")
+            @44 return
+        } @45
+    } @46
+}

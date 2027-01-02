@@ -1,0 +1,40 @@
+// Migrated from talk\杭州城\小兰.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/小兰.txt", sha256 = "19ff264a2db6df526fd4cac347169d49e124913cb752d123b28315d3189367fd", bytes = 1378, encoding = "utf-8-sig")]
+on_talk npc("杭州城/小兰") id "talk\\杭州城\\小兰.txt" vpath "\\Talk\\杭州城\\小兰.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 19) {
+            @4 say("小兰", "哎，我的相公遇到困难了。", portrait = "\\Head\\城镇\\丫鬟\\002.Img", id = "8e449925cc3c97d48c141912")
+            @5 return
+        } @6
+        @7 if ($铁匠的烦恼 < 2) {
+            @8 say("小兰", "哎，我的相公遇到困难了。", portrait = "\\Head\\城镇\\丫鬟\\002.Img", id = "3624ebeb681effd265cb8304")
+            @9 return
+        } @10
+        @11 if ($铁匠的烦恼 == 2) {
+            @12 say("小兰", "少侠来了!!我家<color=255,128,0>小墩墩</color>少不知道跑哪儿去了!他老喜欢去山上玩少侠能帮我去看看吗？", portrait = "\\Head\\城镇\\丫鬟\\002.Img", id = "9bc6f4c655867e8e6bb1c536")
+            @13 prompt_choice(speaker = "主角", portrait = "主角", id = "7991e7bad7f4e00c236ad014", [1 => ("eed42f34772e32fef6c44058", "愿意"), 2 => ("79007f97c33fe07e2ac9e225", "不愿意")], args = ["主角", "主角", "愿意", "不愿意", ""])
+            @14 read_choice($Sel)
+            @15 if ($Sel == 1) {
+                @16 say("主角", "好的，我这就去帮你找！", portrait = "主角", id = "bdf1eb25d45d997b1dd5e208")
+                @18 run_task("\\Task\\杭州城\\小兰奖励.txt", target = "task\\杭州城\\小兰奖励.txt", resolution = "resolved")
+                @21 return
+            } @22
+            @23 say("主角", "啊，我现在还有事，帮不了你！", portrait = "主角", id = "8bd9b7bfa0916ce6fe34824c")
+            @24 return
+        } @25
+        @26 if ($铁匠的烦恼 == 3) {
+            @27 say("小兰", "少侠还没找到我们家小墩墩啊，急死我了啊。", portrait = "\\Head\\城镇\\丫鬟\\002.Img", id = "06b82755a4e8e29a0c4788b1")
+            @28 return
+        } @29
+        @31 if ($铁匠的烦恼 == 4) {
+            @32 say("小兰", "真是谢谢小侠了，这是我相公让我给你的!你收起来吧。", portrait = "\\Head\\城镇\\丫鬟\\002.Img", id = "f25b1d6373ad6530d8edb5fb")
+            @33 run_task("\\Task\\杭州城\\小兰奖励.txt", target = "task\\杭州城\\小兰奖励.txt", resolution = "resolved")
+            @36 return
+        } @37
+        @38 if ($铁匠的烦恼 >= 5) {
+            @39 say("小兰", "太谢谢少侠了，以后常来玩啊。", portrait = "\\Head\\城镇\\丫鬟\\002.Img", id = "4c05e63b69fe374e9410cff4")
+            @40 return
+        } @41
+    } @42
+}

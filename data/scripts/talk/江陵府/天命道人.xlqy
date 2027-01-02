@@ -1,0 +1,24 @@
+// Migrated from talk\江陵府\天命道人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/天命道人.txt", sha256 = "6839ba23c53afc8cb110d9a6701bbd64dfd5aaaa39e726d8326f4bffec092a03", bytes = 1419, encoding = "utf-8-sig")]
+on_talk npc("江陵府/天命道人") id "talk\\江陵府\\天命道人.txt" vpath "\\Talk\\江陵府\\天命道人.txt" {
+    @1 proc Main {
+        @2 say("天命道人", "算天、算地、算人命，天地万事我最知，少侠是否要算一卦？", portrait = "\\head\\城镇\\特色\\010.img", id = "679d9abb2f608a3f280bcc0d")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "5d2262888d10d9a4e53a2f05", [1 => ("e3de1be0696e28046bd19eff", "好啊，请先生为我算上一卦。"), 2 => ("840acb002d491c429ddc9b50", "我还有事情要做，改日再来吧。")], args = ["主角", "主角", "好啊，请先生为我算上一卦。", "我还有事情要做，改日再来吧。", ""])
+        @4 read_choice($Sel)
+        @5 if ($Sel == 1) {
+            @6 say("天命道人", "我已经算到你要让我算上一卦，哈哈，少侠，一卦5两银子，你觉得我这卦算得可准否？", portrait = "\\head\\城镇\\特色\\010.img", id = "abf4788d13803722b4edab41")
+            @7 say("主角", "我不知道你算的这一卦到底是否会准，只是我刚给你算了一卦，后果很严重啊！", portrait = "主角", id = "f40761240af169b23a28e48a")
+            @8 say("天命道人", "噢？少侠也会算卦？卦相如何，少侠可否说来听听？", portrait = "\\head\\城镇\\特色\\010.img", id = "73c8b4203046ed0ea6123849")
+            @9 say("主角", "卦相说，你将马上被我打断一条腿，而且我很看好这个卦相哦！", portrait = "主角", id = "a0ac5f67061a0712d822dc12")
+            @10 say("天命道人", "少侠饶命，我上有老下有小，全靠我这里算命养活，请少侠放我一马吧！", portrait = "\\head\\城镇\\特色\\010.img", id = "cffd9e59502f80c2009b1b1e")
+            @11 say("主角", "太老套了吧，算了，也罢放你一马，快走吧。", portrait = "主角", id = "836d5a49c119f8f92cb60a49")
+            @12 say("天命道人", "谢谢少侠，谢谢少侠。", portrait = "\\head\\城镇\\特色\\010.img", id = "26c79c6720962d809c04f0cb")
+            @13 return
+        } @14
+        @15 if ($Sel == 2) {
+            @16 say("天命道人", "不算卦就不要挡着我的财路嘛，快走开。", portrait = "\\head\\城镇\\特色\\010.img", id = "a25d4447e6d114f51bcb8aa3")
+            @17 say("主角", "这算命先生是不是川剧变脸的出身？变脸变得好快啊。", portrait = "主角", id = "745f85218ca4f0a9228d6c53")
+            @18 return
+        } @19
+    } @20
+}

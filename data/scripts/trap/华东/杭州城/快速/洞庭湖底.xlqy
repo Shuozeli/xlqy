@@ -1,0 +1,8 @@
+// Migrated from trap\华东\杭州城\快速\洞庭湖底.txt
+#[source(path = "Usr/GameServer/Trap/华东/杭州城/快速/洞庭湖底.txt", sha256 = "fdea439a59aae984ac3bd483739c12574a4bcb145bfc66154a7c38e6cf4ec17f", bytes = 88, encoding = "utf-8-sig")]
+script server "trap\\华东\\杭州城\\快速\\洞庭湖底.txt" vpath "\\Trap\\华东\\杭州城\\快速\\洞庭湖底.txt" {
+    @1 proc Main {
+        @4 LoadMap("\\map\\华中\\洞庭湖底.map")
+        @5 Stand(23973, 18566, 3)
+    } @8
+}

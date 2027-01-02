@@ -1,0 +1,7 @@
+// Migrated from task\江陵府\补寻访鬼卜子的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/补寻访鬼卜子的奖励.txt", sha256 = "b24eb2acaa337aa15a518982f55299b87e01425f2fd697740501a3317f627223", bytes = 51, encoding = "utf-8-sig")]
+script server "task\\江陵府\\补寻访鬼卜子的奖励.txt" vpath "\\Task\\江陵府\\补寻访鬼卜子的奖励.txt" {
+    @1 proc Main {
+        @2 GiveItem("《冥冥定数》", 1)
+    } @3
+}

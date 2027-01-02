@@ -1,0 +1,32 @@
+// Migrated from task\江陵府\李龙极奖励5.txt
+#[source(path = "Usr/GameServer/Task/江陵府/李龙极奖励5.txt", sha256 = "1859396173dd307f5452e775f60a8794c99b74b0daab352b60b1c3757d1d8fed", bytes = 556, encoding = "utf-8-sig")]
+script server "task\\江陵府\\李龙极奖励5.txt" vpath "\\Task\\江陵府\\李龙极奖励5.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 59) {
+            @4 return
+        } @5
+        @6 GetTaskLog($此恨无期)
+        @7 if ($此恨无期 == 2) {
+            @8 GetItem("丹凤锦佩", 1, $dfjp)
+            @9 if ($dfjp < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("丹凤锦佩", 1)
+            @13 GiveItem("蛇胆酒", 10)
+            @14 GiveGold(870)
+            @15 AddExp(66000)
+            @16 AddFame(1)
+            @17 SetTaskLog($此恨无期, 3)
+            @18 SetTaskVar($此恨无期, 4)
+            @19 DelTaskVar("长生故殿")
+            @20 DelTaskVar("无人私语")
+            @21 DelTaskVar("比翼空愿")
+            @22 DelTaskVar("连理难依")
+            @23 DelTaskVar("天长有尽")
+            @24 DelTaskVar("此恨无期")
+            @25 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @26 return
+        } @27
+    } @28
+}

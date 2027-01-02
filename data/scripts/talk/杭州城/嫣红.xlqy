@@ -1,0 +1,7 @@
+// Migrated from talk\杭州城\嫣红.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/嫣红.txt", sha256 = "5eba7ed15be8ec41726af8c14abf6bf8d856028e9c358bb4562a925c6c3fa09e", bytes = 113, encoding = "utf-8-sig")]
+on_talk npc("杭州城/嫣红") id "talk\\杭州城\\嫣红.txt" vpath "\\Talk\\杭州城\\嫣红.txt" {
+    @1 proc Main {
+        @2 say("嫣红", "苦恨年年压金线,为他人做嫁衣裳.", portrait = "\\head\\城镇\\小姐\\004.Img", id = "b8dc305f31a010f9cd3eface")
+    } @3
+}

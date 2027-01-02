@@ -9,6 +9,7 @@ script server "task\\主线任务\\太公佑奖励.txt" vpath "\\Task\\主线任
         } @5
         @7 GetTeamNum($人数)
         @8 if ($人数 != 2) {
+            @9 TellTwoPersonQuest()
             @9 return
         } @10
         @11 GetSex($Sex)

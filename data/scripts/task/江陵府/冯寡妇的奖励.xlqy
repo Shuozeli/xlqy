@@ -1,0 +1,24 @@
+// Migrated from task\江陵府\冯寡妇的奖励.txt
+#[source(path = "Usr/GameServer/Task/江陵府/冯寡妇的奖励.txt", sha256 = "3686610d386d892fa2169920ed94a44aaed90f2fabb0aff39f30037f4876ddf2", bytes = 333, encoding = "utf-8-sig")]
+script server "task\\江陵府\\冯寡妇的奖励.txt" vpath "\\Task\\江陵府\\冯寡妇的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 52) {
+            @4 return
+        } @5
+        @6 GetTaskLog($祸不单行)
+        @7 if ($祸不单行 == 0) {
+            @8 GetItem("灵柩", 1, $lj)
+            @9 if ($lj < 1) {
+                @10 return
+            } @11
+            @12 TakeItem("灵柩", 1)
+            @13 AddExp(44000)
+            @14 AddFame(1)
+            @15 SetTaskLog($祸不单行, 1)
+            @16 SetTaskVar($祸不单行, 2)
+            @17 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @19 return
+        } @20
+    } @21
+}

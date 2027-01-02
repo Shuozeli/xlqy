@@ -1,0 +1,41 @@
+// Migrated from task\杭州城\手足情深化干戈的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/手足情深化干戈的奖励.txt", sha256 = "50d16da9d2a15bdf84960cd1c17a5e9ac3b17c08754ac1f50605d712e81fa554", bytes = 797, encoding = "utf-8-sig")]
+script server "task\\杭州城\\手足情深化干戈的奖励.txt" vpath "\\Task\\杭州城\\手足情深化干戈的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($l)
+        @3 if ($l < 35) {
+            @4 return
+        } @5
+        @7 GetTaskLog($手足情深化干戈)
+        @9 if ($手足情深化干戈 == 0) {
+            @10 SetTaskLog($手足情深化干戈, 1)
+            @11 return
+        } @12
+        @14 if ($手足情深化干戈 == 1) {
+            @15 SetTaskLog($手足情深化干戈, 2)
+            @16 return
+        } @17
+        @19 if ($手足情深化干戈 == 2) {
+            @20 SetTaskLog($手足情深化干戈, 3)
+            @21 return
+        } @22
+        @24 if ($手足情深化干戈 == 3) {
+            @25 SetTaskLog($手足情深化干戈, 4)
+            @26 return
+        } @27
+        @29 if ($手足情深化干戈 == 4) {
+            @30 SetTaskLog($手足情深化干戈, 5)
+            @31 return
+        } @32
+        @34 if ($手足情深化干戈 == 5) {
+            @35 SetTaskLog($手足情深化干戈, 6)
+            @36 return
+        } @37
+        @40 if ($手足情深化干戈 == 6) {
+            @41 SetTaskLog($手足情深化干戈, 7)
+            @42 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @43 GiveItem("莫再提的信物", 1)
+            @44 return
+        } @45
+    } @47
+}

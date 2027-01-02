@@ -1,0 +1,49 @@
+// Migrated from talk\杭州城\冯老伯.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/冯老伯.txt", sha256 = "6f9be7e8dc04584a46ac0626db15df64eb567e26a203f1fc0372ab62e0856b3e", bytes = 2132, encoding = "utf-8-sig")]
+on_talk npc("杭州城/冯老伯") id "talk\\杭州城\\冯老伯.txt" vpath "\\Talk\\杭州城\\冯老伯.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("【启缘篇】红蚂蚁粉", $tmp)
+        @3 if ($tmp >= 1) {
+            @4 say("冯老伯", "多谢你了,年轻人,我的腿已经好多了!", portrait = "\\head\\城镇\\老人\\009.Img", id = "de63ea9d782eabfe53d22cc3")
+            @5 return
+        } @6
+        @8 if ($收集红蚂蚁粉 == 0) {
+            @9 say("冯老伯", "唉,这岁数一大了,腿脚就不好,走两步都难.", portrait = "\\head\\城镇\\老人\\009.Img", id = "21ddc5694044972bfac17dd0")
+            @10 say("主角", "老伯,有什么需要我帮忙的吗?", portrait = "主角", id = "1256725be7ec3f5504c314e4")
+            @11 say("冯老伯", "人老了,这身体就容易出毛病,我的风湿又犯了!", portrait = "\\head\\城镇\\老人\\009.Img", id = "f1961decb8d55f8424476e10")
+            @12 say("主角", "那我去帮您请郎中看看吧!", portrait = "主角", id = "8bd051385b27e7f8218ba7f0")
+            @13 say("冯老伯", "我有一个祖传药方是专门治风湿的,可是缺少了一味<color=255,128,0>红蚂蚁粉</color>,如果你能帮我找来一些就好了.", portrait = "\\head\\城镇\\老人\\009.Img", id = "ebba4e032d39dca20c49b64c")
+            @14 prompt_choice(speaker = "主角", portrait = "主角", id = "8dae33523648f29d01a3cffd", [1 => ("4fa66d600dd505aeab8d7e06", "好,我这就去帮你找."), 2 => ("8b501a067a06bb2b81d09e8f", "蚂蚁?我最讨厌虫子,还是算了吧.")], args = ["主角", "主角", "好,我这就去帮你找.", "蚂蚁?我最讨厌虫子,还是算了吧.", ""])
+            @15 read_choice($Sel)
+            @16 if ($Sel == 1) {
+                @17 say("冯老伯", "城外有一些<color=255,128,0>红蚂蚁</color>,杀死它们就有机会得到红蚂蚁粉!帮我搜集<color=255,128,0>五包红蚂蚁粉</color>吧.", portrait = "\\head\\城镇\\老人\\009.Img", id = "6658c89896f178c25e964ea9")
+                @18 say("主角", "好,我去去就来!", portrait = "主角", id = "71fa80e73392fb2a406649ed")
+                @19 SetTaskVar($收集红蚂蚁粉, 1)
+                @20 AddTaskLog("【启缘篇】红蚂蚁粉")
+                @21 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @22 return
+            } @23
+            @24 return
+        } @25
+        @26 if ($收集红蚂蚁粉 == 1) {
+            @27 GetItem("红蚂蚁粉", 1, $tmp)
+            @28 if ($tmp < 5) {
+                @29 say("冯老伯", "我的腿真是很疼呢,<color=255,128,0>五包红蚂蚁粉</color>还没找到?城郊就有很多,拜托你了!", portrait = "\\head\\城镇\\老人\\009.Img", id = "374b292fba445f8568f8e7ad")
+                @30 return
+            } @31
+            @32 if ($tmp >= 5) {
+                @33 say("冯老伯", "太好了,就是这种红蚂蚁粉!谢谢你,好心的年轻人.", portrait = "\\head\\城镇\\老人\\009.Img", id = "cf10bf384bf51632af3f30c3")
+                @34 say("主角", "举手之劳,老伯毋须客气。", portrait = "主角", id = "4d9a49875cc97e44e555323b")
+                @37 run_task("\\task\\杭州城\\红蚂蚁粉.txt", target = "task\\杭州城\\红蚂蚁粉.txt", resolution = "resolved")
+                @38 SetTaskVar($收集红蚂蚁粉, 2)
+                @39 return
+            } @40
+            @41 return
+        } @42
+        @43 if ($收集红蚂蚁粉 == 2) {
+            @44 say("冯老伯", "多谢你了,年轻人,我的腿已经好多了!", portrait = "\\head\\城镇\\老人\\009.Img", id = "00be27aa6375a9196f51ce61")
+            @45 return
+        } @46
+        @47 say("冯老伯", "唉,这岁数一大了,腿脚就不好,走两步都难.", portrait = "\\head\\城镇\\老人\\009.Img", id = "f541be7f241a038cb0bd20ed")
+    } @48
+}

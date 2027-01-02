@@ -1,0 +1,23 @@
+// Migrated from talk\仙霞岭秘道\赵开.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/仙霞岭秘道/赵开.txt", sha256 = "a0a6368f30ceee529a0c7d9bcf499a24f89da097d09447794d16d181234a1df8", bytes = 1383, encoding = "utf-8-sig")]
+on_talk npc("仙霞岭秘道/赵开") id "talk\\仙霞岭秘道\\赵开.txt" vpath "\\Talk\\仙霞岭秘道\\赵开.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 20) {
+            @4 return
+        } @5
+        @7 if ($南湘之戒 == 1) {
+            @9 say("主角", "你是赵开，我正到处找你呢？怎么？你受伤了？", portrait = "主角", id = "7c99329362249873dde25636")
+            @10 say("赵开", "是啊，刚才受一群强盗围攻，虽杀退了强盗，可我的兄弟赵鸣却被强盗所杀。", portrait = "\\Head\\主角\\男主角\\006.Img", id = "58dbfcd47cf43e190401cf99")
+            @12 say("主角", "(哎~想不到，我还是来晚一步。)", portrait = "主角", id = "c5a33892cf620d100b8b8925")
+            @13 say("赵开", "这是我兄弟临死之前留下的信，其他事情我也不知道。信你先带走吧，想我也别无可恋，伤好之后就转回大漠。", portrait = "\\Head\\主角\\男主角\\006.Img", id = "6b1e73de2adfba5b58d29d57")
+            @16 FadeOut()
+            @17 say("", "赵开之书内容：致远弟亲启，愚兄久居塞外，于某日，不幸陷于流沙，自认吾命休矣，然偶遇古城于沙丘之下。巧得南冥之戒，兄知汝好金石。特不远千里带来赠予汝。谁料行至仙霞岭密道，遇强盗将愚兄击伤。与兄同行之人全部被杀掉。南冥之戒也已落于贼人之手。兄伤重，也将不久于人世，还望卿能找回此物。不能再与弟一同共饮，实为平生憾事!呜呼~! ", id = "0b896af5366629a311f5da9d")
+            @18 FadeIn()
+            @19 say("主角", "(看来这件事，只能先回去问问<color=255,128,0>慧明方丈</color>了!)", portrait = "主角", id = "889433083e16a944b3f3f03c")
+            @20 run_task("\\Task\\主线任务\\南湘之戒奖励.txt", target = "task\\主线任务\\南湘之戒奖励.txt", resolution = "resolved")
+            @21 return
+        } @22
+        @23 say("赵开", "没想到出门一趟让我损失这么大...", portrait = "\\Head\\主角\\男主角\\006.Img", id = "7e2a8942d6217aa4f12ac873")
+    } @24
+}

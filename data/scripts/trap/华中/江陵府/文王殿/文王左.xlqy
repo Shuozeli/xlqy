@@ -1,0 +1,13 @@
+// Migrated from trap\华中\江陵府\文王殿\文王左.txt
+#[source(path = "Usr/GameServer/Trap/华中/江陵府/文王殿/文王左.txt", sha256 = "9c594ee298113f3cb746bfccf1dd0b3290b6feabceba5e0fd9b1ac09b3fc49e9", bytes = 128, encoding = "utf-8-sig")]
+script server "trap\\华中\\江陵府\\文王殿\\文王左.txt" vpath "\\Trap\\华中\\江陵府\\文王殿\\文王左.txt" {
+    @1 proc Main {
+        @3 SpcInTrap($In)
+        @4 if ($In == 0) {
+            @5 return
+        } @6
+        @8 LoadMap("\\map\\华东\\杭州城.map")
+        @9 Stand(7094, 7366, 5)
+        @10 FadeIn()
+    } @12
+}

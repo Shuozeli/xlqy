@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\飞剑追魂.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/飞剑追魂.txt", sha256 = "09f95d030208ded0cb6b5f016b4ae316a514f1895d4b3fd69846b91bd5466ab4", bytes = 166, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\飞剑追魂.txt" vpath "\\Task\\技能\\战斗技能\\飞剑追魂.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 20) {
+            @4 return
+        } @5
+        @6 TakeGold(20)
+        @9 AddSkill("\\Skill\\道家\\剑术\\006.txt")
+        @10 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @11
+}

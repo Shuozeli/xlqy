@@ -1,0 +1,18 @@
+// Migrated from talk\杭州城\宠物商人.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/宠物商人.txt", sha256 = "06a52973de9077eebfeeb12c6a0526e41f52e1047912bd2a0ea9b6e2924257b6", bytes = 398, encoding = "utf-8-sig")]
+on_talk npc("杭州城/宠物商人") id "talk\\杭州城\\宠物商人.txt" vpath "\\Talk\\杭州城\\宠物商人.txt" {
+    @1 proc Main {
+        @2 say("宠物商人", "你好，有什么需要帮忙的吗？", portrait = "\\head\\城镇\\小姐\\038.Img", id = "353e84c36f66585263c220b4")
+        @3 prompt_choice(speaker = "主角", portrait = "主角", id = "279bb49f6a2ae3cd688508fd", [1 => ("e2eef2b74b19eb46d5d3da3d", "我要购买宠物"), 2 => ("d3f3e0cf35edf5593041bfed", "我要复活宠物"), 3 => ("7c1820e07c421088f073957b", "我要驯化宠物")])
+        @4 read_choice($Res)
+        @5 if ($Res == 1) {
+            @6 Shop("\\shop\\杭州城\\宠物.txt")
+        } @7
+        @8 if ($Res == 2) {
+            @9 SendCommand("复活宠物", "") @raw("SendCommand(\"复活宠物\",\"\");")
+        } @10
+        @11 if ($Res == 3) {
+            @12 SendCommand("驯服宠物", "") @raw("SendCommand(\"驯服宠物\",\"\");")
+        } @13
+    } @14
+}

@@ -1,0 +1,31 @@
+// Migrated from task\杭州城\鲁南的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/鲁南的奖励.txt", sha256 = "aaf2823aec0c68e6bb034203b06bf69805440fd10c37013b6070a882b9acfa96", bytes = 490, encoding = "utf-8-sig")]
+script server "task\\杭州城\\鲁南的奖励.txt" vpath "\\Task\\杭州城\\鲁南的奖励.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($制造师鲁南)
+        @3 GetLevel($l)
+        @4 if ($l < 29) {
+            @5 return
+        } @6
+        @8 if ($制造师鲁南 == 0) {
+            @9 GetItem("蝙蝠翼", 10, $win)
+            @10 GetItem("蝙蝠骨", 10, $bon)
+            @11 if ($win < 10) {
+                @12 return
+            } @13
+            @14 if ($bon < 10) {
+                @15 return
+            } @16
+            @17 TakeItem("蝙蝠翼", 10)
+            @18 TakeItem("蝙蝠骨", 10)
+            @19 GiveGold(120)
+            @20 AddExp(12350)
+            @21 AddFame(1)
+            @22 GiveItem("雪里烧", 1)
+            @23 SetTaskLog($制造师鲁南, 1)
+            @24 SetTaskVar($制造师鲁南, 2)
+            @25 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @27 return
+        } @28
+    } @29
+}

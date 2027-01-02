@@ -1,0 +1,56 @@
+// Migrated from talk\杭州城\范宽.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/范宽.txt", sha256 = "073bc875c26735957ff7219a1079e2798dd36b622ca139fecc3b0bb6e9fe1bc5", bytes = 2445, encoding = "utf-8-sig")]
+on_talk npc("杭州城/范宽") id "talk\\杭州城\\范宽.txt" vpath "\\Talk\\杭州城\\范宽.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 44) {
+            @4 say("范宽", "不炼金丹不坐禅,不为商贾不耕田.闲来写得青山卖,不使人间造孽钱.", portrait = "\\Head\\城镇\\老爷\\008.Img", id = "69437d4891b51eeeb498b78a")
+            @5 return
+        } @6
+        @7 if ($龙女奇缘 < 2) {
+            @8 say("范宽", "不炼金丹不坐禅,不为商贾不耕田.闲来写得青山卖,不使人间造孽钱.", portrait = "\\Head\\城镇\\老爷\\008.Img", id = "32f62f37f207d07c1f774c9a")
+            @9 return
+        } @10
+        @11 if ($龙女奇缘 == 2) {
+            @12 say("范宽", "哈哈哈,我这幅画原本平常,盛名之下,其实难副.王公贵胄,神仙精怪,求者甚众,我不与之,因为他们只是附庸风雅罢了.今日既然能成就一桩姻缘,我当以画相赠.但需要你为我寻来<color=10,250,200>1颗龙珠</color>.我要为内子治病,龙珠需为药引.", portrait = "\\Head\\城镇\\老爷\\008.Img", id = "2d12116e141285baa43ea9c1")
+            @13 say("主角", "谢谢范先生成全,我马上去寻那龙珠.", portrait = "主角", id = "41ff83429a609413c77f2d98")
+            @14 run_task("\\Task\\杭州城\\范宽的奖励.txt", target = "task\\杭州城\\范宽的奖励.txt", resolution = "resolved")
+            @15 return
+        } @16
+        @17 if ($龙女奇缘 == 3) {
+            @18 GetItem("龙珠", 1, $lz)
+            @19 if ($lz < 1) {
+                @20 say("范宽", "<color=10,250,200>1颗龙珠</color>真的不好找,难为少侠了!", portrait = "\\Head\\城镇\\老爷\\008.Img", id = "5f229889ea1a25d4c57601a9")
+                @21 return
+            } @22
+            @23 say("范宽", "我不求此画能传后世,但求能成人之美.希望这幅拙作能成就裴秀才和小龙女的姻缘.", portrait = "\\Head\\城镇\\老爷\\008.Img", id = "715bbd56585aff940f2a1b39")
+            @24 say("主角", "谢谢范先生,以范先生之德才,必当名传青史.", portrait = "主角", id = "13dc582456e3e1b3920307f3")
+            @25 run_task("\\Task\\杭州城\\范宽的奖励.txt", target = "task\\杭州城\\范宽的奖励.txt", resolution = "resolved")
+            @26 return
+        } @27
+        @29 if ($龙女奇缘 == 4) {
+            @30 GetItem("溪山行旅图", 1, $xsxl)
+            @31 if ($xsxl > 0) {
+                @32 say("范宽", "生平画笔兼诗笔,踪迹花边与柳边.镜里形骸春共老,灯前夫妇月同圆.", portrait = "\\Head\\城镇\\老爷\\008.Img", id = "e2343895c9b28a076e4a7f50")
+                @33 return
+            } @34
+            @35 say("范宽", "怎么?忘了拿画?赶快拿去成全裴秀才和小龙女吧!不要在我这里耽搁.", portrait = "\\Head\\城镇\\老爷\\008.Img", id = "9aa2bebffaee0a0c2e882ea6")
+            @36 run_task("\\Task\\杭州城\\补溪山行旅图.txt", target = "task\\杭州城\\补溪山行旅图.txt", resolution = "resolved")
+            @37 return
+        } @38
+        @40 if ($龙女奇缘 == 5) {
+            @41 GetItem("溪山行旅图", 1, $xsxl)
+            @42 if ($xsxl > 0) {
+                @43 say("范宽", "生平画笔兼诗笔,踪迹花边与柳边.镜里形骸春共老,灯前夫妇月同圆.", portrait = "\\Head\\城镇\\老爷\\008.Img", id = "a6c2f60e9050c0258d54a57a")
+                @44 return
+            } @45
+            @46 say("范宽", "怎么?忘了拿画?赶快拿去成全裴秀才和小龙女吧!不要在我这里耽搁.", portrait = "\\Head\\城镇\\老爷\\008.Img", id = "a90adda856e03c1fc1d37a7d")
+            @47 run_task("\\Task\\杭州城\\补溪山行旅图.txt", target = "task\\杭州城\\补溪山行旅图.txt", resolution = "resolved")
+            @48 return
+        } @49
+        @51 if ($龙女奇缘 > 5) {
+            @52 say("范宽", "生平画笔兼诗笔,踪迹花边与柳边.镜里形骸春共老,灯前夫妇月同圆.", portrait = "\\Head\\城镇\\老爷\\008.Img", id = "06b3d84bfba206ce5dd4e8a3")
+            @53 return
+        } @54
+    } @55
+}

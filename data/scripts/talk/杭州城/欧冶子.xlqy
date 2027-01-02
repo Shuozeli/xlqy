@@ -1,0 +1,33 @@
+// Migrated from talk\杭州城\欧冶子.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\欧冶子.txt", sha256 = "d2593bcffe57afdf6b23e89051fdb50955b939da69989d8de2657390d87d8ec7", bytes = 4274, encoding = "gb18030")]
+#[keep_raw]
+on_talk npc("杭州城/欧冶子") id "talk\\杭州城\\欧冶子.txt" vpath "\\Talk\\杭州城\\欧冶子.txt" {
+    @1 proc Main @raw("ProcMain") {
+        @2 prompt_choice(speaker = "主角", portrait = "主角", id = "ffcfdec82704d1894e936a60", [1 => ("49bb77ef98860e824f4e19af", "强化装备"), 2 => ("211e67f0ab8eafa22ddd6f32", "升级装备")], args = ["主角", "主角", "强化装备", "升级装备", ""]) @raw("Select(\"主角\",\"主角\",\"强化装备\",\"升级装备\",\"\")")
+        @3 read_choice($S) @raw("GetSelection($S)")
+        @4 if ($S == 1) @raw("If($S == 1)") {
+            @5 call A @raw("Call A")
+            @6 return @raw("Return")
+        } @7 @raw("EndIf")
+        @8 if ($S == 2) @raw("If($S == 2)") {
+            @9 call B @raw("Call B")
+            @10 return @raw("Return")
+        } @11 @raw("EndIf")
+    } @12 @raw("EndProc")
+    @13 proc A @raw("Proc A") {
+        @26 PromptEnhanceItem() @raw("PromptEnhanceItem()")
+    } @27 @raw("EndProc")
+    @29 proc B @raw("Proc B") {
+        @30 say("欧冶子", "最近发现升级宝石可以提升装备的等级，将原来的装备提升到下个阶段的装备，不同的升级宝石对应不同品类的装备，而不同的升级宝石也可以通过合成功能提升为更好的升级宝石", portrait = "\\Head\\城镇\\铁匠\\003.img", id = "9726076bfb0c22e0bb4c589d") @raw("Talk(\"\\Head\\城镇\\铁匠\\003.img\",\"欧冶子\",\"最近发现升级宝石可以提升装备的等级，将原来的装备提升到下个阶段的装备，不同的升级宝石对应不同品类的装备，而不同的升级宝石也可以通过合成功能提升为更好的升级宝石\")")
+        @31 prompt_choice(speaker = "主角", portrait = "主角", id = "b5aa3f82c2158ba2363b628e", [1 => ("b054651b5d24253ef2a02876", "我想详细了解一下升级宝石和升级装备"), 2 => ("d7236f84dc87658975a77b51", "我要升级装备"), 3 => ("c6cb948bad4b15fba2198b88", "我只是来看看")]) @raw("Select(\"主角\",\"主角\",\"我想详细了解一下升级宝石和升级装备\",\"我要升级装备\",\"我只是来看看\")")
+        @32 read_choice($S) @raw("GetSelection($S)")
+        @33 if ($S == 1) @raw("If($S == 1)") {
+            @34 say("欧冶子", "升级宝石分为破碎升级宝石、普通升级宝石、精致升级宝石、无瑕升级宝石、完美升级宝石五种，分别用来提升凡、法、宝、仙、神的装备，而不同等级的装备提升所需要的各类升级宝石数目又有所不同", portrait = "\\Head\\城镇\\铁匠\\003.img", id = "3ea9c36881702207929db3ed") @raw("Talk(\"\\Head\\城镇\\铁匠\\003.img\",\"欧冶子\",\"升级宝石分为破碎升级宝石、普通升级宝石、精致升级宝石、无瑕升级宝石、完美升级宝石五种，分别用来提升凡、法、宝、仙、神的装备，而不同等级的装备提升所需要的各类升级宝石数目又有所不同\") ")
+            @35 return @raw("Return")
+        } @36 @raw("EndIf")
+        @37 if ($S == 2) @raw("If($S == 2)") {
+            @144 OpenEquipmentUpgrade() @raw("OpenEquipmentUpgrade()")
+            @140 return @raw("Return")
+        } @141 @raw("EndIf")
+    } @143 @raw("EndProc")
+}

@@ -1,0 +1,52 @@
+// Migrated from task\江陵府\虞定国的奖励2.txt
+#[source(path = "Usr/GameServer/Task/江陵府/虞定国的奖励2.txt", sha256 = "c12d3f24cf3755d78a9236912e26c5bc1d460b75af8b70da146eb32560dca99b", bytes = 872, encoding = "utf-8-sig")]
+script server "task\\江陵府\\虞定国的奖励2.txt" vpath "\\Task\\江陵府\\虞定国的奖励2.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 53) {
+            @4 return
+        } @5
+        @6 GetTaskLog($将功补过)
+        @7 if ($将功补过 == 0) {
+            @8 GetItem("蜈蚣卵", 18, $wgl)
+            @9 if ($wgl < 18) {
+                @10 return
+            } @11
+            @12 TakeItem("蜈蚣卵", 18)
+            @13 GiveGold(500)
+            @14 AddExp(47000)
+            @15 AddFame(1)
+            @16 GetSex($S)
+            @17 GetProfession($P)
+            @18 if ($S == 0) {
+                @19 if ($P == 1) {
+                    @20 GiveTaskItem("佛法之杖", 1, 0, 5513224)
+                } @21
+                @22 if ($P == 2) {
+                    @23 GiveTaskItem("幽冥剑", 1, 0, 5513224)
+                } @24
+                @25 if ($P == 0) {
+                    @26 GiveTaskItem("闪电刀", 1, 0, 3416065)
+                } @27
+            } @28
+            @29 if ($S == 1) {
+                @30 if ($P == 1) {
+                    @31 GiveTaskItem("轮回法杖", 1, 0, 5513224)
+                } @32
+                @33 if ($P == 2) {
+                    @34 GiveTaskItem("天雷剑", 1, 0, 5513224)
+                } @35
+                @36 if ($P == 0) {
+                    @37 GiveTaskItem("修罗刀", 1, 0, 3416065)
+                } @38
+            } @39
+            @40 SetTaskLog($将功补过, 1)
+            @41 SetTaskVar($将功补过, 2)
+            @42 AddEffect("\\Skill\\效果\\任务\\004.txt")
+            @43 DelTaskVar("忘恩负义")
+            @44 DelTaskVar("假作真时")
+            @45 DelTaskVar("将功补过")
+            @46 return
+        } @47
+    } @48
+}

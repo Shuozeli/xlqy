@@ -1,0 +1,53 @@
+// Migrated from talk\太湖\陶寡妇.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/太湖/陶寡妇.txt", sha256 = "c7051d4166c317e4aaf8f58e96a908ddd2100682b4fc728f7522d2117f07b655", bytes = 2098, encoding = "utf-8-sig")]
+on_talk npc("太湖/陶寡妇") id "talk\\太湖\\陶寡妇.txt" vpath "\\Talk\\太湖\\陶寡妇.txt" {
+    @1 proc Main {
+        @2 GetLevel($等级)
+        @3 if ($等级 < 44) {
+            @4 say("陶寡妇", "奴家真是命苦!", portrait = "\\head\\城镇\\夫人\\016.Img", id = "6f67bd264d20c1e49659eda0")
+            @5 return
+        } @6
+        @7 if ($市井无赖 < 2) {
+            @8 say("陶寡妇", "一个都没剩,这日子可怎么过啊!", portrait = "\\head\\城镇\\夫人\\016.Img", id = "a9e9502f8b0f28f6c0bb4434")
+            @9 return
+        } @10
+        @11 if ($除恶逞凶 == 0) {
+            @12 say("陶寡妇", "一个都没剩,这日子可怎么过啊!", portrait = "\\head\\城镇\\夫人\\016.Img", id = "768e68b069457c1b03635506")
+            @13 say("主角", "大嫂为何叹气?有什么我可以帮忙的吗?", portrait = "主角", id = "a4e271e6aff62107e4c5341a")
+            @14 say("陶寡妇", "昨晚下了暴雨,我没有出门.早上才发现有人把我家在太湖养殖螃蟹龙虾的护网扯坏了,养的虾蟹全跑了.", portrait = "\\head\\城镇\\夫人\\016.Img", id = "ab82f4e0b5da89e4741f9ca7")
+            @15 say("主角", "会不会是暴雨冲开的呢?", portrait = "主角", id = "a15b25784e1d120534707152")
+            @16 say("陶寡妇", "我去看过了,是刀子割开的痕迹,不会有错的.一家老小就指望这些虾蟹过活,这是绝我的生路啊!", portrait = "\\head\\城镇\\夫人\\016.Img", id = "07dc817f673d9de8ba124b29")
+            @17 prompt_choice(speaker = "主角", portrait = "主角", id = "65fa8093ee271eba339f86ef", [1 => ("06393184f0bd65856db6deca", "帮助陶寡妇讨回公道."), 2 => ("466c3a34521ed05d3ffa443c", "这件事我管不了.")], args = ["主角", "主角", "帮助陶寡妇讨回公道.", "这件事我管不了.", ""])
+            @18 read_choice($Sel)
+            @19 if ($Sel == 1) {
+                @20 say("主角", "大嫂莫急,我想我知道是谁干的了.张逞这个无赖,我非打断他的肋骨给你出气.", portrait = "主角", id = "35047fa0ba90601ddd55a8fe")
+                @21 SetTaskVar($除恶逞凶, 1)
+                @22 AddTaskLog("除恶逞凶")
+                @23 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @24 return
+            } @25
+            @26 if ($Sel == 2) {
+                @27 say("主角", "事情已经出了,大嫂以后要多留意才是,告辞了!", portrait = "主角", id = "e81f3b881c13ce08fd19fc93")
+                @28 say("陶寡妇", "唉,一家老小都指着奴家吃饭,这可怎么活啊?", portrait = "\\head\\城镇\\夫人\\016.Img", id = "2379374b9b70d4af6d978cdf")
+                @29 return
+            } @30
+        } @31
+        @32 if ($除恶逞凶 == 1) {
+            @33 say("陶寡妇", "请少侠为奴家做主!", portrait = "\\head\\城镇\\夫人\\016.Img", id = "ad7ff84f598ceb0f2ca1d957")
+            @34 return
+        } @35
+        @36 if ($除恶逞凶 == 2) {
+            @37 say("陶寡妇", "请少侠为奴家做主!", portrait = "\\head\\城镇\\夫人\\016.Img", id = "085ce2d94107300801e2b6a6")
+            @38 return
+        } @39
+        @40 if ($除恶逞凶 == 3) {
+            @41 say("陶寡妇", "谢谢恩公大德,奴家无以为报,这个护腕是相公生前用过的,送给恩公吧!", portrait = "\\head\\城镇\\夫人\\016.Img", id = "bb0bad064a36362f06437a36")
+            @42 run_task("\\Task\\杭州城\\陶寡妇的奖励.txt", target = "task\\杭州城\\陶寡妇的奖励.txt", resolution = "resolved")
+            @43 return
+        } @44
+        @45 if ($除恶逞凶 > 3) {
+            @46 say("陶寡妇", "谢谢少侠大恩,那个张逞没有再来找麻烦.", portrait = "\\head\\城镇\\夫人\\016.Img", id = "dd41f8ab0e83ceb047d0c507")
+            @47 return
+        } @48
+    } @49
+}

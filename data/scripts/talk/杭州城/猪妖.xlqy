@@ -1,0 +1,26 @@
+// Migrated from talk\杭州城\猪妖.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/杭州城/猪妖.txt", sha256 = "64306ac743cc72f16ad19432089f60d4eb17b998e5cfb1eeb6122c800fcc02f8", bytes = 761, encoding = "utf-8-sig")]
+on_talk npc("杭州城/猪妖") id "talk\\杭州城\\猪妖.txt" vpath "\\Talk\\杭州城\\猪妖.txt" {
+    @1 proc Main {
+        @2 GetBodyChange($kind, $file)
+        @3 if ($kind != 1) {
+            @4 say("猪妖", "￥％&@#！", id = "9633ce8d0518a9360dc94d1c")
+            @5 return
+        } @6
+        @7 if ($file != 7 @raw("007")) {
+            @8 say("猪妖", "￥％&@#！", id = "87cf5c79fcfda5bd44f8fe39")
+            @9 return
+        } @10
+        @11 GetItem("腐木", 10, $腐木)
+        @12 if ($腐木 < 10) {
+            @13 say("猪妖", "10个腐木，什么时候可以得到呢？", id = "d189258ca216cf3a143fd83c")
+            @14 return
+        } @15
+        @16 say("猪妖", "10个腐木，什么时候可以得到呢？", id = "c66b373f5058919d5181addb")
+        @17 say("主角", "你要腐木干什么？又不能吃？", portrait = "主角", id = "5c3a63bbba922cf697a7f7f4")
+        @18 say("猪妖", "为什么总是要吃？我要把我的窝弄得舒舒服服的，当然就需要腐木。", id = "1dc821f69dc69afcf39da859")
+        @19 say("主角", "原来这样啊，给你10个腐木。", portrait = "主角", id = "0d9213c9ebb77b3d37f53946")
+        @20 say("猪妖", "太棒了，我终于有舒服的窝了，这个就当奖励送你了。", id = "d907d2f61d92ef62132094d2")
+        @21 run_task("\\task\\活动\\猪妖奖励.txt", target = "task\\活动\\猪妖奖励.txt", resolution = "missing")
+    } @22
+}

@@ -1,0 +1,25 @@
+// Migrated from task\杭州城\魂归故里的奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/魂归故里的奖励.txt", sha256 = "4aee6034c5a9813d4dac7cdab86c1cca39cc87e7aba5640ccc2878178701af7b", bytes = 348, encoding = "utf-8-sig")]
+script server "task\\杭州城\\魂归故里的奖励.txt" vpath "\\Task\\杭州城\\魂归故里的奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 31) {
+            @4 return
+        } @5
+        @6 GetTaskLog($魂归故里)
+        @7 if ($魂归故里 == 0) {
+            @8 GetItem("残骸", 20, $ch)
+            @9 if ($ch < 20) {
+                @10 return
+            } @11
+            @12 TakeItem("残骸", 20)
+            @13 GiveGold(70)
+            @14 AddExp(11350)
+            @15 AddFame(1)
+            @16 SetTaskLog($魂归故里, 1)
+            @17 SetTaskVar($魂归故里, 2)
+            @18 AddEffect("\\Skill\\效果\\任务\\003.txt")
+            @19 return
+        } @20
+    } @21
+}

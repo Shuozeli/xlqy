@@ -1,0 +1,145 @@
+// Migrated from talk\江陵府\黄雷子.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/江陵府/黄雷子.txt", sha256 = "0db68c8ec87cf45a89236a6e5f56b6c97ff7ff79a5f96bf8bf046ff02ef8aee6", bytes = 7054, encoding = "utf-8-sig")]
+on_talk npc("江陵府/黄雷子") id "talk\\江陵府\\黄雷子.txt" vpath "\\Talk\\江陵府\\黄雷子.txt" {
+    @1 proc Main {
+        @3 GetClassType($ct)
+        @5 if ($ct == 0) {
+            @6 say("黄雷子", "哇呀呀！气死我了！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "319a4b32009cb029ec17c750")
+            @7 return
+        } @8
+        @10 if ($ct == 1) {
+            @11 call A
+            @12 return
+        } @13
+        @15 if ($ct == 2) {
+            @16 call B
+            @18 return
+        } @19
+    } @20
+    @25 proc A {
+        @27 if ($尽释前嫌 < 4) {
+            @28 say("黄雷子", "事情太多,烦人啊,做都做不完。", portrait = "\\Head\\邪派\\护法\\001.Img", id = "6ac07f9e4dcfaf2041ee0d89")
+            @29 return
+        } @30
+        @32 if ($霹雳黄雷 == 0) {
+            @33 say("黄雷子", "你是什么人！敢来扰我清梦！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "7c8ab509b1d50b7ad3303cd9")
+            @34 say("主角", "（哇！面相如此狰狞！飞飞仙女的老相识怎么看都像坏人啊！）前辈对不起，我是飞飞仙女派来找前辈借三座飞仙台的。", portrait = "主角", id = "aafb414a4e79f9153b1b76ee")
+            @35 say("黄雷子", "没有！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "319be0608b2c44bb33bf4f73")
+            @36 say("主角", "可是……", portrait = "主角", id = "4a3f04ecb098cca7904d5da9")
+            @37 say("黄雷子", "什么可是！闪开！再啰嗦小心我用雷劈你走！（先退下来看看动静...跟他死磕！）", portrait = "\\Head\\邪派\\护法\\001.Img", id = "695bf17d395ca1c691fac52d")
+            @38 say("主角", "是，是，我这就走。", portrait = "主角", id = "654c6528f8441961b217c01b")
+            @39 FadeOut()
+            @40 say("主角", "真是邪门了，没见过这么臭的脾气！不如我躲在这附近看看动静吧！", portrait = "主角", id = "99de01c6d8caa3aab247b93a")
+            @41 say("黄雷子", "睡也睡不着！气死老夫了！这几个猴崽子居然敢偷走老夫的<color=255,128,64>雷电杵</color>，这件事要是让赤风子这个八卦知道，一定会在江湖上加油添醋的宣扬，以后老夫面子往哪放？真是晦气！大白天猴子居然跑进城里来偷东西！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "34e25b83099bff10be39dba3")
+            @42 say("主角", "原来这个老怪物的东西被猴子偷走了，嘿嘿，猴子的话应该还在<color=255,128,64>江陵府</color>外不远有些<color=255,128,64>魔猴崽</color>，我去找找看，如果能把什么<color=255,128,64>雷电杵</color>搞到手，不信他不给我飞仙台！", portrait = "主角", id = "75751e235f1d321703aa3323")
+            @43 FadeIn()
+            @44 AddTaskLog("霹雳黄雷")
+            @45 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @46 SetTaskVar($霹雳黄雷, 1)
+            @47 return
+        } @48
+        @50 if ($霹雳黄雷 == 1) {
+            @51 GetItem("雷电杵", 1, $雷电杵)
+            @52 if ($雷电杵 < 1) {
+                @53 say("黄雷子", "闪开，别来烦我！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "0ea3c10771f62897ebfe62bf")
+                @54 return
+            } @55
+            @56 say("黄雷子", "怎么又是你？", portrait = "\\Head\\邪派\\护法\\001.Img", id = "2fb14432ba1d72144b26f55e")
+            @57 say("主角", "前辈你看这样东西...", portrait = "主角", id = "fb86779d2420397f989b6eb7")
+            @58 say("黄雷子", "雷电杵！你从哪弄到的？", portrait = "\\Head\\邪派\\护法\\001.Img", id = "77770990bd22ceb1d09f5452")
+            @59 say("主角", "我在城外爬树无意中撞见几只猴子，看到它们拿着这个什么杵在玩便夺了下来。想把它送给前辈……", portrait = "主角", id = "e8a165c379bc5d2bb9a118c9")
+            @60 say("黄雷子", "你有什么企图？", portrait = "\\Head\\邪派\\护法\\001.Img", id = "c19aca3406cf383bd682b8c3")
+            @61 say("主角", "企图？误会啊！前辈，我可是一片好心……", portrait = "主角", id = "0090e713b1ebb3ce358b196c")
+            @62 say("黄雷子", "不必多说了！我从不欠人情。刚才你说到<color=255,128,64>飞仙台</color>，总共是三座，我这里原有<color=255,128,64>铜雀台</color>，但现在借给<color=255,128,64>兰溪子</color>了。他在城外一个水洼摆弄什么仙术，你去找他要便可，就说是我要你去的。", portrait = "\\Head\\邪派\\护法\\001.Img", id = "997d8a998f85c441961f1be4")
+            @63 say("主角", "如此多谢前辈指点！", portrait = "主角", id = "4c4a887c11e67f88e6e2e444")
+            @64 say("黄雷子", "少来穷酸！你我扯平了！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "d60d86bd81d61fea97849247")
+            @65 run_task("\\Task\\主线任务\\霹雳黄雷奖励.txt", target = "task\\主线任务\\霹雳黄雷奖励.txt", resolution = "resolved")
+            @66 SetTaskVar($霹雳黄雷, 2)
+            @67 return
+        } @68
+        @70 if ($霹雳黄雷 >= 2) {
+            @71 say("黄雷子", "江陵府外的兰溪子，去找他吧。", portrait = "\\Head\\邪派\\护法\\001.Img", id = "9b18325b5bc0c29c267d1f2c")
+            @72 return
+        } @73
+        @75 say("黄雷子", "事情太多,烦人啊。", portrait = "\\Head\\邪派\\护法\\001.Img", id = "6f49b05371ddbd48e8b1d1aa")
+    } @77
+    @80 proc B {
+        @81 GetClassType($ct)
+        @82 if ($ct != 2) {
+            @83 say("黄雷子", "哇呀呀！气死我了！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "cefaec0ec812e095cb7ffae8")
+            @84 return
+        } @85
+        @86 if ($有怨必报 < 2) {
+            @87 say("黄雷子", "哇呀呀！气死我了！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "69ee864824ec0d66735288cb")
+            @88 return
+        } @89
+        @90 if ($黄雷入魔 == 0) {
+            @91 say("黄雷子", "你是什么人！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "253c455b6d9c54d21429247f")
+            @92 say("主角", "我是魔界的人！", portrait = "主角", id = "ec5d7588a060ec5f8b2e7ab1")
+            @93 say("黄雷子", "我与魔界素无瓜葛！这里不欢迎你！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "67de0775940c21b3b007a45a")
+            @94 say("主角", "我来是想请前辈加入魔界！", portrait = "主角", id = "89708383fe6e2eb778d59288")
+            @95 say("黄雷子", "休想！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "3c321ad0b8f577e570654290")
+            @96 prompt_choice(speaker = "主角", portrait = "主角", id = "a5434e9eb8489eb68fb1ae16", [1 => ("259840d2ebd34d1a31236f57", "如果前辈不从，我只好……"), 2 => ("c87faa86903ab17979a13347", "前辈再想想清楚！")], args = ["主角", "主角", "如果前辈不从，我只好……", "前辈再想想清楚！", ""])
+            @97 read_choice($Sel)
+            @98 if ($Sel == 1) {
+                @99 say("黄雷子", "你想动手！我正有气没处撒！看打！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "d81ef8a3e9c5df751e657ab7")
+                @100 SetTaskVar($黄雷入魔, 1)
+                @101 AddTaskLog("黄雷入魔")
+                @102 AddEffect("\\Skill\\效果\\任务\\006.txt")
+                @103 ResetKillNum($黄雷子)
+                @104 NpcAttack("黄雷子")
+                @105 return
+            } @106
+            @107 if ($Sel == 2) {
+                @108 say("黄雷子", "不必多说！再不走我用雷轰你走！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "0b2d1c85fa15a0d469d9fc68")
+                @109 return
+            } @110
+        } @111
+        @113 if ($黄雷入魔 == 1) {
+            @114 if ($黄雷子 < 1) {
+                @115 say("黄雷子", "我正有气没处撒！看打！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "61b8b4ce2ded644b677b68de")
+                @116 NpcAttack("黄雷子")
+                @117 return
+            } @118
+            @119 say("黄雷子", "好！功夫倒是硬得很！要有雷电杵在，我哪会输给你！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "dfa71d99b1f6ab3ed420a6bb")
+            @120 say("主角", "看来前辈不肯服我，这雷电杵何在？前辈取来再打一场便是！", portrait = "主角", id = "8235f64ba184375805baf0d9")
+            @121 say("黄雷子", "你倒是大度！我的雷电杵被一群猴崽子偷出城去了，无从找起。", portrait = "\\Head\\邪派\\护法\\001.Img", id = "97b2b17eaf0e5bc7c7617fdd")
+            @122 say("主角", "那倒未必，我去去便来。", portrait = "主角", id = "1f748bf058a56484c5bc5659")
+            @123 say("黄雷子", "随便你。", portrait = "\\Head\\邪派\\护法\\001.Img", id = "70f762c8c05afb4f29dcd44b")
+            @124 run_task("\\Task\\主线任务\\黄雷入魔的奖励.txt", target = "task\\主线任务\\黄雷入魔的奖励.txt", resolution = "resolved")
+            @125 return
+        } @126
+        @128 if ($黄雷入魔 == 2) {
+            @129 GetItem("雷电杵", 1, $ldc)
+            @130 if ($ldc < 1) {
+                @131 say("黄雷子", "这群猴崽子，竟敢偷到老子头上……气煞我也！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "73eaf7e4b01a5b957eddd424")
+                @132 return
+            } @133
+            @134 say("黄雷子", "好身手！真被你找到了！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "ab0b47752fad7bcdb9e4c69d")
+            @135 say("主角", "前辈的兵器称手了？再来打过！", portrait = "主角", id = "2451f2f15f16604d1b22ab8a")
+            @136 say("黄雷子", "哈哈哈！你倒是够爽快！这一场留到以后再打吧，你去打来二十瓶二锅头，你我痛饮一场！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "641c1a7c1818f8c1b20cfaae")
+            @137 say("主角", "正合我意！", portrait = "主角", id = "2dc0d7eba423279a49ad3197")
+            @138 run_task("\\Task\\主线任务\\黄雷入魔的奖励.txt", target = "task\\主线任务\\黄雷入魔的奖励.txt", resolution = "resolved")
+            @139 return
+        } @140
+        @142 if ($黄雷入魔 == 3) {
+            @143 GetItem("二锅头", 20, $egt)
+            @144 if ($egt < 20) {
+                @145 say("黄雷子", "你去打来二十瓶二锅头，你我痛饮一场！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "5bdf1c81ecc2daab9f4a1dc1")
+                @146 return
+            } @147
+            @148 say("黄雷子", "今日不醉不归！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "d5c49ac08c8ff5166f053998")
+            @149 say("主角", "干杯！", portrait = "主角", id = "9be5b4684dbcde112034deb8")
+            @150 FadeOut()
+            @151 say("黄雷子", "你我真是投缘，也罢，看在你的面子上，我就加入魔界了，有什么吩咐尽管找我！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "d5d20b422ee08c4b4d58cf31")
+            @152 say("主角", "多谢前辈！下一个，赤风子，好像是个很八卦的人。", portrait = "主角", id = "b27d194f2bf8aeb06d8c136f")
+            @153 run_task("\\Task\\主线任务\\黄雷入魔的奖励.txt", target = "task\\主线任务\\黄雷入魔的奖励.txt", resolution = "resolved")
+            @154 return
+        } @155
+        @157 if ($黄雷入魔 > 3) {
+            @158 say("黄雷子", "有空再来与我痛饮！", portrait = "\\Head\\邪派\\护法\\001.Img", id = "db93b8afee5e881f910df4f8")
+            @159 say("主角", "下次一定再来陪前辈喝酒！我还得找赤风子去。", portrait = "主角", id = "daa752f627658f5622e4c9a5")
+            @160 return
+        } @161
+    } @163
+}

@@ -1,0 +1,13 @@
+// Migrated from task\技能\战斗技能\洪荒之火.txt
+#[source(path = "Usr/GameServer/Task/技能/战斗技能/洪荒之火.txt", sha256 = "c4b31c4c1fa67263065fb17de5c70661b6d654f10dea6fcfd361bd9ad628112e", bytes = 170, encoding = "utf-8-sig")]
+script server "task\\技能\\战斗技能\\洪荒之火.txt" vpath "\\Task\\技能\\战斗技能\\洪荒之火.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 50000) {
+            @4 return
+        } @5
+        @6 TakeGold(50000)
+        @8 AddSkill("\\Skill\\儒家\\火系\\017.txt")
+        @9 AddEffect("\\Skill\\效果\\任务\\002.txt")
+    } @10
+}

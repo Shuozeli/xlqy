@@ -1,0 +1,23 @@
+// Migrated from talk\主角\驿站符.txt
+#[source(path = "originalxlqy2/extracted_big/talk/talk/主角/驿站符.txt", sha256 = "5ceef6b980662a2de756abd230ff6643fedff453739f507ca39c220c54540586", bytes = 565, encoding = "utf-8-sig")]
+on_talk npc("主角/驿站符") id "talk\\主角\\驿站符.txt" vpath "\\Talk\\主角\\驿站符.txt" {
+    @1 proc Main {
+        @2 ChoiceTitle("选择要去的地点") @raw("ChoiceTitle(\"选择要去的地点\");")
+        @3 AddChoice("仙霞岭", " ", "100两") @raw("AddChoice(\"仙霞岭\",\" \",\"100两\")")
+        @4 AddChoice("天台山", " ", "100两") @raw("AddChoice(\"天台山\",\" \",\"100两\")")
+        @5 AddChoice("天目山", " ", "100两") @raw("AddChoice(\"天目山\",\" \",\"100两\")")
+        @6 AddChoice("武夷山", " ", "100两") @raw("AddChoice(\"武夷山\",\" \",\"100两\")")
+        @7 AddChoice("雁荡山", " ", "100两") @raw("AddChoice(\"雁荡山\",\" \",\"100两\")")
+        @8 AddChoice("杭州东门", " ", "100两") @raw("AddChoice(\"杭州东门\",\" \",\"100两\")")
+        @9 AddChoice("杭州南门", " ", "100两") @raw("AddChoice(\"杭州南门\",\" \",\"100两\")")
+        @10 AddChoice("杭州西门", " ", "100两") @raw("AddChoice(\"杭州西门\",\" \",\"100两\")")
+        @11 AddChoice("杭州北门", " ", "100两") @raw("AddChoice(\"杭州北门\",\" \",\"100两\")")
+        @12 AddChoice("杭州码头", " ", "100两") @raw("AddChoice(\"杭州码头\",\" \",\"100两\")")
+        @13 ShowChoice()
+        @14 GetChoice($Name)
+        @15 if ($Name != 0) {
+            @16 SendTaskVar($Name)
+            @17 run_task("\\Task\\特殊道具\\驿站符.txt", target = "task\\特殊道具\\驿站符.txt", resolution = "resolved")
+        } @18
+    } @19
+}

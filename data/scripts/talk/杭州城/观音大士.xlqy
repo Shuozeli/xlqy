@@ -1,0 +1,62 @@
+// Migrated from talk\杭州城\观音大士.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\观音大士.txt", sha256 = "8e4b18aa901499df075301397afbfc81ae35f45047e74c66d177d408559d343a", bytes = 2258, encoding = "gb18030")]
+on_talk npc("杭州城/观音大士") id "talk\\杭州城\\观音大士.txt" vpath "\\Talk\\杭州城\\观音大士.txt" {
+    @1 proc Main {
+        @2 GetTaskLog("千年之恋", $tmp)
+        @3 if ($tmp == 26) {
+            @4 call B
+            @5 return
+        } @6
+        @7 if ($tmp == 27) {
+            @8 call C
+            @9 return
+        } @10
+        @11 call A
+    } @12
+    @14 proc B {
+        @15 say("观音大士", "不必多说，事情我已知晓，只是我净瓶水在孙悟空大闹五庄观时为了救镇元子的人参树精华尽去。如今只能救些凡草，仙草实在无能为力。你可去找来凝水石，水灵石融入净瓶水或可一试。白素贞有我杨柳叶护身，当可无忧。", portrait = "\\head\\城镇\\小姐\\014.Img", id = "c082358f413ea487d93b9b0a")
+        @16 prompt_choice(speaker = "主角", portrait = "主角", id = "8b0626276071a413f12a6545", [1 => ("56676d6796f96961a69d1b8e", "好事多磨啊，我尽力而为吧"), 2 => ("902ec8aff4cdaf6c9dbd58f2", "我另有急事，稍后再说吧")], args = ["主角", "主角", "好事多磨啊，我尽力而为吧", "我另有急事，稍后再说吧", ""])
+        @17 read_choice($s)
+        @18 if ($s == 2) {
+            @19 return
+        } @20
+        @21 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+    } @22
+    @24 proc C {
+        @25 GetItem("水灵石", 20, $sl)
+        @26 GetItem("凝水石", 15, $ns)
+        @27 if ($sl < 20) {
+            @28 say("观音大士", "物品不足无法救得仙草.", portrait = "\\head\\城镇\\小姐\\014.Img", id = "f2c055b6883b75631cfc979f")
+            @29 return
+        } @30
+        @31 if ($ns < 15) {
+            @32 say("观音大士", "物品不足无法救得仙草.", portrait = "\\head\\城镇\\小姐\\014.Img", id = "51f6a43a4f11ce7ddd15c650")
+            @33 return
+        } @34
+        @35 say("观音大士", "如此应该可以了，你速拿净瓶水去救白素贞吧.", portrait = "\\head\\城镇\\小姐\\014.Img", id = "1c346dbabe87ba023f78e100")
+        @36 say("主角", "多谢娘娘，告辞了.", portrait = "\\head\\城镇\\小姐\\014.Img", id = "6550ea0f341023978f031e84")
+        @37 run_task("\\task\\活动\\千年之恋奖励.txt", target = "task\\活动\\千年之恋奖励.txt", resolution = "resolved")
+    } @38
+    @40 proc A {
+        @41 GetItem("杨柳叶", 1, $yly)
+        @42 if ($yly >= 1) {
+            @43 say("观音大士", "赶快带着杨柳叶去找白素贞吧!", portrait = "\\head\\城镇\\小姐\\014.Img", id = "d38204f34417a6f55159b957")
+            @44 return
+        } @45
+        @46 say("观音大士", "断桥诉缘由,等得千年,缠绵字字,尤上心头.金山寒寺,雷峰孤塔,锁千秋。难道他们两人只能是如此命运？近来静坐悟得或有一人可逆天改命，将此劫难化于无形.", portrait = "\\head\\城镇\\小姐\\014.Img", id = "ed37b7da29e733c8b947020c")
+        @47 say("主角", "娘娘愁眉不展，可是有烦心之事？", portrait = "\\head\\城镇\\小姐\\014.Img", id = "6eb32dcdbf37f66390bc14a3")
+        @48 say("观音大士", "施主有所不知，我座下有条白蛇，因听我讲经一千八百年而得道，今已蜕皮化人，名曰白素贞。白素贞平生多有功德，本可成仙，然而人间却有一段情缘未了。当年白蛇被捕蛇人所捉，得一牧童解救，此恩同再造，了此情缘，方可修成正果。", portrait = "\\head\\城镇\\小姐\\014.Img", id = "60fd04da41fdaf52744e6887")
+        @49 say("观音大士", "本座算得白蛇与此人今生当有一段人妖孽缘，天理不容，必有一番劫难。本座心中甚为不忍，你可愿去助他脱此劫难？", portrait = "\\head\\城镇\\小姐\\014.Img", id = "d7040c4b76e925766e778584")
+        @50 prompt_choice(speaker = "主角", portrait = "主角", id = "4a03a49d2f5f456b650d3f46", [1 => ("ac5d3c9631210ebe1b3dd292", "天道不公,理应助之."), 2 => ("ca2eeba988e46873bb158890", "天道循环,因果报应,恐非人力所可为之,不可强求.")], args = ["主角", "主角", "天道不公,理应助之.", "天道循环,因果报应,恐非人力所可为之,不可强求.", ""])
+        @51 read_choice($Sel)
+        @52 if ($Sel == 1) {
+            @53 say("观音大士", "此处有一杨柳叶，你可将此物交给白素贞，可保她一时平安。", portrait = "\\head\\城镇\\小姐\\014.Img", id = "8d6dd43534a325c1318152cb")
+            @54 run_task("\\Task\\活动\\兑换杨柳叶.txt", target = "task\\活动\\兑换杨柳叶.txt", resolution = "resolved")
+            @55 return
+        } @56
+        @57 if ($Sel == 2) {
+            @58 say("观音大士", "断桥诉缘由,等得千年,缠绵字字,尤上心头.金山寒寺,雷峰孤塔,锁千秋。", portrait = "\\head\\城镇\\小姐\\014.Img", id = "91b96d3739be020004376a21")
+            @59 return
+        } @60
+    } @61
+}

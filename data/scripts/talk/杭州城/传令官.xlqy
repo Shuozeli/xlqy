@@ -1,0 +1,106 @@
+// Migrated from talk\杭州城\传令官.txt
+#[source(path = "仙侣奇缘2_gbk_backup/talk2.big::\\Talk\\杭州城\\传令官.txt", sha256 = "406d7e45879bd51f710c4513dcfa3901053f845320da2481f7f74497d8dbaa4f", bytes = 4264, encoding = "gb18030")]
+on_talk npc("杭州城/传令官") id "talk\\杭州城\\传令官.txt" vpath "\\Talk\\杭州城\\传令官.txt" {
+    @1 proc Main {
+        @3 GetTaskLog("赏金种树", $tmp)
+        @4 if ($tmp == 0) {
+            @5 say("传令官", "你也是来种树的吧？看告示了吗？现在有点小小的变动……", portrait = "\\Head\\天宫\\027.Img", id = "93ec0eaa606ba3ed173bc71c")
+            @6 say("主角", "什么变动？", portrait = "主角", id = "1c742b2316a14a33c7e1fdff")
+            @7 say("传令官", "运树苗来的车被仙霞岭密道的那伙强盗抢走了，估计是把树苗当做官银了。得麻烦你从仙霞岭密道的金锤盗贼手里抢回来。当然奖励会比告示上的多，怎么样？敢去吗？", portrait = "\\Head\\天宫\\027.Img", id = "1b46783dd8d932ffbde98bec")
+            @8 prompt_choice(speaker = "主角", portrait = "主角", id = "6897ca5dd3aacf90fb557121", [1 => ("4472bac2ff68a3d524824f38", "区区盗贼何足惧也，你等着，我去去就回"), 2 => ("3801fbbd087e45a6ec4f208b", "强盗啊？还是算了吧")], args = ["主角", "主角", "区区盗贼何足惧也，你等着，我去去就回", "强盗啊？还是算了吧", ""])
+            @9 read_choice($Sel)
+            @11 if ($Sel == 2) {
+                @12 return
+            } @13
+            @15 if ($Sel == 1) {
+                @16 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @17 run_task("\\task\\活动\\赏金种树奖励.txt", target = "task\\活动\\赏金种树奖励.txt", resolution = "missing")
+                @18 return
+            } @19
+            @20 return
+        } @21
+        @23 if ($tmp == 1) {
+            @24 GetItem("树苗", 1, $sm)
+            @25 if ($sm < 10) {
+                @26 say("传令官", "10棵树苗没有夺回来吗？少侠也不必过分自责。仙霞岭的强盗长期据地为王，地势易守难攻。朝廷派军队多次围剿均无功而返。少侠也不必勉强，强龙压不过地头蛇，看来咱们还得从长计议啊！", portrait = "\\Head\\天宫\\027.Img", id = "30e862a14c500245d6efaa22")
+                @27 return
+            } @28
+            @29 if ($sm >= 10) {
+                @30 say("传令官", "果然是被劫去的树苗。这伙强盗看见官车就劫，过往商家也无一幸免。今日少侠为杭州城的百姓出了一口恶气啊！", portrait = "\\Head\\天宫\\027.Img", id = "b2293e62d5914c6d4c8c28ae")
+                @31 say("传令官", "现在已经有树苗了，你去杭州城找任立柱拿一把铁锨来。", portrait = "\\Head\\天宫\\027.Img", id = "60871571da2e0b3ebca6c12b")
+                @32 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @33 run_task("\\task\\活动\\赏金种树奖励.txt", target = "task\\活动\\赏金种树奖励.txt", resolution = "missing")
+                @34 return
+            } @35
+            @36 return
+        } @37
+        @39 if ($tmp == 2) {
+            @40 say("传令官", "别磨磨蹭蹭的，任立柱就在城里，快拿一把铁锨来。", portrait = "\\Head\\天宫\\027.Img", id = "07420ae624d2d96fec89431d")
+            @41 return
+        } @42
+        @44 if ($tmp == 3) {
+            @45 say("传令官", "别磨磨蹭蹭的，任立柱就在城里，快拿一把铁锨来。", portrait = "\\Head\\天宫\\027.Img", id = "ca362db4abe96201c1827b0d")
+            @46 return
+        } @47
+        @49 if ($tmp == 4) {
+            @50 say("传令官", "你怎么才回来啊，立柱早就把铁锨拿来了。", portrait = "\\Head\\天宫\\027.Img", id = "eff507d3f59607141b2e054e")
+            @51 say("主角", "那快种吧，我先挖坑", portrait = "主角", id = "f26afd1264299d04a49978e3")
+            @52 say("传令官", "慢！种完树要浇水的，你先去找点泉水来吧。城外就有，弄6桶来就行。", portrait = "\\Head\\天宫\\027.Img", id = "00c142ea1926a22fa86bdff8")
+            @53 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @54 run_task("\\task\\活动\\赏金种树奖励.txt", target = "task\\活动\\赏金种树奖励.txt", resolution = "missing")
+            @55 return
+        } @56
+        @58 if ($tmp == 5) {
+            @59 GetItem("泉水", 6, $qs)
+            @60 if ($qs >= 6) {
+                @61 say("传令官", "你可回来了！我刚把捣乱的牛羊赶跑，你去教训教训捣乱的牛羊，刚才差点就把树苗给糟蹋了。现在不知道跑哪去了，你去天目山天台山看看吧。", portrait = "\\Head\\天宫\\027.Img", id = "eb1443139e11740f96ae4a6d")
+                @62 say("主角", "还得跑那么远啊？不就是几头牲口吗？不去不行吗？", portrait = "主角", id = "f3dbef166980b3a3fc1a7aa6")
+                @63 say("传令官", "你种完了一会不又让牲畜给糟蹋了吗？反正奖赏在我手里，你不愿意去啊？嘿嘿，那我省了。", portrait = "\\Head\\天宫\\027.Img", id = "44f67e59f7a9cacfae7978bf")
+                @64 say("主角", "我去，我去，我又没说不去。看你这人，好象种个树都为了那点钱似的。", portrait = "主角", id = "e9951abd3019c2a41b467742")
+                @65 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @66 run_task("\\task\\活动\\赏金种树奖励.txt", target = "task\\活动\\赏金种树奖励.txt", resolution = "missing")
+                @67 return
+            } @68
+            @69 say("传令官", "不是告诉你6桶吗？怎么还没弄到啊？", portrait = "\\Head\\天宫\\027.Img", id = "cbed0899ff3d72c5f760229e")
+            @70 return
+        } @71
+        @72 if ($tmp == 6) {
+            @73 if ($疯羊 < 5) {
+                @74 say("传令官", "天台山的疯羊你还没打够吧？别想糊弄我！", portrait = "\\Head\\天宫\\027.Img", id = "6e297ece515e7699dd818657")
+                @75 return
+            } @76
+            @77 if ($狂牛 < 5) {
+                @78 say("传令官", "天目山的狂牛你还没打够吧？别想糊弄我！", portrait = "\\Head\\天宫\\027.Img", id = "ff7fddeb196cd4aff15659ca")
+                @79 return
+            } @80
+            @82 say("主角", "这下总行了吧？你赶紧把树苗给我，我好种啊！", portrait = "主角", id = "bcdb00074b0b8baa43df419d")
+            @83 say("传令官", "这树苗可不能随便给人，朝廷为了鼓励种树，每一棵树苗都给带了奖赏……", portrait = "\\Head\\天宫\\027.Img", id = "66dab654337e95f669761c46")
+            @84 say("主角", "哎，别把人想的那么坏，我种树可不是为了钱。那个啥，种一棵多少钱啊？", portrait = "主角", id = "111df8e6bdaa5d6e7a872a96")
+            @85 say("传令官", "还说不是为了赏钱？我这么帮你，你打算怎么谢我啊？", portrait = "\\Head\\天宫\\027.Img", id = "f3d03a27a5c94df9a26e8987")
+            @86 say("主角", "这个……那个……", portrait = "主角", id = "188122ba47e9e96b365b6218")
+            @87 say("传令官", "好了好了，我也不为难你了，我拿一半，剩下的是你的，怎么样？好好考虑考虑吧。", portrait = "\\Head\\天宫\\027.Img", id = "c60fa8e04687dc5852240717")
+            @88 AddEffect("\\Skill\\效果\\任务\\002.txt")
+            @89 run_task("\\task\\活动\\赏金种树奖励.txt", target = "task\\活动\\赏金种树奖励.txt", resolution = "missing")
+            @90 return
+        } @91
+        @93 if ($tmp == 7) {
+            @94 prompt_choice(speaker = "主角", portrait = "主角", id = "4c3dd943e74b112eb69c110e", [1 => ("c4d48982f5ab6b4f9ffd3d9c", "您就可怜可怜我吧，我上有八十老母，下有黄口小儿……"), 2 => ("363e35e6ca8147c7c9d69ee9", "以武相逼")], args = ["主角", "主角", "您就可怜可怜我吧，我上有八十老母，下有黄口小儿……", "以武相逼", ""])
+            @95 read_choice($Sel)
+            @97 if ($Sel == 1) {
+                @98 say("传令官", "算了算了，本来这点钱我也没放在心上，就当做善事了。奖赏和树苗都给你了，赶紧种吧。", portrait = "\\Head\\天宫\\027.Img", id = "54413f6f4ee5ee001dbf42d5")
+                @99 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @100 run_task("\\task\\活动\\赏金种树奖励.txt", target = "task\\活动\\赏金种树奖励.txt", resolution = "missing")
+                @101 return
+            } @102
+            @103 if ($Sel == 2) {
+                @104 say("主角", "你说什么？好你个传令官！不给你点颜色看看你把我当病猫！（一阵拳打脚踢……）", portrait = "主角", id = "ba21b38e2dc924732ec4595d")
+                @105 say("传令官", "大爷饶命！大爷饶命！下次不敢了，再也不敢了……这是树苗和赏金，我都拿出来了，没敢留半点啊！", portrait = "\\Head\\天宫\\027.Img", id = "c45ed1dac09c0dba3e410e73")
+                @106 say("主角", "谅你也不敢！滚吧！", portrait = "主角", id = "a039eac85d57f77441dee13c")
+                @107 AddEffect("\\Skill\\效果\\任务\\002.txt")
+                @108 run_task("\\task\\活动\\赏金种树奖励.txt", target = "task\\活动\\赏金种树奖励.txt", resolution = "missing")
+                @109 return
+            } @110
+            @111 return
+        } @112
+    } @113
+}

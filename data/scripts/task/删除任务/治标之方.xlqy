@@ -1,0 +1,14 @@
+// Migrated from task\删除任务\治标之方.txt
+#[source(path = "Usr/GameServer/Task/删除任务/治标之方.txt", sha256 = "b3f1567a736a11a45842ac9a54dbdea21735a451ea96d31cc52835e2ab66f94f", bytes = 220, encoding = "utf-8-sig")]
+script server "task\\删除任务\\治标之方.txt" vpath "\\Task\\删除任务\\治标之方.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($治标之方)
+        @3 if ($治标之方 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($治标之方)
+        @8 SetTaskVar($治标之方, 0)
+        @9 SendMsgToSpc("治标之方已删除")
+    } @10
+}

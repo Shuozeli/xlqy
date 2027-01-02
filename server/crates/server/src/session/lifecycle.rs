@@ -150,7 +150,7 @@ pub(crate) fn restore_player_for_session(
         &world.data.items,
         crate::inventory::source_local_day(),
     );
-    crate::death::rest_pet_guard(player);
+    crate::death::restore_pet_guard(player);
     world.data.mounts.synchronize_player(player);
     world.guilds.restore_player_runtime(player);
     crate::marriage::restore_login_relationship(player);

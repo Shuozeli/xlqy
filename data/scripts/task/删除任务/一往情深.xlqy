@@ -1,0 +1,25 @@
+// Migrated from task\删除任务\一往情深.txt
+#[source(path = "Usr/GameServer/Task/删除任务/一往情深.txt", sha256 = "a05368ba46b2c73409e9e076b094be62e982786ab80cef04ab69ebd0c7ce8004", bytes = 587, encoding = "utf-8-sig")]
+script server "task\\删除任务\\一往情深.txt" vpath "\\Task\\删除任务\\一往情深.txt" {
+    @1 proc Main {
+        @2 GetTaskLog($斩除蝎妖)
+        @3 if ($斩除蝎妖 >= 2) {
+            @4 SendMsgToSpc("此任务已经完成")
+            @5 return
+        } @6
+        @7 DeleTaskLog($一往情深)
+        @8 DeleTaskLog($爱意绵绵)
+        @9 DeleTaskLog($事之缘由)
+        @10 DeleTaskLog($聚魂灵丹)
+        @11 DeleTaskLog($转危为安)
+        @12 DeleTaskLog($斩除蝎妖)
+        @13 SetTaskVar($一往情深, 0)
+        @14 SetTaskVar($爱意绵绵, 0)
+        @15 SetTaskVar($事之缘由, 0)
+        @16 SetTaskVar($聚魂灵丹, 0)
+        @17 SetTaskVar($转危为安, 0)
+        @18 SetTaskVar($斩除蝎妖, 0)
+        @19 SendMsgToSpc("此任务已重置，请找萧木重新接此篇任务！")
+        @20 AddEffect("\\Skill\\效果\\任务\\003.txt")
+    } @21
+}

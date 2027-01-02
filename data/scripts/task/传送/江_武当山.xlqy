@@ -1,0 +1,12 @@
+// Migrated from task\传送\江_武当山.txt
+#[source(path = "Usr/GameServer/Task/传送/江_武当山.txt", sha256 = "5fb2cd6e4ee8313779e9f2f6f9d8b95136ce396fa9cee4842a0b63823b5d1a5d", bytes = 127, encoding = "utf-8-sig")]
+script server "task\\传送\\江_武当山.txt" vpath "\\Task\\传送\\江_武当山.txt" {
+    @1 proc Main {
+        @2 GetGold($tmp)
+        @3 if ($tmp < 81) {
+            @4 return
+        } @5
+        @6 TakeGold(81)
+        @8 run_task("\\trap\\华中\\巫山\\武当山.txt", target = "trap\\华中\\巫山\\武当山.txt", resolution = "resolved")
+    } @9
+}

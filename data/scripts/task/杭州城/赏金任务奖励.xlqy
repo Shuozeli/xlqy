@@ -1,0 +1,29 @@
+// Migrated from task\杭州城\赏金任务奖励.txt
+#[source(path = "Usr/GameServer/Task/杭州城/赏金任务奖励.txt", sha256 = "c0cb7a142a77813f4e49f8da06819e5f3f1f348042a5d3bd0d05d0c4f38265aa", bytes = 413, encoding = "utf-8-sig")]
+#[allow(legacy_unbalanced)]
+script server "task\\杭州城\\赏金任务奖励.txt" vpath "\\Task\\杭州城\\赏金任务奖励.txt" {
+    @1 proc Main {
+        @2 GetLevel($L)
+        @3 if ($L < 12) {
+            @4 return
+        } @5
+        @6 GetTaskLog($恶人刑无量)
+        @7 if ($恶人刑无量 != 0) {
+            @8 return
+        } @9
+        @10 GetItem("夜明珠", 1, $ymz)
+        @11 if ($ymz < 1) {
+            @12 return
+        } @13
+        @14 TakeItem("夜明珠", 1)
+        @15 GiveGold(80)
+        @16 AddExp(1050)
+        @17 AddFame(1)
+        @18 SetTaskLog($恶人刑无量, 1)
+        @19 SetTaskVar($恶人刑无量, 2)
+        @20 AddEffect("\\Skill\\效果\\任务\\003.txt")
+        @21 DelTaskVar("恶人刑无量")
+        @22 return
+        @23 end_if
+    } @25
+}
