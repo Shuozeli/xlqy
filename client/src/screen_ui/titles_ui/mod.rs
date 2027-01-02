@@ -114,7 +114,7 @@ pub fn draw_titles_sheet(
                 ui,
                 &mut frame,
                 PARENT,
-                "v3.altar.switch.wardrobe",
+                "v3.titles.switch.wardrobe",
                 (WINDOW.0 + WINDOW.2 - 114.0, WINDOW.1 + 14.0, 72.0, 22.0),
                 xlqy_core::tr!("外观衣橱"),
                 false,
