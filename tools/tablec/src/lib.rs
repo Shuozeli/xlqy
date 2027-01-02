@@ -148,6 +148,7 @@ pub fn compile_data_dir(data_dir: &Path) -> Result<(Vec<u8>, CompileReport)> {
     let v3_dungeons_dailies = v3_misc::compile_v3_dungeons_dailies(&mut loader, &mut b)?;
     let v3_titles = v3_pets_titles::compile_v3_titles(&mut loader, &mut b)?;
     let v3_team = v3_misc::compile_v3_team(&mut loader, &mut b)?;
+    let v3_wardrobe = v3_misc::compile_v3_wardrobe(&mut loader, &mut b)?;
     let v3 = fb::V3BundleTable::create(
         &mut b,
         &fb::V3BundleTableArgs {
@@ -161,6 +162,7 @@ pub fn compile_data_dir(data_dir: &Path) -> Result<(Vec<u8>, CompileReport)> {
             dungeons_dailies: Some(v3_dungeons_dailies),
             titles: Some(v3_titles),
             team: Some(v3_team),
+            wardrobe: Some(v3_wardrobe),
         },
     );
 

@@ -4,7 +4,8 @@
 use xlqy_core::v3_ui::{
     format_money_zh, CombatPowerUiView, DailyCapUiView, GachaOutcomeUiView, GachaWheelUiView,
     MapRecUiView, SecretRealmOptionView, SkyBoardUiView, TowerRankRowUiView, UiEquipFilterRule,
-    UiTitleEntry, UiTitleMilestone, V3ActionRequest, V3LiveState,
+    UiTitleEntry, UiTitleMilestone, V3ActionRequest, V3LiveState, WardrobeExclusiveUiView,
+    WardrobeUiState,
 };
 
 use crate::proto::wrapper::xlqy3::proto as p;
@@ -220,5 +221,42 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
             protect_enchanted: st.filter_protect_enchanted(),
             protect_enhanced: st.filter_protect_enhanced(),
         },
+        wardrobe: st.wardrobe().map(|w| WardrobeUiState {
+            cloth_override: w.cloth_override(),
+            weapon_override: w.weapon_override(),
+            mount_override: w.mount_override(),
+            cloth_class_override: w.cloth_class_override(),
+            weapon_class_override: w.weapon_class_override(),
+            aura_tint: w.aura_tint(),
+            pet_skin_override: text(w.pet_skin_override()),
+            owned_exclusives: w
+                .owned_exclusives()
+                .map(|v| v.iter().map(str::to_owned).collect())
+                .unwrap_or_default(),
+            cloth_price: w.cloth_price(),
+            weapon_price: w.weapon_price(),
+            mount_price: w.mount_price(),
+            cloth_aura_price: w.cloth_aura_price(),
+            weapon_glow_price: w.weapon_glow_price(),
+            aura_tint_price: w.aura_tint_price(),
+            pet_standard_price: w.pet_standard_price(),
+            pet_mythic_price: w.pet_mythic_price(),
+            exclusives: w
+                .exclusives()
+                .map(|v| {
+                    v.iter()
+                        .map(|e| WardrobeExclusiveUiView {
+                            id: text(e.id()),
+                            name: text(e.name()),
+                            description: text(e.description()),
+                            price_money: e.price_money(),
+                            aura_tint_id: e.aura_tint_id(),
+                            cloth_aura_class: e.cloth_aura_class(),
+                            owned: e.owned(),
+                        })
+                        .collect()
+                })
+                .unwrap_or_default(),
+        }),
     })
 }

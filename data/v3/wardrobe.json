@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "prices": {
+    "cloth_apply": 50000,
+    "weapon_apply": 50000,
+    "mount_apply": 100000,
+    "cloth_aura_apply": 100000,
+    "weapon_glow_apply": 100000,
+    "aura_tint_apply": 100000,
+    "pet_standard_apply": 100000,
+    "pet_mythic_apply": 300000
+  },
+  "exclusives": [
+    {
+      "id": "exclusive_hongmeng_gold",
+      "name": "鸿蒙紫金",
+      "description": "鸿蒙紫气缠绕鎏金流辉，典藏限定光环染色（纯金币永久收藏，切换免费）",
+      "price_money": 5000000,
+      "aura_tint_id": 11,
+      "cloth_aura_class": 4
+    },
+    {
+      "id": "exclusive_taichu_frost",
+      "name": "太初玄冰",
+      "description": "太初玄冰晶辉映照四方，典藏限定光环染色（纯金币永久收藏，切换免费）",
+      "price_money": 5000000,
+      "aura_tint_id": 12,
+      "cloth_aura_class": 4
+    },
+    {
+      "id": "exclusive_jiutian_solar",
+      "name": "九天曜金",
+      "description": "九天大日煌煌曜金神辉，典藏限定光环染色（纯金币永久收藏，切换免费）",
+      "price_money": 8000000,
+      "aura_tint_id": 13,
+      "cloth_aura_class": 4
+    }
+  ]
+}

@@ -615,6 +615,9 @@ pub(super) fn decode_s2c(wrapper: S2cWrapper<'_>) -> Result<S2cMsg> {
                 item_gold: m.item_gold(),
                 cloth_appearance: m.cloth_appearance(),
                 weapon_appearance: m.weapon_appearance(),
+                cloth_class_override: m.cloth_class_override(),
+                weapon_class_override: m.weapon_class_override(),
+                aura_tint: m.aura_tint(),
             })
         }
         AnyS2c::S2cEquipmentUpgradePreview | AnyS2c::S2cEquipmentUpgradeResult => {

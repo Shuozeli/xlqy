@@ -1995,6 +1995,9 @@ fn typed_events_apply_to_existing_world_without_ack_position_overwrite() {
             item_gold: 789,
             cloth_appearance: 2,
             weapon_appearance: 7,
+            cloth_class_override: 0,
+            weapon_class_override: 0,
+            aura_tint: 0,
         },
     ));
     assert_eq!(world.bag[0].name, "药草");

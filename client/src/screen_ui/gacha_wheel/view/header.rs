@@ -69,18 +69,30 @@ pub(super) fn draw_header(
     let place = (wx + 311.0, wy + 9.5);
     guide_link::draw(ui, frame, PARENT, xlqy_core::guide_links::GuideTopic::BeastAltar, place);
 
-    // Switch pill into unified 「仙坛 · 称号殿」
+    // Switch pills into unified 「仙坛 · 称号殿 · 外观衣橱」
     if crate::screen_ui::v3_panels::glass_pill_button(
         ui,
         frame,
         PARENT,
         "v3.altar.switch.titles",
-        (wx + ww - 310.0, wy + 12.0, 62.0, 22.0),
-        xlqy_core::tr!("称号殿 ▸"),
+        (wx + ww - 364.0, wy + 12.0, 56.0, 22.0),
+        xlqy_core::tr!("称号殿"),
         false,
         true,
     ) {
         state.open_titles_requested = true;
+    }
+    if crate::screen_ui::v3_panels::glass_pill_button(
+        ui,
+        frame,
+        PARENT,
+        "v3.altar.switch.wardrobe",
+        (wx + ww - 304.0, wy + 12.0, 58.0, 22.0),
+        xlqy_core::tr!("衣橱 ▸"),
+        false,
+        true,
+    ) {
+        state.open_wardrobe_requested = true;
     }
 
     // Right cluster: Token pill + Rates button + History button + Close ×

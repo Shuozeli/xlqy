@@ -8,11 +8,12 @@ use xlqy_core::v3_ui::{
 };
 
 use super::page::{key, tier_tone, Card, Page, Stage, Tone};
+use super::wardrobe::WardrobeTab;
 use super::wheel::Wheel;
 use super::Seen;
 use crate::overhead_titles::classify_motif;
 
-const TABS: [&str; 4] = ["gacha", "rates", "history", "titles"];
+const TABS: [&str; 5] = ["gacha", "rates", "history", "titles", "wardrobe"];
 
 pub(super) struct Altar {
     pub tab: &'static str,
@@ -21,6 +22,7 @@ pub(super) struct Altar {
     /// The id of the title in the preview; empty for the one that is worn.
     pub shown_title: String,
     pub wheel: Wheel,
+    pub wardrobe: WardrobeTab,
 }
 
 impl Default for Altar {
@@ -31,6 +33,7 @@ impl Default for Altar {
             owned_only: false,
             shown_title: String::new(),
             wheel: Wheel::default(),
+            wardrobe: WardrobeTab::default(),
         }
     }
 }
@@ -62,12 +65,13 @@ impl Altar {
 
     pub(super) fn page(&self, seen: Seen) -> Page {
         let mut page = Page {
-            title: tr!("万兽仙坛 · 称号殿").into(),
+            title: tr!("万兽仙坛 · 称号殿 · 衣橱").into(),
             tabs: vec![
                 ("gacha", tr!("万兽仙坛")),
                 ("rates", tr!("奖池概率")),
                 ("history", tr!("召唤记录")),
                 ("titles", tr!("称号殿")),
+                ("wardrobe", tr!("衣橱")),
             ],
             tab: self.tab,
             columns: 2,
@@ -80,6 +84,7 @@ impl Altar {
                 page.cards = self.wheel.history().iter().map(|one| outcome_card(one, seen)).collect();
             }
             "titles" => self.titles(&mut page, seen),
+            "wardrobe" => self.wardrobe.fill(&mut page, seen),
             _ => self.gacha(&mut page, seen),
         }
         page

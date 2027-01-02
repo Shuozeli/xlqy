@@ -33,14 +33,7 @@ fn system_text(text: impl Into<String>) -> S2cMsg {
 }
 
 fn inventory_message(player: &PlayerState) -> S2cMsg {
-    S2cMsg::Inventory {
-        inv: player.inventory.clone(),
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
-        cloth_appearance: player.cloth_appearance,
-        weapon_appearance: player.weapon_appearance,
-    }
+    super::inventory_update(player)
 }
 
 fn now_ms(world: &crate::world::World) -> u64 {

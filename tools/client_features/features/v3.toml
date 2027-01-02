@@ -151,3 +151,16 @@ phone_commands = ["V3"]
 status = "same"
 note = "仅在角色处于变身外观时显示按钮，不触碰婚服外观；服务端同步支持 V3Action::RevertBody 与聊天兜底命令。"
 tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
+
+[[feature]]
+id = "v3.wardrobe"
+name = "外观衣橱与宠物幻化"
+desktop = "角色面板「衣橱」或仙坛/称号殿「外观衣橱」→ 时装武器 / 光环染色 / 坐骑幻化 / 宠物幻化 / 典藏限定"
+desktop_events = ["V3Action::UnlockCosmetic", "V3Action::ApplyCosmetic"]
+desktop_commands = ["V3"]
+phone = "属性 → 外观衣橱，或更多 → 仙坛 → 衣橱 → 人物 / 光环 / 坐骑 / 宠物 / 典藏"
+phone_verbs = ["wardrobe_cat", "wardrobe_pet_filter", "wardrobe_pet_page", "wardrobe_apply", "wardrobe_unlock"]
+phone_commands = ["V3"]
+status = "same"
+note = "标准外观按次纯「钱」幻化、恢复默认免费、典藏限定纯金币永久收藏后免费切换；100%保留装备/坐骑/宠物真实属性与被动。"
+tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]

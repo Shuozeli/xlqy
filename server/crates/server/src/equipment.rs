@@ -423,11 +423,7 @@ pub fn revert_body_transform(
 
 /// Rebuild the source `m_Cloth`/`m_Weapon` projection from authoritative
 /// equipment. `ChangeBody` owns the high-byte transformed body until
-/// `RevertBody`, but it still clears the weapon layer immediately.
-///
-/// Clothes can carry a high byte of their own (the wedding outfits, body 8).
-/// That body goes when the clothes go, so only a body of a transformation
-/// (1-6) is kept here.
+/// `RevertBody`, and wedding outfits (`high byte == 8`) keep priority over wardrobe.
 pub fn project_source_equipment_appearance(player: &mut PlayerState, catalogue: &ItemCatalogue) {
     if (1..=6).contains(&(player.cloth_appearance >> 8)) {
         player.weapon_appearance = 0;
@@ -450,6 +446,7 @@ pub fn project_source_equipment_appearance(player: &mut PlayerState, catalogue: 
     player.cloth_appearance = cloth;
     player.weapon_appearance = weapon;
     project_source_equipment_classes(player, catalogue);
+    crate::v3_service::wardrobe::apply_equipment_cosmetics(player);
 }
 
 /// Source `m_ClothClass`/`m_WeaponClass` (GameServer GameMain.cpp:7998-8007)

@@ -335,6 +335,9 @@ pub struct PlayerState {
     pub cloth_class: u8,
     #[serde(skip)]
     pub weapon_class: u8,
+    /// XLQY 3.0 Wardrobe active cosmetic overrides hydrated from `V3PlayerRecord.wardrobe`.
+    #[serde(skip)]
+    pub cosmetics: crate::v3::wardrobe::ActiveCosmetics,
 
     /// Runtime `NPC_DIE` state. It is deliberately separate from `life`: the
     /// Windows weak/city revival paths can stand with zero life, and reconnect
@@ -735,6 +738,7 @@ impl Default for PlayerState {
             weapon_appearance: 0,
             cloth_class: 0,
             weapon_class: 0,
+            cosmetics: crate::v3::wardrobe::ActiveCosmetics::default(),
             dead: false,
             entity_state: EntityState::Stand,
             appearance_action: 0,

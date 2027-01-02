@@ -43,6 +43,9 @@ fn bag(items: &[(i64, &str, i64)]) -> S2cKind {
         item_gold: 0,
         cloth_appearance: 0,
         weapon_appearance: 0,
+        cloth_class_override: 0,
+        weapon_class_override: 0,
+        aura_tint: 0,
     }
 }
 

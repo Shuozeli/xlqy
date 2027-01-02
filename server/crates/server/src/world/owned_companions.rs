@@ -66,14 +66,23 @@ impl World {
             // GetPetValue copies the raw m_PetLevel; the faith > 150 discount
             // only lowers the item's equip requirement (KsItem.cpp:268-272).
             let level = item.pet_level.max(1);
+            let visual_chr = (!player.cosmetics.pet_skin_override.is_empty())
+                .then(|| {
+                    self.data
+                        .pets
+                        .runtime_visual_by_name(&player.cosmetics.pet_skin_override)
+                        .map(|v| v.chr_file)
+                })
+                .flatten()
+                .unwrap_or_else(|| visual.chr_file.clone());
             // Original 2004 Windows archive omitted `\Npc\动物\105站立.Img` (`no_draw=true`
             // for 高乐 / 极品高乐). Fall back to `/char/动物/110.chr` (humanoid mascot spirit)
             // so summoned 高乐 / 极品高乐 renders visibly beside the player instead of an
             // invisible nameplate-only entity.
-            let chr_file = if visual.chr_file.eq_ignore_ascii_case("/char/动物/105.chr") {
+            let chr_file = if visual_chr.eq_ignore_ascii_case("/char/动物/105.chr") {
                 "/char/动物/110.chr".to_owned()
             } else {
-                visual.chr_file.clone()
+                visual_chr
             };
             let template = NpcTemplate {
                 template_id: format!("pet-template/{}/{}", definition.id, item.source_instance_id),

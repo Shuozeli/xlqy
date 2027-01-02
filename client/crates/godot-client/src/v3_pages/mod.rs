@@ -9,6 +9,7 @@ mod make;
 mod page;
 mod projection;
 mod raise;
+mod wardrobe;
 pub(crate) mod wheel;
 mod workshop;
 
@@ -182,6 +183,10 @@ impl V3Pages {
             "v3_open" => {
                 self.farm.go_to(arg);
                 self.altar.go_to(arg);
+                if arg == "wardrobe" {
+                    self.wanted = (ALTAR, self.revision.wrapping_add(1));
+                    return one(V3ActionRequest::Status);
+                }
                 if arg == "recycle" {
                     self.workshop.go_to(arg);
                     let open = UiEvent::EquipmentRecycle(EquipmentRecycleUiEvent::Open);
@@ -215,6 +220,17 @@ impl V3Pages {
                 return one(V3ActionRequest::EquipTitle(arg.into()));
             }
             "title_hide" => return one(V3ActionRequest::EquipTitle(String::new())),
+
+            "wardrobe_cat" => self.altar.wardrobe.category = picked,
+            "wardrobe_pet_filter" => {
+                self.altar.wardrobe.pet_filter = picked;
+                self.altar.wardrobe.pet_page = 0;
+            }
+            "wardrobe_pet_page" => {
+                self.altar.wardrobe.pet_page = usize::try_from(cmd.a).unwrap_or(0);
+            }
+            "wardrobe_apply" => return one(V3ActionRequest::ApplyCosmetic(arg.into())),
+            "wardrobe_unlock" => return one(V3ActionRequest::UnlockCosmetic(arg.into())),
 
             "revert_body" => return one(V3ActionRequest::RevertBody),
             "bag_recycle_all" => return one(V3ActionRequest::OneClickRecycle),

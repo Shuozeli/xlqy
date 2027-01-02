@@ -77,6 +77,8 @@ table SnapChar {
   active_title_tier:uint8;
   // Appended: true when cloth_appearance high byte is a transformed body (1..=6).
   body_transformed:bool = false;
+  // Appended: XLQY 3.0 Wardrobe aura dye palette id (0 = original, 1..=13 = dyed).
+  aura_tint:uint8 = 0;
 }
 
 // ── sprite atlas descriptor (shared by char / mount / entity) ──
@@ -147,6 +149,8 @@ table SnapEntity {
   // Appended: XLQY 3.0 Title System overhead display ("" = hidden) & tier 0..4.
   active_title:string;
   active_title_tier:uint8;
+  // Appended: XLQY 3.0 Wardrobe aura dye palette id (0 = original, 1..=13 = dyed).
+  aura_tint:uint8 = 0;
 }
 
 table SnapItemReq {

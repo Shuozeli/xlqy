@@ -10,27 +10,31 @@ pub struct Appearance {
     pub weapon: u32,
     pub cloth_class: u8,
     pub weapon_class: u8,
+    pub aura_tint: u8,
 }
 
 /// Parse the exact typed snapshot extension emitted by `server/snapshot.rs`.
 /// Unknown, duplicate and non-canonical fields fail closed rather than
 /// silently choosing an incorrect paper-doll or mounted appearance. The
 /// `cloth_class`/`weapon_class` keys are written only when nonzero and must
-/// name a source class 1..=4.
+/// name a source class 1..=4; `aura_tint` is written only when nonzero (1..=13).
 pub fn parse_equipment_appearance(extra: &str) -> Option<Appearance> {
     let mut cloth = None;
     let mut weapon = None;
     let mut cloth_class = None;
     let mut weapon_class = None;
+    let mut aura_tint = None;
     for field in extra.split('&') {
         let (name, value) = field.split_once('=')?;
         let parsed = decimal(value)?;
         let class = || u8::try_from(parsed).ok().filter(|class| (1..=4).contains(class));
+        let tint = || u8::try_from(parsed).ok().filter(|t| (1..=13).contains(t));
         match name {
             "cloth" if cloth.is_none() => cloth = Some(parsed),
             "weapon" if weapon.is_none() => weapon = Some(parsed),
             "cloth_class" if cloth_class.is_none() => cloth_class = Some(class()?),
             "weapon_class" if weapon_class.is_none() => weapon_class = Some(class()?),
+            "aura_tint" if aura_tint.is_none() => aura_tint = Some(tint()?),
             _ => return None,
         }
     }
@@ -39,6 +43,7 @@ pub fn parse_equipment_appearance(extra: &str) -> Option<Appearance> {
         weapon: weapon?,
         cloth_class: cloth_class.unwrap_or(0),
         weapon_class: weapon_class.unwrap_or(0),
+        aura_tint: aura_tint.unwrap_or(0),
     })
 }
 
@@ -114,9 +119,22 @@ mod tests {
                 cloth: 3,
                 weapon: 7,
                 cloth_class: 2,
-                weapon_class: 4
+                weapon_class: 4,
+                aura_tint: 0,
             })
         );
+        assert_eq!(
+            parse_equipment_appearance("cloth=3&weapon=7&cloth_class=4&aura_tint=11"),
+            Some(Appearance {
+                cloth: 3,
+                weapon: 7,
+                cloth_class: 4,
+                weapon_class: 0,
+                aura_tint: 11,
+            })
+        );
+        assert!(parse_equipment_appearance("cloth=3&weapon=7&aura_tint=0").is_none());
+        assert!(parse_equipment_appearance("cloth=3&weapon=7&aura_tint=14").is_none());
         assert_eq!(plain.map(|appearance| appearance.weapon_class), Some(0));
         assert_eq!(parse_appearance(divine), Some((3, 7)));
         assert!(rejected.iter().all(Option::is_none));

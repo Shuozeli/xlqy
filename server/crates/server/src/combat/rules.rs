@@ -344,13 +344,6 @@ pub(super) fn weapon_wear_events(
     if !outcome.durability_changed {
         return Vec::new();
     }
-    vec![S2cMsg::Inventory {
-        inv: player.inventory.clone(),
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
-        cloth_appearance: player.cloth_appearance,
-        weapon_appearance: player.weapon_appearance,
-    }]
+    vec![crate::session::inventory_update(player)]
 }
 

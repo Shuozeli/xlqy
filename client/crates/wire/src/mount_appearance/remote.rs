@@ -21,6 +21,12 @@ pub(crate) fn player_sprite(view: p::NpcView<'_>, walking: Option<Sprite>) -> Op
     let (cloth, weapon) = (view.cloth_appearance(), view.weapon_appearance());
     let (cloth_class, weapon_class) =
         appearance_extra::visible_classes(cloth, weapon, view.cloth_class(), view.weapon_class());
-    mounted.extra = appearance_extra::sprite_extra(cloth, weapon, cloth_class, weapon_class);
+    mounted.extra = appearance_extra::sprite_extra_tinted(
+        cloth,
+        weapon,
+        cloth_class,
+        weapon_class,
+        view.aura_tint(),
+    );
     Some(mounted)
 }

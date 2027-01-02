@@ -267,4 +267,12 @@ impl WebFacade {
     pub fn v3_material_repair(&mut self, scope: String) {
         self.client.v3_send(V3ActionRequest::MaterialRepair(scope));
     }
+
+    pub fn v3_unlock_cosmetic(&mut self, id: String) {
+        self.client.v3_send(V3ActionRequest::UnlockCosmetic(id));
+    }
+
+    pub fn v3_apply_cosmetic(&mut self, key: String) {
+        self.client.v3_send(V3ActionRequest::ApplyCosmetic(key));
+    }
 }

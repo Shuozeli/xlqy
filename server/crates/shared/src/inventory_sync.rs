@@ -116,6 +116,9 @@ fn encode_update(
         item_gold: i,
         cloth_appearance: c,
         weapon_appearance: w,
+        cloth_class_override: cc,
+        weapon_class_override: wc,
+        aura_tint: at,
     } = last
     else {
         return Update::Full;
@@ -127,6 +130,9 @@ fn encode_update(
         item_gold,
         cloth_appearance,
         weapon_appearance,
+        cloth_class_override,
+        weapon_class_override,
+        aura_tint,
     } = msg
     else {
         return Update::Full;
@@ -136,13 +142,16 @@ fn encode_update(
     };
     if background
         && diff.is_empty()
-        && (g, s, i, c, w)
+        && (g, s, i, c, w, cc, wc, at)
             == (
                 gold,
                 store_gold,
                 item_gold,
                 cloth_appearance,
                 weapon_appearance,
+                cloth_class_override,
+                weapon_class_override,
+                aura_tint,
             )
     {
         return Update::Quiet;
@@ -175,6 +184,9 @@ fn encode_update(
             item_gold: *item_gold,
             cloth_appearance: *cloth_appearance,
             weapon_appearance: *weapon_appearance,
+            cloth_class_override: *cloth_class_override,
+            weapon_class_override: *weapon_class_override,
+            aura_tint: *aura_tint,
         },
     );
     let wrapper = p::S2cWrapper::create(
@@ -199,6 +211,9 @@ mod tests {
             item_gold: 2,
             cloth_appearance: 1,
             weapon_appearance: 5,
+            cloth_class_override: 0,
+            weapon_class_override: 0,
+            aura_tint: 0,
         }
     }
     fn frame(bytes: &[u8]) -> p::S2cInventory<'_> {

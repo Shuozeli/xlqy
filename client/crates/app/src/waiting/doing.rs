@@ -165,6 +165,9 @@ fn v3(action: &V3ActionRequest) -> Option<&'static str> {
         A::FilterPurify { .. } | A::AlchemyCraft { .. } => tr!("正在制作…"),
         A::RevertBody => tr!("正在解除变身…"),
         A::MaterialRepair(_) => tr!("正在修理…"),
-        A::TempEnchantOrdinary(_) | A::EquipTitle(_) => tr!("正在处理…"),
+        A::TempEnchantOrdinary(_)
+        | A::EquipTitle(_)
+        | A::UnlockCosmetic(_)
+        | A::ApplyCosmetic(_) => tr!("正在处理…"),
     })
 }

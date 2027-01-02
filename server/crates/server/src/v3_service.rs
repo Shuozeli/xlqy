@@ -30,6 +30,7 @@ mod stalls;
 mod tick;
 mod titles;
 mod tower;
+pub(crate) mod wardrobe;
 mod wire_state;
 pub mod world_bag;
 
@@ -201,5 +202,7 @@ mod kills_tests;
 mod migration_tests;
 #[cfg(test)]
 mod repair_tests;
+#[cfg(test)]
+mod wardrobe_tests;
 #[cfg(test)]
 mod tests;

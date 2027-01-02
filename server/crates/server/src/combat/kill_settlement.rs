@@ -628,14 +628,7 @@ pub(super) async fn settle_npc_kill(
     let _ = actor_gold_before;
     let actor_pet_changed = player.inventory.equip[9] != actor_pet_before;
     if actor_pet_changed {
-        direct_events.push(S2cMsg::Inventory {
-            inv: player.inventory.clone(),
-            gold: player.gold,
-            store_gold: player.store_gold,
-            item_gold: player.item_gold,
-            cloth_appearance: player.cloth_appearance,
-            weapon_appearance: player.weapon_appearance,
-        });
+        direct_events.push(crate::session::inventory_update(player));
         let before_level = actor_pet_before.as_ref().map_or(0, |pet| pet.pet_level);
         let after_level = player.inventory.equip[9]
             .as_ref()
@@ -661,14 +654,7 @@ pub(super) async fn settle_npc_kill(
             )
         })
     {
-        direct_events.push(S2cMsg::Inventory {
-            inv: player.inventory.clone(),
-            gold: player.gold,
-            store_gold: player.store_gold,
-            item_gold: player.item_gold,
-            cloth_appearance: player.cloth_appearance,
-            weapon_appearance: player.weapon_appearance,
-        });
+        direct_events.push(crate::session::inventory_update(player));
     }
     if actor_operations.iter().any(|operation| {
         matches!(

@@ -15,6 +15,7 @@ mod money;
 mod recipes;
 #[cfg(test)] pub(crate) mod rules_tests;
 mod tables;
+pub mod wardrobe;
 mod workshop;
 pub use actions::V3ActionRequest;
 pub use bag::{
@@ -33,6 +34,12 @@ pub use gacha::{gacha_hint, gacha_rates, mythic_passive_rows, passive_for_item, 
 pub use money::{format_compact_money_zh, format_money_commas, format_money_zh, money_tier_rgb, stall_price_input_readout};
 pub use recipes::{alchemy_recipes, filter_recipes, repair_tiers, shop_note, AlchemyRecipeUi, FilterRecipeUi, RepairTierUi};
 pub use tables::{CATALYST_ITEM, DAILY_CAPS, DOUBLE_CHANCE_PCT};
+pub use wardrobe::{
+    aura_tint_label, aura_tint_rgb_u8, aura_tint_rgba, cloth_tier_label, effect_class_label,
+    mount_folder_for_profession, mounts_for_profession, wardrobe_pets, weapon_tier_label,
+    WardrobeExclusiveUiView, WardrobePetDef, WardrobeUiState, COSMETIC_HIDE,
+    STANDARD_AURA_TINT_IDS, WIRE_CLASS_HIDE,
+};
 pub use workshop::{
     count_item, enchant_request, enchant_state, inlay_cost, inlay_gems, workshop_rows, InlayGem,
     WorkshopKind, WorkshopRow, WorkshopTarget, APTITUDE_COSTS, APTITUDE_PCTS, MOUNT_TIER_COSTS,
@@ -245,6 +252,7 @@ pub struct V3LiveState {
     /// Client-assigned monotonic sequence counter incremented on each received frame.
     pub state_seq: u64,
     pub filter_rule: UiEquipFilterRule,
+    pub wardrobe: Option<WardrobeUiState>,
 }
 
 /// Format remaining countdown for 24h enchant or pet-bound 灵泉 tooltips.

@@ -243,17 +243,7 @@ pub(super) async fn handle(msg: C2sMsg, ctx: &mut MsgCtx<'_>) -> Result<()> {
                                     "",
                                 )
                             );
-                            send!(
-                                writer,
-                                S2cMsg::Inventory {
-                                    inv: player.inventory.clone(),
-                                    gold: player.gold,
-                                    store_gold: player.store_gold,
-                                    item_gold: player.item_gold,
-                                    cloth_appearance: player.cloth_appearance,
-                                    weapon_appearance: player.weapon_appearance,
-                                }
-                            );
+                            send!(writer, super::inventory_update(player));
                             if crate::v3_rules::is_death_immunity_pill(&outcome.item.name) {
                                 let now_ms = std::time::SystemTime::now()
                                     .duration_since(std::time::UNIX_EPOCH)

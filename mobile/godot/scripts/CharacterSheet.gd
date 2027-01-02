@@ -94,6 +94,10 @@ static func build(host: Control, snap: Dictionary, tabs: Array, on_tab: Callable
 	port_r.add_child(p_prev)
 	port_r.add_child(p_next)
 	c1.add_child(port_r)
+	var wardrobe_btn := UIKit.btn("外观衣橱", "char.wardrobe", "gold", 13, 40.0)
+	wardrobe_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wardrobe_btn.pressed.connect(func() -> void: UIKit.act("v3_open", "wardrobe"))
+	c1.add_child(wardrobe_btn)
 
 	var hp_a := UIKit.arr(hero, "hp")
 	var mp_a := UIKit.arr(hero, "mp")

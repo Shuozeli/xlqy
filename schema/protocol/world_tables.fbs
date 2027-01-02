@@ -2279,6 +2279,28 @@ table V3TeamTable {
   empty_team_days:ulong;
 }
 
+table V3WardrobeExclusiveTable {
+  id:string;
+  name:string;
+  description:string;
+  price_money:ulong;
+  aura_tint_id:ubyte;
+  cloth_aura_class:ubyte;
+}
+
+table V3WardrobeTable {
+  schema_version:uint;
+  cloth_apply:ulong;
+  weapon_apply:ulong;
+  mount_apply:ulong;
+  cloth_aura_apply:ulong;
+  weapon_glow_apply:ulong;
+  aura_tint_apply:ulong;
+  pet_standard_apply:ulong;
+  pet_mythic_apply:ulong;
+  exclusives:[V3WardrobeExclusiveTable];
+}
+
 table V3BundleTable {
   economy:V3EconomyTable;
   economy_cycle:V3EconomyCycleTable;
@@ -2290,6 +2312,7 @@ table V3BundleTable {
   dungeons_dailies:V3DungeonsDailiesTable;
   titles:V3TitlesTable;
   team:V3TeamTable;
+  wardrobe:V3WardrobeTable;
 }
 
 // ── Root Bundle ──────────────────────────────────────────────────────────────

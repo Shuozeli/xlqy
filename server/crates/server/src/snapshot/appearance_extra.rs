@@ -6,7 +6,7 @@
 pub(super) fn appearance_extra(
     cloth: u16,
     weapon: u16,
-    (cloth_class, weapon_class): (u8, u8),
+    (cloth_class, weapon_class, aura_tint): (u8, u8, u8),
 ) -> String {
     let mut extra = format!("cloth={}&weapon={}", (cloth & 0xff).max(1), weapon & 0xff);
     if cloth_class != 0 {
@@ -14,6 +14,9 @@ pub(super) fn appearance_extra(
     }
     if weapon_class != 0 {
         extra.push_str(&format!("&weapon_class={weapon_class}"));
+    }
+    if aura_tint != 0 {
+        extra.push_str(&format!("&aura_tint={aura_tint}"));
     }
     extra
 }
@@ -25,7 +28,7 @@ mod tests {
     #[test]
     fn ordinary_equipment_keeps_the_plain_projection() {
         // Arrange
-        let classes = (0, 0);
+        let classes = (0, 0, 0);
 
         // Act
         let extra = appearance_extra(0, 0x0107, classes);
@@ -37,13 +40,17 @@ mod tests {
     #[test]
     fn divine_weapon_appends_its_class() {
         // Arrange
-        let classes = (2, 4);
+        let classes = (2, 4, 0);
 
         // Act
         let extra = appearance_extra(3, 9, classes);
 
         // Assert
         assert_eq!(extra, "cloth=3&weapon=9&cloth_class=2&weapon_class=4");
+        assert_eq!(
+            appearance_extra(3, 9, (2, 4, 5)),
+            "cloth=3&weapon=9&cloth_class=2&weapon_class=4&aura_tint=5"
+        );
     }
 
     #[test]

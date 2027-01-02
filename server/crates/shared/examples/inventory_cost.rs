@@ -105,6 +105,9 @@ fn main() {
             item_gold: 0,
             cloth_appearance: 0,
             weapon_appearance: 0,
+            cloth_class_override: 0,
+            weapon_class_override: 0,
+            aura_tint: 0,
         });
 
         assert_eq!(reload.bag.len(), 1000);
@@ -118,6 +121,9 @@ fn main() {
             item_gold: 0,
             cloth_appearance: 0,
             weapon_appearance: 0,
+            cloth_class_override: 0,
+            weapon_class_override: 0,
+            aura_tint: 0,
         };
         let change = || {
             let mut n = black_box(inv.clone());

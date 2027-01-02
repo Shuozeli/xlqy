@@ -525,14 +525,7 @@ pub(crate) fn advance_pvp_hit_in(
     }
     if died {
         direct.push(attr_update_with(player, &world.data));
-        direct.push(S2cMsg::Inventory {
-            inv: player.inventory.clone(),
-            gold: player.gold,
-            store_gold: player.store_gold,
-            item_gold: player.item_gold,
-            cloth_appearance: player.cloth_appearance,
-            weapon_appearance: player.weapon_appearance,
-        });
+        direct.push(inventory_update(player));
         if let Some(advance) = death_dialogue {
             direct.extend(advance.presentation_messages);
             if let Some(message) = advance.message {

@@ -555,6 +555,7 @@ pub fn npc_view(n: &NpcInstance) -> NpcView {
         hidden: false,
         active_title: String::new(),
         active_title_tier: 0,
+        aura_tint: 0,
     }
 }
 
@@ -679,6 +680,7 @@ pub fn player_view_with(
             || crate::source_flags::active(player, crate::source_flags::HIDE),
         active_title: player.active_title.clone(),
         active_title_tier: player.active_title_tier,
+        aura_tint: player.cosmetics.aura_tint,
     }
 }
 

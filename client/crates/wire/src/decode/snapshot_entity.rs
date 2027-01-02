@@ -255,7 +255,7 @@ pub(super) fn entity_from_npc_view(n: p::NpcView) -> Entity {
                 let (cloth, weapon) = (n.cloth_appearance(), n.weapon_appearance());
                 let (c, w) =
                     appearance_extra::visible_classes(cloth, weapon, n.cloth_class(), n.weapon_class());
-                appearance_extra::sprite_extra(cloth, weapon, c, w)
+                appearance_extra::sprite_extra_tinted(cloth, weapon, c, w, n.aura_tint())
             },
             actions,
             first_frame_offset_y_by_direction,

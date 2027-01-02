@@ -29,6 +29,8 @@ pub enum V3ActionKind {
     // DEPRECATED: items live directly in world.bag.
     WearEquipment = 16,
     RevertBody = 17,
+    UnlockCosmetic = 18,
+    ApplyCosmetic = 19,
 }
 
 impl V3ActionKind {
@@ -51,6 +53,8 @@ impl V3ActionKind {
             15 => Some(Self::LandScrollTravel),
             16 => Some(Self::WearEquipment),
             17 => Some(Self::RevertBody),
+            18 => Some(Self::UnlockCosmetic),
+            19 => Some(Self::ApplyCosmetic),
             _ => None,
         }
     }
@@ -221,6 +225,7 @@ pub struct V3StateWire {
     /// Server-driven modal trigger (`0=none`, `1=SecretRealm`, `2=Gacha`).
     pub open_sheet: u8,
     pub filter: V3EquipFilterWire,
+    pub wardrobe: Option<super::wardrobe::V3WardrobeStateWire>,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -491,6 +496,10 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
     let equipped_title_id = b.create_string(&state.equipped_title_id);
     let equipped_title_name = b.create_string(&state.equipped_title_name);
     let title_total_bonus_summary = b.create_string(&state.title_total_bonus_summary);
+    let wardrobe = state
+        .wardrobe
+        .as_ref()
+        .map(|w| super::wardrobe::encode_wardrobe_fb(&mut b, w));
 
     let body = p::S2cV3State::create(
         &mut b,
@@ -537,6 +546,7 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
             filter_affix_require_gold: state.filter.affix_require_gold,
             filter_protect_enchanted: state.filter.protect_enchanted,
             filter_protect_enhanced: state.filter.protect_enhanced,
+            wardrobe,
         },
     );
     let wrapper = p::S2cWrapper::create(
@@ -727,6 +737,7 @@ pub fn decode_state_frame(frame: &[u8]) -> Option<V3StateWire> {
             protect_enchanted: st.filter_protect_enchanted(),
             protect_enhanced: st.filter_protect_enhanced(),
         },
+        wardrobe: st.wardrobe().map(super::wardrobe::decode_wardrobe_fb),
     })
 }
 
@@ -860,6 +871,33 @@ mod tests {
                 protect_enchanted: true,
                 protect_enhanced: false,
             },
+            wardrobe: Some(crate::v3::wardrobe::V3WardrobeStateWire {
+                cloth_override: 7,
+                weapon_override: 9,
+                mount_override: 10,
+                cloth_class_override: 4,
+                weapon_class_override: 4,
+                aura_tint: 11,
+                pet_skin_override: "冬之仙子".into(),
+                owned_exclusives: vec!["exclusive_hongmeng_gold".into()],
+                cloth_price: 50_000,
+                weapon_price: 50_000,
+                mount_price: 100_000,
+                cloth_aura_price: 100_000,
+                weapon_glow_price: 100_000,
+                aura_tint_price: 100_000,
+                pet_standard_price: 100_000,
+                pet_mythic_price: 300_000,
+                exclusives: vec![crate::v3::wardrobe::V3WardrobeExclusiveWire {
+                    id: "exclusive_hongmeng_gold".into(),
+                    name: "鸿蒙紫金".into(),
+                    description: "典藏限定".into(),
+                    price_money: 5_000_000,
+                    aura_tint_id: 11,
+                    cloth_aura_class: 4,
+                    owned: true,
+                }],
+            }),
         };
         let bytes = encode_state_frame(&orig);
         let decoded = decode_state_frame(&bytes).expect("valid S2cV3State frame");

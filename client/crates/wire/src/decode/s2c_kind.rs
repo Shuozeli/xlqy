@@ -138,6 +138,9 @@ pub enum S2cKind {
         item_gold: u64,
         cloth_appearance: u16,
         weapon_appearance: u16,
+        cloth_class_override: u8,
+        weapon_class_override: u8,
+        aura_tint: u8,
     },
     CraftResult(CraftResult),
     GoldUpdate {

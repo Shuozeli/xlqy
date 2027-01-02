@@ -368,6 +368,7 @@ impl MapInstance {
                 hidden: false,
                 active_title: String::new(),
                 active_title_tier: 0,
+                aura_tint: 0,
             })
             .collect()
     }
@@ -1535,6 +1536,9 @@ fn make_inventory_update(p: &PlayerState) -> S2cMsg {
         item_gold: p.item_gold,
         cloth_appearance: p.cloth_appearance,
         weapon_appearance: p.weapon_appearance,
+        cloth_class_override: p.cosmetics.wire_cloth_class_override(),
+        weapon_class_override: p.cosmetics.wire_weapon_class_override(),
+        aura_tint: p.cosmetics.aura_tint,
     }
 }
 

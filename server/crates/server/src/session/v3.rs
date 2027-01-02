@@ -8,8 +8,9 @@ use xlqy3_shared::models::{PlayerState, S2cMsg};
 use xlqy3_shared::v3::codec::{V3ActionKind, V3EquipFilterWire};
 
 use super::{
-    attr_update_with, inventory_update, prepare_source_task_teleport_in, state_update_with,
-    world_job, write_s2c_messages, Out, Outgoing, SessionTeleportPublication, TeleportPublication,
+    attr_update_with, inventory_update, mount_appearance, prepare_source_task_teleport_in,
+    state_update_with, world_job, write_s2c_messages, Out, Outgoing, SessionTeleportPublication,
+    TeleportPublication,
 };
 use crate::world::{SharedWorld, World};
 
@@ -138,6 +139,7 @@ fn run_action(
     let numen_before = player.numen;
     let title_before = (player.active_title.clone(), player.active_title_tier);
     let bonuses_before = player.title_bonuses;
+    let cosmetics_before = player.cosmetics.clone();
     let inv_before = player.inventory.clone();
     // 3.0.8 PK / red-name gate for V3 travel, gacha, recycle, craft, and enchant actions.
     let pk_refusal = super::pk_guards::v3_action_refusal(player, action);
@@ -174,6 +176,21 @@ fn run_action(
             };
             let st = v3.build_wire_summary(player, now_ms, reverted, msg.to_string());
             (st, None, reverted, reverted)
+        } else if matches!(
+            action,
+            V3ActionKind::UnlockCosmetic | V3ActionKind::ApplyCosmetic
+        ) {
+            let cfg = crate::v3_config::current();
+            v3.ensure_player_record(player);
+            let pname = player.name.clone();
+            let (ok, message) = if action == V3ActionKind::UnlockCosmetic {
+                v3.handle_unlock_cosmetic(player, cfg, &pname, param_str)
+            } else {
+                v3.handle_apply_cosmetic(player, &data.pets, cfg, &pname, param_str)
+            };
+            let _ = v3.sync_player_titles(player, now_ms);
+            let st = v3.build_wire_summary(player, now_ms, ok, message);
+            (st, None, false, false)
         } else if let Some(refusal) = land_refusal {
             let st = v3.build_wire_summary(player, now_ms, false, refusal.text);
             (st, None, false, false)
@@ -219,10 +236,18 @@ fn run_action(
         }
     }
 
+    let cosmetics_changed = player.cosmetics != cosmetics_before;
+    if cosmetics_changed {
+        crate::equipment::project_source_equipment_appearance(player, &data.items);
+        data.mounts.synchronize_player(player);
+        inventory_changed = true;
+    }
+
     let title_changed =
         player.active_title != title_before.0 || player.active_title_tier != title_before.1;
     let player_mutated = teleport.is_some()
         || pet_or_mount_changed
+        || cosmetics_changed
         || inventory_changed
         || title_changed
         || player.gold != gold_before
@@ -239,6 +264,13 @@ fn run_action(
                 world.sync_owned_pet(player);
                 out.push(Outgoing::Message(attr_update_with(player, &world.data)));
                 out.push(Outgoing::Message(state_update_with(player, &world.data)));
+                let view = crate::world::player_view(player, &world.data);
+                if let Some(map) = world.maps.get(&player.map) {
+                    map.broadcast(S2cMsg::NpcChanged { npc: view });
+                }
+            } else if cosmetics_changed {
+                world.sync_owned_pet(player);
+                out.push(Outgoing::Message(mount_appearance(player, &world.data)));
                 let view = crate::world::player_view(player, &world.data);
                 if let Some(map) = world.maps.get(&player.map) {
                     map.broadcast(S2cMsg::NpcChanged { npc: view });
@@ -295,7 +327,7 @@ fn run_action(
                     }
                 }
             }
-            if title_changed && !pet_or_mount_changed {
+            if title_changed && !pet_or_mount_changed && !cosmetics_changed {
                 let view = crate::world::player_view(player, &world.data);
                 if let Some(map) = world.maps.get(&player.map) {
                     map.broadcast(S2cMsg::NpcChanged { npc: view });

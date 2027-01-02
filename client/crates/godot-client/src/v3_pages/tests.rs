@@ -445,7 +445,7 @@ fn every_key_of_every_page_is_a_command_the_pages_know() {
         (FILTER, &[""][..]),
         (WORKSHOP, &["enhance", "inlay", "enchant", "upgrade", "pet", "purify", "alchemy", "repair", "help"]),
         (FARM, &["maps", "sky", "tower", "realm"]),
-        (ALTAR, &["gacha", "rates", "history", "titles"]),
+        (ALTAR, &["gacha", "rates", "history", "titles", "wardrobe"]),
     ];
     let mut phone = Phone::new("none", live);
     let mut seen = 0;
@@ -475,4 +475,53 @@ fn every_key_of_every_page_is_a_command_the_pages_know() {
         }
     }
     assert!(seen > 90, "{seen}");
+}
+
+#[test]
+fn wardrobe_tab_supports_categories_apply_and_exclusive_unlock() {
+    use xlqy_core::v3_ui::{WardrobeExclusiveUiView, WardrobeUiState};
+
+    let live = V3LiveState {
+        wardrobe: Some(WardrobeUiState {
+            exclusives: vec![WardrobeExclusiveUiView {
+                id: "exclusive_hongmeng_gold".into(),
+                name: "鸿蒙紫金".into(),
+                description: "典藏限定".into(),
+                price_money: 5_000_000,
+                aura_tint_id: 11,
+                cloth_aura_class: 4,
+                owned: false,
+            }],
+            ..Default::default()
+        }),
+        ..Default::default()
+    };
+    let mut phone = Phone::new(ALTAR, live);
+    phone.world.char.gold = 10_000_000;
+    phone.tap("v3_tab", "wardrobe", 0);
+
+    // Gear apply emits ApplyCosmetic
+    let sent = phone.tap("wardrobe_apply", "cloth:7", 0);
+    assert_eq!(
+        sent,
+        vec![xlqy_core::ServerAction::V3(V3ActionRequest::ApplyCosmetic(
+            "cloth:7".into()
+        ))]
+    );
+
+    // Switch to Pets category (3) & filter Mythics (2)
+    phone.tap("wardrobe_cat", "", 3);
+    phone.tap("wardrobe_pet_filter", "", 2);
+    let pets_page = phone.page();
+    assert_eq!(pets_page["cards"].as_array().unwrap().len(), 14);
+
+    // Switch to Exclusives category (4) & unlock
+    phone.tap("wardrobe_cat", "", 4);
+    let sent = phone.tap("wardrobe_unlock", "exclusive_hongmeng_gold", 0);
+    assert_eq!(
+        sent,
+        vec![xlqy_core::ServerAction::V3(V3ActionRequest::UnlockCosmetic(
+            "exclusive_hongmeng_gold".into()
+        ))]
+    );
 }

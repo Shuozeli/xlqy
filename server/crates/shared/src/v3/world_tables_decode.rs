@@ -254,9 +254,45 @@ fn decode_economy_cycle(t: fb::V3EconomyCycleTable<'_>) -> EconomyCycleConfig {
     }
 }
 
+fn decode_wardrobe(t: fb::V3WardrobeTable<'_>) -> super::wardrobe::WardrobeConfig {
+    let exclusives = t
+        .exclusives()
+        .map(|v| {
+            v.iter()
+                .map(|e| super::wardrobe::WardrobeExclusiveDef {
+                    id: s(e.id()),
+                    name: s(e.name()),
+                    description: s(e.description()),
+                    price_money: e.price_money(),
+                    aura_tint_id: e.aura_tint_id(),
+                    cloth_aura_class: e.cloth_aura_class(),
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    super::wardrobe::WardrobeConfig {
+        schema_version: t.schema_version(),
+        prices: super::wardrobe::WardrobePrices {
+            cloth_apply: t.cloth_apply(),
+            weapon_apply: t.weapon_apply(),
+            mount_apply: t.mount_apply(),
+            cloth_aura_apply: t.cloth_aura_apply(),
+            weapon_glow_apply: t.weapon_glow_apply(),
+            aura_tint_apply: t.aura_tint_apply(),
+            pet_standard_apply: t.pet_standard_apply(),
+            pet_mythic_apply: t.pet_mythic_apply(),
+        },
+        exclusives,
+    }
+}
+
 pub fn decode_v3_bundle(root: &fb::WorldTables<'_>) -> Result<V3ConfigBundle, String> {
     let v3 = root.v3().ok_or("missing v3 bundle in world_tables.fbs")?;
     let team_t = v3.team().ok_or("missing v3.team in world_tables.fbs")?;
+    let wardrobe = v3
+        .wardrobe()
+        .map(decode_wardrobe)
+        .unwrap_or_default();
     let bundle = V3ConfigBundle {
         economy: decode_economy(v3.economy().ok_or("missing v3.economy")?),
         economy_cycle: decode_economy_cycle(v3.economy_cycle().ok_or("missing v3.economy_cycle")?),
@@ -275,6 +311,7 @@ pub fn decode_v3_bundle(root: &fb::WorldTables<'_>) -> Result<V3ConfigBundle, St
             leader_away_restart_secs: team_t.leader_away_restart_secs(),
             empty_team_days: team_t.empty_team_days(),
         },
+        wardrobe,
     };
     bundle.validate()?;
     Ok(bundle)

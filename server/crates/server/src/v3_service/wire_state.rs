@@ -236,6 +236,7 @@ impl V3RuntimeService {
                 protect_enchanted: rec.filter_rule.protect_enchanted,
                 protect_enhanced: rec.filter_rule.protect_enhanced,
             },
+            wardrobe: Some(this.build_wardrobe_wire(rec, cfg)),
         }
     }
 }

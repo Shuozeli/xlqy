@@ -125,14 +125,7 @@ pub(super) async fn handle_pickup(
                 // GetItem → SendSpcGetItem (GameServer GameMain.cpp:2933):
                 // `receive_source_item` recorded the receipt whose
                 // RecvSpcGetItem line the command-end drain prints.
-                writer.push(Outgoing::Message(S2cMsg::Inventory {
-                    inv: player.inventory.clone(),
-                    gold: player.gold,
-                    store_gold: player.store_gold,
-                    item_gold: player.item_gold,
-                    cloth_appearance: player.cloth_appearance,
-                    weapon_appearance: player.weapon_appearance,
-                }));
+                writer.push(Outgoing::Message(super::inventory_update(player)));
             } else if let Err(reason) = reservation {
                 send!(
                     writer,

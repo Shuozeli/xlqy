@@ -397,6 +397,11 @@ pub enum S2cMsg {
         item_gold: u64,
         cloth_appearance: u16,
         weapon_appearance: u16,
+        /// Wardrobe live class overrides (`0` = derive from equip, `1..=4` = forced, `5` = hidden).
+        cloth_class_override: u8,
+        weapon_class_override: u8,
+        /// Wardrobe aura dye palette id (`0` = original, `1..=13` = dyed).
+        aura_tint: u8,
     },
     GoldUpdate {
         gold: u64,
@@ -771,6 +776,9 @@ pub struct NpcView {
     pub active_title: String,
     #[serde(default)]
     pub active_title_tier: u8,
+    /// XLQY 3.0 Wardrobe aura dye palette id (`0` = original, `1..=13` = dyed).
+    #[serde(default)]
+    pub aura_tint: u8,
 }
 
 /// One map-exit marker: the centre of a source transition trap and the

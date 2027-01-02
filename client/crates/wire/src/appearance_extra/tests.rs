@@ -143,6 +143,9 @@ fn own_inventory_update_derives_classes_from_the_equipped_items() {
         item_gold: 0,
         cloth_appearance: 2,
         weapon_appearance: 7,
+        cloth_class_override: 0,
+        weapon_class_override: 0,
+        aura_tint: 0,
     };
 
     // Act
@@ -174,6 +177,9 @@ fn own_inventory_update_tracks_transformed_body_flag() {
         item_gold: 0,
         cloth_appearance,
         weapon_appearance: 0,
+        cloth_class_override: 0,
+        weapon_class_override: 0,
+        aura_tint: 0,
     };
 
     crate::decode::apply_s2c_to_world(&mut world, &inv((1 << 8) | 99));
@@ -185,4 +191,47 @@ fn own_inventory_update_tracks_transformed_body_flag() {
 
     crate::decode::apply_s2c_to_world(&mut world, &inv(7));
     assert!(!world.char.body_transformed);
+}
+
+#[test]
+fn own_inventory_and_mount_preserve_wardrobe_class_overrides_and_aura_tint() {
+    let mut world = xlqy_core::WorldSnapshot::default();
+    world.char.sprite = Some(xlqy_core::Sprite {
+        extra: "cloth=1&weapon=0".into(),
+        ..Default::default()
+    });
+    let update = crate::decode::S2cKind::Inventory {
+        patch: None,
+        bag: Vec::new(),
+        quick_items: Vec::new(),
+        equip: Vec::new(),
+        craft: Vec::new(),
+        store: Vec::new(),
+        sale: Vec::new(),
+        cursor: None,
+        gold: 0,
+        store_gold: 0,
+        item_gold: 0,
+        cloth_appearance: 9,
+        weapon_appearance: 5,
+        cloth_class_override: 4,
+        weapon_class_override: 5,
+        aura_tint: 11,
+    };
+    crate::decode::apply_s2c_to_world(&mut world, &update);
+    assert_eq!(
+        world.char.sprite.as_ref().map(|s| s.extra.as_str()),
+        Some("cloth=9&weapon=5&cloth_class=4&aura_tint=11")
+    );
+
+    // Subsequent MountAppearance preserves the active class overrides & aura_tint.
+    let mount = crate::decode::S2cKind::MountAppearance(Some(xlqy_core::Sprite {
+        extra: "cloth=9&weapon=5".into(),
+        ..Default::default()
+    }));
+    crate::decode::apply_s2c_to_world(&mut world, &mount);
+    assert_eq!(
+        world.char.mount_sprite.as_ref().map(|s| s.extra.as_str()),
+        Some("cloth=9&weapon=5&cloth_class=4&aura_tint=11")
+    );
 }

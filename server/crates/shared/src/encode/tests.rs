@@ -160,6 +160,7 @@ fn source_npc_view() -> ModelNpcView {
         hidden: false,
         active_title: String::new(),
         active_title_tier: 0,
+        aura_tint: 0,
     }
 }
 
@@ -2436,6 +2437,9 @@ fn inventory_snapshot_preserves_holes_geometry_and_instance_fields() {
         item_gold: 56,
         cloth_appearance: 2,
         weapon_appearance: 7,
+        cloth_class_override: 4,
+        weapon_class_override: 5,
+        aura_tint: 11,
     }))
     .expect("typed inventory snapshot");
     let S2cMsg::Inventory {
@@ -2445,11 +2449,23 @@ fn inventory_snapshot_preserves_holes_geometry_and_instance_fields() {
         item_gold,
         cloth_appearance,
         weapon_appearance,
+        cloth_class_override,
+        weapon_class_override,
+        aura_tint,
     } = decoded
     else {
         panic!("unexpected inventory snapshot")
     };
-    assert_eq!((cloth_appearance, weapon_appearance), (2, 7));
+    assert_eq!(
+        (
+            cloth_appearance,
+            weapon_appearance,
+            cloth_class_override,
+            weapon_class_override,
+            aura_tint,
+        ),
+        (2, 7, 4, 5, 11)
+    );
     assert_eq!(
         (
             inv.equip.len(),

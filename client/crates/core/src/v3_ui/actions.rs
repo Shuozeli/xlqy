@@ -41,4 +41,8 @@ pub enum V3ActionRequest {
     LandScrollTravel(String),
     /// Clear a transformed body (`ChangeBody`/`SetBody`, high byte 1..=6).
     RevertBody,
+    /// Unlock a permanent pure-gold exclusive wardrobe cosmetic by id.
+    UnlockCosmetic(String),
+    /// Apply a pay-per-change wardrobe override, free reset, or owned exclusive.
+    ApplyCosmetic(String),
 }

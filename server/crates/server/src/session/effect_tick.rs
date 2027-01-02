@@ -951,14 +951,7 @@ pub(super) async fn advance_effect_tick_inner(
             skill_exp: outcome.skill_exp,
             remaining,
         }));
-        writer.push(Outgoing::Message(S2cMsg::Inventory {
-            inv: player.inventory.clone(),
-            gold: player.gold,
-            store_gold: player.store_gold,
-            item_gold: player.item_gold,
-            cloth_appearance: player.cloth_appearance,
-            weapon_appearance: player.weapon_appearance,
-        }));
+        writer.push(Outgoing::Message(inventory_update(player)));
         if before_skills != player.skills {
             writer.push(Outgoing::Message(S2cMsg::SkillList {
                 skills: player.skills.clone().into_inner(),

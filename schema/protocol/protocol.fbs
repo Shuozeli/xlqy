@@ -1011,6 +1011,11 @@ table S2cInventory {
   // Exactly one of inventory (baseline) and changes (ordered patch).
   changes: [InventoryChange];
   revision: uint32;
+  // Appended: Wardrobe live appearance class overrides & aura tint.
+  // 0 = derive from equip, 1..=4 = forced class, 5 = forced hidden.
+  cloth_class_override: uint8 = 0;
+  weapon_class_override: uint8 = 0;
+  aura_tint: uint8 = 0;
 }
 
 // MountAppearance (owner refresh and NpcView remote composite) lives in npc.fbs.

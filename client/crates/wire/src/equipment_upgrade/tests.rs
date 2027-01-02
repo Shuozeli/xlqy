@@ -358,6 +358,9 @@ fn inventory_frame_while_open_requests_a_refresh() {
         item_gold: 0,
         cloth_appearance: 0,
         weapon_appearance: 0,
+        cloth_class_override: 0,
+        weapon_class_override: 0,
+        aura_tint: 0,
     };
 
     // Act

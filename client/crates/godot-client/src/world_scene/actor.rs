@@ -154,9 +154,16 @@ pub(super) fn draw_cloth_effect(
             frame.width as f32,
             frame.height as f32,
         );
+        let tint = xlqy_core::v3_ui::aura_tint_rgba(app.aura_tint);
+        let tinted_modulate = Color::from_rgba(
+            modulate.r * tint[0],
+            modulate.g * tint[1],
+            modulate.b * tint[2],
+            modulate.a * tint[3],
+        );
         canvas
             .draw_texture_rect_region_ex(&tex.upcast::<Texture2D>(), dst, src)
-            .modulate(modulate)
+            .modulate(tinted_modulate)
             .done();
     }
 }

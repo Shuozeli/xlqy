@@ -210,7 +210,8 @@ pub(crate) async fn admit_character_session(
     {
         let world = &mut *world.lease().await;
         let now_ms = world.simulation_clock.unix_time_ms();
-        world.v3.sync_player_titles(&mut player, now_ms);
+        let data = std::sync::Arc::clone(&world.data);
+        world.v3.sync_player_login_state(&mut player, &data, now_ms);
     }
     let session_token = register_online_player(world, account, &player).await?;
     if let Some(notice) = migration_report.notice {

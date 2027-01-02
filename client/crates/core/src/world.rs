@@ -112,6 +112,10 @@ pub struct CharSnap {
     pub is_red: bool,
     /// True when `cloth_appearance` high byte is a transformed body (1..=6).
     pub body_transformed: bool,
+    /// Live wardrobe overrides (`0` = follow equip, `1..=4` = forced, `5` = hidden) & aura dye (`0..=13`).
+    pub cloth_class_override: u8,
+    pub weapon_class_override: u8,
+    pub aura_tint: u8,
     pub rank: i64,
     pub asc_class: AscensionClass,
     pub married: bool,

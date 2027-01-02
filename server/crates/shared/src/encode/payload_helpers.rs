@@ -73,6 +73,7 @@ pub(super) fn build_npc_views<'fbb>(
                 hidden: n.hidden,
                 active_title: Some(active_title),
                 active_title_tier: n.active_title_tier,
+                aura_tint: n.aura_tint,
             },
         ));
     }
@@ -425,6 +426,7 @@ pub(super) fn model_npc_view(n: WrapperNpcView<'_>) -> ModelNpcView {
         hidden: n.hidden(),
         active_title: n.active_title().unwrap_or("").to_string(),
         active_title_tier: n.active_title_tier(),
+        aura_tint: n.aura_tint(),
     }
 }
 

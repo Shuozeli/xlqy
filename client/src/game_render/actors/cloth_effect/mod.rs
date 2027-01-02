@@ -35,12 +35,14 @@ pub(super) fn draw(
         assets,
         crate::static_asset_url(&format!("assets/{}", aura.sheet)),
     );
+    let tint = xlqy_core::v3_ui::aura_tint_rgba(aura.aura_tint);
     registry.upsert(
         commands,
         format!("actor.{id}.cloth_effect"),
         (
             Sprite {
                 image,
+                color: Color::srgba(tint[0], tint[1], tint[2], tint[3]),
                 custom_size: Some(size * scale),
                 rect: Some(aura.rect),
                 ..default()

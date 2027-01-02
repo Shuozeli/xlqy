@@ -224,7 +224,7 @@ pub(crate) fn state_update_with(player: &PlayerState, data: &crate::world::GameD
     }
 }
 
-pub(super) fn inventory_update(player: &PlayerState) -> S2cMsg {
+pub(crate) fn inventory_update(player: &PlayerState) -> S2cMsg {
     S2cMsg::Inventory {
         inv: player.inventory.clone(),
         gold: player.gold,
@@ -232,6 +232,9 @@ pub(super) fn inventory_update(player: &PlayerState) -> S2cMsg {
         item_gold: player.item_gold,
         cloth_appearance: player.cloth_appearance,
         weapon_appearance: player.weapon_appearance,
+        cloth_class_override: player.cosmetics.wire_cloth_class_override(),
+        weapon_class_override: player.cosmetics.wire_weapon_class_override(),
+        aura_tint: player.cosmetics.aura_tint,
     }
 }
 

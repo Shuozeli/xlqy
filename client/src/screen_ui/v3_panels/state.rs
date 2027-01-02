@@ -13,6 +13,10 @@ pub struct V3HudState {
     pub gacha_wheel: crate::screen_ui::gacha_wheel::GachaWheelState,
     pub tower_ranking_open: bool,
     pub titles_open: bool,
+    pub wardrobe_open: bool,
+    pub wardrobe_tab: u8,
+    pub wardrobe_pet_filter: u8,
+    pub wardrobe_pet_page: usize,
     pub alchemy_open: bool,
     pub alchemy_tab: u8,
     pub alchemy_family: u8,
@@ -58,6 +62,10 @@ impl Default for V3HudState {
             gacha_wheel: crate::screen_ui::gacha_wheel::GachaWheelState::default(),
             tower_ranking_open: false,
             titles_open: false,
+            wardrobe_open: false,
+            wardrobe_tab: 0,
+            wardrobe_pet_filter: 0,
+            wardrobe_pet_page: 0,
             alchemy_open: false,
             alchemy_tab: 0,
             alchemy_family: 0,
@@ -103,6 +111,7 @@ impl V3HudState {
             || self.map_guide_open
             || self.gacha_open
             || self.titles_open
+            || self.wardrobe_open
             || self.alchemy_open
             || self.sky_board_open
             || self.tower_ranking_open
@@ -117,6 +126,7 @@ impl V3HudState {
             &mut self.map_guide_open,
             &mut self.gacha_open,
             &mut self.titles_open,
+            &mut self.wardrobe_open,
             &mut self.alchemy_open,
             &mut self.sky_board_open,
             &mut self.tower_ranking_open,
@@ -139,6 +149,7 @@ impl V3HudState {
     pub fn open_altar_tab(&mut self, tab: u8) {
         self.gacha_open = tab == 0;
         self.titles_open = tab == 1;
+        self.wardrobe_open = tab == 2;
         self.needs_status_refresh = true;
     }
 

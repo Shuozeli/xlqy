@@ -70,6 +70,9 @@ pub struct V3PlayerRecord {
     /// Empty (`{}`) in the oldest saves.
     #[serde(default, deserialize_with = "or_empty")]
     pub daily_caps: DailyCoreCapTracker,
+    /// Player Wardrobe & Pet Transmog overrides + gold-only owned exclusives.
+    #[serde(default)]
+    pub wardrobe: xlqy3_shared::v3::wardrobe::PlayerWardrobeState,
 }
 
 fn or_empty<'de, D: serde::Deserializer<'de>>(

@@ -457,14 +457,7 @@ pub(crate) async fn deliver_event(
         })
     })
     .await;
-    messages.push(S2cMsg::Inventory {
-        inv: player.inventory.clone(),
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
-        cloth_appearance: player.cloth_appearance,
-        weapon_appearance: player.weapon_appearance,
-    });
+    messages.push(super::inventory_update(player));
     messages.push(state_update(player, world).await);
     super::write_s2c_messages(writer, &messages)
 }

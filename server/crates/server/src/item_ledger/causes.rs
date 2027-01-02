@@ -157,7 +157,9 @@ fn of_v3(action: V3ActionKind) -> Kind {
         V3ActionKind::Status
         | V3ActionKind::UpdateEquipFilter
         | V3ActionKind::EquipTitle
-        | V3ActionKind::RevertBody => Kind::Settings,
+        | V3ActionKind::RevertBody
+        | V3ActionKind::UnlockCosmetic
+        | V3ActionKind::ApplyCosmetic => Kind::Settings,
     }
 }
 

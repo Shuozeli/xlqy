@@ -1,12 +1,6 @@
 //! Strongly-typed schemas and loader/validator for `data/v3/*.json`.
-//!
-//! All XLQY 3.0 gameplay rules live in these external JSON configs so balance,
-//! holidays, prices, map policies, Boss drops, and gacha pools can be tuned
-//! without recompiling Rust or GDScript (reloaded on server restart).
-
 use std::collections::HashMap;
 use std::path::Path;
-
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -21,6 +15,8 @@ pub struct V3ConfigBundle {
     pub dungeons_dailies: DungeonsDailiesConfig,
     pub titles: super::titles::TitlesConfig,
     pub team: TeamConfig,
+    #[serde(default)]
+    pub wardrobe: super::wardrobe::WardrobeConfig,
 }
 
 impl V3ConfigBundle {
@@ -1121,6 +1117,8 @@ impl V3ConfigBundle {
             titles: serde_json::from_str(&read("titles.json")?)
                 .map_err(|e| format!("invalid titles.json: {e}"))?,
             team: TeamConfig::load(dir)?,
+            wardrobe: serde_json::from_str(&read("wardrobe.json")?)
+                .map_err(|e| format!("invalid wardrobe.json: {e}"))?,
         };
         bundle.validate()?;
         Ok(bundle)

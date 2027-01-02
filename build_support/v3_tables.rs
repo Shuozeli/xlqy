@@ -19,6 +19,10 @@ const CYCLE: &str = "data/v3/economy_cycle.json";
 const ECONOMY: &str = "data/v3/economy.json";
 const INLAY: &str = "data/items/equipment_inlay.json";
 const POTIONS: &str = "data/items/potion_scaling.json";
+const PETS: &str = "data/pets/catalogue.json";
+const PETS_GACHA: &str = "data/v3/pets_gacha.json";
+const MOUNTS: &str = "data/items/mounts.json";
+const WARDROBE: &str = "data/v3/wardrobe.json";
 
 const FAMILIES: [&str; 4] = ["mining", "gathering", "peeling", "sand"];
 const TRACKS: [&str; 6] =
@@ -51,9 +55,92 @@ pub fn compile_for_build(repo_root: &Path, file_name: &str) {
             .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
         serde_json::from_str(&text).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
     };
-    let source = render(&read(CYCLE), &read(ECONOMY), &read(INLAY), &read(POTIONS));
+    let mut source = render(&read(CYCLE), &read(ECONOMY), &read(INLAY), &read(POTIONS));
+    render_wardrobe(&mut source, &read(PETS), &read(PETS_GACHA), &read(MOUNTS), &read(WARDROBE));
     let out_dir = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR is required"));
     std::fs::write(out_dir.join(file_name), source).expect("write the 3.0 tables");
+}
+
+fn render_wardrobe(out: &mut String, pets: &Value, gacha: &Value, mounts: &Value, wardrobe: &Value) {
+    let mythic: std::collections::HashSet<&str> = list(&gacha["gacha"], "mythic_pool")
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    let rare: std::collections::HashSet<&str> = list(&gacha["gacha"], "rare_pool")
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+
+    let mut pet_rows: Vec<(u8, &str, &str)> = Vec::new();
+    for pet in list(pets, "pets") {
+        let kind_id = pet["source_item"]["kind"]["source_id"].as_u64().unwrap_or(0);
+        let equip_id = pet["source_item"]["equip_id"].as_i64().unwrap_or(0);
+        let has_identity = !pet["character"]["identity"].is_null();
+        let Some(chr) = pet["character"]["virtual_path"].as_str() else {
+            continue;
+        };
+        if kind_id != 8 || equip_id <= 0 || !has_identity {
+            continue;
+        }
+        let name = text(pet, "name");
+        let tier = if mythic.contains(name) {
+            2
+        } else if rare.contains(name) {
+            1
+        } else {
+            0
+        };
+        let chr_resolved = if chr.eq_ignore_ascii_case("/char/动物/105.chr") {
+            "/char/动物/110.chr"
+        } else {
+            chr
+        };
+        pet_rows.push((tier, name, chr_resolved));
+    }
+    pet_rows.sort_by(|a, b| b.0.cmp(&a.0).then_with(|| a.1.cmp(b.1)));
+    assert_eq!(pet_rows.len(), 138, "expected 138 valid wardrobe pets");
+    out.push_str("pub static WARDROBE_PETS: &[WardrobePetDef] = &[\n");
+    for (tier, name, chr) in pet_rows {
+        let _ = writeln!(
+            out,
+            "    WardrobePetDef {{ name: {name:?}, chr_file: {chr:?}, tier: {tier} }},",
+        );
+    }
+    out.push_str("];\n");
+
+    let mut mount_rows: Vec<(u8, u64, &str)> = list(mounts, "mounts")
+        .iter()
+        .map(|m| {
+            let code = match text(m, "profession") {
+                "道家" => 2,
+                "儒家" => 1,
+                _ => 0,
+            };
+            (code, number(m, "mount_id"), text(m, "name"))
+        })
+        .collect();
+    mount_rows.sort_by(|a, b| a.0.cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+    out.push_str("pub const PROF_TAOIST_NAMES: &[&str] = &[\"道家\", \"道士\", \"taoist\"];\n");
+    out.push_str("pub const PROF_SCHOLAR_NAMES: &[&str] = &[\"儒家\", \"法师\", \"mage\"];\n");
+    out.push_str("pub static WARDROBE_MOUNTS: &[(u8, u8, &str)] = &[\n");
+    for (code, id, name) in mount_rows {
+        let _ = writeln!(out, "    ({code}, {id}, {name:?}),");
+    }
+    out.push_str("];\n");
+
+    let p = &wardrobe["prices"];
+    let _ = writeln!(
+        out,
+        "pub const WARDROBE_DEFAULT_PRICES: [u64; 8] = [{}, {}, {}, {}, {}, {}, {}, {}];",
+        number(p, "cloth_apply"),
+        number(p, "weapon_apply"),
+        number(p, "mount_apply"),
+        number(p, "cloth_aura_apply"),
+        number(p, "weapon_glow_apply"),
+        number(p, "aura_tint_apply"),
+        number(p, "pet_standard_apply"),
+        number(p, "pet_mythic_apply"),
+    );
 }
 
 fn render(cycle: &Value, economy: &Value, inlay: &Value, potions: &Value) -> String {

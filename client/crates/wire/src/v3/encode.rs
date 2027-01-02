@@ -87,6 +87,12 @@ pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
             0,
         ),
         V3ActionRequest::RevertBody => (p::V3ActionKind::RevertBody, "", 0, 0, 0, 0),
+        V3ActionRequest::UnlockCosmetic(id) => {
+            (p::V3ActionKind::UnlockCosmetic, id.as_str(), 0, 0, 0, 0)
+        }
+        V3ActionRequest::ApplyCosmetic(key) => {
+            (p::V3ActionKind::ApplyCosmetic, key.as_str(), 0, 0, 0, 0)
+        }
     };
     let param_str = b.create_string(param_str);
     let body = p::C2sV3Action::create(

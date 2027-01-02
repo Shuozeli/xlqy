@@ -158,7 +158,13 @@ impl MountCatalogue {
             return false;
         };
 
-        player.mount_id = mount.mount_id;
+        player.mount_id = if (1..=xlqy3_shared::v3::wardrobe::MAX_MOUNT_ID)
+            .contains(&player.cosmetics.mount_override)
+        {
+            player.cosmetics.mount_override
+        } else {
+            mount.mount_id
+        };
         if player.life <= 0 || player.on_sale || player.is_body_transformed() {
             player.mount_active = false;
         }

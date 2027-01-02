@@ -58,6 +58,7 @@ pub mod source_label;
 pub mod source_list_box;
 pub mod source_text;
 pub mod standby;
+pub mod wardrobe_ui;
 pub mod storage;
 pub mod system;
 pub mod tasks;

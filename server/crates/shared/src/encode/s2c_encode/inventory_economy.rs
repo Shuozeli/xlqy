@@ -17,6 +17,9 @@ pub(super) fn build_s2c<'fbb>(
             item_gold,
             cloth_appearance,
             weapon_appearance,
+            cloth_class_override,
+            weapon_class_override,
+            aura_tint,
         } => {
             let equip_offsets = build_item_slots(fbb, &inv.equip);
             let bag_end = inv.bag.iter().rposition(Option::is_some).map_or(0, |i| i + 1);
@@ -60,6 +63,9 @@ pub(super) fn build_s2c<'fbb>(
                     item_gold: *item_gold,
                     cloth_appearance: *cloth_appearance,
                     weapon_appearance: *weapon_appearance,
+                    cloth_class_override: *cloth_class_override,
+                    weapon_class_override: *weapon_class_override,
+                    aura_tint: *aura_tint,
                 },
             );
             (AnyS2c::S2cInventory, inner.as_union_value())

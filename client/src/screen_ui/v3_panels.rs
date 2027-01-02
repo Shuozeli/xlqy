@@ -126,6 +126,9 @@ pub fn draw_v3_hud_overlay(
         if std::mem::take(&mut state.gacha_wheel.open_titles_requested) {
             state.open_altar_tab(1);
         }
+        if std::mem::take(&mut state.gacha_wheel.open_wardrobe_requested) {
+            state.open_altar_tab(2);
+        }
     }
 
     if state.tower_ranking_open {
@@ -152,6 +155,23 @@ pub fn draw_v3_hud_overlay(
             trace,
         );
         state.title_vfx = vfx_runtime;
+    }
+
+    // 5b2. 「仙坛灵宝 · 外观衣橱」
+    if state.wardrobe_open {
+        let now = ctx.input(|i| i.time);
+        crate::screen_ui::wardrobe_ui::draw_wardrobe_sheet(
+            ctx,
+            plane,
+            world,
+            state,
+            live.as_ref(),
+            server_msg.as_ref(),
+            now,
+            interactive_rects,
+            events,
+            trace,
+        );
     }
 
     // 5c. Unified 「神兵丹器工坊」 (Equip Enhance/Inlay/Enchant/Upgrade + Multi-Pet/Mount + Alchemy + Filter + Repair)

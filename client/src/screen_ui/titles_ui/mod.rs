@@ -103,12 +103,24 @@ pub fn draw_titles_sheet(
                 &mut frame,
                 PARENT,
                 "v3.altar.switch.gacha",
-                (WINDOW.0 + WINDOW.2 - 116.0, WINDOW.1 + 14.0, 74.0, 22.0),
-                xlqy_core::tr!("万兽仙坛 ▸"),
+                (WINDOW.0 + WINDOW.2 - 190.0, WINDOW.1 + 14.0, 72.0, 22.0),
+                xlqy_core::tr!("万兽仙坛"),
                 false,
                 true,
             ) {
                 state.open_altar_tab(0);
+            }
+            if crate::screen_ui::v3_panels::glass_pill_button(
+                ui,
+                &mut frame,
+                PARENT,
+                "v3.altar.switch.wardrobe",
+                (WINDOW.0 + WINDOW.2 - 114.0, WINDOW.1 + 14.0, 72.0, 22.0),
+                xlqy_core::tr!("外观衣橱"),
+                false,
+                true,
+            ) {
+                state.open_altar_tab(2);
             }
 
             stage::draw_live_stage(

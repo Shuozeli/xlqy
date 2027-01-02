@@ -36,7 +36,13 @@ fn apply(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
         S2cKind::MountAppearance(sprite) => {
             world.char.mount_sprite.clone_from(sprite);
             if let Some(mount) = world.char.mount_sprite.as_mut() {
-                mount.extra = appearance_extra::refresh_own(&mount.extra, &world.equip);
+                mount.extra = appearance_extra::refresh_own_with_overrides(
+                    &mount.extra,
+                    &world.equip,
+                    world.char.cloth_class_override,
+                    world.char.weapon_class_override,
+                    world.char.aura_tint,
+                );
             }
             true
         }
@@ -55,6 +61,9 @@ fn apply(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             item_gold,
             cloth_appearance,
             weapon_appearance,
+            cloth_class_override,
+            weapon_class_override,
+            aura_tint,
         } => {
             if let Some(delta) = patch {
                 if !delta.apply(world) {
@@ -92,12 +101,28 @@ fn apply(world: &mut WorldSnapshot, event: &S2cKind) -> bool {
             world.item_gold = *item_gold as i64;
             let (cloth, weapon) = (*cloth_appearance, *weapon_appearance);
             world.char.body_transformed = appearance_extra::is_body_transformed(cloth);
-            let (c, w) = appearance_extra::own_classes(&world.equip, cloth, weapon);
+            world.char.cloth_class_override = *cloth_class_override;
+            world.char.weapon_class_override = *weapon_class_override;
+            world.char.aura_tint = *aura_tint;
+            let (c, w) = appearance_extra::own_classes_with_overrides(
+                &world.equip,
+                cloth,
+                weapon,
+                *cloth_class_override,
+                *weapon_class_override,
+            );
             if let Some(sprite) = world.char.sprite.as_mut() {
-                sprite.extra = appearance_extra::sprite_extra(cloth, weapon, c, w);
+                sprite.extra =
+                    appearance_extra::sprite_extra_tinted(cloth, weapon, c, w, *aura_tint);
             }
             if let Some(mount) = world.char.mount_sprite.as_mut() {
-                mount.extra = appearance_extra::refresh_own(&mount.extra, &world.equip);
+                mount.extra = appearance_extra::refresh_own_with_overrides(
+                    &mount.extra,
+                    &world.equip,
+                    *cloth_class_override,
+                    *weapon_class_override,
+                    *aura_tint,
+                );
             }
             true
         }

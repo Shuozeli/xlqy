@@ -43,7 +43,7 @@ fn build_mount_sprite<'a>(
     mount_id: u8,
     cloth_appearance: u16,
     weapon_appearance: u16,
-    classes: (u8, u8),
+    effects: (u8, u8, u8),
 ) -> Option<WIPOffset<snap::SnapSprite<'a>>> {
     let descriptor = mounts?.descriptor(
         profession,
@@ -56,7 +56,7 @@ fn build_mount_sprite<'a>(
     let extra = b.create_string(&appearance_extra::appearance_extra(
         descriptor.cloth_appearance,
         descriptor.weapon_appearance,
-        classes,
+        effects,
     ));
     let mut action_offsets = Vec::with_capacity(2);
     for (name, frame_ms, label_offsets) in [
@@ -396,7 +396,7 @@ pub fn encode_world_snapshot(
     let pextra = b.create_string(&appearance_extra::appearance_extra(
         player.cloth_appearance,
         player.weapon_appearance,
-        (player.cloth_class, player.weapon_class),
+        (player.cloth_class, player.weapon_class, player.cosmetics.aura_tint),
     ));
     let player_metadata = data.sprites.player_metadata(&variant);
     let mut player_action_offsets = Vec::with_capacity(player_metadata.actions.len());
@@ -431,9 +431,7 @@ pub fn encode_world_snapshot(
             ..Default::default()
         },
     );
-    // Keep the equipped descriptor in the baseline even while on foot. The
-    // ordinary SetMount state update changes only the active bit; the client
-    // must be able to switch renderers without requesting another snapshot.
+    // Keep equipped mount descriptor in baseline even while on foot.
     let mount_sprite = build_mount_sprite(
         &mut b,
         data.mount_render.as_deref(),
@@ -442,7 +440,7 @@ pub fn encode_world_snapshot(
         player.mount_id,
         player.cloth_appearance,
         player.weapon_appearance,
-        (player.cloth_class, player.weapon_class),
+        (player.cloth_class, player.weapon_class, player.cosmetics.aura_tint),
     );
     let ch = snap::SnapChar::create(
         &mut b,
@@ -521,6 +519,7 @@ pub fn encode_world_snapshot(
             active_title: Some(active_title),
             active_title_tier: player.active_title_tier,
             body_transformed: crate::equipment::is_body_transformed(player.cloth_appearance),
+            aura_tint: player.cosmetics.aura_tint,
             ..Default::default()
         },
     );
@@ -545,7 +544,7 @@ pub fn encode_world_snapshot(
                 n.mount_id,
                 n.cloth_appearance,
                 n.weapon_appearance,
-                (n.cloth_class, n.weapon_class),
+                (n.cloth_class, n.weapon_class, n.aura_tint),
             )
         } else if n.entity_kind == EntityKind::Player {
             let profession = match Profession::from_u8(n.profession) {
@@ -564,7 +563,7 @@ pub fn encode_world_snapshot(
             let extra = b.create_string(&appearance_extra::appearance_extra(
                 n.cloth_appearance,
                 n.weapon_appearance,
-                (n.cloth_class, n.weapon_class),
+                (n.cloth_class, n.weapon_class, n.aura_tint),
             ));
             let mut action_offsets = Vec::with_capacity(metadata.actions.len());
             for (action_name, frames, frame_ms) in &metadata.actions {
@@ -691,6 +690,7 @@ pub fn encode_world_snapshot(
                 hidden: n.hidden,
                 active_title: Some(ent_active_title),
                 active_title_tier: n.active_title_tier,
+                aura_tint: n.aura_tint,
                 resource_delay_seconds: if n.entity_kind == EntityKind::TaskObject
                     && n.interaction == xlqy3_shared::models::EntityInteraction::Item
                 {

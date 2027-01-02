@@ -29,6 +29,9 @@ enum V3ActionKind : ubyte {
   WearEquipment = 16,
   // Restore equipped clothes/weapon/mount appearance after ChangeBody/SetBody.
   RevertBody = 17,
+  // XLQY 3.0 Wardrobe: unlock gold-only exclusive cosmetic & pay-per-change transmog apply.
+  UnlockCosmetic = 18,
+  ApplyCosmetic = 19,
 }
 
 table C2sV3Action {
@@ -168,6 +171,36 @@ table V3MapRec {
   entrance_y: uint16;
 }
 
+table V3WardrobeExclusive {
+  id: string;
+  name: string;
+  description: string;
+  price_money: uint64;
+  aura_tint_id: ubyte;
+  cloth_aura_class: ubyte;
+  owned: bool;
+}
+
+table V3WardrobeState {
+  cloth_override: ubyte;
+  weapon_override: ubyte;
+  mount_override: ubyte;
+  cloth_class_override: ubyte;
+  weapon_class_override: ubyte;
+  aura_tint: ubyte;
+  pet_skin_override: string;
+  owned_exclusives: [string];
+  cloth_price: uint64;
+  weapon_price: uint64;
+  mount_price: uint64;
+  cloth_aura_price: uint64;
+  weapon_glow_price: uint64;
+  aura_tint_price: uint64;
+  pet_standard_price: uint64;
+  pet_mythic_price: uint64;
+  exclusives: [V3WardrobeExclusive];
+}
+
 table S2cV3State {
   ok: bool = true;
   message: string;
@@ -219,4 +252,6 @@ table S2cV3State {
   filter_affix_require_gold: bool = false;
   filter_protect_enchanted: bool = true;
   filter_protect_enhanced: bool = true;
+  // Appended: Player Wardrobe cosmetics & pet transmog state.
+  wardrobe: V3WardrobeState;
 }

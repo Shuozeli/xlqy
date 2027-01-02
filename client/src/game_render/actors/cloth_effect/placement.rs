@@ -18,6 +18,7 @@ pub(crate) struct AuraPlacement {
     pub rect: Rect,
     pub center: Vec2,
     pub drop_y: f32,
+    pub aura_tint: u8,
 }
 
 /// `KmObj::DrawImage` paints `m_Image[5]` only for player bodies, after every
@@ -33,7 +34,8 @@ pub(crate) fn placement(
     if !mounted && !is_source(&descriptor.frame_base, "player/") {
         return None;
     }
-    let class = parse_equipment_appearance(&descriptor.extra)?.cloth_class;
+    let appearance = parse_equipment_appearance(&descriptor.extra)?;
+    let class = appearance.cloth_class;
     let action = action.unwrap_or(if mounted { "骑站" } else { "站立" });
     let (_, frame_ms) = super::super::pose_clock::clip_timing(descriptor, action);
     let ticks = (seconds.max(0.0) * 1_000.0) as u64 / frame_ms.max(1);
@@ -54,6 +56,7 @@ pub(crate) fn placement(
         ),
         center: Vec2::new(frame.center_x as f32, frame.center_y as f32),
         drop_y,
+        aura_tint: appearance.aura_tint,
     })
 }
 

@@ -177,8 +177,26 @@ pub fn draw(
     button_label(ui, frame, layout::CONFIRM, xlqy_core::i18n::tr_ui("确定"));
     button_label(ui, frame, layout::CANCEL, xlqy_core::tr!("取消"));
 
-    // Native 「称号」 entry pill in the Character panel header (left of ×).
+    // Native 「衣橱」 and 「称号」 entry pills in the Character panel header (left of ×).
     if let Some(v3) = v3_hud {
+        let wardrobe_src = (180.0, 23.0, 48.0, 17.0);
+        if crate::screen_ui::v3_panels::glass_pill_button(
+            ui,
+            frame,
+            "window.Character",
+            "character.wardrobe",
+            wardrobe_src,
+            xlqy_core::tr!("衣橱"),
+            v3.wardrobe_open,
+            true,
+        ) {
+            v3.wardrobe_open = !v3.wardrobe_open;
+            if v3.wardrobe_open {
+                v3.titles_open = false;
+                v3.gacha_open = false;
+                v3.needs_status_refresh = true;
+            }
+        }
         let title_src = (232.0, 23.0, 48.0, 17.0);
         if crate::screen_ui::v3_panels::glass_pill_button(
             ui,
@@ -192,6 +210,7 @@ pub fn draw(
         ) {
             v3.titles_open = !v3.titles_open;
             if v3.titles_open {
+                v3.wardrobe_open = false;
                 v3.needs_status_refresh = true;
             }
         }

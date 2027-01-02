@@ -218,11 +218,11 @@ pub(crate) use lifecycle::{
 };
 use lifecycle::{relocate_blocked_player, source_return_destination};
 #[allow(unused_imports)]
-pub(crate) use projection::attr_update;
+pub(crate) use projection::{attr_update, inventory_update};
 pub use projection::state_update;
 use projection::{
-    attr_update_with, friend_list_message, friend_relations_message, inventory_update,
-    mount_appearance, source_team_inspection, state_update_with,
+    attr_update_with, friend_list_message, friend_relations_message, mount_appearance,
+    source_team_inspection, state_update_with,
 };
 
 

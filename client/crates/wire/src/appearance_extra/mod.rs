@@ -7,15 +7,28 @@ use xlqy_core::ItemInstance;
 const CLOTHES_SLOT: i64 = 5;
 const WEAPON_SLOT: i64 = 7;
 
-/// `cloth=&weapon=` plus the class keys, written only when nonzero so the
-/// plain projection stays byte-identical.
+/// `cloth=&weapon=` plus the class keys and optional `aura_tint`, written only
+/// when nonzero so the plain projection stays byte-identical.
 pub(crate) fn sprite_extra(cloth: u16, weapon: u16, cloth_class: u8, weapon_class: u8) -> String {
+    sprite_extra_tinted(cloth, weapon, cloth_class, weapon_class, 0)
+}
+
+pub(crate) fn sprite_extra_tinted(
+    cloth: u16,
+    weapon: u16,
+    cloth_class: u8,
+    weapon_class: u8,
+    aura_tint: u8,
+) -> String {
     let mut extra = format!("cloth={}&weapon={}", (cloth & 0xff).max(1), weapon & 0xff);
     if cloth_class != 0 {
         extra.push_str(&format!("&cloth_class={cloth_class}"));
     }
     if weapon_class != 0 {
         extra.push_str(&format!("&weapon_class={weapon_class}"));
+    }
+    if (1..=13).contains(&aura_tint) {
+        extra.push_str(&format!("&aura_tint={aura_tint}"));
     }
     extra
 }
@@ -65,12 +78,56 @@ pub(crate) fn own_classes(equip: &[ItemInstance], cloth: u16, weapon: u16) -> (u
     visible_classes(cloth, weapon, class(CLOTHES_SLOT), class(WEAPON_SLOT))
 }
 
-/// Replace the class keys of an existing sprite `extra`, keeping its
-/// `cloth=`/`weapon=` projection.
+/// The local character's own classes, applying server-authoritative wardrobe
+/// overrides (`0` = derive from equip, `1..=4` = forced class, `5` = hidden).
+pub(crate) fn own_classes_with_overrides(
+    equip: &[ItemInstance],
+    cloth: u16,
+    weapon: u16,
+    cloth_override: u8,
+    weapon_override: u8,
+) -> (u8, u8) {
+    let body = cloth >> 8;
+    if is_body_transformed(cloth) || body == 8 {
+        return (0, 0);
+    }
+    let (base_c, base_w) = own_classes(equip, cloth, weapon);
+    let c = match cloth_override {
+        1..=4 => cloth_override,
+        5 => 0,
+        _ => base_c,
+    };
+    let w = if weapon & 0xff == 0 {
+        0
+    } else {
+        match weapon_override {
+            1..=4 => weapon_override,
+            5 => 0,
+            _ => base_w,
+        }
+    };
+    (c, w)
+}
+
+/// Replace the class keys and `aura_tint` of an existing sprite `extra`,
+/// keeping its `cloth=`/`weapon=` projection.
 pub(crate) fn with_classes(extra: &str, cloth_class: u8, weapon_class: u8) -> String {
+    with_effects(extra, cloth_class, weapon_class, 0)
+}
+
+pub(crate) fn with_effects(
+    extra: &str,
+    cloth_class: u8,
+    weapon_class: u8,
+    aura_tint: u8,
+) -> String {
     let base = extra
         .split('&')
-        .filter(|field| !field.starts_with("cloth_class=") && !field.starts_with("weapon_class="))
+        .filter(|field| {
+            !field.starts_with("cloth_class=")
+                && !field.starts_with("weapon_class=")
+                && !field.starts_with("aura_tint=")
+        })
         .collect::<Vec<_>>()
         .join("&");
     let mut extra = base;
@@ -80,6 +137,9 @@ pub(crate) fn with_classes(extra: &str, cloth_class: u8, weapon_class: u8) -> St
     if weapon_class != 0 {
         extra.push_str(&format!("&weapon_class={weapon_class}"));
     }
+    if (1..=13).contains(&aura_tint) {
+        extra.push_str(&format!("&aura_tint={aura_tint}"));
+    }
     extra
 }
 
@@ -87,6 +147,16 @@ pub(crate) fn with_classes(extra: &str, cloth_class: u8, weapon_class: u8) -> St
 /// (the mount descriptor carries only the low bytes; a rider is never
 /// transformed).
 pub(crate) fn refresh_own(extra: &str, equip: &[ItemInstance]) -> String {
+    refresh_own_with_overrides(extra, equip, 0, 0, 0)
+}
+
+pub(crate) fn refresh_own_with_overrides(
+    extra: &str,
+    equip: &[ItemInstance],
+    cloth_override: u8,
+    weapon_override: u8,
+    aura_tint: u8,
+) -> String {
     let field = |name: &str| {
         extra
             .split('&')
@@ -94,8 +164,14 @@ pub(crate) fn refresh_own(extra: &str, equip: &[ItemInstance]) -> String {
             .and_then(|value| value.parse::<u16>().ok())
             .unwrap_or(0)
     };
-    let (cloth_class, weapon_class) = own_classes(equip, field("cloth="), field("weapon="));
-    with_classes(extra, cloth_class, weapon_class)
+    let (cloth_class, weapon_class) = own_classes_with_overrides(
+        equip,
+        field("cloth="),
+        field("weapon="),
+        cloth_override,
+        weapon_override,
+    );
+    with_effects(extra, cloth_class, weapon_class, aura_tint)
 }
 
 #[cfg(test)]

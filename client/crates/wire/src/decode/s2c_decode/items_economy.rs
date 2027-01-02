@@ -59,6 +59,9 @@ pub(super) fn decode(w: p::S2cWrapper<'_>, message_kind: u8) -> S2cKind {
                     item_gold: inventory.item_gold(),
                     cloth_appearance: inventory.cloth_appearance(),
                     weapon_appearance: inventory.weapon_appearance(),
+                    cloth_class_override: inventory.cloth_class_override(),
+                    weapon_class_override: inventory.weapon_class_override(),
+                    aura_tint: inventory.aura_tint(),
                 }
             }
             None => S2cKind::Other(message_kind),

@@ -131,6 +131,14 @@ impl V3RuntimeService {
                 (ok, message, teleport) =
                     self.handle_land_scroll_travel(player, cfg, &name, param_str, now_ms);
             }
+            V3ActionKind::UnlockCosmetic => {
+                (ok, message) = self.handle_unlock_cosmetic(player, cfg, &name, param_str);
+            }
+            V3ActionKind::ApplyCosmetic => {
+                let empty_pets = crate::pets::PetCatalogue::default();
+                (ok, message) =
+                    self.handle_apply_cosmetic(player, &empty_pets, cfg, &name, param_str);
+            }
         }
 
         let newly_unlocked = self.sync_player_titles(player, now_ms);

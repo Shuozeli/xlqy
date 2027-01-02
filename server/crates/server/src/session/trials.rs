@@ -216,14 +216,7 @@ pub(crate) fn apply_trial_clear_in(
             }
         })
     });
-    messages.push(S2cMsg::Inventory {
-        inv: player.inventory.clone(),
-        gold: player.gold,
-        store_gold: player.store_gold,
-        item_gold: player.item_gold,
-        cloth_appearance: player.cloth_appearance,
-        weapon_appearance: player.weapon_appearance,
-    });
+    messages.push(super::inventory_update(player));
     messages.push(state_update_with(player, &world.data));
     if task_log_changed {
         messages.push(crate::task_state::snapshot(player, &world.data));

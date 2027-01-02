@@ -1588,20 +1588,18 @@ where
     let mut taken_over = false;
     let session_body = Box::pin(async {
         let initial_view;
-        {
-            let now_ms = world.simulation_clock().unix_time_ms();
-            world
-                .lease()
-                .await
-                .v3
-                .sync_player_titles(&mut player, now_ms);
-        }
         let (initial_npcs, initial_items, initial_pk_mode, mut map_rx, initial_poses) = {
             let mut w = world.lease().await;
+            let now_ms = w.simulation_clock.unix_time_ms();
+            let data = std::sync::Arc::clone(&w.data);
+            w.v3.sync_player_login_state(&mut player, &data, now_ms);
             if let Some(online) = w.online.get_mut(&player.name) {
                 online.active_title.clone_from(&player.active_title);
                 online.active_title_tier = player.active_title_tier;
                 online.title_bonuses = player.title_bonuses;
+                online.cosmetics = player.cosmetics.clone();
+                (online.cloth_appearance, online.weapon_appearance) = (player.cloth_appearance, player.weapon_appearance);
+                (online.cloth_class, online.weapon_class, online.mount_id) = (player.cloth_class, player.weapon_class, player.mount_id);
             }
             w.ensure_map_populated(&player.map);
             initial_view = w.client_view(&player.map, player.x, player.y);
@@ -1729,17 +1727,7 @@ where
         state_link.bag = xlqy3_shared::inventory_sync::InventoryLink::new(inventory_deltas);
         let baseline = state_link
             .bag
-            .send(
-                S2cMsg::Inventory {
-                    inv: player.inventory.clone(),
-                    gold: player.gold,
-                    store_gold: player.store_gold,
-                    item_gold: player.item_gold,
-                    cloth_appearance: player.cloth_appearance,
-                    weapon_appearance: player.weapon_appearance,
-                },
-                false,
-            )
+            .send(crate::session::inventory_update(&player), false)
             .expect("first inventory frame");
         write_frame(&mut send, &baseline).await?;
         write_frame(

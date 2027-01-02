@@ -125,3 +125,75 @@ pub fn compile_v3_team<'a>(
         },
     ))
 }
+
+#[derive(Debug, Deserialize)]
+struct WardrobePricesJson {
+    cloth_apply: u64,
+    weapon_apply: u64,
+    mount_apply: u64,
+    cloth_aura_apply: u64,
+    weapon_glow_apply: u64,
+    aura_tint_apply: u64,
+    pet_standard_apply: u64,
+    pet_mythic_apply: u64,
+}
+
+#[derive(Debug, Deserialize)]
+struct WardrobeExclusiveJson {
+    id: String,
+    name: String,
+    description: String,
+    price_money: u64,
+    aura_tint_id: u8,
+    cloth_aura_class: u8,
+}
+
+#[derive(Debug, Deserialize)]
+struct WardrobeJson {
+    schema_version: u32,
+    prices: WardrobePricesJson,
+    exclusives: Vec<WardrobeExclusiveJson>,
+}
+
+pub fn compile_v3_wardrobe<'a>(
+    loader: &mut InputLoader<'_>,
+    b: &mut flatbuffers::FlatBufferBuilder<'a>,
+) -> Result<flatbuffers::WIPOffset<fb::V3WardrobeTable<'a>>> {
+    let src: WardrobeJson = loader.read_json("v3/wardrobe.json")?;
+    let excl_offs: Vec<_> = src
+        .exclusives
+        .iter()
+        .map(|e| {
+            let id = Some(b.create_string(&e.id));
+            let name = Some(b.create_string(&e.name));
+            let description = Some(b.create_string(&e.description));
+            fb::V3WardrobeExclusiveTable::create(
+                b,
+                &fb::V3WardrobeExclusiveTableArgs {
+                    id,
+                    name,
+                    description,
+                    price_money: e.price_money,
+                    aura_tint_id: e.aura_tint_id,
+                    cloth_aura_class: e.cloth_aura_class,
+                },
+            )
+        })
+        .collect();
+    let exclusives = Some(b.create_vector(&excl_offs));
+    Ok(fb::V3WardrobeTable::create(
+        b,
+        &fb::V3WardrobeTableArgs {
+            schema_version: src.schema_version,
+            cloth_apply: src.prices.cloth_apply,
+            weapon_apply: src.prices.weapon_apply,
+            mount_apply: src.prices.mount_apply,
+            cloth_aura_apply: src.prices.cloth_aura_apply,
+            weapon_glow_apply: src.prices.weapon_glow_apply,
+            aura_tint_apply: src.prices.aura_tint_apply,
+            pet_standard_apply: src.prices.pet_standard_apply,
+            pet_mythic_apply: src.prices.pet_mythic_apply,
+            exclusives,
+        },
+    ))
+}

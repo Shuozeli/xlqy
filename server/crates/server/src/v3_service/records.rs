@@ -133,6 +133,7 @@ impl V3RuntimeService {
                 gacha_pity: xlqy3_shared::v3::pets_gacha::GachaPityState::default(),
                 titles: PlayerTitleState::default(),
                 daily_caps: DailyCoreCapTracker::default(),
+                wardrobe: Default::default(),
             })
     }
 }
