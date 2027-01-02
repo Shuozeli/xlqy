@@ -569,12 +569,7 @@ fn v3_end_to_end_vending_transfers_enchanted_equip_and_infinite_stack_at_zero_ta
     crate::vending::set_price(&mut seller, 0, 150_000_000, &catalogue).unwrap();
     crate::vending::set_price(&mut seller, 1, 50_000, &catalogue).unwrap();
     crate::vending::set_advertisement(&mut seller, "极品神兵零税甩卖").unwrap();
-    crate::vending::start(
-        &mut seller,
-        crate::vending::StartProximity::default(),
-        20_000,
-    )
-    .unwrap();
+    crate::vending::start(&mut seller).unwrap();
 
     // 3. One hour later, buyer views stall and sees live ticking 23h enchant countdown
     let t1 = t0 + 3_600_000;

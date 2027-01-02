@@ -54,6 +54,7 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
         "assistant-runtime-missing" | "stale-assistant-roam" => crate::tr!("仙侣助手没有运行"),
         "roam-destination-unavailable" => crate::tr!("没有可以前往的挂机地点"),
         "roam-destination-city" => crate::tr!("城市中不能挂机"),
+        "map-forbids-afk" => crate::tr!("当前地图禁止挂机"),
         "combat-preparation-rejected" | "action-rejected" => crate::tr!("仙侣助手操作未成功"),
         "invalid-owner-or-map" => crate::tr!("召唤物不在当前地图"),
         "dialogue-active" => crate::tr!("对话时不能指挥召唤物"),

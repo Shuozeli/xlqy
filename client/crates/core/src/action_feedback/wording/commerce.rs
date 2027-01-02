@@ -116,6 +116,10 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
         "vending-word-owner-only" => crate::tr!("只有摊主才能管理留言"),
         "missing-vending-word-author" => crate::tr!("留言缺少作者"),
         "invalid-vending-command" | "invalid-vending-word-command" => crate::tr!("无效的摆摊操作"),
+        "v3-stalled-equip-must-reclaim-to-bag" => crate::tr!("请先将摊位中的该装备取回背包后再操作"),
+        "on-sale" => crate::tr!("摆摊状态下无法执行此操作"),
+        "cash-shop-disabled-in-v3" => crate::tr!("当前版本已关闭元宝商城"),
+        "item-delisted-in-v3" => crate::tr!("该物品已下架"),
         _ => return None,
     })
 }

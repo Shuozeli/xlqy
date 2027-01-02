@@ -87,6 +87,8 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
         // CombDestroy: `SendSpcCommand("合成成功", "销毁成功")` (GameMain.cpp:15723).
         "destroyed" => crate::tr!("销毁成功"),
         "no-item" => crate::tr!("没有物品"),
+        "insufficient-repair-materials" => crate::tr!("修理所需材料不足"),
+        "item-already-identified" => crate::tr!("您的物品无需鉴定"),
         _ => return None,
     })
 }

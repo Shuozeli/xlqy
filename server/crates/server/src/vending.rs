@@ -16,8 +16,6 @@ pub const SOURCE_TRADE_LEVEL: u8 = 20;
 pub const SOURCE_MAX_UNIT_PRICE: u64 = crate::gold::SOURCE_MAX_GOLD;
 pub const SOURCE_SALE_FEE: u64 = 2;
 pub const SOURCE_SALE_FEE_SECONDS: u8 = 60;
-pub const SOURCE_NEAR_PLAYER_X: u16 = 128;
-pub const SOURCE_NEAR_PLAYER_Y: u16 = 64;
 pub const SOURCE_VIEW_WIDTH: u16 = 1_024;
 pub const SOURCE_VIEW_HEIGHT: u16 = 768;
 pub const SOURCE_AD_MAX_CHARS: usize = 16;
@@ -76,11 +74,6 @@ pub fn delete_word(seller: &mut PlayerState, index: usize) -> VendingResult<()> 
     Ok(())
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct StartProximity {
-    pub near_player: bool,
-}
-
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PurchaseOutcome {
     pub item_name: String,
@@ -128,16 +121,14 @@ pub fn set_advertisement(player: &mut PlayerState, advertisement: &str) -> Vendi
     Ok(())
 }
 
-pub fn start(player: &mut PlayerState, proximity: StartProximity, today: i32) -> VendingResult<()> {
+/// Players may open a stall anywhere (beside NPCs, other players, or on field maps);
+/// only character-state integrity guards apply.
+pub fn start(player: &mut PlayerState) -> VendingResult<()> {
     if player.on_sale {
         return Ok(());
     }
     if player.dead {
         return Err(VendingError("dead"));
-    }
-    // Only other players compete for stall space. NPCs include pets following the seller.
-    if proximity.near_player && !has_valid_license(player, today) {
-        return Err(VendingError("too-close-to-player"));
     }
     if player.level < SOURCE_TRADE_LEVEL {
         return Err(VendingError("level-too-low"));
@@ -287,7 +278,7 @@ pub fn purchase(
         return Err(VendingError("price-changed"));
     }
     if listing.bound {
-        return Err(VendingError("bound-item"));
+        return Err(VendingError("sale-bound-item"));
     }
     if listing.kind == 14 {
         return Err(VendingError("task-item"));
@@ -397,44 +388,91 @@ mod tests {
     }
 
     #[test]
-    fn source_start_gates_and_license_proximity_exemption_are_authoritative() {
-        let catalogue = catalogue();
+    fn start_allows_vending_anywhere_while_enforcing_character_state_gates() {
         let mut seller = player("seller");
-        let crowded = StartProximity { near_player: true };
-        assert_eq!(
-            start(&mut seller, crowded, 20_000),
-            Err(VendingError("too-close-to-player"))
-        );
-        assert!(!seller.on_sale);
-        seller.inventory.bag[0] = Some(catalogue.new_slot(SOURCE_LICENSE_NAME, 1).unwrap());
-        start(&mut seller, crowded, 20_000).unwrap();
+        seller.map = "试炼幻境".to_owned();
+        start(&mut seller).unwrap();
         assert!(seller.on_sale);
         stop(&mut seller);
+
+        seller.dead = true;
+        assert_eq!(start(&mut seller), Err(VendingError("dead")));
+        seller.dead = false;
+
+        seller.level = 1;
+        assert_eq!(start(&mut seller), Err(VendingError("level-too-low")));
+        seller.level = SOURCE_TRADE_LEVEL;
+
         seller.pk = 1;
-        assert_eq!(
-            start(&mut seller, StartProximity::default(), 20_000),
-            Err(VendingError("pk-mode"))
-        );
+        assert_eq!(start(&mut seller), Err(VendingError("pk-mode")));
         seller.pk = 0;
+
         seller.honor_v2 = 1;
-        assert_eq!(
-            start(&mut seller, StartProximity::default(), 20_000),
-            Err(VendingError("red-name"))
-        );
+        assert_eq!(start(&mut seller), Err(VendingError("red-name")));
+        seller.honor_v2 = 0;
+
+        start(&mut seller).unwrap();
+        assert!(seller.on_sale);
     }
 
     #[test]
-    fn unlicensed_start_checks_distance_before_the_level() {
-        // Arrange (SHOP-18, SaleItem.cpp:38-74)
+    fn unbound_v3_enchanted_equipment_stages_prices_lists_and_sells_on_field_map() {
+        use xlqy3_shared::models::ItemContainer;
+        use xlqy3_shared::v3::equipment::V3Affix;
+
+        let catalogue = catalogue();
         let mut seller = player("seller");
-        seller.level = 1;
-        let crowded = StartProximity { near_player: true };
+        seller.map = "试炼幻境".to_owned();
+        let mut buyer = player("buyer");
+        buyer.map = "试炼幻境".to_owned();
+        buyer.gold = 500_000;
 
-        // Act
-        let result = start(&mut seller, crowded, 20_000);
+        let mut weapon = catalogue
+            .new_task_reward_slot("金鳞刀", 4, 4, 9_999_999, false, 7)
+            .expect("high-tier weapon");
+        weapon.innate_affixes.push(V3Affix {
+            id: "attack_pct".to_owned(),
+            label: "攻击百分比".to_owned(),
+            value: 12,
+            unit: "%".to_owned(),
+            is_gold: true,
+        });
+        weapon.v3_enchant_id = "pojun".to_owned();
+        weapon.v3_enchant_value = 8;
+        weapon.v3_enchant_label = "破军 +8%".to_owned();
+        weapon.v3_enchant_expires_ms = 2_000_000;
+        weapon.v3_enchant_remaining_secs = 3_600;
+        seller.inventory.bag[0] = Some(weapon);
 
-        // Assert
-        assert_eq!(result, Err(VendingError("too-close-to-player")));
+        crate::inventory::move_item(
+            &mut seller.inventory,
+            &catalogue,
+            ItemContainer::Bag,
+            0,
+            ItemContainer::Sale,
+            0,
+        )
+        .expect("unbound V3 equipment must stage into Sale");
+        set_price(&mut seller, 0, 200_000, &catalogue).expect("price unbound V3 equipment");
+        start(&mut seller).expect("stall opens on non-city field map");
+
+        let visible = listings(&seller, &catalogue, 20_000).unwrap();
+        assert_eq!(visible.len(), 1);
+        assert_eq!(visible[0].item.name, "金鳞刀");
+        assert_eq!(visible[0].item.item_class, 4);
+        assert_eq!(visible[0].item.enchant, 7);
+        assert_eq!(visible[0].item.innate_affixes.len(), 1);
+        assert_eq!(visible[0].item.v3_enchant_label, "破军 +8%");
+
+        let out = purchase(&mut buyer, &mut seller, 0, 1, 200_000, &catalogue, 20_000)
+            .expect("purchase unbound V3 equipment");
+        assert_eq!(out.total_price, 200_000);
+        let bought = buyer.inventory.bag.iter().flatten().next().unwrap();
+        assert_eq!(bought.name, "金鳞刀");
+        assert_eq!(bought.item_class, 4);
+        assert_eq!(bought.enchant, 7);
+        assert_eq!(bought.innate_affixes.len(), 1);
+        assert_eq!(bought.v3_enchant_label, "破军 +8%");
     }
 
     #[test]
@@ -448,7 +486,7 @@ mod tests {
         assert!(seller.is_mounted());
 
         // Act
-        let result = start(&mut seller, StartProximity::default(), 20_000);
+        let result = start(&mut seller);
 
         // Assert
         assert_eq!(result, Err(VendingError("vending-mounted")));
@@ -461,7 +499,7 @@ mod tests {
         seller.entity_state = EntityState::Stand;
 
         // Act
-        start(&mut seller, StartProximity::default(), 20_000).unwrap();
+        start(&mut seller).unwrap();
 
         // Assert
         assert!(seller.on_sale);

@@ -55,6 +55,7 @@ pub(super) const WORLD_REASONS: &[&str] = &[
     "stale-assistant-roam",
     "roam-destination-unavailable",
     "roam-destination-city",
+    "map-forbids-afk",
     "combat-preparation-rejected",
     "action-rejected",
     "invalid-owner-or-map",

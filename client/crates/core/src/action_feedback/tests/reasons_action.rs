@@ -131,4 +131,8 @@ pub(super) const ACTION_REASONS: &[&str] = &[
     "source-item-date-overflow",
     "invalid-item-command",
     "invalid-item-service",
+    "no-batch-space",
+    "stale-selection",
+    "invalid-store-batch",
+    "feud-locked-no-repair",
 ];

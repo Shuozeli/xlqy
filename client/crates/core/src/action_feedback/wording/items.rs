@@ -88,6 +88,10 @@ pub(super) fn lookup(reason: &str) -> Option<&'static str> {
         "invalid-source-item" | "unknown-source-item" | "invalid-item-class" => crate::tr!("物品数据无效"),
         "source-item-date-overflow" => crate::tr!("物品期限数据异常"),
         "invalid-item-command" | "invalid-item-service" => crate::tr!("无效的物品操作"),
+        "no-batch-space" => crate::tr!("空间不足，请腾出空格或减少选择"),
+        "stale-selection" => crate::tr!("所选物品已变化，请重新选择"),
+        "invalid-store-batch" => crate::tr!("所选物品无法批量存取，请检查后重选"),
+        "feud-locked-no-repair" => crate::tr!("仇杀锁定期间无法修理装备"),
         _ => return None,
     })
 }

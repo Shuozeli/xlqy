@@ -8,7 +8,7 @@
 use xlqy3_shared::models::PlayerState;
 
 use super::World;
-use crate::vending::{self, StartProximity};
+use crate::vending;
 
 /// Long enough to update the client first.
 const TIME_TO_COME_BACK_MS: u64 = 3 * 60 * 1_000;
@@ -34,14 +34,7 @@ impl World {
         if !in_time || started.abs_diff(open_at) > LONGEST_STOP_MS {
             return false;
         }
-        // It stood here before, so nobody asks for the distance to others.
-        crate::trading::refusal(self, player, None).is_none()
-            && vending::start(
-                player,
-                StartProximity::default(),
-                crate::inventory::source_local_day(),
-            )
-            .is_ok()
+        crate::trading::refusal(self, player, None).is_none() && vending::start(player).is_ok()
     }
 }
 

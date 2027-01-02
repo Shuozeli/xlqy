@@ -189,3 +189,88 @@ fn deliberate_treasure_cancellation_is_not_presented_as_an_error() {
         assert!(world.chat_log.is_empty());
     }
 }
+
+#[test]
+fn stall_and_v3_rejection_codes_resolve_to_specific_chinese_never_generic() {
+    use crate::action_feedback::{rejection_message, UNKNOWN_REASON_MESSAGE};
+
+    for reason in [
+        "sale-bound-item",
+        "item-cannot-be-traded",
+        "task-item",
+        "item-locked",
+        "empty-sale-slot",
+        "invalid-sale-slot",
+        "price-too-high",
+        "price-below-source-minimum",
+        "dead",
+        "level-too-low",
+        "pk-mode",
+        "red-name",
+        "vending-mounted",
+        "trade-locked",
+        "red-trade-locked",
+        "v3-stalled-equip-must-reclaim-to-bag",
+        "on-sale",
+        "no-batch-space",
+        "stale-selection",
+        "invalid-store-batch",
+        "insufficient-repair-materials",
+        "feud-locked-no-repair",
+        "item-already-identified",
+        "cash-shop-disabled-in-v3",
+        "item-delisted-in-v3",
+        "map-forbids-afk",
+    ] {
+        let text = rejection_message(reason);
+        assert_ne!(text, UNKNOWN_REASON_MESSAGE, "{reason:?} fell back to generic message");
+        assert!(!text.is_empty(), "{reason:?} resolved to empty message");
+    }
+
+    // Server-chat-paired codes must not emit a duplicate local refusal line.
+    for paired in [
+        "on-sale",
+        "no-batch-space",
+        "stale-selection",
+        "invalid-store-batch",
+        "insufficient-repair-materials",
+    ] {
+        let mut world = local_world();
+        assert!(!record_rejection(&mut world, "entity/player/玩家", paired), "{paired}");
+        assert!(world.chat_log.is_empty(), "{paired}");
+    }
+}
+
+#[test]
+fn dragging_worn_equipment_to_stall_shows_unequip_notice() {
+    let mut model = crate::UiModel::default();
+    let world = local_world();
+    model.carried = Some(crate::Carried {
+        source: crate::SlotRef::Equip(crate::EquipSlot::Weapon),
+        item: crate::ItemRef {
+            id: 1,
+            name: "金鳞刀".into(),
+            icon: String::new(),
+            qty: 1,
+            equip_kind: Some(6),
+            server_idx: 6,
+            not_usable: false,
+        },
+    });
+
+    let actions = crate::reduce_with_world(
+        &mut model,
+        crate::UiEvent::SlotClicked {
+            slot: crate::SlotRef::Sale(0),
+            occupant: None,
+        },
+        &world,
+    );
+
+    assert!(actions.is_empty());
+    assert!(model.carried.is_none());
+    assert_eq!(
+        model.chat_notice.as_deref(),
+        Some("请先将装备卸下至背包再摆摊")
+    );
+}

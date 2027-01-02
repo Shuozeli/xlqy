@@ -81,6 +81,18 @@ pub fn reduce_with_world(
         model.chat_notice = Some(crate::tr!("摆摊时不能使用技能").into());
         return Vec::new();
     }
+    // Dragging worn equipment directly onto a stall slot has no server transfer;
+    // tell the player clearly instead of silently dropping the cursor.
+    if matches!(ev, UiEvent::SlotClicked { slot: SlotRef::Sale(_), .. })
+        && matches!(
+            model.carried.as_ref().map(|carried| carried.source),
+            Some(SlotRef::Equip(_))
+        )
+    {
+        model.carried = None;
+        model.chat_notice = Some(crate::tr!("请先将装备卸下至背包再摆摊").into());
+        return Vec::new();
+    }
     if matches!(ev, UiEvent::Social(crate::event::SocialAct::Whisper)) {
         let selected = model.win(WindowId::Nearby).map_or(0, |w| w.selected);
         if let Some(player) = crate::nearby_players(world).into_iter().nth(selected) {

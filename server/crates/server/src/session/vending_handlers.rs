@@ -64,17 +64,7 @@ pub(super) async fn handle_vending_command(
                     if let Some(reason) = crate::trading::refusal(job_world, player, None) {
                         return Err(crate::vending::VendingError(reason));
                     }
-                    let near_player = job_world.online.values().any(|other| {
-                        other.name != player.name
-                            && other.map == player.map
-                            && other.x.abs_diff(player.x) <= crate::vending::SOURCE_NEAR_PLAYER_X
-                            && other.y.abs_diff(player.y) <= crate::vending::SOURCE_NEAR_PLAYER_Y
-                    });
-                    crate::vending::start(
-                        player,
-                        crate::vending::StartProximity { near_player },
-                        crate::inventory::source_local_day(),
-                    )
+                    crate::vending::start(player)
                 })
             })
             .await

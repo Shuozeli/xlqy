@@ -91,6 +91,13 @@ pub(crate) fn paired_with_server_chat(reason: &str) -> bool {
             | "other-player-only"
             | "invalid-method"
             | "punished"
+            // These handlers always send an explicit Chinese S2cMsg::Chat refusal
+            // alongside the rejected ActionResult.
+            | "on-sale"
+            | "no-batch-space"
+            | "stale-selection"
+            | "invalid-store-batch"
+            | "insufficient-repair-materials"
             // RepairItem (GameMain.cpp:13114 / 13138) is silent when the
             // gold for one item is short.
             | "repair-insufficient-gold"
