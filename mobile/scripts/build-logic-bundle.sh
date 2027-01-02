@@ -28,6 +28,19 @@ offline_assets="android/app/src/main/assets"
 [ -f "$offline_assets/xlqy-offline-data.tgz" ] || { echo "error: $offline_assets/xlqy-offline-data.tgz is missing; run scripts/prepare-godot-android.sh" >&2; exit 1; }
 cp "$offline_assets/xlqy-offline-data.tgz" "$out/offline-data.tgz"
 cp "$offline_assets/xlqy-offline-data.hash" "$out/offline-data.hash"
+# Post-APK procedural map assets (e.g. 灵材秘境 45d4b0ff) so existing APK installs
+# receive new tiles & minimaps via logic hot-update without reinstalling the APK.
+game_assets="../assets"
+if [ -f "$game_assets/maps/45d4b0ff.fbs" ] && [ -d "$game_assets/tiles/灵材秘境" ]; then
+  mkdir -p "$out/extra-assets/maps" "$out/extra-assets/tiles/灵材秘境"
+  cp "$game_assets/maps/45d4b0ff.fbs" "$out/extra-assets/maps/"
+  [ -f "$game_assets/maps/45d4b0ff.jpg" ] && cp "$game_assets/maps/45d4b0ff.jpg" "$out/extra-assets/maps/"
+  if [ -f "$game_assets/hd/maps/45d4b0ff.webp" ]; then
+    mkdir -p "$out/extra-assets/hd/maps"
+    cp "$game_assets/hd/maps/45d4b0ff.webp" "$out/extra-assets/hd/maps/"
+  fi
+  cp "$game_assets/tiles/灵材秘境/"*.png "$out/extra-assets/tiles/灵材秘境/"
+fi
 # Note: Godot's Android export plugin stops the adb server when it exits
 # (editor setting export/android/shutdown_adb_on_exit), which drops the port
 # reverses of a connected device.

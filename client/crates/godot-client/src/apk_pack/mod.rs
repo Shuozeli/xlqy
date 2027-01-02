@@ -89,6 +89,12 @@ impl NativeAssetStore {
         }
     }
 
+    pub fn set_local_assets_dir(&mut self, dir: PathBuf) {
+        if dir.is_dir() {
+            self.local_assets_dir = Some(dir);
+        }
+    }
+
     fn load_content_index(apk: Option<&ApkShards>) -> Option<ContentIndex> {
         let raw = apk?.read_xlpk_key("assets/content-index.bin")?;
         crate::package_assets::content_index::decode(&raw).ok()

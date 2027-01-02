@@ -129,15 +129,31 @@ impl INode for XlqyBridge {
             }
         }
 
-        let store = Arc::new(apk_pack::NativeAssetStore::new(
+        let mut store = apk_pack::NativeAssetStore::new(
             apk_path.as_deref(),
             local_assets_dir.as_deref(),
-        ));
+        );
 
         let raw_cfg = store
             .read_apk_meta_file("xlqy-update.cfg")
             .unwrap_or_default();
         logic_update::bridge::start_from_godot(files_dir.as_deref(), &raw_cfg);
+        if local_assets_dir.is_none() {
+            let seq = logic_update::running_seq();
+            if seq > 0 {
+                if let Some(dir) = files_dir.as_ref() {
+                    let extra = dir
+                        .join("logic")
+                        .join("versions")
+                        .join(seq.to_string())
+                        .join("extra-assets");
+                    if extra.is_dir() {
+                        store.set_local_assets_dir(extra);
+                    }
+                }
+            }
+        }
+        let store = Arc::new(store);
         let mut kv_release = String::new();
         let mut kv_ws = String::new();
         for line in raw_cfg.lines() {

@@ -200,7 +200,7 @@ fn production_maps_are_flatbuffers_only() {
             typed_count += 1;
         }
     }
-    assert_eq!(typed_count, 92, "typed map catalogue is incomplete");
+    assert_eq!(typed_count, 93, "typed map catalogue is incomplete");
     assert!(!package.join("../../../assets/manifest.json").exists());
 }
 

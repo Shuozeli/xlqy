@@ -492,8 +492,9 @@ def emit_assets(bp: dict, grid: list[int], out_dir: Path) -> None:
 
     # 1. Procedural 128x64 seamless tiles
     for idx, (base_c, dark_c, accent_c) in enumerate(TILE_PALETTES, start=1):
-        name = f"{idx:04d}_f000.png"
-        tile_names.append(name)
+        stem = f"{idx:04d}_f000"
+        name = f"{stem}.png"
+        tile_names.append(stem)
         img = Image.new("RGB", (tw, th), base_c)
         px = img.load()
         rng = random.Random(bp["seed"] + idx * 7919)
