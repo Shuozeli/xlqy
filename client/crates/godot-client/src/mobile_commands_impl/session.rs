@@ -45,7 +45,8 @@ pub(super) fn run(cmd: MobileCmd, context: &mut Context) -> Option<MobileCmd> {
             session_events.push(xlqy_app::SessionEvent::BackToLogin);
         }
         "session_recheck_version" => {
-            crate::version_gate::start_probe();
+            crate::version_gate::recheck_probe();
+            let _ = crate::logic_update::retry_if_failed();
         }
         "session_switch_play_mode" => {
             session_events.push(xlqy_app::SessionEvent::SwitchPlayMode);

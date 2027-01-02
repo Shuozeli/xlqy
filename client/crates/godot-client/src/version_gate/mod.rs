@@ -146,15 +146,17 @@ fn effective_probe_login_version() -> u32 {
     }
 }
 
-/// Probe the server once in the background. Until it answers, the gate stays
-/// "checking"; an unreachable server opens the login screen, which then shows
-/// the normal connection status.
-pub fn start_probe() {
-    let my_gen = PROBE_GEN.fetch_add(1, Ordering::AcqRel) + 1;
-    if GATE_STATE.load(Ordering::Acquire) != STATE_OUTDATED {
-        GATE_STATE.store(STATE_CHECKING, Ordering::Release);
-        GATE_SEQ.fetch_add(1, Ordering::AcqRel);
+fn apply_probe_outcome(my_gen: u64, outcome: ProbeOutcome) {
+    if PROBE_GEN.load(Ordering::Acquire) != my_gen {
+        return;
     }
+    match outcome {
+        ProbeOutcome::Ok | ProbeOutcome::Unreachable => mark_ok_if_checking(),
+        ProbeOutcome::Outdated(reason) => mark_outdated(&reason),
+    }
+}
+
+fn spawn_probe(my_gen: u64) {
     let ws_url = CONFIG.lock().unwrap().ws_url.clone();
     let probe_ver = effective_probe_login_version();
 
@@ -166,14 +168,36 @@ pub fn start_probe() {
             } else {
                 probe_once(&ws_url, probe_ver)
             };
-            if PROBE_GEN.load(Ordering::Acquire) != my_gen {
-                return;
-            }
-            match outcome {
-                ProbeOutcome::Ok | ProbeOutcome::Unreachable => mark_ok_if_checking(),
-                ProbeOutcome::Outdated(reason) => mark_outdated(&reason),
-            }
+            apply_probe_outcome(my_gen, outcome);
         });
+}
+
+/// Probe the server once in the background. Until it answers, the gate stays
+/// "checking"; an unreachable server opens the login screen, which then shows
+/// the normal connection status.
+pub fn start_probe() {
+    let my_gen = PROBE_GEN.fetch_add(1, Ordering::AcqRel) + 1;
+    if GATE_STATE.load(Ordering::Acquire) != STATE_OUTDATED {
+        GATE_STATE.store(STATE_CHECKING, Ordering::Release);
+        GATE_SEQ.fetch_add(1, Ordering::AcqRel);
+    }
+    spawn_probe(my_gen);
+}
+
+/// Explicit recheck ("重新检测") triggered by the user from the outdated
+/// screen: always resets `STATE_OUTDATED` back to `STATE_CHECKING`, clears the
+/// cached reason, and launches a fresh probe so transient failures can recover.
+pub fn recheck_probe() {
+    let my_gen = reset_for_recheck();
+    spawn_probe(my_gen);
+}
+
+fn reset_for_recheck() -> u64 {
+    let my_gen = PROBE_GEN.fetch_add(1, Ordering::AcqRel) + 1;
+    GATE_REASON.lock().unwrap().clear();
+    GATE_STATE.store(STATE_CHECKING, Ordering::Release);
+    GATE_SEQ.fetch_add(1, Ordering::AcqRel);
+    my_gen
 }
 
 #[cfg(test)]

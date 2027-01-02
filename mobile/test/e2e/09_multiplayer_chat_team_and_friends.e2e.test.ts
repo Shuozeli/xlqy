@@ -1,3 +1,6 @@
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { MobileDeviceHarness, sleep } from './harness';
 
@@ -578,6 +581,44 @@ describe('09 · Two-Client Multiplayer: All 6 Chat Channels, UserData Inspect, F
     await sleep(200);
     await harness.tapHud('hud.chat_pill');
     await newestShows('夜来风雨声', 'newest line after opening the window again');
+    const shortRow = (await harness.hudMap())['chat.newest'];
+
+    // TC-09.11b: a long message (within server's 79-GBK-byte chat cap) and a
+    // long message with a right-side place link both wrap cleanly inside the
+    // drawer width instead of clipping horizontally past the edge.
+    const longLine =
+      '长消息自动换行验收：齐天大圣每六击必暴并对世界首领与通天塔首领增伤不截断';
+    await sleep(2_150);
+    await peer.act('chat_send', longLine, 2);
+    await newestShows('通天塔首领增伤不截断', 'long message wrapped and visible');
+    const wrappedRects = await harness.hudMap();
+    const longRow = wrappedRects['chat.newest'];
+    const chatSheet = wrappedRects['sheet.chat'];
+    expect(longRow).toBeDefined();
+    expect(chatSheet).toBeDefined();
+    expect(longRow[3]).toBeGreaterThanOrEqual(shortRow[3]);
+    expect(longRow[0] + longRow[2]).toBeLessThanOrEqual(chatSheet[0] + chatSheet[2] + 4);
+
+    await sleep(2_150);
+    await peer.act(
+      'chat_send',
+      '超长带坐标消息验收：齐天大圣打首领增伤[杭州城 (8142, 7777)]',
+      2,
+    );
+    await newestShows('超长带坐标消息验收', 'long message with place link visible');
+    const linkRects = await harness.hudMap();
+    const linkRow = linkRects['chat.newest'];
+    const linkBtn = linkRects['chat.link.place'];
+    expect(linkRow[0] + linkRow[2]).toBeLessThanOrEqual(chatSheet[0] + chatSheet[2] + 4);
+    expect(linkBtn).toBeDefined();
+    expect(linkBtn[0] + linkBtn[2]).toBeLessThanOrEqual(chatSheet[0] + chatSheet[2] + 4);
+    if (process.env.XLQY_E2E_SHOTS) {
+      mkdirSync(process.env.XLQY_E2E_SHOTS, { recursive: true });
+      const png = execFileSync(harness.adbBin, ['-s', harness.serial, 'exec-out', 'screencap', '-p'], {
+        maxBuffer: 32 * 1024 * 1024,
+      });
+      writeFileSync(join(process.env.XLQY_E2E_SHOTS, 'chat_drawer_long_wrap.png'), png);
+    }
 
     // TC-09.22: the search leaves the lines with the words and their date.
     await harness.fillInput('chat.search', '江陵');

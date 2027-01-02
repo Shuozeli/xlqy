@@ -77,6 +77,16 @@ pub fn dispatch_s2c(frame: &[u8]) {
         }
         xlqy_wire::S2cKind::Other(kind) if crate::runtime::inbox::receive_other(kind, frame) => {}
         xlqy_wire::S2cKind::ActionResult(outcome) => dispatch_action(outcome),
+        xlqy_wire::S2cKind::PlayerHit {
+            target, is_crit, ..
+        } => {
+            let local_name = FBS_WORLD
+                .lock()
+                .unwrap()
+                .as_ref()
+                .map(|w| w.char.name.clone());
+            crate::runtime::inbox::record_player_hit_crit(&target, is_crit, local_name.as_deref());
+        }
         xlqy_wire::S2cKind::RankingList { category, rows } => {
             crate::ranking_inbox::receive(category, rows);
         }

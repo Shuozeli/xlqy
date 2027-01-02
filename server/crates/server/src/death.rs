@@ -133,9 +133,9 @@ pub fn finish_npc_death_at(player: &mut PlayerState, token_allowed: bool, now_ms
 
 /// A monster's hit took the last life: whether the player died and, if
 /// something saved them, what to tell them.
-pub fn finish_monster_hit(player: &mut PlayerState) -> (bool, Option<String>) {
+pub fn finish_monster_hit(player: &mut PlayerState, life_max: i32) -> (bool, Option<String>) {
     let now_ms = crate::player_log::now_unix_ms();
-    if guarded_by_pet(player, now_ms) {
+    if guarded_by_pet(player, life_max, now_ms) {
         let note = xlqy3_shared::tr!("寒月庇护生效，已抵御本次致命伤害！");
         return (false, Some(note.to_string()));
     }
@@ -149,30 +149,36 @@ pub fn finish_monster_hit(player: &mut PlayerState) -> (bool, Option<String>) {
 }
 
 /// 寒月庇护 of a mythic pet: a monster's lethal hit leaves the owner alive,
-/// with a share of the life back and nothing to fear for a few seconds. It
-/// also works where 免死丹 does not, and rests while 免死丹 does its work.
-pub fn guarded_by_pet(player: &mut PlayerState, now_ms: u64) -> bool {
+/// with a share of the effective life max back and nothing to fear for a few
+/// seconds. It also works where 免死丹 does not, and rests while 免死丹 does
+/// its work.
+pub fn guarded_by_pet(player: &mut PlayerState, life_max: i32, now_ms: u64) -> bool {
     let guard = player.perks.guard;
     let token_works = crate::v3_rules::can_use_death_immunity_on_map(&player.map)
         && has_active_death_immunity_buff(player, now_ms);
-    if guard.heal_pct <= 0.0 || now_ms < player.perk_state.guard_ready_at_ms || token_works {
+    let ready_at = player
+        .perk_state
+        .guard_ready_at_ms
+        .max(player.pet_guard_ready_at_ms);
+    if guard.heal_pct <= 0.0 || now_ms < ready_at || token_works {
         return false;
     }
     player.dead = false;
-    player.life = ((f64::from(player.life_max) * guard.heal_pct / 100.0) as i32).max(1);
+    let effective_max = life_max.max(player.life_max).max(1);
+    player.life = ((f64::from(effective_max) * guard.heal_pct / 100.0).round() as i32)
+        .clamp(1, effective_max);
     let immunity = &mut player.effects.timers[crate::effects::TIMER_IMMUNITY];
     *immunity = (*immunity).max(guard.invulnerable_secs as i32);
-    player.perk_state.guard_ready_at_ms = now_ms.saturating_add(guard.rest_secs * 1_000);
+    let next_ready = now_ms.saturating_add(guard.rest_secs * 1_000);
+    player.perk_state.guard_ready_at_ms = next_ready;
+    player.pet_guard_ready_at_ms = next_ready;
     true
 }
 
-/// The guard starts a session at rest, so that a new login does not bring it
-/// back early.
-pub fn rest_pet_guard(player: &mut PlayerState) {
-    let passives = &crate::v3_config::current().pets_gacha.mythic_passives;
-    let rest = passives.values().map(|passive| passive.cheat_death_cd_secs);
-    let rest_ms = rest.max().unwrap_or(0).saturating_mul(1_000);
-    player.perk_state.guard_ready_at_ms = crate::player_log::now_unix_ms().saturating_add(rest_ms);
+/// Restore the persisted cheat-death cooldown on login without artificially
+/// locking out a player whose guard was already ready.
+pub fn restore_pet_guard(player: &mut PlayerState) {
+    player.perk_state.guard_ready_at_ms = player.pet_guard_ready_at_ms;
 }
 
 pub fn has_active_death_immunity_buff(player: &PlayerState, now_ms: u64) -> bool {
@@ -521,33 +527,45 @@ mod tests {
             rest_secs: 180,
         };
 
-        // Act
-        let first = guarded_by_pet(&mut player, now_ms);
+        // Act: effective life_max (2,000 from perks/gear) drives the 35% heal -> 700.
+        let first = guarded_by_pet(&mut player, 2_000, now_ms);
         let after = (
             player.life,
             player.effects.timers[crate::effects::TIMER_IMMUNITY],
         );
-        let resting = guarded_by_pet(&mut player, now_ms + 179_999);
-        let rested = guarded_by_pet(&mut player, now_ms + 180_000);
+        let resting = guarded_by_pet(&mut player, 2_000, now_ms + 179_999);
+        let rested = guarded_by_pet(&mut player, 2_000, now_ms + 180_000);
 
         // Assert
         assert_eq!((first, resting, rested), (true, false, true));
-        assert_eq!(after, (350, 3));
+        assert_eq!(after, (700, 3));
     }
 
     #[test]
-    fn a_new_login_does_not_bring_the_guard_back() {
-        // Arrange
-        let mut player = PlayerState::default();
-        player.perks.guard.heal_pct = 35.0;
+    fn a_new_login_keeps_ready_guard_and_preserves_active_cooldown() {
+        // Arrange: a player whose guard has never fired logs in.
+        let now_ms = 1_700_000_000_000_u64;
+        let mut fresh = PlayerState {
+            map: "桐柏山".into(),
+            life_max: 1_000,
+            ..PlayerState::default()
+        };
+        fresh.perks.guard = xlqy3_shared::v3::perks::DeathGuard {
+            heal_pct: 35.0,
+            invulnerable_secs: 3,
+            rest_secs: 180,
+        };
+        restore_pet_guard(&mut fresh);
 
-        // Act
-        rest_pet_guard(&mut player);
+        // Assert: fresh login is NOT falsely locked out for 200 seconds.
+        assert!(guarded_by_pet(&mut fresh, 1_000, now_ms));
+        assert_eq!(fresh.pet_guard_ready_at_ms, now_ms + 180_000);
 
-        // Assert
-        let now_ms = crate::player_log::now_unix_ms();
-        assert!(!guarded_by_pet(&mut player, now_ms));
-        assert!(guarded_by_pet(&mut player, now_ms + 200_000));
+        // Simulate relog: runtime `perk_state` resets to default, durable field survives.
+        fresh.perk_state = Default::default();
+        restore_pet_guard(&mut fresh);
+        assert!(!guarded_by_pet(&mut fresh, 1_000, now_ms + 100_000));
+        assert!(guarded_by_pet(&mut fresh, 1_000, now_ms + 180_000));
     }
 
     #[test]

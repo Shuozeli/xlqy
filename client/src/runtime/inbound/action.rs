@@ -40,12 +40,15 @@ pub(super) fn dispatch(outcome: xlqy_wire::ActionOutcome, send: fn(&[u8])) {
     // Derive local animation and resource timing from the pre-event world.
     // Drop that lock before touching presentation queues or applying the
     // authoritative event.
-    let local = {
+    let (local_name, local) = {
         let world = FBS_WORLD.lock().unwrap();
-        world
+        let name = world.as_ref().map(|w| w.char.name.clone());
+        let proj = world
             .as_ref()
-            .and_then(|world| project_local(world, &outcome))
+            .and_then(|world| project_local(world, &outcome));
+        (name, proj)
     };
+    inbox::record_critical_outcome(&outcome, local_name.as_deref());
 
     if let Some(local) = local.as_ref() {
         *LAST_ACTION_OUTCOME.lock().unwrap() = Some(outcome.clone());
@@ -106,6 +109,7 @@ mod tests {
             direction: 6,
             target_life: 1,
             target_life_max: 1,
+            critical: false,
             reason: String::new(),
         }
     }

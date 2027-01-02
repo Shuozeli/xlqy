@@ -3440,6 +3440,7 @@ pub struct ActionOutcome {
     pub direction: u8,
     pub target_life: i32,
     pub target_life_max: i32,
+    pub critical: bool,
     pub reason: String,
 }
 
@@ -3862,6 +3863,12 @@ pub enum S2cKind {
         validated_config: AssistantConfigState,
     },
     ActionResult(ActionOutcome),
+    PlayerHit {
+        target: String,
+        attacker: String,
+        damage: i32,
+        is_crit: bool,
+    },
     SkillPresentation(SkillPresentation),
     ScreenFade(ScreenFade),
     MoveResult {
@@ -4974,8 +4981,18 @@ pub fn decode_s2c(payload: &[u8]) -> S2cKind {
                 direction: result.direction(),
                 target_life: result.target_life(),
                 target_life_max: result.target_life_max(),
+                critical: result.critical(),
                 reason: s(result.reason()),
             }),
+            None => S2cKind::Other(message_kind),
+        },
+        p::AnyS2c::S2cPlayerHit => match w.msg_as_s2c_player_hit() {
+            Some(hit) => S2cKind::PlayerHit {
+                target: s(hit.target_name()),
+                attacker: s(hit.attacker_name()),
+                damage: hit.damage(),
+                is_crit: hit.is_crit(),
+            },
             None => S2cKind::Other(message_kind),
         },
         p::AnyS2c::S2cSkillPresentation => match w.msg_as_s2c_skill_presentation() {

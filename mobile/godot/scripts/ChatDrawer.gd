@@ -355,6 +355,7 @@ func _ensure_chrome() -> void:
 	body.add_child(talks_scroll)
 	var lines_parts := PageKit.list("", 6)
 	var scroll: ScrollContainer = lines_parts[0]
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	var stack := MarginContainer.new()
 	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	stack.add_child(scroll)
@@ -535,6 +536,7 @@ func _add_line(line: Dictionary, font_px: int) -> Button:
 	var from_s := UIKit.s(line, "from")
 	var row_b := UIKit.btn(UIKit.s(line, "label"), "", "default", font_px, 38.0)
 	row_b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	row_b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	# A button keeps a finger's drag to itself; the list must get it to scroll.
 	row_b.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -550,11 +552,13 @@ func _add_line(line: Dictionary, font_px: int) -> Button:
 		lines_box.add_child(row_b)
 		return row_b
 	var row := HBoxContainer.new()
+	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_theme_constant_override("separation", 6)
 	row.add_child(row_b)
 	for link: Dictionary in links:
 		var hint := UIKit.arr(link, "hint")
 		var key := UIKit.btn(UIKit.s(link, "text"), "chat.link.item" if hint else "chat.link.place", "jade", 13, 38.0)
+		key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		key.mouse_filter = Control.MOUSE_FILTER_PASS
 		key.pressed.connect(func() -> void:
 			if hint:

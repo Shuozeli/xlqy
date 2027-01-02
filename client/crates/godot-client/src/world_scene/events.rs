@@ -292,6 +292,9 @@ impl WorldRenderState {
             .replace(now_sec)
             .map_or(0.016, |prev| (now_sec - prev).clamp(0.0, 0.25) as f32);
         let npc_deaths = crate::runtime::inbox::take_npc_deaths();
+        for crit_id in crate::runtime::inbox::take_critical_hits() {
+            self.hurt_state.mark_critical(&crit_id);
+        }
 
         let local_mounted_sprite = world.char.mount && world.char.mount_sprite.is_some();
         let local_desc = if local_mounted_sprite {

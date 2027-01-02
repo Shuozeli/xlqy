@@ -12,7 +12,7 @@ mod worker;
 
 pub use boot_record::{BootRecord, MAX_ATTEMPTS};
 pub use config::{ApkInfo, CHANNEL};
-pub use worker::{mark_boot_ok, running_seq, start, view, Phase, UpdateView};
+pub use worker::{mark_boot_ok, retry_if_failed, running_seq, start, view, Phase, UpdateView};
 
 #[cfg(test)]
 mod fallback_tests;

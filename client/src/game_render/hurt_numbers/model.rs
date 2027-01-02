@@ -45,6 +45,8 @@ pub struct Floater {
     pub kind: u8,
     /// Followed by the `经验` image.
     pub label: bool,
+    /// Whether this damage floater came from a critical hit.
+    pub critical: bool,
     /// `m_X` (with its `GmRandom(0, 15)` offset) and `m_Y` in world pixels.
     pub origin: Vec2,
     pub age: f32,
@@ -118,11 +120,15 @@ pub fn layout(floater: &Floater, rise: f32) -> Vec<Glyph> {
     glyphs
 }
 
+/// How long a server-authored critical marker waits for the matching life drop.
+const CRIT_MARK_TTL_SECONDS: f32 = 0.5;
+
 /// Floating numbers and the life/experience they were derived from.
 #[derive(Default)]
 pub struct HurtState {
     pub floaters: Vec<Floater>,
     last_life: HashMap<String, i64>,
+    pending_crits: HashMap<String, f32>,
     last_exp: Option<i64>,
     seed: u32,
 }
@@ -134,12 +140,19 @@ impl HurtState {
         ((self.seed >> 16) % 16) as f32
     }
 
-    fn push(&mut self, value: i64, kind: u8, label: bool, anchor: Vec2) {
+    /// Mark `id` so its next observed HP drop renders as a critical hit.
+    pub fn mark_critical(&mut self, id: &str) {
+        self.pending_crits
+            .insert(id.to_owned(), CRIT_MARK_TTL_SECONDS);
+    }
+
+    fn push(&mut self, value: i64, kind: u8, label: bool, critical: bool, anchor: Vec2) {
         let origin = Vec2::new(anchor.x + self.jitter(), anchor.y);
         self.floaters.push(Floater {
             value,
             kind,
             label,
+            critical,
             origin,
             age: 0.0,
         });
@@ -166,7 +179,14 @@ impl HurtState {
         let lost = killing_blow
             .filter(|_| killed)
             .unwrap_or(previous - life.max(0));
-        self.push(lost, damage_kind(owner, lost, killed), false, anchor);
+        let critical = self.pending_crits.remove(id).is_some();
+        self.push(
+            lost,
+            damage_kind(owner, lost, killed),
+            false,
+            critical,
+            anchor,
+        );
     }
 
     /// `RecvSpcExp`: a gain of at least 10 adds a 数字3 number and 经验.
@@ -175,7 +195,7 @@ impl HurtState {
             return;
         };
         if exp - previous >= MIN_EXPERIENCE {
-            self.push(exp - previous, EXPERIENCE, true, anchor);
+            self.push(exp - previous, EXPERIENCE, true, false, anchor);
         }
     }
 
@@ -183,12 +203,14 @@ impl HurtState {
     /// not one number for everything that happened meanwhile.
     pub fn forget_observed(&mut self) {
         self.last_life.clear();
+        self.pending_crits.clear();
         self.last_exp = None;
     }
 
     /// Forget actors that left the view.
     pub fn retain_actors(&mut self, mut keep: impl FnMut(&str) -> bool) {
         self.last_life.retain(|id, _| keep(id));
+        self.pending_crits.retain(|id, _| keep(id));
     }
 
     /// Age every number and delete the faded ones.
@@ -198,5 +220,9 @@ impl HurtState {
         }
         self.floaters
             .retain(|floater| floater.age < LIFETIME_SECONDS);
+        self.pending_crits.retain(|_, ttl| {
+            *ttl -= seconds;
+            *ttl > 0.0
+        });
     }
 }

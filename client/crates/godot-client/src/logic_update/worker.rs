@@ -97,7 +97,14 @@ impl Shared {
     }
 }
 
+struct RetryContext {
+    files_dir: PathBuf,
+    apk: ApkInfo,
+    running: u64,
+}
+
 static SHARED: OnceLock<Arc<Shared>> = OnceLock::new();
+static RETRY_CTX: OnceLock<RetryContext> = OnceLock::new();
 static RUNNING_SEQ: AtomicU64 = AtomicU64::new(0);
 
 /// What to do about the channel's newest version `target`.
@@ -145,6 +152,11 @@ pub fn start(files_dir: Option<&Path>, apk_cfg: &str, boot_seq: u64) {
     if SHARED.set(Arc::clone(&shared)).is_err() {
         return;
     }
+    let _ = RETRY_CTX.set(RetryContext {
+        files_dir: files_dir.to_path_buf(),
+        apk: apk.clone(),
+        running,
+    });
     let files_dir = files_dir.to_path_buf();
     let spawned = std::thread::Builder::new()
         .name("xlqy-logic-update".into())
@@ -158,6 +170,46 @@ pub fn start(files_dir: Option<&Path>, apk_cfg: &str, boot_seq: u64) {
             shared.update(|view| view.phase = Phase::Failed);
         }
     }
+}
+
+/// Retry one logic update pull when the previous attempt ended in `Phase::Failed`
+/// (e.g. user tapped "重新检测" after a transient network glitch).
+pub fn retry_if_failed() -> bool {
+    let (Some(shared), Some(ctx), Some(platform)) =
+        (SHARED.get(), RETRY_CTX.get(), config::platform())
+    else {
+        return false;
+    };
+    let should_retry = {
+        let mut view = shared.view.lock().unwrap_or_else(|p| p.into_inner());
+        if view.phase != Phase::Failed {
+            false
+        } else {
+            view.phase = Phase::Checking;
+            view.percent = 0;
+            view.error.clear();
+            true
+        }
+    };
+    if !should_retry {
+        return false;
+    }
+    let shared_bg = Arc::clone(shared);
+    let files_dir = ctx.files_dir.clone();
+    let apk = ctx.apk;
+    let running = ctx.running;
+    let spawned = std::thread::Builder::new()
+        .name("xlqy-logic-update-retry".into())
+        .spawn(move || {
+            let outcome = config::config(&files_dir, apk, platform)
+                .and_then(|cfg| run_with(&shared_bg, &cfg, &DefaultTransport::new(), running));
+            shared_bg.finish(outcome);
+        });
+    if spawned.is_err() {
+        shared.update(|view| view.phase = Phase::Failed);
+        return false;
+    }
+    true
 }
 
 /// One update check against `cfg`'s channel with `running` the version in

@@ -342,8 +342,8 @@ tests = ["mobile/test/e2e/09_multiplayer_chat_team_and_friends.e2e.test.ts"]
 [[feature]]
 id = "chat.system_rows"
 name = "系统消息的行数"
-desktop = "拖【系】的上边或聊天气泡边框移动/缩放；设置 → 游戏 → 系统消息行数"
-desktop_events = ["SystemBoxRows", "HudChatPlace"]
+desktop = "拖【系】的上边或聊天气泡边框移动/缩放、紧凑/收起及外置侧栏联动；设置 → 游戏 → 系统消息行数"
+desktop_events = ["SystemBoxRows", "HudChatPlace", "HudChatCompact", "HudChatFold", "SideChatOpen"]
 desktop_commands = []
 phone = "主界面上固定两行"
 phone_verbs = []

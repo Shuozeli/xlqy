@@ -51,8 +51,10 @@ pub struct DeathGuard {
 /// Where the counted and timed effects of a pet stand. Not saved.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
 pub struct PerkState {
-    /// Hits since the last certain critical one.
+    /// Hits since the last certain critical one (character).
     pub hits: u32,
+    /// Hits since the last certain critical one (mythic pet).
+    pub pet_hits: u32,
     pub guard_ready_at_ms: u64,
 }
 
@@ -66,6 +68,18 @@ impl PerkState {
             0
         } else {
             self.hits.saturating_add(1)
+        };
+    }
+
+    pub fn next_pet_is_sure_crit(&self, perks: &Perks) -> bool {
+        perks.sure_crit_every > 0 && self.pet_hits + 1 >= perks.sure_crit_every
+    }
+
+    pub fn pet_hit_landed(&mut self, sure_crit: bool) {
+        self.pet_hits = if sure_crit {
+            0
+        } else {
+            self.pet_hits.saturating_add(1)
         };
     }
 }

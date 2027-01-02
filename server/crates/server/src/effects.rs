@@ -833,7 +833,7 @@ fn apply_player_skill_inner(
                         learned.skill_id == template.id
                             || (learned.skill_id.is_empty() && learned.name == template.name)
                     }) {
-                        own.cooldown_ticks = level.timing.cooldown;
+                        own.cooldown_ticks = player.perks.cooldown(level.timing.cooldown);
                     }
                 }
                 player.effects.timers[TIMER_COOL] = effect(level, "cool");
@@ -1904,6 +1904,31 @@ mod tests {
 
         // Assert
         assert_eq!(player.mana, 22);
+    }
+
+    #[test]
+    fn cool_effect_rearms_casting_skill_with_pet_cooldown_reduction() {
+        // Arrange: 启娴仙子 (-10% cooldown) casting a "cool" reset skill with 100s CD.
+        let mut cool = level(1);
+        cool.timing.cooldown = 100;
+        cool.effects.insert("cool".into(), 10);
+        let template = template("1", "cool_reset", cool.clone());
+        let catalogue = catalogue_with(template.clone());
+        let mut player = PlayerState::default();
+        player.perks.cooldown_reduce_pct = 10.0;
+        player.skills.push(SkillEntry {
+            skill_id: template.id.clone(),
+            name: template.name.clone(),
+            level: 1,
+            exp: 0,
+            cooldown_ticks: 0,
+        });
+
+        // Act
+        assert!(apply_player_skill(&mut player, &catalogue, &template, &cool));
+
+        // Assert: re-armed at 90s instead of raw 100s.
+        assert_eq!(player.skills[0].cooldown_ticks, 90);
     }
 
     #[test]

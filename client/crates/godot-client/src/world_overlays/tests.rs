@@ -115,12 +115,34 @@ fn hurt_state_emits_killing_blow_and_exp_bitmap_glyphs() {
     hs.observe_exp(1000, Vec2::new(200.0, 300.0));
     hs.observe_exp(1050, Vec2::new(200.0, 300.0));
     assert_eq!(hs.floaters.len(), 2);
+    assert!(!hs.floaters[0].critical);
     let exp_glyphs = hurt_layout(&hs.floaters[1], 0.0);
     assert_eq!(exp_glyphs.len(), 3); // '5', '0', exp-label
     assert_eq!(
         glyph_path(exp_glyphs.last().unwrap()),
         "assets/ui/hurt-numbers/exp-label_f000.png"
     );
+
+    // Critical damage floater is flagged and magnified larger than normal damage.
+    hs.observe_life(
+        "npc/boss",
+        1000,
+        HurtOwner::Monster,
+        Vec2::new(200.0, 300.0),
+        None,
+    );
+    hs.mark_critical("npc/boss");
+    hs.observe_life(
+        "npc/boss",
+        400,
+        HurtOwner::Monster,
+        Vec2::new(200.0, 300.0),
+        None,
+    );
+    let crit = hs.floaters.last().unwrap();
+    assert!(crit.critical);
+    assert_eq!(crit.value, 600);
+    assert!(magnify(crit, 0.0).0 > DAMAGE_MAGNIFY);
 }
 
 #[test]

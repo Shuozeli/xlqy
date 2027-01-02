@@ -84,6 +84,38 @@ fn important_preset_keeps_only_announcements_and_general_notices() {
 }
 
 #[test]
+fn auto_recycle_gain_lines_are_hidden_in_important_and_compact_presets() {
+    let recycle = ChatLine {
+        channel: crate::chat_channel::SYSTEM,
+        system_kind: SystemLineKind::Gain,
+        text: "【自动回收】击杀「野猪」掉落装备已回收，获得 120 钱、5 元神".into(),
+        serial: 10,
+        ..Default::default()
+    };
+    let rare_drop = ChatLine {
+        channel: crate::chat_channel::SYSTEM,
+        system_kind: SystemLineKind::Other,
+        text: "【极品掉落】击杀「幽冥血王」获得「青锋剑」（词条3条，金词条1条），已存入背包！".into(),
+        serial: 11,
+        ..Default::default()
+    };
+    let mut system_box = SystemBox::default();
+    assert!(system_box.shows(&recycle));
+
+    for preset in [SystemFilterPreset::Compact, SystemFilterPreset::Important] {
+        system_box.apply_preset(preset);
+        assert!(
+            !system_box.shows(&recycle),
+            "auto-recycle Gain line must be hidden under {preset:?}"
+        );
+        assert!(
+            system_box.shows(&rare_drop),
+            "rare drop notice must remain visible under {preset:?}"
+        );
+    }
+}
+
+#[test]
 fn legacy_five_char_hidden_string_preserves_bits_and_defaults_celebration_visible() {
     // Arrange
     let mut system_box = SystemBox::default();
