@@ -17,6 +17,36 @@ case "$abi" in
 esac
 lib="android/app/src/main/jniLibs/$abi/libxlqy_godot.so"
 [ -f "$lib" ] || { echo "error: $lib is missing; run scripts/prepare-godot-android.sh" >&2; exit 1; }
+if [ "${XLQY_ALLOW_DEV_UPDATER:-0}" != "1" ]; then
+  if [ -f "${XLQY_OPS_ENV:-$HOME/.config/xlqy-ops/deploy.env}" ]; then
+    set -a
+    . "${XLQY_OPS_ENV:-$HOME/.config/xlqy-ops/deploy.env}"
+    set +a
+  fi
+  if [ -z "${XLQY_LAUNCHER_ROOT_KEYS:-}" ] || [ -z "${XLQY_DEFAULT_BASE_URL:-}" ]; then
+    echo "error: XLQY_LAUNCHER_ROOT_KEYS and XLQY_DEFAULT_BASE_URL must be set for release logic bundles" >&2
+    exit 1
+  fi
+  case "$XLQY_DEFAULT_BASE_URL" in
+    *example.com*)
+      echo "error: XLQY_DEFAULT_BASE_URL must not contain example.com" >&2
+      exit 1
+      ;;
+  esac
+  expected_dl_host=$(printf '%s' "$XLQY_DEFAULT_BASE_URL" | sed -E 's#^[a-zA-Z0-9+.-]+://([^/:]+).*#\1#')
+  if strings "$lib" | grep -Fq "dl.example.com"; then
+    echo "error: $lib embeds placeholder dl.example.com; refusing to package logic bundle" >&2
+    exit 1
+  fi
+  if ! strings "$lib" | grep -Fq "$expected_dl_host"; then
+    echo "error: $lib does not embed expected host $expected_dl_host; refusing to package logic bundle" >&2
+    exit 1
+  fi
+  if [ -f "../assets/maps/45d4b0ff.fbs" ] && ! strings "$lib" | grep -Fq "maps/45d4b0ff.fbs"; then
+    echo "error: $lib is missing maps/45d4b0ff.fbs; refusing to package logic bundle" >&2
+    exit 1
+  fi
+fi
 godot_bin="${GODOT_BIN:-$(command -v godot || echo /opt/homebrew/bin/godot)}"
 
 mkdir -p "$out"

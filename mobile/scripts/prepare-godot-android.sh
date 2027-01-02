@@ -10,6 +10,51 @@ game_dir="$(cd .. && pwd)"
 
 export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 
+# Release updater hard gate: never silently build Android `.so` with empty ROOT_KEYS
+# or the placeholder `dl.example.com` base URL (set XLQY_ALLOW_DEV_UPDATER=1 only for E2E/dev).
+if [ "${XLQY_ALLOW_DEV_UPDATER:-0}" != "1" ]; then
+  if [ -f "${XLQY_OPS_ENV:-$HOME/.config/xlqy-ops/deploy.env}" ]; then
+    set -a
+    . "${XLQY_OPS_ENV:-$HOME/.config/xlqy-ops/deploy.env}"
+    set +a
+  fi
+  if [ -z "${XLQY_LAUNCHER_ROOT_KEYS:-}" ]; then
+    echo "[prepare-godot] error: XLQY_LAUNCHER_ROOT_KEYS is empty (refusing to build updater with empty ROOT_KEYS; pass XLQY_ALLOW_DEV_UPDATER=1 for dev/E2E)" >&2
+    exit 1
+  fi
+  if [ -z "${XLQY_DEFAULT_BASE_URL:-}" ]; then
+    echo "[prepare-godot] error: XLQY_DEFAULT_BASE_URL is empty (refusing to build updater with placeholder example.com)" >&2
+    exit 1
+  fi
+  case "$XLQY_DEFAULT_BASE_URL" in
+    *example.com*)
+      echo "[prepare-godot] error: XLQY_DEFAULT_BASE_URL must not contain example.com ($XLQY_DEFAULT_BASE_URL)" >&2
+      exit 1
+      ;;
+  esac
+  expected_dl_host=$(printf '%s' "$XLQY_DEFAULT_BASE_URL" | sed -E 's#^[a-zA-Z0-9+.-]+://([^/:]+).*#\1#')
+fi
+
+verify_android_so() {
+  so_path="$1"
+  if [ "${XLQY_ALLOW_DEV_UPDATER:-0}" = "1" ]; then
+    return 0
+  fi
+  if strings "$so_path" | grep -Fq "dl.example.com"; then
+    echo "[prepare-godot] error: $so_path embeds placeholder dl.example.com!" >&2
+    exit 1
+  fi
+  if ! strings "$so_path" | grep -Fq "$expected_dl_host"; then
+    echo "[prepare-godot] error: $so_path does not embed expected update host $expected_dl_host!" >&2
+    exit 1
+  fi
+  if [ -f "$game_dir/assets/maps/45d4b0ff.fbs" ] && ! strings "$so_path" | grep -Fq "maps/45d4b0ff.fbs"; then
+    echo "[prepare-godot] error: $so_path is missing compiled map index entry maps/45d4b0ff.fbs!" >&2
+    exit 1
+  fi
+  echo "[prepare-godot] verified $so_path (host=$expected_dl_host, no dl.example.com, 45d4b0ff OK)"
+}
+
 godot_bin="${GODOT_BIN:-$(command -v godot || echo /opt/homebrew/bin/godot)}"
 if [ ! -x "$godot_bin" ]; then
   echo "[prepare-godot] error: godot binary not found at $godot_bin" >&2
@@ -81,6 +126,7 @@ case ",$abifilter," in
     cp "$game_dir/client/target/aarch64-linux-android/release/libxlqy_godot.so" \
       "$mobile_dir/android/app/src/main/jniLibs/arm64-v8a/libxlqy_godot.so"
     "$ndk_bin/llvm-strip" "$mobile_dir/android/app/src/main/jniLibs/arm64-v8a/libxlqy_godot.so"
+    verify_android_so "$mobile_dir/android/app/src/main/jniLibs/arm64-v8a/libxlqy_godot.so"
     cp "$mobile_dir/android/app/src/main/jniLibs/arm64-v8a/libxlqy_godot.so" \
       "$mobile_dir/godot/bin/arm64-v8a/libxlqy_godot.so"
     ;;
@@ -94,6 +140,7 @@ case ",$abifilter," in
     cp "$game_dir/client/target/x86_64-linux-android/release/libxlqy_godot.so" \
       "$mobile_dir/android/app/src/main/jniLibs/x86_64/libxlqy_godot.so"
     "$ndk_bin/llvm-strip" "$mobile_dir/android/app/src/main/jniLibs/x86_64/libxlqy_godot.so"
+    verify_android_so "$mobile_dir/android/app/src/main/jniLibs/x86_64/libxlqy_godot.so"
     cp "$mobile_dir/android/app/src/main/jniLibs/x86_64/libxlqy_godot.so" \
       "$mobile_dir/godot/bin/x86_64/libxlqy_godot.so"
     ;;

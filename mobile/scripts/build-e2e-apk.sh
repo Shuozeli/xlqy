@@ -33,6 +33,7 @@ if [ ! -f "$logic_keys/root.key.pub" ]; then
   "$dist_bin" keygen --out "$logic_keys/root.key" >/dev/null
   "$dist_bin" keygen --out "$logic_keys/release.key" >/dev/null
 fi
+export XLQY_ALLOW_DEV_UPDATER=1
 export XLQY_LAUNCHER_ROOT_KEYS="$logic_keys/root.key.pub"
 export XLQY_DEFAULT_BASE_URL="${XLQY_E2E_LOGIC_MIRROR:-http://127.0.0.1:17640/}"
 # No built-in backup mirror: the E2E build never fetches from a real host.
