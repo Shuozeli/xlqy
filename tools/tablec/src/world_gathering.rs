@@ -130,17 +130,80 @@ fn build_category<'a>(
     )
 }
 
+#[derive(Debug, Deserialize)]
+struct V3GatheringTableJson {
+    category_id: String,
+    name: String,
+    required_level: u8,
+    entries: Vec<ResourceEntryJson>,
+}
+
+#[derive(Debug, Deserialize)]
+struct V3GatheringTablesFileJson {
+    format: String,
+    schema_version: u32,
+    #[serde(default)]
+    _provenance: Option<String>,
+    tables: Vec<V3GatheringTableJson>,
+}
+
 pub fn compile_gathering<'a>(
     loader: &mut InputLoader<'_>,
     b: &mut flatbuffers::FlatBufferBuilder<'a>,
 ) -> Result<flatbuffers::WIPOffset<fb::GatheringCatalogueTable<'a>>> {
     let g: GatheringFileJson = loader.read_json("gathering/catalogue.json")?;
     let p: PeelingFileJson = loader.read_json("gathering/peeling.json")?;
+    let v3: V3GatheringTablesFileJson = loader.read_json("gathering/v3_tables.json")?;
     ensure!(g.schema_version == 1 && p.schema_version == 1, "unsupported gathering schema");
+    ensure!(
+        v3.format == "xlqy-v3-gathering-tables" && v3.schema_version == 1,
+        "unsupported v3_tables format/version"
+    );
 
     let cat_offs: Vec<_> = g.categories.iter().map(|c| build_category(b, c)).collect();
     let categories = Some(b.create_vector(&cat_offs));
     let peeling_category = Some(build_category(b, &p.category));
+    let v3_offs: Vec<_> = v3
+        .tables
+        .iter()
+        .map(|t| {
+            let ent_offs: Vec<_> = t
+                .entries
+                .iter()
+                .map(|e| {
+                    let name = Some(b.create_string(&e.name));
+                    fb::ResourceEntryTable::create(
+                        b,
+                        &fb::ResourceEntryTableArgs {
+                            name,
+                            value: e.value,
+                            is_level: e.is_level,
+                            source_line: e.source_line,
+                        },
+                    )
+                })
+                .collect();
+            let name = Some(b.create_string(&t.name));
+            let entries = Some(b.create_vector(&ent_offs));
+            let table = Some(fb::ResourceTableEntry::create(
+                b,
+                &fb::ResourceTableEntryArgs {
+                    name,
+                    entries,
+                    required_level: t.required_level,
+                },
+            ));
+            let category_id = Some(b.create_string(&t.category_id));
+            fb::V3GatheringTableDecl::create(
+                b,
+                &fb::V3GatheringTableDeclArgs {
+                    category_id,
+                    table,
+                },
+            )
+        })
+        .collect();
+    let v3_tables = Some(b.create_vector(&v3_offs));
     Ok(fb::GatheringCatalogueTable::create(
         b,
         &fb::GatheringCatalogueTableArgs {
@@ -155,6 +218,7 @@ pub fn compile_gathering<'a>(
             peeling_table_count: p.summary.table_count,
             peeling_entry_count: p.summary.entry_count,
             peeling_category,
+            v3_tables,
         },
     ))
 }

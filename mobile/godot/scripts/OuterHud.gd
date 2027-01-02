@@ -30,6 +30,11 @@ var target_lbl: Label = null
 var target_hp_bar: ProgressBar = null
 var minimap_canvas: MinimapCanvas = null
 var minimap_btn: Button = null
+var timed_realm_btn: Button = null
+var timed_realm_map: String = ""
+var timed_realm_base_secs: int = 0
+var timed_realm_sync_ms: int = 0
+var timed_realm_seq: int = -1
 ## 小地图坐标显示: off leaves the name of the map on the key.
 var show_position := true
 var fold_btn: RoundButton = null
@@ -219,6 +224,15 @@ func _build_static_hud() -> void:
 	minimap_canvas.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mm_btn.add_child(minimap_canvas)
 	FrameArt.lay_over(mm_btn, "minimap")
+
+	timed_realm_btn = UIKit.btn("", "hud.timed_realm", "subtle", 11, 28.0)
+	timed_realm_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	timed_realm_btn.visible = false
+	timed_realm_btn.pressed.connect(func() -> void:
+		UIKit.act("v3_open", "realm")
+		request_sheet.emit("v3_farm")
+	)
+	mm_col.add_child(timed_realm_btn)
 
 	fold_btn = RoundButton.new().setup(42.0, "", "hud.top_fold", false, 14).with_glyph("right")
 	fold_btn.anchor_left = 1.0
@@ -440,6 +454,44 @@ func _process(delta: float) -> void:
 		tip_timer -= delta
 		if tip_timer <= 0.0:
 			_close_tip()
+	if timed_realm_btn != null and timed_realm_btn.visible:
+		_refresh_timed_realm_label()
+
+func _sync_timed_realm(hero: Dictionary, v3_hud: Dictionary) -> void:
+	if timed_realm_btn == null:
+		return
+	var cur_map := UIKit.s(hero, "map", "")
+	var tr_d := UIKit.dict(v3_hud, "timedRealm")
+	var tmap := UIKit.s(tr_d, "map", "")
+	if tmap == "" or tmap != cur_map:
+		timed_realm_map = ""
+		if timed_realm_btn.visible:
+			timed_realm_btn.visible = false
+			UIKit.mark_dirty()
+		return
+	var seq := UIKit.i(tr_d, "seq", 0)
+	if seq != timed_realm_seq or timed_realm_map != tmap:
+		timed_realm_seq = seq
+		timed_realm_map = tmap
+		timed_realm_base_secs = UIKit.i(tr_d, "remainingSecs", 0)
+		timed_realm_sync_ms = Time.get_ticks_msec()
+	if not timed_realm_btn.visible:
+		timed_realm_btn.visible = true
+		UIKit.mark_dirty()
+	_refresh_timed_realm_label()
+
+func _refresh_timed_realm_label() -> void:
+	var elapsed := int(max(0, Time.get_ticks_msec() - timed_realm_sync_ms) / 1000)
+	var rem := max(0, timed_realm_base_secs - elapsed)
+	var h := rem / 3600
+	var m := (rem % 3600) / 60
+	var s := rem % 60
+	var text := "%s 剩余 %02d:%02d:%02d [续时]" % [timed_realm_map, h, m, s]
+	if timed_realm_btn.text != text:
+		timed_realm_btn.text = text
+		var col := Color(0.92, 0.30, 0.29) if rem < 60 else (Color(0.96, 0.65, 0.14) if rem < 300 else UIKit.COL_GOLD)
+		UIKit.tint(timed_realm_btn, "font_color", col)
+		UIKit.mark_dirty()
 
 func set_more_open(v: bool) -> void:
 	if more_open != v:
@@ -499,7 +551,9 @@ func sync_hud(snap: Dictionary, cur_sheet: String, delta: Dictionary = {}) -> vo
 	var hud := UIKit.dict(snap, "hud")
 	status.bridge = bridge
 	status.sync(hero, hud)
-	status.sync_power(UIKit.dict(snap, "v3Hud"))
+	var v3_hud := UIKit.dict(snap, "v3Hud")
+	status.sync_power(v3_hud)
+	_sync_timed_realm(hero, v3_hud)
 	aim.bridge = bridge
 	aim.sync(hud)
 	if delta.is_empty() or delta.has("hud") or delta.has("guide"):

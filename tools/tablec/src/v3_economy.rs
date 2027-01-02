@@ -38,12 +38,23 @@ struct StarterPackJson {
 }
 
 #[derive(Debug, Deserialize)]
+struct TimedTicketTierJson {
+    minutes: u32,
+    fee: u64,
+    label: String,
+}
+
+#[derive(Debug, Deserialize)]
 struct SecretRealmDestJson {
     id: String,
     label: String,
     map_name: String,
     entry_fee: u64,
     kind: String,
+    #[serde(default)]
+    timed_tiers: Vec<TimedTicketTierJson>,
+    #[serde(default)]
+    max_accumulated_minutes: u32,
 }
 
 #[derive(Debug, Deserialize)]
@@ -139,6 +150,22 @@ pub fn compile_v3_economy<'a>(
             let label = Some(b.create_string(&d.label));
             let map_name = Some(b.create_string(&d.map_name));
             let kind = Some(b.create_string(&d.kind));
+            let tier_offs: Vec<_> = d
+                .timed_tiers
+                .iter()
+                .map(|t| {
+                    let t_label = Some(b.create_string(&t.label));
+                    fb::TimedTicketTierTable::create(
+                        b,
+                        &fb::TimedTicketTierTableArgs {
+                            minutes: t.minutes,
+                            fee: t.fee,
+                            label: t_label,
+                        },
+                    )
+                })
+                .collect();
+            let timed_tiers = (!tier_offs.is_empty()).then(|| b.create_vector(&tier_offs));
             fb::SecretRealmDestTable::create(
                 b,
                 &fb::SecretRealmDestTableArgs {
@@ -147,6 +174,8 @@ pub fn compile_v3_economy<'a>(
                     map_name,
                     entry_fee: d.entry_fee,
                     kind,
+                    timed_tiers,
+                    max_accumulated_minutes: d.max_accumulated_minutes,
                 },
             )
         })

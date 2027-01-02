@@ -67,12 +67,21 @@ pub struct V3TideMapWire {
     pub y: u16,
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct V3TimedRealmTierWire {
+    pub minutes: u32,
+    pub fee: u64,
+    pub label: String,
+}
+
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct V3RealmOptionWire {
     pub id: String,
     pub label: String,
     pub map_name: String,
     pub entry_fee: u64,
+    pub timed_tiers: Vec<V3TimedRealmTierWire>,
+    pub active_remaining_secs: u64,
 }
 
 /// Composable multi-dimensional equipment filter wire payload (`C2sV3Action` & `S2cV3State`).
@@ -226,6 +235,10 @@ pub struct V3StateWire {
     pub open_sheet: u8,
     pub filter: V3EquipFilterWire,
     pub wardrobe: Option<super::wardrobe::V3WardrobeStateWire>,
+    /// Timed secret-realm HUD state (`active_timed_realm_remaining_secs` is
+    /// excluded from `without_countdowns` on the server and ticked locally).
+    pub active_timed_realm_map: String,
+    pub active_timed_realm_remaining_secs: u64,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -320,6 +333,22 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
             let id = b.create_string(&r.id);
             let label = b.create_string(&r.label);
             let map_name = b.create_string(&r.map_name);
+            let tier_offs: Vec<_> = r
+                .timed_tiers
+                .iter()
+                .map(|t| {
+                    let t_label = b.create_string(&t.label);
+                    p::V3TimedRealmTier::create(
+                        &mut b,
+                        &p::V3TimedRealmTierArgs {
+                            minutes: t.minutes,
+                            fee: t.fee,
+                            label: Some(t_label),
+                        },
+                    )
+                })
+                .collect();
+            let timed_tiers = (!tier_offs.is_empty()).then(|| b.create_vector(&tier_offs));
             p::V3RealmOption::create(
                 &mut b,
                 &p::V3RealmOptionArgs {
@@ -327,6 +356,8 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
                     label: Some(label),
                     map_name: Some(map_name),
                     entry_fee: r.entry_fee,
+                    timed_tiers,
+                    active_remaining_secs: r.active_remaining_secs,
                 },
             )
         })
@@ -500,6 +531,7 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
         .wardrobe
         .as_ref()
         .map(|w| super::wardrobe::encode_wardrobe_fb(&mut b, w));
+    let active_timed_realm_map = b.create_string(&state.active_timed_realm_map);
 
     let body = p::S2cV3State::create(
         &mut b,
@@ -547,6 +579,8 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
             filter_protect_enchanted: state.filter.protect_enchanted,
             filter_protect_enhanced: state.filter.protect_enhanced,
             wardrobe,
+            active_timed_realm_map: Some(active_timed_realm_map),
+            active_timed_realm_remaining_secs: state.active_timed_realm_remaining_secs,
         },
     );
     let wrapper = p::S2cWrapper::create(
@@ -593,6 +627,19 @@ pub fn decode_state_frame(frame: &[u8]) -> Option<V3StateWire> {
                         label: r.label().unwrap_or_default().to_string(),
                         map_name: r.map_name().unwrap_or_default().to_string(),
                         entry_fee: r.entry_fee(),
+                        timed_tiers: r
+                            .timed_tiers()
+                            .map(|tv| {
+                                tv.iter()
+                                    .map(|t| V3TimedRealmTierWire {
+                                        minutes: t.minutes(),
+                                        fee: t.fee(),
+                                        label: t.label().unwrap_or_default().to_string(),
+                                    })
+                                    .collect()
+                            })
+                            .unwrap_or_default(),
+                        active_remaining_secs: r.active_remaining_secs(),
                     })
                     .collect()
             })
@@ -738,6 +785,8 @@ pub fn decode_state_frame(frame: &[u8]) -> Option<V3StateWire> {
             protect_enhanced: st.filter_protect_enhanced(),
         },
         wardrobe: st.wardrobe().map(super::wardrobe::decode_wardrobe_fb),
+        active_timed_realm_map: st.active_timed_realm_map().unwrap_or_default().to_string(),
+        active_timed_realm_remaining_secs: st.active_timed_realm_remaining_secs(),
     })
 }
 
@@ -760,12 +809,27 @@ mod tests {
                 y: 480,
             }],
             next_rotation_secs: 4200,
-            realm_options: vec![V3RealmOptionWire {
-                id: "qixing_2f".into(),
-                label: "七星洞二层".into(),
-                map_name: "七星洞二层".into(),
-                entry_fee: 20_000,
-            }],
+            realm_options: vec![
+                V3RealmOptionWire {
+                    id: "qixing_2f".into(),
+                    label: "七星洞二层".into(),
+                    map_name: "七星洞二层".into(),
+                    entry_fee: 20_000,
+                    timed_tiers: Vec::new(),
+                    active_remaining_secs: 0,
+                },
+                V3RealmOptionWire {
+                    id: "spirit_material_realm".into(),
+                    label: "灵材秘境（全系采集·允许PK）".into(),
+                    map_name: "灵材秘境".into(),
+                    entry_fee: 30_000,
+                    timed_tiers: vec![
+                        V3TimedRealmTierWire { minutes: 30, fee: 30_000, label: "30分钟".into() },
+                        V3TimedRealmTierWire { minutes: 60, fee: 50_000, label: "1小时".into() },
+                    ],
+                    active_remaining_secs: 1_800,
+                },
+            ],
             token_count: 5,
             mythic_pity: 12,
             mythic_hard_pity: 120,
@@ -898,6 +962,8 @@ mod tests {
                     owned: true,
                 }],
             }),
+            active_timed_realm_map: "灵材秘境".into(),
+            active_timed_realm_remaining_secs: 1_800,
         };
         let bytes = encode_state_frame(&orig);
         let decoded = decode_state_frame(&bytes).expect("valid S2cV3State frame");

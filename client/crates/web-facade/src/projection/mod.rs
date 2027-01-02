@@ -44,8 +44,8 @@ pub use combat::{project_combat, ActorView, CombatView, HeroNoticeView, QuickSlo
 pub use create::{project_character_create, CharacterCreateView, ChoiceView};
 pub use extras::{
     project_extras, CraftRecipeView, ExtrasView, RankingRowView, RankingView, ResourceNodeView,
-    TaskExtraView, V3EnchantView, V3MapRecView, V3RealmView, V3RecipeView, V3TitleView,
-    V3TowerRowView, V3View, VendingListingView, VendingView, VendingWordView,
+    TaskExtraView, V3EnchantView, V3MapRecView, V3RealmView, V3RecipeView, V3TimedTierView,
+    V3TitleView, V3TowerRowView, V3View, VendingListingView, VendingView, VendingWordView,
 };
 pub use afk::{project_afk, AfkView};
 pub use log::{project_log, LogEntryView, LogView};

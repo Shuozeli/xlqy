@@ -50,6 +50,10 @@ pub struct V3HudState {
     pub filter_synced: bool,
     pub filter_rule_draft: UiEquipFilterRule,
     pub last_handled_state_seq: u64,
+    pub selected_timed_minutes: u32,
+    pub timed_realm_map: String,
+    pub timed_realm_base_secs: u64,
+    pub timed_realm_sync_at: f64,
     pub front: super::front::Front,
 }
 
@@ -99,6 +103,10 @@ impl Default for V3HudState {
             filter_synced: false,
             filter_rule_draft: UiEquipFilterRule::default(),
             last_handled_state_seq: 0,
+            selected_timed_minutes: 30,
+            timed_realm_map: String::new(),
+            timed_realm_base_secs: 0,
+            timed_realm_sync_at: 0.0,
             front: Default::default(),
         }
     }
@@ -191,5 +199,16 @@ impl V3HudState {
     pub fn open_secret_realm(&mut self) {
         self.secret_realm_open = true;
         self.needs_status_refresh = true;
+    }
+
+    pub fn sync_timed_realm(&mut self, map: &str, remaining_secs: u64, now_secs: f64) {
+        self.timed_realm_map = map.to_string();
+        self.timed_realm_base_secs = remaining_secs;
+        self.timed_realm_sync_at = now_secs;
+    }
+
+    pub fn live_timed_realm_remaining(&self, now_secs: f64) -> u64 {
+        let elapsed = (now_secs - self.timed_realm_sync_at).max(0.0).floor() as u64;
+        self.timed_realm_base_secs.saturating_sub(elapsed)
     }
 }

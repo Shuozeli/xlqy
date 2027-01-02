@@ -1,0 +1,89 @@
+{
+  "format": "xlqy-v3-gathering-tables",
+  "schema_version": 1,
+  "provenance": "XLQY 3.0 Tier 8 (八级) gathering, logging, spring, and skinning tables exclusive to 灵材秘境.",
+  "tables": [
+    {
+      "category_id": "dig",
+      "name": "八级矿藏",
+      "required_level": 8,
+      "entries": [
+        { "name": "等级", "value": 8, "is_level": true, "source_line": 1 },
+        { "name": "玄天陨铁", "value": 7200, "is_level": false, "source_line": 2 },
+        { "name": "太古星晶", "value": 5200, "is_level": false, "source_line": 3 },
+        { "name": "琥珀", "value": 4500, "is_level": false, "source_line": 4 },
+        { "name": "金沙矿石", "value": 4000, "is_level": false, "source_line": 5 }
+      ]
+    },
+    {
+      "category_id": "dig",
+      "name": "八级灵石",
+      "required_level": 8,
+      "entries": [
+        { "name": "等级", "value": 8, "is_level": true, "source_line": 1 },
+        { "name": "太初灵石", "value": 7200, "is_level": false, "source_line": 2 },
+        { "name": "太古星晶", "value": 5200, "is_level": false, "source_line": 3 },
+        { "name": "五行灵石", "value": 4500, "is_level": false, "source_line": 4 },
+        { "name": "火灵石", "value": 4000, "is_level": false, "source_line": 5 }
+      ]
+    },
+    {
+      "category_id": "gather",
+      "name": "八级药草",
+      "required_level": 8,
+      "entries": [
+        { "name": "等级", "value": 8, "is_level": true, "source_line": 1 },
+        { "name": "九叶还魂草", "value": 7200, "is_level": false, "source_line": 2 },
+        { "name": "太清灵芝", "value": 5200, "is_level": false, "source_line": 3 },
+        { "name": "何首乌", "value": 4500, "is_level": false, "source_line": 4 },
+        { "name": "冬虫夏草", "value": 3500, "is_level": false, "source_line": 5 }
+      ]
+    },
+    {
+      "category_id": "gather",
+      "name": "八级神木",
+      "required_level": 8,
+      "entries": [
+        { "name": "等级", "value": 8, "is_level": true, "source_line": 1 },
+        { "name": "建木神枝", "value": 7200, "is_level": false, "source_line": 2 },
+        { "name": "金刚木", "value": 5200, "is_level": false, "source_line": 3 },
+        { "name": "降龙木", "value": 4000, "is_level": false, "source_line": 4 }
+      ]
+    },
+    {
+      "category_id": "gather",
+      "name": "八级灵泉",
+      "required_level": 8,
+      "entries": [
+        { "name": "等级", "value": 8, "is_level": true, "source_line": 1 },
+        { "name": "瑶池仙露", "value": 7200, "is_level": false, "source_line": 2 },
+        { "name": "晨露水", "value": 5200, "is_level": false, "source_line": 3 },
+        { "name": "三界水", "value": 4000, "is_level": false, "source_line": 4 }
+      ]
+    },
+    {
+      "category_id": "peel",
+      "name": "灵境雪麟",
+      "required_level": 8,
+      "entries": [
+        { "name": "等级", "value": 8, "is_level": true, "source_line": 1 },
+        { "name": "太古兽皮", "value": 7200, "is_level": false, "source_line": 2 },
+        { "name": "神兽灵筋", "value": 5200, "is_level": false, "source_line": 3 },
+        { "name": "仙豹皮", "value": 4500, "is_level": false, "source_line": 4 },
+        { "name": "仙豹筋", "value": 4000, "is_level": false, "source_line": 5 }
+      ]
+    },
+    {
+      "category_id": "peel",
+      "name": "太古玄龟",
+      "required_level": 8,
+      "entries": [
+        { "name": "等级", "value": 8, "is_level": true, "source_line": 1 },
+        { "name": "神兽灵筋", "value": 7200, "is_level": false, "source_line": 2 },
+        { "name": "太古兽皮", "value": 5200, "is_level": false, "source_line": 3 },
+        { "name": "龙筋", "value": 4500, "is_level": false, "source_line": 4 },
+        { "name": "熊胆", "value": 4000, "is_level": false, "source_line": 5 }
+      ]
+    }
+  ]
+}

@@ -8,13 +8,13 @@
     "low_obstacle": 65534,
     "map_obstacle": 65535
   },
-  "map_count": 92,
+  "map_count": 93,
   "client_server_mismatch_count": 9,
   "totals": {
-    "cells": 10773600,
-    "passable": 5993811,
-    "low_obstacle": 2111891,
-    "map_obstacle": 2667898
+    "cells": 10833600,
+    "passable": 6044563,
+    "low_obstacle": 2113531,
+    "map_obstacle": 2675506
   },
   "maps": [
     {
@@ -3787,6 +3787,47 @@
       "sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
       "client_source": "originalxlqy2/extracted_big/map4/map/五行山/青水四层.obs",
       "client_sha256": "c43dba58a937fa93d78f113cac496ccf03228095303ecc683143a75006682db0",
+      "client_server_match": true
+    },
+    {
+      "name": "灵材秘境",
+      "id": "45d4b0ff",
+      "width_px": 12800,
+      "height_px": 9600,
+      "cell_width": 64,
+      "cell_height": 32,
+      "cols": 200,
+      "rows": 300,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "byte_length": 120000,
+      "counts": {
+        "passable": 50752,
+        "low_obstacle": 1640,
+        "map_obstacle": 7608
+      },
+      "file": "obstacles/45d4b0ff.obs",
+      "url": "/data/maps/obstacles/45d4b0ff.obs",
+      "source": "v3/custom/灵材秘境.obs",
+      "sha256": "477b8bf11efd69abc9b0087956187036029352a5ff4d395c743b014536009986",
+      "client_source": "v3/custom/灵材秘境.obs",
+      "client_sha256": "477b8bf11efd69abc9b0087956187036029352a5ff4d395c743b014536009986",
       "client_server_match": true
     }
   ]

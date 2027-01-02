@@ -50,6 +50,19 @@ fn decode_economy(t: fb::V3EconomyTable<'_>) -> EconomyConfig {
                     map_name: s(d.map_name()),
                     entry_fee: d.entry_fee(),
                     kind: s(d.kind()),
+                    timed_tiers: d
+                        .timed_tiers()
+                        .map(|tv| {
+                            tv.iter()
+                                .map(|tier| TimedTicketTier {
+                                    minutes: tier.minutes(),
+                                    fee: tier.fee(),
+                                    label: s(tier.label()),
+                                })
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                    max_accumulated_minutes: d.max_accumulated_minutes(),
                 })
                 .collect()
         })

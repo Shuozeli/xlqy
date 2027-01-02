@@ -9,7 +9,8 @@ use wasm_bindgen::prelude::wasm_bindgen;
 use xlqy_core::world::WorldSnapshot;
 
 pub use v3::{
-    V3EnchantView, V3MapRecView, V3RealmView, V3RecipeView, V3TitleView, V3TowerRowView, V3View,
+    V3EnchantView, V3MapRecView, V3RealmView, V3RecipeView, V3TimedTierView, V3TitleView,
+    V3TowerRowView, V3View,
 };
 
 use crate::WebClient;

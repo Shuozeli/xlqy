@@ -33,7 +33,7 @@
     "sha256": "f31bb68a4f3ba95614ea33da0f976a8f6b85a06b68393f76a3dc84535b68fca3"
   },
   "counts": {
-    "maps": 92,
+    "maps": 93,
     "maps_with_traps": 86,
     "declared_traps": 227,
     "defined_traps": 210,
@@ -6358,6 +6358,17 @@
           "script": "\\trap\\五行山\\五行山关卡\\水4-上.txt"
         }
       ]
+    },
+    {
+      "name": "灵材秘境",
+      "id": "45d4b0ff",
+      "source_archive": "v3_custom",
+      "source_path": "/map/v3/灵材秘境.map",
+      "source_sha256": "477b8bf11efd69abc9b0087956187036029352a5ff4d395c743b014536009986",
+      "width_px": 12800,
+      "height_px": 9600,
+      "declared_trap_count": 0,
+      "traps": []
     }
   ]
 }

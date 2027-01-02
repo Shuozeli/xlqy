@@ -586,11 +586,24 @@ pub struct GuildProjectionSessionEvent {
     pub guild_title: String,
 }
 
+/// Forced exit from a shared timed secret realm (e.g. `灵材秘境`) on expiry.
+#[derive(Debug, Clone)]
+pub struct TimedRealmExitEvent {
+    pub from_map: String,
+    pub dest_map: String,
+    pub dest_x: u16,
+    pub dest_y: u16,
+    pub revive: bool,
+    pub notice: String,
+}
+
 #[derive(Debug)]
 pub enum RemoteRecallSessionEvent {
     GuildProjection(GuildProjectionSessionEvent),
     /// Private dungeon transfer or 通天塔 floor result for this character.
     Dungeon(crate::dungeon::DungeonSessionEvent),
+    /// Forced exit from a shared timed secret realm when the ticket expires.
+    TimedRealmExit(TimedRealmExitEvent),
     /// GM operations (ledger revocation, grant to all online).
     Operations(crate::operations::OperationsSessionEvent),
     /// The killer's half of a player kill: `AddSpcHonor(Mpc, 1)` with its

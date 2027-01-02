@@ -159,7 +159,10 @@ fn v3(action: &V3ActionRequest) -> Option<&'static str> {
     Some(match action {
         A::Status => return None,
         A::GachaPull | A::GachaPull10 => tr!("正在抽奖…"),
-        A::SecretRealmTravel(_) | A::TowerChallenge | A::LandScrollTravel(_) => tr!("正在传送…"),
+        A::SecretRealmTravel(_)
+        | A::SecretRealmTravelTimed { .. }
+        | A::TowerChallenge
+        | A::LandScrollTravel(_) => tr!("正在传送…"),
         A::OneClickRecycle | A::RecycleBagSlot(_) => tr!("正在回收…"),
         A::UpdateEquipFilter { .. } | A::UpdateEquipFilterRule(_) => tr!("正在保存…"),
         A::FilterPurify { .. } | A::AlchemyCraft { .. } => tr!("正在制作…"),

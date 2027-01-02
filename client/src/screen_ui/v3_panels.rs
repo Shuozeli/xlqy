@@ -48,9 +48,15 @@ pub fn draw_v3_hud_overlay(
     }
 
     let live = crate::runtime::inbox::v3::latest();
+    let now_secs = ctx.input(|i| i.time);
     if let Some(st) = live.as_ref() {
         if st.state_seq != 0 && st.state_seq != state.last_handled_state_seq {
             state.last_handled_state_seq = st.state_seq;
+            state.sync_timed_realm(
+                &st.active_timed_realm_map,
+                st.active_timed_realm_remaining_secs,
+                now_secs,
+            );
             if st.open_sheet == 1 {
                 state.secret_realm_open = true;
             } else if st.open_sheet == 2 {
@@ -89,7 +95,16 @@ pub fn draw_v3_hud_overlay(
     }
     if state.secret_realm_open {
         draw_secret_realm(
-            ctx, plane, live_ref, money, server_msg.as_ref(), state, interactive_rects, events, trace,
+            ctx,
+            plane,
+            live_ref,
+            current_map,
+            money,
+            server_msg.as_ref(),
+            state,
+            interactive_rects,
+            events,
+            trace,
         );
     }
 

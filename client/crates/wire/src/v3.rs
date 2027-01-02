@@ -3,9 +3,9 @@
 
 use xlqy_core::v3_ui::{
     format_money_zh, CombatPowerUiView, DailyCapUiView, GachaOutcomeUiView, GachaWheelUiView,
-    MapRecUiView, SecretRealmOptionView, SkyBoardUiView, TowerRankRowUiView, UiEquipFilterRule,
-    UiTitleEntry, UiTitleMilestone, V3ActionRequest, V3LiveState, WardrobeExclusiveUiView,
-    WardrobeUiState,
+    MapRecUiView, SecretRealmOptionView, SkyBoardUiView, TimedRealmTierView, TowerRankRowUiView,
+    UiEquipFilterRule, UiTitleEntry, UiTitleMilestone, V3ActionRequest, V3LiveState,
+    WardrobeExclusiveUiView, WardrobeUiState,
 };
 
 use crate::proto::wrapper::xlqy3::proto as p;
@@ -53,6 +53,20 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
                     entry_fee: r.entry_fee(),
                     entry_fee_zh: format_money_zh(r.entry_fee()),
                     affordable: true,
+                    timed_tiers: r
+                        .timed_tiers()
+                        .map(|tv| {
+                            tv.iter()
+                                .map(|t| TimedRealmTierView {
+                                    minutes: t.minutes(),
+                                    fee: t.fee(),
+                                    fee_zh: format_money_zh(t.fee()),
+                                    label: text(t.label()),
+                                })
+                                .collect()
+                        })
+                        .unwrap_or_default(),
+                    active_remaining_secs: r.active_remaining_secs(),
                 })
                 .collect()
         })
@@ -258,5 +272,7 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
                 })
                 .unwrap_or_default(),
         }),
+        active_timed_realm_map: text(st.active_timed_realm_map()),
+        active_timed_realm_remaining_secs: st.active_timed_realm_remaining_secs(),
     })
 }

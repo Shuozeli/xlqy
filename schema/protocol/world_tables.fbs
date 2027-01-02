@@ -936,6 +936,11 @@ table ResourceCategoryTable {
   tables:[ResourceTableEntry];
 }
 
+table V3GatheringTableDecl {
+  category_id:string;
+  table:ResourceTableEntry;
+}
+
 table GatheringCatalogueTable {
   schema_version:ubyte;
   summary_category_count:uint;
@@ -948,6 +953,7 @@ table GatheringCatalogueTable {
   peeling_table_count:uint;
   peeling_entry_count:uint;
   peeling_category:ResourceCategoryTable;
+  v3_tables:[V3GatheringTableDecl];
 }
 
 table HerbAdditionEntryTable {
@@ -1780,12 +1786,20 @@ enum TitleCategoryKind : ubyte {
   GrowthSocial = 4,
 }
 
+table TimedTicketTierTable {
+  minutes:uint;
+  fee:ulong;
+  label:string;
+}
+
 table SecretRealmDestTable {
   id:string;
   label:string;
   map_name:string;
   entry_fee:ulong;
   kind:string;
+  timed_tiers:[TimedTicketTierTable];
+  max_accumulated_minutes:uint = 0;
 }
 
 table UtilityShopItemTable {

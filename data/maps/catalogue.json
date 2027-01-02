@@ -1,5 +1,5 @@
 {
-  "total": 92,
+  "total": 93,
   "maps": [
     {
       "name": "小比武场",
@@ -828,6 +828,15 @@
       "width": 100,
       "height": 75,
       "hash": "7056873c"
+    },
+    {
+      "name": "灵材秘境",
+      "area": "灵材秘境",
+      "type": "cave",
+      "type_zh": "灵材秘境",
+      "width": 100,
+      "height": 150,
+      "hash": "45d4b0ff"
     }
   ]
 }

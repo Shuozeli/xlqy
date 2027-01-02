@@ -128,7 +128,8 @@ fn selected_client_geometry_matches_hangzhou_and_taihu_not_server_portals() {
     let taihu = &map.client_traps["太湖"];
 
     // Assert
-    assert_eq!(map.client_traps.len(), 92);
+    assert_eq!(map.client_traps.len(), 93);
+    assert!(map.client_traps["灵材秘境"].is_empty());
     assert_eq!(
         hangzhou[0].vertices,
         [[386, 239], [235, 314], [384, 389], [535, 314]]

@@ -137,7 +137,7 @@ pub(crate) use snapshots::{
 };
 pub use social_routing::{
     FriendListSessionEvent, GoldUpdateSessionEvent, GuildProjectionSessionEvent,
-    RemoteRecallSessionEvent,
+    RemoteRecallSessionEvent, TimedRealmExitEvent,
 };
 pub(crate) use social_routing::SourceChatRoute;
 use social_routing::rekey_name_entry;

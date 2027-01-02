@@ -28,11 +28,13 @@ pub(crate) use migration::migrate_legacy_bag_on_login;
 pub(crate) use session_action::dungeon_page;
 mod stalls;
 mod tick;
+mod timed_realm;
 mod titles;
 mod tower;
 pub(crate) mod wardrobe;
 mod wire_state;
 pub mod world_bag;
+pub(crate) use timed_realm::{sanitize_expired_timed_realm_on_login, tick_timed_realms};
 
 use std::collections::BTreeMap;
 
@@ -40,7 +42,8 @@ use rand::Rng;
 use xlqy3_shared::models::{AscClass, ItemSlot, PlayerState};
 use xlqy3_shared::v3::codec::{
     V3ActionKind, V3CombatPowerWire, V3DailyCapWire, V3EquipFilterWire, V3GachaOutcomeWire,
-    V3MapRecWire, V3RealmOptionWire, V3StateWire, V3TideMapWire, V3TitleEntryWire,
+    V3MapRecWire, V3RealmOptionWire, V3StateWire, V3TideMapWire, V3TimedRealmTierWire,
+    V3TitleEntryWire,
     V3TitleMilestoneWire, V3TowerRankRowWire,
 };
 use xlqy3_shared::v3::combat_power::{
@@ -140,6 +143,10 @@ pub struct V3RuntimeService {
     last_gacha_pull_seq: u64,
     pub last_gacha_batches: BTreeMap<String, Vec<V3GachaOutcomeWire>>,
     pub tower_week_cache: BTreeMap<String, Vec<TowerRankingEntry>>,
+    /// Transient 5-min / 1-min expiry warning flags keyed by `(player_name, expires_at_ms)`.
+    pub(crate) timed_realm_warnings: BTreeMap<(String, u64), u8>,
+    /// Transient throttle timestamps (`unix_ms`) while a `TimedRealmExit` is in flight.
+    pub(crate) timed_realm_exiting: BTreeMap<String, u64>,
 }
 
 impl V3RuntimeService {
@@ -169,6 +176,8 @@ impl V3RuntimeService {
             last_gacha_pull_seq: 0,
             last_gacha_batches: BTreeMap::new(),
             tower_week_cache: history.weeks,
+            timed_realm_warnings: BTreeMap::new(),
+            timed_realm_exiting: BTreeMap::new(),
         }
     }
 

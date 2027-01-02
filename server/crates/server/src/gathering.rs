@@ -29,6 +29,10 @@ const SELECTED_RESOURCE_ROWS: usize = 182;
 const SELECTED_RESOURCE_SPAWNS: usize = 4_400;
 const SELECTED_PEEL_TABLES: usize = 45;
 const SELECTED_PEEL_ROWS: usize = 176;
+#[cfg(test)]
+const V3_RESOURCE_TABLES: usize = 5;
+#[cfg(test)]
+const V3_PEEL_TABLES: usize = 2;
 
 #[derive(Debug, Clone, Deserialize)]
 pub(crate) struct SourceFile {
@@ -121,13 +125,15 @@ impl SourceGatheringCatalogue {
         let path = data_dir.join(crate::world_tables_fbs::WORLD_TABLES_FILE);
         let raw = std::fs::read(&path)
             .with_context(|| format!("read gathering catalogue {}", path.display()))?;
-        let (source, peeling) = crate::world_tables_fbs::world_maps::decode_gathering(&raw)
-            .with_context(|| format!("decode gathering catalogue {}", path.display()))?;
+        let (source, peeling, v3_tables) =
+            crate::world_tables_fbs::world_maps::decode_gathering(&raw)
+                .with_context(|| format!("decode gathering catalogue {}", path.display()))?;
         validate_source(&source, items)?;
         validate_peeling_source(&peeling, items)?;
         let mut categories = source.categories;
         herb_additions::load(data_dir, &mut categories, items)?;
         categories.push(peeling.category);
+        append_v3_tables(&mut categories, v3_tables, items)?;
         Ok(Self { categories })
     }
 
@@ -429,6 +435,58 @@ fn validate_source(source: &SourceFile, items: &ItemCatalogue) -> Result<()> {
     Ok(())
 }
 
+fn append_v3_tables(
+    categories: &mut [SourceCategory],
+    v3_tables: Vec<(String, ResourceTable)>,
+    items: &ItemCatalogue,
+) -> Result<()> {
+    let mut existing: HashSet<String> = categories
+        .iter()
+        .flat_map(|c| c.tables.iter().map(|t| t.name.clone()))
+        .collect();
+    for (category_id, table) in v3_tables {
+        if table.name.is_empty() || !existing.insert(table.name.clone()) {
+            bail!("duplicate or empty v3 gathering table '{}'", table.name);
+        }
+        if table.required_level > 10 {
+            bail!("v3 gathering table '{}' has invalid level", table.name);
+        }
+        let mut entry_names = HashSet::new();
+        for entry in &table.entries {
+            if entry.name.is_empty()
+                || entry.value > 10_000
+                || !entry_names.insert(entry.name.clone())
+            {
+                bail!("v3 gathering table '{}' has invalid entry", table.name);
+            }
+            if !entry.is_level {
+                let Some(def) = items.definition(&entry.name) else {
+                    bail!(
+                        "v3 gathering reward '{}/{}' is absent from item catalogue",
+                        table.name,
+                        entry.name
+                    );
+                };
+                if def.kind.source_id < 9 {
+                    bail!(
+                        "v3 gathering reward '{}/{}' is not a material/object item",
+                        table.name,
+                        entry.name
+                    );
+                }
+            }
+        }
+        if table.entries.iter().all(|e| e.is_level) {
+            bail!("v3 gathering table '{}' has no reward", table.name);
+        }
+        let Some(cat) = categories.iter_mut().find(|c| c.id == category_id) else {
+            bail!("v3 gathering table '{}' names unknown category '{}'", table.name, category_id);
+        };
+        cat.tables.push(table);
+    }
+    Ok(())
+}
+
 /// The exact `GetQuality(1, Level * 2 + 1, 10)` roll of `SendSpcExploreItem`
 /// and peeling (GameMain.cpp:15914-15916, 16038-16040), returning the score
 /// (0 when no tier hits). `InitItemData` clears class/quality only for
@@ -579,7 +637,7 @@ mod tests {
             SourceGatheringCatalogue::load(&data, &items).expect("source gathering tables");
         assert_eq!(
             catalogue.len(),
-            SELECTED_RESOURCE_TABLES + SELECTED_PEEL_TABLES
+            SELECTED_RESOURCE_TABLES + SELECTED_PEEL_TABLES + V3_RESOURCE_TABLES + V3_PEEL_TABLES
         );
         let ore = catalogue
             .rule(EntityInteraction::Dig, "初级矿藏")
@@ -612,12 +670,25 @@ mod tests {
         assert_eq!(peel.ready_seconds, 5);
 
         // Assert
-        assert_eq!(catalogue.resource_names(EntityInteraction::Dig).len(), 18);
+        assert_eq!(catalogue.resource_names(EntityInteraction::Dig).len(), 20);
         assert_eq!(
             catalogue.resource_names(EntityInteraction::Gather).len(),
-            23
+            26
         );
-        assert_eq!(catalogue.resource_names(EntityInteraction::Item).len(), 45);
+        assert_eq!(catalogue.resource_names(EntityInteraction::Item).len(), 47);
+        for (inter, node, reward) in [
+            (EntityInteraction::Dig, "八级矿藏", "玄天陨铁"),
+            (EntityInteraction::Dig, "八级灵石", "太初灵石"),
+            (EntityInteraction::Gather, "八级药草", "九叶还魂草"),
+            (EntityInteraction::Gather, "八级神木", "建木神枝"),
+            (EntityInteraction::Gather, "八级灵泉", "瑶池仙露"),
+            (EntityInteraction::Item, "灵境雪麟", "太古兽皮"),
+            (EntityInteraction::Item, "太古玄龟", "神兽灵筋"),
+        ] {
+            let rule = catalogue.rule(inter, node).expect(node);
+            assert_eq!(rule.required_level, 8, "{node}");
+            assert!(catalogue.may_yield(inter, node, reward), "{node} -> {reward}");
+        }
     }
 
     #[test]

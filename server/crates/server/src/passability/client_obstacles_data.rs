@@ -2,7 +2,7 @@
 // map2/map3/map4/map5 are base archives (low to high); map1 is the patch.
 // 2012.big is a later patch with no map/obstacle entries.
 // Each packed record is little-endian (u32 cell index, u16 client value).
-const EXPECTED_CATALOGUE_FNV1A64: u64 = 0xb4e4_0793_277b_5135;
+const EXPECTED_CATALOGUE_FNV1A64: u64 = 0xc1ef_a750_7b7b_67ef;
 const EXPECTED_SERVER_SET_FNV1A64: u64 = 0x7928_ecce_1e05_4551;
 const SOURCE_ARCHIVES: &[(&str, &str)] = &[
     (

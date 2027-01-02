@@ -200,6 +200,12 @@ impl V3Pages {
             "farm_tide_walk" => return Some(self.walk_to_tide(seen, cmd.a)),
             "tower_challenge" => return one(V3ActionRequest::TowerChallenge),
             "realm_travel" => return one(V3ActionRequest::SecretRealmTravel(arg.into())),
+            "realm_travel_timed" => {
+                return one(V3ActionRequest::SecretRealmTravelTimed {
+                    id: arg.into(),
+                    minutes: u32::try_from(cmd.a).unwrap_or(0),
+                });
+            }
 
             "gacha_pull" => {
                 self.altar.wheel.ask(1, now);

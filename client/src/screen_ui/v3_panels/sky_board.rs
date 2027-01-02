@@ -145,12 +145,13 @@ pub(super) fn draw_sky_board(
         });
 }
 
-/// 秘境传送: the realms and what they cost.
+/// 秘境传送: the realms and what they cost (including timed gathering realms with tier pills).
 #[allow(clippy::too_many_arguments)]
 pub(super) fn draw_secret_realm(
     ctx: &egui::Context,
     plane: SourcePlane,
     live: Option<&V3LiveState>,
+    current_map: &str,
     money: u64,
     server_msg: Option<&(bool, String)>,
     state: &mut V3HudState,
@@ -159,10 +160,16 @@ pub(super) fn draw_secret_realm(
     trace: &mut UiRenderTree,
 ) {
     let opts = xlqy_core::v3_ui::ordered_realms(live.map_or(&[][..], |s| &s.realm_options));
-    let extra = opts.len().saturating_sub(6) as f32 * 40.0;
-    let win_src: SourceRect = (116.0, 68.0 - extra / 2.0, 404.0, 332.0 + extra);
+    let total_rows_h: f32 = opts
+        .iter()
+        .map(|o| if o.timed_tiers.is_empty() { 40.0 } else { 72.0 })
+        .sum();
+    let win_h = (92.0 + total_rows_h).max(260.0);
+    let win_y = ((600.0 - win_h) * 0.5).clamp(24.0, 88.0);
+    let win_src: SourceRect = (112.0, win_y, 412.0, win_h);
     let wp = plane.place_window(win_src);
     let rect = wp.rect(win_src.0, win_src.1, win_src.2, win_src.3);
+    let now_secs = ctx.input(|i| i.time);
     egui::Area::new(egui::Id::new("xlqy.v3.sheet.secret_realm"))
         .order(egui::Order::Foreground)
         .fixed_pos(rect.min)
@@ -187,34 +194,133 @@ pub(super) fn draw_secret_realm(
                 None,
             );
 
+            let mut ry = win_src.1 + 54.0;
             for (i, opt) in opts.iter().enumerate() {
-                let ry = win_src.1 + 56.0 + i as f32 * 40.0;
-                let rsrc = (win_src.0 + 16.0, ry, win_src.2 - 32.0, 34.0);
-                fx::paint_ios_card(ui.painter(), frame.rect(rsrc.0, rsrc.1, rsrc.2, rsrc.3), 8.0 * s, false);
-                glass::label(ui, &frame, (rsrc.0 + 12.0, ry, 232.0, 34.0), &opt.label, 10.4, theme::LABEL);
-                let btn_txt = xlqy_core::tr!("传送 ({})", opt.entry_fee_zh);
-                if glass_pill_button(
-                    ui,
-                    &mut frame,
-                    "window.V3SecretRealm",
-                    &format!("v3.secret_realm.enter.{i}"),
-                    (rsrc.0 + rsrc.2 - 104.0, ry + 6.0, 94.0, 22.0),
-                    &btn_txt,
-                    money >= opt.entry_fee,
-                    money >= opt.entry_fee,
-                ) {
-                    frame.events.push(UiEvent::V3Action(V3ActionRequest::SecretRealmTravel(
-                        opt.id.clone(),
-                    )));
-                    state.secret_realm_open = false;
+                if opt.timed_tiers.is_empty() {
+                    let rsrc = (win_src.0 + 16.0, ry, win_src.2 - 32.0, 34.0);
+                    fx::paint_ios_card(ui.painter(), frame.rect(rsrc.0, rsrc.1, rsrc.2, rsrc.3), 8.0 * s, false);
+                    glass::label(ui, &frame, (rsrc.0 + 12.0, ry, 240.0, 34.0), &opt.label, 10.4, theme::LABEL);
+                    let btn_txt = xlqy_core::tr!("传送 ({})", opt.entry_fee_zh);
+                    if glass_pill_button(
+                        ui,
+                        &mut frame,
+                        "window.V3SecretRealm",
+                        &format!("v3.secret_realm.enter.{i}"),
+                        (rsrc.0 + rsrc.2 - 104.0, ry + 6.0, 94.0, 22.0),
+                        &btn_txt,
+                        money >= opt.entry_fee,
+                        money >= opt.entry_fee,
+                    ) {
+                        frame.events.push(UiEvent::V3Action(V3ActionRequest::SecretRealmTravel(
+                            opt.id.clone(),
+                        )));
+                        state.secret_realm_open = false;
+                    }
+                    ry += 40.0;
+                    continue;
                 }
+
+                // Timed secret realm card with tier pills + free re-entry / in-place renewal.
+                let card_h = 66.0;
+                let rsrc = (win_src.0 + 16.0, ry, win_src.2 - 32.0, card_h);
+                fx::paint_ios_card(ui.painter(), frame.rect(rsrc.0, rsrc.1, rsrc.2, rsrc.3), 8.0 * s, true);
+                let live_rem = if state.timed_realm_map == opt.map_name && opt.active_remaining_secs > 0 {
+                    state.live_timed_realm_remaining(now_secs)
+                } else {
+                    opt.active_remaining_secs
+                };
+                let title = if live_rem > 0 {
+                    xlqy_core::tr!(
+                        "{} · 剩余 {}",
+                        opt.label,
+                        xlqy_core::v3_ui::format_hms_countdown(live_rem)
+                    )
+                } else {
+                    opt.label.clone()
+                };
+                glass::label(ui, &frame, (rsrc.0 + 10.0, ry + 4.0, 240.0, 22.0), &title, 10.0, theme::LABEL);
+
+                let selected = opt
+                    .timed_tiers
+                    .iter()
+                    .find(|t| t.minutes == state.selected_timed_minutes)
+                    .or_else(|| opt.timed_tiers.first());
+                let inside = current_map == opt.map_name;
+                if let Some(tier) = selected {
+                    let can_buy = money >= tier.fee;
+                    let renew_lbl = if inside || live_rem > 0 {
+                        xlqy_core::tr!("续时 ({})", tier.fee_zh)
+                    } else {
+                        xlqy_core::tr!("进入 ({})", tier.fee_zh)
+                    };
+                    if glass_pill_button(
+                        ui,
+                        &mut frame,
+                        "window.V3SecretRealm",
+                        &format!("v3.secret_realm.enter.{i}"),
+                        (rsrc.0 + rsrc.2 - 96.0, ry + 5.0, 88.0, 22.0),
+                        &renew_lbl,
+                        can_buy,
+                        can_buy,
+                    ) {
+                        frame.events.push(UiEvent::V3Action(
+                            V3ActionRequest::SecretRealmTravelTimed {
+                                id: opt.id.clone(),
+                                minutes: tier.minutes,
+                            },
+                        ));
+                        state.secret_realm_open = false;
+                    }
+                }
+                if live_rem > 0 && !inside {
+                    if glass_pill_button(
+                        ui,
+                        &mut frame,
+                        "window.V3SecretRealm",
+                        &format!("v3.secret_realm.reenter.{i}"),
+                        (rsrc.0 + rsrc.2 - 168.0, ry + 5.0, 68.0, 22.0),
+                        xlqy_core::tr!("免费重进"),
+                        true,
+                        true,
+                    ) {
+                        frame.events.push(UiEvent::V3Action(
+                            V3ActionRequest::SecretRealmTravelTimed {
+                                id: opt.id.clone(),
+                                minutes: 0,
+                            },
+                        ));
+                        state.secret_realm_open = false;
+                    }
+                }
+
+                // Inline duration tier pills on row 2
+                let mut tx = rsrc.0 + 10.0;
+                for (ti, tier) in opt.timed_tiers.iter().enumerate() {
+                    let picked = selected.is_some_and(|sel| sel.minutes == tier.minutes);
+                    let pill = xlqy_core::tr!("{}·{}", tier.label, tier.fee_zh);
+                    let pw = 68.0;
+                    if glass_pill_button(
+                        ui,
+                        &mut frame,
+                        "window.V3SecretRealm",
+                        &format!("v3.secret_realm.tier.{i}.{ti}"),
+                        (tx, ry + 34.0, pw, 22.0),
+                        &pill,
+                        picked,
+                        true,
+                    ) {
+                        state.selected_timed_minutes = tier.minutes;
+                    }
+                    tx += pw + 4.0;
+                }
+                ry += card_h + 6.0;
             }
 
             if let Some((ok, msg)) = server_msg {
                 glass::label(
                     ui,
                     &frame,
-                    (win_src.0 + 16.0, win_src.1 + win_src.3 - 26.0, win_src.2 - 32.0, 18.0),
+                    (win_src.0 + 16.0, win_src.1 + win_src.3 - 24.0, win_src.2 - 32.0, 18.0),
                     msg,
                     9.5,
                     if *ok { theme::IOS_GREEN } else { theme::IOS_RED },

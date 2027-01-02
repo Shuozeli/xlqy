@@ -1061,11 +1061,14 @@ fn secret_realm_wuxing_checks_ascension_before_charging_and_lands_in_open_space(
         player.gold = gold;
         let summary = svc.build_wire_summary(&player, 1, true, String::new());
         let options = &summary.realm_options;
-        assert_eq!(options.len(), if visible { 7 } else { 6 });
+        assert_eq!(options.len(), if visible { 8 } else { 7 });
         assert_eq!(options[5].id, "sky_tower");
         if visible {
             assert_eq!(options[6].id, id);
             assert_eq!(options[6].entry_fee, 20_000);
+            assert_eq!(options[7].id, "spirit_material_realm");
+        } else {
+            assert_eq!(options[6].id, "spirit_material_realm");
         }
         let (result, travel) = svc.handle_session_action(
             &mut player, test_catalogue(), 1, V3ActionKind::SecretRealmTravel, target, 0, 0, 0, 0, &mut rng,

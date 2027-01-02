@@ -73,6 +73,9 @@ pub struct V3PlayerRecord {
     /// Player Wardrobe & Pet Transmog overrides + gold-only owned exclusives.
     #[serde(default)]
     pub wardrobe: xlqy3_shared::v3::wardrobe::PlayerWardrobeState,
+    /// Timed secret-realm ticket expiries: `map_name -> expires_at_ms` (wall-clock Unix ms).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub timed_realms: BTreeMap<String, u64>,
 }
 
 fn or_empty<'de, D: serde::Deserializer<'de>>(

@@ -35,9 +35,12 @@ impl V3RuntimeService {
     }
 
     pub(super) fn handle_secret_realm_travel(
+        &mut self,
         player: &mut PlayerState,
         cfg: &xlqy3_shared::v3::config::V3ConfigBundle,
         param_str: &str,
+        param_u64: u64,
+        now_ms: u64,
     ) -> (bool, String, Option<(String, u16, u16)>) {
         if player.dead || player.life <= 0 {
             return (
@@ -63,6 +66,9 @@ impl V3RuntimeService {
                 None,
             );
         };
+        if !dest.timed_tiers.is_empty() {
+            return self.handle_timed_secret_realm(player, cfg, dest, param_u64, now_ms);
+        }
         let travel = match crate::v3_rules::secret_realm_scroll_travel(player, &dest.id) {
             Ok(travel) => travel,
             Err(message) => return (false, message, None),
@@ -81,6 +87,125 @@ impl V3RuntimeService {
                 u16::try_from(y).unwrap_or(770),
             )),
         )
+    }
+
+    fn handle_timed_secret_realm(
+        &mut self,
+        player: &mut PlayerState,
+        cfg: &xlqy3_shared::v3::config::V3ConfigBundle,
+        dest: &xlqy3_shared::v3::config::SecretRealmDestination,
+        param_u64: u64,
+        now_ms: u64,
+    ) -> (bool, String, Option<(String, u16, u16)>) {
+        if !crate::v3_rules::can_enter_realm(player, &dest.id) {
+            return (false, xlqy3_shared::tr!("当前暂不满足进入条件").into(), None);
+        }
+        let old_expires = self.timed_realm_expires_at(&player.name, &dest.map_name);
+        let active = old_expires > now_ms;
+        let already_inside = player.map == dest.map_name;
+        let (_, ex, ey) = Self::resolve_map_destination(cfg, &dest.map_name);
+
+        // Free re-entry when ticket is still active and no purchase tier requested (`param_u64 == 0`).
+        if param_u64 == 0 && active {
+            let rem_secs = old_expires.saturating_sub(now_ms) / 1_000;
+            let rem_zh = Self::format_timed_remaining_zh(rem_secs);
+            if already_inside {
+                return (
+                    true,
+                    xlqy3_shared::tr!("当前已在「{}」内，剩余通行时间：{}", dest.map_name, rem_zh),
+                    None,
+                );
+            }
+            return (
+                true,
+                xlqy3_shared::tr!(
+                    "通行证有效（剩余 {}），免费重进「{}」",
+                    rem_zh,
+                    dest.map_name
+                ),
+                Some((dest.map_name.clone(), ex, ey)),
+            );
+        }
+
+        // Resolve requested tier (`param_u64 == 0` with no active ticket falls back to base tier).
+        let tier = if param_u64 == 0 {
+            dest.timed_tiers.first()
+        } else {
+            u32::try_from(param_u64)
+                .ok()
+                .and_then(|mins| dest.timed_tiers.iter().find(|t| t.minutes == mins))
+        };
+        let Some(tier) = tier else {
+            return (
+                false,
+                xlqy3_shared::tr!("无效的秘境通行时长档位，请重新选择").into(),
+                None,
+            );
+        };
+
+        let base_ms = old_expires.max(now_ms);
+        let add_ms = u64::from(tier.minutes).saturating_mul(60_000);
+        let cap_ms = if dest.max_accumulated_minutes > 0 {
+            now_ms.saturating_add(u64::from(dest.max_accumulated_minutes).saturating_mul(60_000))
+        } else {
+            u64::MAX
+        };
+        if base_ms >= cap_ms {
+            return (
+                false,
+                xlqy3_shared::tr!(
+                    "「{}」累计通行时间已达上限（{}小时），暂无需续时",
+                    dest.map_name,
+                    dest.max_accumulated_minutes / 60
+                ),
+                None,
+            );
+        }
+
+        if !xlqy3_shared::v3::currency::spend_money(&mut player.gold, tier.fee) {
+            return (
+                false,
+                xlqy3_shared::tr!(
+                    "钱不足：购买「{}」（{}）需要 {} 钱",
+                    dest.map_name,
+                    tier.label,
+                    xlqy3_shared::v3::currency::format_money_zh(tier.fee)
+                ),
+                None,
+            );
+        }
+
+        let new_expires = base_ms.saturating_add(add_ms).min(cap_ms);
+        self.set_timed_realm_expires_at(&player.name, &dest.map_name, new_expires);
+        let rem_secs = new_expires.saturating_sub(now_ms) / 1_000;
+        let rem_zh = Self::format_timed_remaining_zh(rem_secs);
+        let fee_zh = xlqy3_shared::v3::currency::format_money_zh(tier.fee);
+
+        if already_inside {
+            (
+                true,
+                xlqy3_shared::tr!(
+                    "消耗 {} 钱，原地续时「{}」+{}（当前剩余 {}）",
+                    fee_zh,
+                    dest.map_name,
+                    tier.label,
+                    rem_zh
+                ),
+                None,
+            )
+        } else {
+            (
+                true,
+                xlqy3_shared::tr!(
+                    "消耗 {} 钱，购买「{}」{}通行证（剩余 {}）并传送入内",
+                    fee_zh,
+                    dest.map_name,
+                    tier.label,
+                    rem_zh
+                ),
+                Some((dest.map_name.clone(), ex, ey)),
+            )
+        }
     }
 
     pub(super) fn handle_land_scroll_travel(

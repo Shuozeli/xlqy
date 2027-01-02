@@ -18,13 +18,26 @@ fn sample_sky_board() -> SkyBoardUiView {
 
 fn sample_realm_options(money: u64) -> Vec<SecretRealmOptionView> {
     vec![
-        SecretRealmOptionView { id: "qixing_2f".into(), label: "七星洞二层（挂机宝洞）".into(), map_name: "七星洞二层".into(), entry_fee: 20_000, entry_fee_zh: "2万".into(), affordable: money >= 20_000 },
-        SecretRealmOptionView { id: "huayu_2f".into(), label: "花雨洞二层（挂机宝洞）".into(), map_name: "花雨洞二层".into(), entry_fee: 20_000, entry_fee_zh: "2万".into(), affordable: money >= 20_000 },
-        SecretRealmOptionView { id: "trial_illusion".into(), label: "试炼幻境（试炼挂机）".into(), map_name: "试炼幻境".into(), entry_fee: 30_000, entry_fee_zh: "3万".into(), affordable: money >= 30_000 },
-        SecretRealmOptionView { id: "beast_valley".into(), label: "灵兽谷（宠物副本）".into(), map_name: "灵兽谷".into(), entry_fee: 40_000, entry_fee_zh: "4万".into(), affordable: money >= 40_000 },
-        SecretRealmOptionView { id: "wind_terrace".into(), label: "御风台（坐骑副本）".into(), map_name: "御风台".into(), entry_fee: 40_000, entry_fee_zh: "4万".into(), affordable: money >= 40_000 },
-        SecretRealmOptionView { id: "sky_tower".into(), label: "通天塔（30层周榜）".into(), map_name: "通天塔".into(), entry_fee: 50_000, entry_fee_zh: "5万".into(), affordable: money >= 50_000 },
-        SecretRealmOptionView { id: "wuxing_3f".into(), label: "五行山山洞三（四飞及以上）".into(), map_name: "五行山山洞三".into(), entry_fee: 20_000, entry_fee_zh: "2万".into(), affordable: money >= 20_000 },
+        SecretRealmOptionView { id: "qixing_2f".into(), label: "七星洞二层（挂机宝洞）".into(), map_name: "七星洞二层".into(), entry_fee: 20_000, entry_fee_zh: "2万".into(), affordable: money >= 20_000, timed_tiers: Vec::new(), active_remaining_secs: 0 },
+        SecretRealmOptionView { id: "huayu_2f".into(), label: "花雨洞二层（挂机宝洞）".into(), map_name: "花雨洞二层".into(), entry_fee: 20_000, entry_fee_zh: "2万".into(), affordable: money >= 20_000, timed_tiers: Vec::new(), active_remaining_secs: 0 },
+        SecretRealmOptionView { id: "trial_illusion".into(), label: "试炼幻境（试炼挂机）".into(), map_name: "试炼幻境".into(), entry_fee: 30_000, entry_fee_zh: "3万".into(), affordable: money >= 30_000, timed_tiers: Vec::new(), active_remaining_secs: 0 },
+        SecretRealmOptionView { id: "beast_valley".into(), label: "灵兽谷（宠物副本）".into(), map_name: "灵兽谷".into(), entry_fee: 40_000, entry_fee_zh: "4万".into(), affordable: money >= 40_000, timed_tiers: Vec::new(), active_remaining_secs: 0 },
+        SecretRealmOptionView { id: "wind_terrace".into(), label: "御风台（坐骑副本）".into(), map_name: "御风台".into(), entry_fee: 40_000, entry_fee_zh: "4万".into(), affordable: money >= 40_000, timed_tiers: Vec::new(), active_remaining_secs: 0 },
+        SecretRealmOptionView { id: "sky_tower".into(), label: "通天塔（30层周榜）".into(), map_name: "通天塔".into(), entry_fee: 50_000, entry_fee_zh: "5万".into(), affordable: money >= 50_000, timed_tiers: Vec::new(), active_remaining_secs: 0 },
+        SecretRealmOptionView { id: "wuxing_3f".into(), label: "五行山山洞三（四飞及以上）".into(), map_name: "五行山山洞三".into(), entry_fee: 20_000, entry_fee_zh: "2万".into(), affordable: money >= 20_000, timed_tiers: Vec::new(), active_remaining_secs: 0 },
+        SecretRealmOptionView {
+            id: "spirit_material_realm".into(),
+            label: "灵材秘境（全系采集·允许PK）".into(),
+            map_name: "灵材秘境".into(),
+            entry_fee: 30_000,
+            entry_fee_zh: "3万".into(),
+            affordable: money >= 30_000,
+            timed_tiers: vec![
+                xlqy_core::v3_ui::TimedRealmTierView { minutes: 30, fee: 30_000, fee_zh: "3万".into(), label: "30分钟".into() },
+                xlqy_core::v3_ui::TimedRealmTierView { minutes: 60, fee: 50_000, fee_zh: "5万".into(), label: "1小时".into() },
+            ],
+            active_remaining_secs: 1_800,
+        },
     ]
 }
 

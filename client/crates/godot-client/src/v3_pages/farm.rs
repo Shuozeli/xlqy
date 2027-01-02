@@ -193,11 +193,45 @@ fn realm(page: &mut Page, seen: Seen) {
     page.empty = tr!("正在同步秘境").into();
     page.columns = 2;
     let options = seen.live.map_or(&[][..], |live| &live.realm_options);
+    let current_map = seen.world.char.map.as_str();
     for option in xlqy_core::v3_ui::ordered_realms(options) {
-        let ready = money >= option.entry_fee;
-        let travel = key(tr!("传送 ({})", option.entry_fee_zh), "realm_travel", option.id.as_str());
-        page.cards.push(
-            Card::new(option.label.as_str(), "text").key(travel.gold().when(ready).then("close")),
-        );
+        if option.timed_tiers.is_empty() {
+            let ready = money >= option.entry_fee;
+            let travel = key(tr!("传送 ({})", option.entry_fee_zh), "realm_travel", option.id.as_str());
+            page.cards.push(
+                Card::new(option.label.as_str(), "text").key(travel.gold().when(ready).then("close")),
+            );
+            continue;
+        }
+        let inside = current_map == option.map_name;
+        let mut card = Card::new(option.label.as_str(), "gold");
+        if option.active_remaining_secs > 0 {
+            let hms = xlqy_core::v3_ui::format_hms_countdown(option.active_remaining_secs);
+            card = card.badge(tr!("剩余 {}", hms), "good");
+            if !inside {
+                card = card.key(
+                    key(tr!("免费重进"), "realm_travel_timed", option.id.as_str())
+                        .number(0)
+                        .gold()
+                        .then("close"),
+                );
+            }
+        }
+        for tier in &option.timed_tiers {
+            let ready = money >= tier.fee;
+            let lbl = if inside || option.active_remaining_secs > 0 {
+                tr!("续时 {} ({})", tier.label, tier.fee_zh)
+            } else {
+                tr!("{} ({})", tier.label, tier.fee_zh)
+            };
+            card = card.key(
+                key(lbl, "realm_travel_timed", option.id.as_str())
+                    .number(tier.minutes as i32)
+                    .gold()
+                    .when(ready)
+                    .then("close"),
+            );
+        }
+        page.cards.push(card);
     }
 }

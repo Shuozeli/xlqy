@@ -43,15 +43,25 @@ impl V3Pages {
         }
     }
 
-    /// What the HUD shows of 3.0: the combat power, and a window to open.
+    /// What the HUD shows of 3.0: the combat power, timed-realm countdown, and a window to open.
     pub(crate) fn project_hud(&self) -> Value {
         crate::runtime::inbox::v3::with_latest(|live| {
             let power = live.and_then(|live| live.combat_power.as_ref());
+            let timed = live
+                .filter(|live| !live.active_timed_realm_map.is_empty())
+                .map(|live| {
+                    json!({
+                        "map": live.active_timed_realm_map,
+                        "remainingSecs": live.active_timed_realm_remaining_secs,
+                        "seq": live.state_seq,
+                    })
+                });
             json!({
                 "power": power.map(|power| format_money_zh(power.total_cp)),
                 "realm": power.map(|power| &power.realm_label),
                 "openSheet": self.wanted.0,
                 "openCount": self.wanted.1,
+                "timedRealm": timed,
             })
         })
     }

@@ -141,8 +141,25 @@ fn run_action(
     let bonuses_before = player.title_bonuses;
     let cosmetics_before = player.cosmetics.clone();
     let inv_before = player.inventory.clone();
+    let timed_realms_before = world
+        .v3
+        .players
+        .get(&player.name)
+        .map(|rec| rec.timed_realms.clone());
     // 3.0.8 PK / red-name gate for V3 travel, gacha, recycle, craft, and enchant actions.
-    let pk_refusal = super::pk_guards::v3_action_refusal(player, action);
+    // In-place timed secret-realm renewal performs no teleport, so it is permitted under feud-lock.
+    let allow_in_place_renewal = action == V3ActionKind::SecretRealmTravel
+        && crate::v3_service::V3RuntimeService::is_in_place_timed_realm_renewal(
+            player,
+            crate::v3_config::current(),
+            param_str,
+            param_u64,
+        );
+    let pk_refusal = if allow_in_place_renewal {
+        None
+    } else {
+        super::pk_guards::v3_action_refusal(player, action)
+    };
     // The dead and those with a stall hear of that first.
     let land_refusal =
         (action == V3ActionKind::LandScrollTravel && !player.dead && !player.on_sale)
@@ -279,11 +296,19 @@ fn run_action(
             if let Some((dest_map, dest_x, dest_y)) = teleport {
                 world.ensure_map_populated(&dest_map);
                 if !world.maps.contains_key(&dest_map) {
-                    // Destination map is not loaded: refund charged scroll fee below.
+                    // Destination map is not loaded: refund charged scroll fee & restore timed tickets.
                     if player.gold != gold_before {
                         player.gold = gold_before;
                         if world.online.contains_key(&player.name) {
                             world.online.insert(player.name.clone(), player.clone());
+                        }
+                    }
+                    if let Some(rec) = world.v3.players.get_mut(&player.name) {
+                        if let Some(prev) = timed_realms_before.as_ref() {
+                            if rec.timed_realms != *prev {
+                                rec.timed_realms = prev.clone();
+                                world.v3.unsaved.record(rec);
+                            }
                         }
                     }
                     teleport_refunded = true;

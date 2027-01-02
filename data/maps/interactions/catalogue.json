@@ -7,7 +7,7 @@
     "talk_range_y": 32
   },
   "counts": {
-    "maps": 92,
+    "maps": 93,
     "regions": 221,
     "resolved_region_scripts": 201,
     "transition_regions": 119,
@@ -2709,6 +2709,32 @@
       "region_ids": [
         "portal/region/5e41ab1701d642efc83c"
       ]
+    },
+    {
+      "name": "灵材秘境",
+      "id": "45d4b0ff",
+      "pk_mode": 2,
+      "city_quad": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "source": "v3/custom/灵材秘境.map",
+      "sha256": "477b8bf11efd69abc9b0087956187036029352a5ff4d395c743b014536009986",
+      "region_ids": []
     }
   ],
   "regions": [

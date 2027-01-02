@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "name": "灵材秘境",
+  "area": "灵材秘境",
+  "type": "cave",
+  "type_zh": "灵材秘境",
+  "hash": "45d4b0ff",
+  "seed": 20270102,
+  "world_width": 12800,
+  "world_height": 9600,
+  "tile_columns": 100,
+  "tile_rows": 150,
+  "tile_width": 128,
+  "tile_height": 64,
+  "obs_cols": 200,
+  "obs_rows": 300,
+  "obs_cell_width": 64,
+  "obs_cell_height": 32,
+  "pk_mode": 2,
+  "city_quad": [[0, 0], [0, 0], [0, 0], [0, 0]],
+  "entrance": [6400, 4800],
+  "plaza": {
+    "center_col": 100,
+    "center_row": 150,
+    "radius_cols": 18,
+    "radius_rows": 24
+  },
+  "quadrants": [
+    {
+      "id": "nw_mine",
+      "label": "西北·灵矿脉",
+      "x_range": [768, 5632],
+      "y_range": [512, 4224],
+      "inner_spawns": [
+        { "name": "五级矿藏", "template_id": "npc-template/npc-list/五级矿藏", "count": 14 },
+        { "name": "六级矿藏", "template_id": "npc-template/npc-list/六级矿藏", "count": 16 },
+        { "name": "七级矿藏", "template_id": "npc-template/npc-list/七级矿藏", "count": 16 },
+        { "name": "五级灵石", "template_id": "npc-template/npc-list/五级灵石", "count": 12 },
+        { "name": "六级灵石", "template_id": "npc-template/npc-list/六级灵石", "count": 14 },
+        { "name": "七级灵石", "template_id": "npc-template/npc-list/七级灵石", "count": 14 },
+        { "name": "五行灵矿", "template_id": "npc-template/npc-list/五行灵矿", "count": 10 }
+      ],
+      "outer_x_range": [768, 3328],
+      "outer_y_range": [512, 2432],
+      "outer_spawns": [
+        { "name": "八级矿藏", "template_id": "npc-template/v3/八级矿藏", "count": 18 },
+        { "name": "八级灵石", "template_id": "npc-template/v3/八级灵石", "count": 16 }
+      ]
+    },
+    {
+      "id": "ne_herbs",
+      "label": "东北·百草谷",
+      "x_range": [7168, 12032],
+      "y_range": [512, 4224],
+      "inner_spawns": [
+        { "name": "五级药草", "template_id": "npc-template/npc-list/五级药草", "count": 18 },
+        { "name": "六级药草", "template_id": "npc-template/npc-list/六级药草", "count": 20 },
+        { "name": "七级药草", "template_id": "npc-template/npc-list/七级药草", "count": 22 },
+        { "name": "并蒂莲", "template_id": "npc-template/npc-list/并蒂莲", "count": 10 },
+        { "name": "莲花", "template_id": "npc-template/npc-list/莲花", "count": 10 }
+      ],
+      "outer_x_range": [9472, 12032],
+      "outer_y_range": [512, 2432],
+      "outer_spawns": [
+        { "name": "八级药草", "template_id": "npc-template/v3/八级药草", "count": 24 }
+      ]
+    },
+    {
+      "id": "sw_wood_spring",
+      "label": "西南·古木灵泉",
+      "x_range": [768, 5632],
+      "y_range": [5376, 9088],
+      "inner_spawns": [
+        { "name": "紫檀木", "template_id": "npc-template/npc-list/紫檀木", "count": 10 },
+        { "name": "沉香木", "template_id": "npc-template/npc-list/沉香木", "count": 12 },
+        { "name": "降龙木", "template_id": "npc-template/npc-list/降龙木", "count": 14 },
+        { "name": "金刚木", "template_id": "npc-template/npc-list/金刚木", "count": 16 },
+        { "name": "山泉水", "template_id": "npc-template/npc-list/山泉水", "count": 10 },
+        { "name": "无根水", "template_id": "npc-template/npc-list/无根水", "count": 12 },
+        { "name": "晨露水", "template_id": "npc-template/npc-list/晨露水", "count": 14 }
+      ],
+      "outer_x_range": [768, 3328],
+      "outer_y_range": [7168, 9088],
+      "outer_spawns": [
+        { "name": "八级神木", "template_id": "npc-template/v3/八级神木", "count": 16 },
+        { "name": "八级灵泉", "template_id": "npc-template/v3/八级灵泉", "count": 16 }
+      ]
+    },
+    {
+      "id": "se_beasts",
+      "label": "东南·灵兽林",
+      "x_range": [7168, 12032],
+      "y_range": [5376, 9088],
+      "inner_spawns": [
+        { "name": "多目狼蛛", "template_id": "npc-template/npc-list/多目狼蛛", "count": 10 },
+        { "name": "眼镜蛇", "template_id": "npc-template/npc-list/眼镜蛇", "count": 12 },
+        { "name": "竹叶青", "template_id": "npc-template/npc-list/竹叶青", "count": 12 },
+        { "name": "白豹", "template_id": "npc-template/npc-list/白豹", "count": 14 },
+        { "name": "黑熊", "template_id": "npc-template/npc-list/黑熊", "count": 14 },
+        { "name": "雪熊", "template_id": "npc-template/npc-list/雪熊", "count": 12 }
+      ],
+      "outer_x_range": [9472, 12032],
+      "outer_y_range": [7168, 9088],
+      "outer_spawns": [
+        { "name": "灵境雪麟", "template_id": "npc-template/v3/灵境雪麟", "count": 16 },
+        { "name": "太古玄龟", "template_id": "npc-template/v3/太古玄龟", "count": 16 }
+      ]
+    }
+  ]
+}

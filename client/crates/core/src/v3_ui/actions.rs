@@ -7,6 +7,12 @@ use super::UiEquipFilterRule;
 pub enum V3ActionRequest {
     Status,
     SecretRealmTravel(String),
+    /// Timed secret-realm travel/renewal (`minutes == 0` = free re-entry if active,
+    /// `minutes > 0` = buy/extend that tier in place or enter).
+    SecretRealmTravelTimed {
+        id: String,
+        minutes: u32,
+    },
     GachaPull,
     GachaPull10,
     OneClickRecycle,

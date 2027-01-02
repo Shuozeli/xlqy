@@ -134,6 +134,7 @@ impl V3RuntimeService {
                 titles: PlayerTitleState::default(),
                 daily_caps: DailyCoreCapTracker::default(),
                 wardrobe: Default::default(),
+                timed_realms: BTreeMap::new(),
             })
     }
 }

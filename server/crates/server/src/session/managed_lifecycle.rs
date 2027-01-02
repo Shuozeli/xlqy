@@ -207,13 +207,24 @@ pub(crate) async fn admit_character_session(
     player.member_remaining_seconds = account_runtime.member_remaining_seconds;
     prepare_player_for_session(world, account, &mut player, &mut revision, now).await?;
     // Before the map hears of the player: observers keep the first view.
-    {
+    let timed_realm_exit_notice = {
         let world = &mut *world.lease().await;
         let now_ms = world.simulation_clock.unix_time_ms();
         let data = std::sync::Arc::clone(&world.data);
         world.v3.sync_player_login_state(&mut player, &data, now_ms);
-    }
+        let notice = crate::v3_service::sanitize_expired_timed_realm_on_login(world, &mut player);
+        if notice.is_some() {
+            world.snapshot_player_nonblocking(account, &mut revision, &player);
+        }
+        notice
+    };
     let session_token = register_online_player(world, account, &player).await?;
+    if let Some(notice) = timed_realm_exit_notice {
+        world.open().mailboxes.messages.post(
+            &player.name,
+            xlqy3_shared::chat_channel::system_text(notice),
+        );
+    }
     if let Some(notice) = migration_report.notice {
         world.open().mailboxes.messages.post(
             &player.name,

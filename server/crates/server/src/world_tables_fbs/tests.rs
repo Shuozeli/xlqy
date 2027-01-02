@@ -60,8 +60,8 @@ fn world_tables_decodes_all_domains_non_empty() {
     let summons = pets_mounts::decode_summons(&bytes).expect("summons");
     assert!(!summons.skills.is_empty());
 
-    let (gathering, peeling) = world_maps::decode_gathering(&bytes).expect("gathering");
-    assert!(!gathering.categories.is_empty() && peeling.schema_version == 1);
+    let (gathering, peeling, v3_tables) = world_maps::decode_gathering(&bytes).expect("gathering");
+    assert!(!gathering.categories.is_empty() && peeling.schema_version == 1 && !v3_tables.is_empty());
     let herbs = world_maps::decode_herb_additions(&bytes).expect("herb_additions");
     assert!(!herbs.additions.is_empty());
     let flowers = world_maps::decode_flowers(&bytes).expect("flowers");

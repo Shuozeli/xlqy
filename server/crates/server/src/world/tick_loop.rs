@@ -188,6 +188,7 @@ pub(crate) fn decision_tick_in(w: &mut World) -> (bool, Option<i32>) {
     let dungeon_now = w.simulation_clock.now();
     crate::dungeon::tick(w, dungeon_now);
     crate::pet_mount::trials::tick(w, dungeon_now);
+    crate::v3_service::tick_timed_realms(w);
     w.settle_run_fees();
     crate::holiday_gifts::tick(w);
     for attack in summon_attacks {

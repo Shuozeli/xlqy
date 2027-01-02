@@ -84,12 +84,34 @@ export function V3HubSheet({
           <p class="meta"><b>秘境卷轴传送</b></p>
           {v3.realms.length === 0 && <p class="meta">暂无可选秘境</p>}
           {v3.realms.map((r) => (
-            <div key={r.id} class="list row" style={{ flexDirection: 'row', alignItems: 'center', gap: '8px' }}>
-              <span style={{ flex: 1 }}>
-                <span class="name">{r.label}</span>
-                <span class="meta" style={{ display: 'block' }}>{r.map_name} · {r.fee_text}</span>
-              </span>
-              <button class="chip on" disabled={!r.affordable} onClick={() => driver.act((f) => f.v3_secret_realm(r.id))}>进入</button>
+            <div key={r.id} class="list row" style={{ flexDirection: 'column', gap: '6px' }}>
+              <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '8px', width: '100%' }}>
+                <span style={{ flex: 1 }}>
+                  <span class="name">{r.label}</span>
+                  <span class="meta" style={{ display: 'block' }}>
+                    {r.map_name} · {r.fee_text}
+                    {r.active_remaining_secs > 0 ? ` · 剩余 ${Math.floor(r.active_remaining_secs / 60)}分${r.active_remaining_secs % 60}秒` : ''}
+                  </span>
+                </span>
+                {r.timed_tiers.length === 0 ? (
+                  <button class="chip on" disabled={!r.affordable} onClick={() => driver.act((f) => f.v3_secret_realm(r.id))}>进入</button>
+                ) : r.active_remaining_secs > 0 ? (
+                  <button class="chip on" onClick={() => driver.act((f) => f.v3_secret_realm_timed(r.id, 0))}>免费重进</button>
+                ) : null}
+              </div>
+              {r.timed_tiers.length > 0 && (
+                <div class="choices" style={{ flexWrap: 'wrap', gap: '4px' }}>
+                  {r.timed_tiers.map((t) => (
+                    <button
+                      key={t.minutes}
+                      class="chip"
+                      onClick={() => driver.act((f) => f.v3_secret_realm_timed(r.id, t.minutes))}
+                    >
+                      {r.active_remaining_secs > 0 ? `续时 ${t.label}` : t.label} ({t.fee_text})
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
         </>

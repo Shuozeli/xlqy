@@ -20,6 +20,14 @@ pub struct V3EnchantView {
     pub materials: String,
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(target_arch = "wasm32", wasm_bindgen(getter_with_clone))]
+pub struct V3TimedTierView {
+    pub minutes: u32,
+    pub fee_text: String,
+    pub label: String,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 #[cfg_attr(target_arch = "wasm32", wasm_bindgen(getter_with_clone))]
 pub struct V3RealmView {
@@ -28,6 +36,8 @@ pub struct V3RealmView {
     pub map_name: String,
     pub fee_text: String,
     pub affordable: bool,
+    pub timed_tiers: Vec<V3TimedTierView>,
+    pub active_remaining_secs: u32,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -95,6 +105,8 @@ pub struct V3View {
     pub filter_recipes: Vec<V3RecipeView>,
     pub alchemy_recipes: Vec<V3RecipeView>,
     pub enchants: Vec<V3EnchantView>,
+    pub active_timed_realm_map: String,
+    pub active_timed_realm_remaining_secs: u32,
 }
 
 pub(super) fn project_v3(state: Option<&V3LiveState>) -> V3View {
@@ -219,6 +231,16 @@ pub(super) fn project_v3(state: Option<&V3LiveState>) -> V3View {
                 map_name: r.map_name.clone(),
                 fee_text: r.entry_fee_zh.clone(),
                 affordable: r.affordable,
+                timed_tiers: r
+                    .timed_tiers
+                    .iter()
+                    .map(|t| V3TimedTierView {
+                        minutes: t.minutes,
+                        fee_text: t.fee_zh.clone(),
+                        label: t.label.clone(),
+                    })
+                    .collect(),
+                active_remaining_secs: r.active_remaining_secs.min(u64::from(u32::MAX)) as u32,
             })
             .collect(),
         gacha_tokens,
@@ -276,5 +298,9 @@ pub(super) fn project_v3(state: Option<&V3LiveState>) -> V3View {
         filter_recipes,
         alchemy_recipes,
         enchants,
+        active_timed_realm_map: s.active_timed_realm_map.clone(),
+        active_timed_realm_remaining_secs: s
+            .active_timed_realm_remaining_secs
+            .min(u64::from(u32::MAX)) as u32,
     }
 }

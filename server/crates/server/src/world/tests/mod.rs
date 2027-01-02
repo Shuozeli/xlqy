@@ -118,7 +118,9 @@ fn placement_only_npcs_keep_the_source_talk_action() {
     // Assert
     let placement_only = templates
         .values()
-        .filter(|template| !template.npc_list_backed)
+        .filter(|template| {
+            !template.npc_list_backed && !template.template_id.starts_with("npc-template/v3/")
+        })
         .collect::<Vec<_>>();
     assert!(placement_only.len() > 900);
     for template in placement_only {
@@ -5519,8 +5521,23 @@ fn converted_source_catalogue_loads_without_identity_collisions() {
     assert!(!chest.has_anchor);
     assert!(!source_template_ids.contains(chest.template_id.as_str()));
     assert_eq!(world.data.source_map_npcs.fixed_count(), fixed_count);
-    assert_eq!(world.data.source_map_npcs.population_count(), 64_899);
-    assert_eq!(world.data.source_map_npcs.map_names().len(), 92);
+    let custom_v3_maps = crate::passability::client_obstacles::CUSTOM_V3_MAPS;
+    let custom_population_count: usize = populations
+        .iter()
+        .filter(|(map, _)| custom_v3_maps.contains(&map.as_str()))
+        .map(|(_, entries)| entries.len())
+        .sum();
+    let legacy_population_count = population_count - custom_population_count;
+    assert_eq!(legacy_population_count, 64_899);
+    assert!(custom_population_count > 0);
+    assert_eq!(
+        world.data.source_map_npcs.population_count(),
+        64_899 + custom_population_count
+    );
+    assert_eq!(
+        world.data.source_map_npcs.map_names().len(),
+        92 + custom_v3_maps.len()
+    );
 
     assert_eq!(
         world
@@ -5552,16 +5569,41 @@ fn converted_source_catalogue_loads_without_identity_collisions() {
         .filter(|npc| npc.spawn_id != RECOVERED_CHEST)
         .collect();
 
+    let legacy_static_npcs: Vec<&NpcInstance> = world
+        .maps
+        .iter()
+        .filter(|(map_name, _)| !custom_v3_maps.contains(&map_name.as_str()))
+        .flat_map(|(_, map)| &map.npcs)
+        .filter(|npc| {
+            npc.provenance.origin != NpcSpawnOrigin::QuestTargetOverlay
+                && npc.spawn_id != RECOVERED_CHEST
+        })
+        .collect();
+    let legacy_source_template_ids: HashSet<&str> = static_fixed
+        .iter()
+        .map(|entry| entry.template_id.as_str())
+        .chain(
+            populations
+                .iter()
+                .filter(|(map, _)| !custom_v3_maps.contains(&map.as_str()))
+                .flat_map(|(_, entries)| entries.iter().map(|entry| entry.template_id.as_str())),
+        )
+        .collect();
+
     assert_eq!(fixed_count, static_fixed.len() + recovered.len());
-    assert_eq!(population_count, 64_899);
-    assert_eq!(source_map_names.len(), 92);
-    assert_eq!(source_template_ids.len(), 1_554);
+    assert_eq!(population_count, 64_899 + custom_population_count);
+    assert_eq!(source_map_names.len(), 92 + custom_v3_maps.len());
+    assert_eq!(legacy_source_template_ids.len(), 1_554);
     assert_eq!(source_spawn_ids.len(), fixed_count + population_count);
     assert_eq!(world.maps.len(), source_map_names.len());
     assert_eq!(npcs.len(), fixed_count + population_count);
     assert_eq!(spawn_ids.len(), npcs.len());
     assert_eq!(runtime_ids.len(), npcs.len());
     assert_eq!(static_npcs.len(), static_fixed.len() + population_count);
+    assert_eq!(
+        legacy_static_npcs.len(),
+        static_fixed.len() + legacy_population_count
+    );
     let recovered_npc = world.maps["奇石洞"]
         .npcs
         .iter()
@@ -5583,7 +5625,7 @@ fn converted_source_catalogue_loads_without_identity_collisions() {
         Some("npc-spawn/华东/杭州城/001")
     );
     assert_eq!(
-        static_npcs
+        legacy_static_npcs
             .iter()
             .filter(|npc| npc.entity_kind == EntityKind::Enemy)
             .count(),
@@ -5591,7 +5633,7 @@ fn converted_source_catalogue_loads_without_identity_collisions() {
         58_948
     );
     assert_eq!(
-        static_npcs
+        legacy_static_npcs
             .iter()
             .filter(|npc| npc.entity_kind == EntityKind::FriendlyNpc)
             .count(),
@@ -5599,56 +5641,56 @@ fn converted_source_catalogue_loads_without_identity_collisions() {
         1_407
     );
     assert_eq!(
-        static_npcs
+        legacy_static_npcs
             .iter()
             .filter(|npc| npc.entity_kind == EntityKind::TaskObject)
             .count(),
         6_506
     );
     assert_eq!(
-        static_npcs
+        legacy_static_npcs
             .iter()
             .filter(|npc| npc.source_action == 0)
             .count(),
         1_407
     );
     assert_eq!(
-        static_npcs
+        legacy_static_npcs
             .iter()
             .filter(|npc| npc.source_action == 1)
             .count(),
         16_965
     );
     assert_eq!(
-        static_npcs
+        legacy_static_npcs
             .iter()
             .filter(|npc| npc.source_action == 2)
             .count(),
         41_983
     );
     assert_eq!(
-        static_npcs
+        legacy_static_npcs
             .iter()
             .filter(|npc| npc.source_action == 3)
             .count(),
         2_106
     );
     assert_eq!(
-        static_npcs
+        legacy_static_npcs
             .iter()
             .filter(|npc| npc.source_action == 4)
             .count(),
         2_380
     );
     assert_eq!(
-        static_npcs
+        legacy_static_npcs
             .iter()
             .filter(|npc| npc.source_action == 5)
             .count(),
         2_020
     );
     assert_eq!(
-        static_npcs.iter().filter(|npc| npc.has_anchor).count(),
+        legacy_static_npcs.iter().filter(|npc| npc.has_anchor).count(),
         66_861
     );
     assert!(npcs.iter().all(|npc| {

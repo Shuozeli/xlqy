@@ -249,6 +249,9 @@ fn localize_v3(locale: Locale, state: &mut crate::v3::codec::V3StateWire) -> boo
     changed |= listed_field(locale, &mut state.title_total_bonus_summary);
     for option in &mut state.realm_options {
         changed |= text_field(locale, &mut option.label);
+        for tier in &mut option.timed_tiers {
+            changed |= text_field(locale, &mut tier.label);
+        }
     }
     for row in &mut state.tower_ranks {
         changed |= text_field(locale, &mut row.weekly_reward_preview);

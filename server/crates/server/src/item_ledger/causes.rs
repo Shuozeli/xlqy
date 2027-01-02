@@ -191,6 +191,7 @@ pub(crate) fn of_recall(event: &RemoteRecallSessionEvent) -> Kind {
     match event {
         RemoteRecallSessionEvent::GuildProjection(_) => Kind::Guild,
         RemoteRecallSessionEvent::Dungeon(_) => Kind::Dungeon,
+        RemoteRecallSessionEvent::TimedRealmExit(_) => Kind::Travel,
         RemoteRecallSessionEvent::Operations(_) => Kind::Reward,
         RemoteRecallSessionEvent::PvpKill(_) => Kind::Fight,
     }

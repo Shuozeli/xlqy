@@ -62,7 +62,11 @@ fn decode_category(c: fb::ResourceCategoryTable<'_>) -> SourceCategory {
 
 pub(crate) fn decode_gathering(
     bytes: &[u8],
-) -> Result<(GatheringSourceFile, PeelingSourceFile)> {
+) -> Result<(
+    GatheringSourceFile,
+    PeelingSourceFile,
+    Vec<(String, ResourceTable)>,
+)> {
     let root = verify(bytes)?;
     let t = root
         .gathering()
@@ -74,6 +78,36 @@ pub(crate) fn decode_gathering(
     let peeling_cat = t
         .peeling_category()
         .ok_or_else(|| anyhow!("missing gathering.peeling_category"))?;
+    let v3_tables = t
+        .v3_tables()
+        .map(|vt| {
+            vt.iter()
+                .filter_map(|decl| {
+                    let tbl = decl.table()?;
+                    Some((
+                        opt_str(decl.category_id()),
+                        ResourceTable {
+                            name: opt_str(tbl.name()),
+                            entries: tbl
+                                .entries()
+                                .map(|ev| {
+                                    ev.iter()
+                                        .map(|e| ResourceEntry {
+                                            name: opt_str(e.name()),
+                                            value: e.value(),
+                                            is_level: e.is_level(),
+                                            source_line: e.source_line() as usize,
+                                        })
+                                        .collect()
+                                })
+                                .unwrap_or_default(),
+                            required_level: tbl.required_level(),
+                        },
+                    ))
+                })
+                .collect()
+        })
+        .unwrap_or_default();
     Ok((
         GatheringSourceFile {
             schema_version: t.schema_version(),
@@ -94,6 +128,7 @@ pub(crate) fn decode_gathering(
             },
             category: decode_category(peeling_cat),
         },
+        v3_tables,
     ))
 }
 

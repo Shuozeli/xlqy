@@ -101,6 +101,9 @@ fn filter_label(id: &str) -> &'static str {
         "sand_2_3" => crate::tr!("灵砂凝炼 灵→宝"),
         "sand_3_4" => crate::tr!("灵砂凝炼 宝→仙"),
         "sand_4_5" => crate::tr!("灵砂凝炼 仙→神"),
+        "ore_t8_sand" => crate::tr!("八级矿精炼→神阶灵砂"),
+        "herb_t8_sand" => crate::tr!("八级草精炼→神阶灵砂"),
+        "peel_t8_sand" => crate::tr!("八级皮精炼→神阶灵砂"),
         _ => "",
     }
 }
@@ -136,6 +139,13 @@ fn effect(recipe: &AlchemyRecipeUi) -> String {
         "repair_kit_t3" => crate::tr!("免费修满宝器耐久"),
         "repair_kit_t4" => crate::tr!("免费修满仙器耐久"),
         "repair_kit_t5" => crate::tr!("免费修满神器耐久"),
+        "t8_combat_atk" => crate::tr!("1小时内物理和法术攻击翻倍"),
+        "t8_combat_leech" => crate::tr!("1小时内造成的伤害翻倍"),
+        "t8_protect_immortal" => crate::tr!("24小时内怪物打不死你（华中无效）"),
+        "t8_enhance_gem" => crate::tr!("凝聚太古矿晶炼成强化宝石×2"),
+        "t8_lucky_talisman" => crate::tr!("凝聚神木仙露炼成强化幸运符×2"),
+        "t8_pet_spring" => crate::tr!("为单宠注入 24h 绑定灵泉（双倍产出）"),
+        "t8_repair_kit" => crate::tr!("免灵砂直出补天修器包，免费修满神器耐久"),
         _ => "",
     };
     text.to_owned()

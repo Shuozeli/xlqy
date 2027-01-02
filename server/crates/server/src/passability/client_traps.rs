@@ -10,10 +10,12 @@ use std::path::Path;
 use anyhow::{bail, Context, Result};
 use serde::Deserialize;
 
+use super::client_obstacles::{is_custom_v3_map, CUSTOM_V3_MAPS};
 use super::{PassGrid, CELL_HEIGHT, CELL_WIDTH};
 
 const ARCHIVE_ORDER: [&str; 5] = ["map2.big", "map3.big", "map4.big", "map5.big", "map1.big"];
-const EXPECTED_MAPS: usize = 92;
+const EXPECTED_LEGACY_MAPS: usize = 92;
+const EXPECTED_MAPS: usize = EXPECTED_LEGACY_MAPS + CUSTOM_V3_MAPS.len();
 const EXPECTED_TRAP_MAPS: usize = 86;
 const EXPECTED_DECLARED_TRAPS: usize = 227;
 const EXPECTED_DEFINED_TRAPS: usize = 210;
@@ -21,7 +23,7 @@ const EXPECTED_MISSING_SECTIONS: usize = 17;
 // The replay tool writes byte-for-byte deterministic JSON. Pin those bytes so
 // even a structurally valid runtime edit cannot silently change CheckObst.
 // This is an accidental-corruption fingerprint, not a security signature.
-const EXPECTED_CATALOGUE_FNV1A64: u64 = 0x9518_22cf_7102_cb47;
+const EXPECTED_CATALOGUE_FNV1A64: u64 = 0x4c39_5274_8f40_8be0;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct SourceTrapQuad {
@@ -206,6 +208,7 @@ fn validate(
     };
     let mut map1_winners = 0;
     let mut map4_winners = 0;
+    let mut custom_v3_maps = 0;
     for map in catalogue.maps {
         let Some(grid) = grids.get(&map.name) else {
             bail!("client trap map has no obstacle grid: {}", map.name);
@@ -225,6 +228,20 @@ fn validate(
             || !map.source_path.ends_with(&format!("/{}.map", map.name))
         {
             bail!("invalid client trap provenance for {}", map.name);
+        }
+        if is_custom_v3_map(&map.name) {
+            if map.source_archive != "v3_custom"
+                || map.declared_trap_count != 0
+                || !map.traps.is_empty()
+            {
+                bail!("invalid custom V3 client trap entry for {}", map.name);
+            }
+            custom_v3_maps += 1;
+            actual.maps += 1;
+            if selected.insert(map.name.clone(), Vec::new()).is_some() {
+                bail!("duplicate client trap map {}", map.name);
+            }
+            continue;
         }
         match map.source_archive.as_str() {
             "map1.big" => map1_winners += 1,
@@ -274,7 +291,11 @@ fn validate(
             bail!("duplicate client trap map {}", map.name);
         }
     }
-    if selected.len() != grids.len() || map1_winners != 63 || map4_winners != 29 {
+    if selected.len() != grids.len()
+        || map1_winners != 63
+        || map4_winners != 29
+        || custom_v3_maps != CUSTOM_V3_MAPS.len()
+    {
         bail!("client trap map set or patch winners differ from obstacle catalogue");
     }
     let expected = SourceCounts {

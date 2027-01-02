@@ -64,7 +64,8 @@ impl V3RuntimeService {
         match action {
             V3ActionKind::Status => {}
             V3ActionKind::SecretRealmTravel => {
-                (ok, message, teleport) = Self::handle_secret_realm_travel(player, cfg, param_str);
+                (ok, message, teleport) =
+                    self.handle_secret_realm_travel(player, cfg, param_str, param_u64, now_ms);
             }
             V3ActionKind::GachaPull | V3ActionKind::GachaPull10 => {
                 (ok, message) = self.handle_gacha_pull(

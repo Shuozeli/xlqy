@@ -32,6 +32,12 @@ pub(crate) async fn deliver_remote_recall_event(
             ))
             .await
         }
+        crate::world::RemoteRecallSessionEvent::TimedRealmExit(event) => {
+            Box::pin(deliver_timed_realm_exit(
+                account, revision, player, world, writer, map_rx, visibility, event,
+            ))
+            .await
+        }
         crate::world::RemoteRecallSessionEvent::GuildProjection(event) => {
             world_job::run(world, player, |job_world, job_player| {
                 world_job::with_player(job_world, job_player, |_, player| {
@@ -630,5 +636,131 @@ pub(super) fn apply_remote_recall_in(world: &mut crate::world::World, recall: Pl
         action,
     }
     .publish_in(world);
+}
+
+/// Deliver a forced exit from a shared timed secret realm (e.g. `灵材秘境`) on expiry:
+/// cancels pending casts/gathering/dialogues, revives if dead, moves back to `杭州城`,
+/// updates observers, and pushes a refreshed `S2cV3State` so the HUD badge clears.
+#[allow(clippy::too_many_arguments)]
+async fn deliver_timed_realm_exit(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &SharedWorld,
+    writer: &mut Out,
+    map_rx: &mut Option<crate::world::MapSubscription>,
+    visibility: &mut SessionVisibility,
+    event: crate::world::TimedRealmExitEvent,
+) -> Result<()> {
+    let advance = world_job::run(world, player, |job_world, job_player| {
+        world_job::with_player(job_world, job_player, |job_world, player| {
+            timed_realm_exit_in(account, revision, player, job_world, event)
+        })
+    })
+    .await?;
+    let exited = advance.session_publication.is_some();
+    let write_result = write_s2c_messages(writer, &advance.messages);
+    if exited {
+        writer.push(Outgoing::v3_state());
+    }
+    if let Some(publication) = advance.session_publication {
+        publication.publish(map_rx, visibility);
+    }
+    if let Some(publication) = advance.world_publication {
+        publication.publish(world).await;
+    }
+    write_result
+}
+
+fn timed_realm_exit_in(
+    account: &str,
+    revision: &mut i64,
+    player: &mut PlayerState,
+    world: &mut crate::world::World,
+    event: crate::world::TimedRealmExitEvent,
+) -> Result<RemoteRecallAdvance> {
+    if player.map != event.from_map {
+        return Ok(RemoteRecallAdvance::empty());
+    }
+    let before = player.clone();
+    let life_max = crate::effects::effective_player_stats(player, &world.data.skills).life_max;
+    cancel_pending_skill_cast(player);
+    stand_after_enter_map(player);
+    player.pending_resource_action = None;
+    let revived =
+        event.revive && crate::death::revive_from_source_script_with_life_max(player, life_max);
+    let closed_menu = crate::world::task_dialogues::end_for_travel(world, player);
+    player.map = event.dest_map;
+    player.x = event.dest_x;
+    player.y = event.dest_y;
+
+    let (view, npcs, items, pk_mode, destination_rx) = {
+        world.ensure_map_populated(&player.map);
+        world.snapshot_player_nonblocking(account, revision, player);
+        let map = world
+            .maps
+            .get(&player.map)
+            .ok_or_else(|| anyhow::anyhow!("timed realm exit destination is not loaded"))?;
+        (
+            world.client_view(&player.map, player.x, player.y),
+            world.visible_entities_at(&player.map, player.x, player.y, &player.name),
+            world.visible_floor_items_at(&player.map, player.x, player.y),
+            map.pk_mode,
+            Some(map.subscribe()),
+        )
+    };
+    let action = player_action_result(
+        player,
+        ActionKind::Teleport,
+        ActionResultKind::Accepted,
+        "timed-realm-exit",
+        "",
+        player.x,
+        player.y,
+        "",
+        0,
+        &player.map,
+        "",
+    );
+    let portals = world.data.source_portals.portal_markers(&player.map);
+    let enter_map = S2cMsg::EnterMap {
+        map_id: player.map.clone(),
+        x: player.x,
+        y: player.y,
+        direction: Some(player.move_direction),
+        npcs: npcs.clone(),
+        items: items.clone(),
+        pk_mode,
+        portals,
+    };
+    let motion_plans = npc_motion::plans_in(world, &player.map, &enter_map);
+    let mut messages = vec![action.clone(), enter_map];
+    messages.extend(motion_plans);
+    if revived {
+        messages.push(state_update_with(player, &world.data));
+    }
+    messages.extend(closed_menu);
+    if !event.notice.is_empty() {
+        messages.push(xlqy3_shared::chat_channel::system_text(event.notice));
+    }
+    Ok(RemoteRecallAdvance {
+        messages,
+        session_publication: Some(SessionTeleportPublication {
+            map_rx: destination_rx,
+            visibility: SessionVisibility::new_with_items(
+                &player.name,
+                &player.map,
+                view,
+                &npcs,
+                &items,
+            ),
+        }),
+        world_publication: Some(TeleportPublication {
+            old_map: before.map.clone(),
+            old_player: before,
+            player: player.clone(),
+            action,
+        }),
+    })
 }
 

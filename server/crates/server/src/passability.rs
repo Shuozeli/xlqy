@@ -1759,8 +1759,8 @@ mod tests {
     fn loads_generated_source_catalogue() {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let maps = PassabilityMap::load(&data);
-        assert_eq!(maps.map_count(), 92);
-        assert_eq!(maps.collision_at("杭州城", 0, 0), CollisionClass::Passable);
+        assert_eq!(maps.map_count(), 93);
+        assert_eq!((maps.collision_at("杭州城", 0, 0), maps.collision_at("灵材秘境", 6400, 4800)), (CollisionClass::Passable, CollisionClass::Passable));
     }
 
     #[test]

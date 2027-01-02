@@ -47,7 +47,7 @@
     {
       "id": "secret_realm", "highest_level": null,
       "maps": [
-        "七星洞二层", "花雨洞二层", "试炼幻境"
+        "七星洞二层", "花雨洞二层", "试炼幻境", "灵材秘境"
       ]
     },
     {
@@ -321,6 +321,14 @@
       "recommended_cp_min": 14000, "recommended_cp_optimal": 30000, "scale_monsters": true,
       "monster_target_level": 96, "normal_monster_hp": 24000, "normal_monster_atk": 1050, "normal_monster_def": 3800,
       "equip_drop_mult": 1.20, "gold_affix_mult": 1.20, "rare_drop_mult": 1.20, "material_tier_label": "高阶试炼秘境"
+    },
+    {
+      "map_name": "灵材秘境", "track": "secret_realm", "allow_afk": true, "allow_death_immunity": true,
+      "allow_gathering": true, "allow_wild_pet_capture": false, "land_scroll_selectable": false,
+      "entrance": [6400, 4800], "difficulty_tier": 4, "tier_label": "秘境·灵材宝地",
+      "recommended_cp_min": 0, "recommended_cp_optimal": 0, "scale_monsters": false,
+      "monster_target_level": 60, "normal_monster_hp": 0, "normal_monster_atk": 0, "normal_monster_def": 0,
+      "equip_drop_mult": 1.0, "gold_affix_mult": 1.0, "rare_drop_mult": 1.0, "material_tier_label": "五~八级全系灵材"
     }
   ]
 }

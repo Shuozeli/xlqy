@@ -17,9 +17,19 @@ use super::{PassGrid, LOW_OBST, MAP_OBST};
 
 const FNV_OFFSET: u64 = 0xcbf2_9ce4_8422_2325;
 const FNV_PRIME: u64 = 0x0000_0100_0000_01b3;
-const EXPECTED_MAPS: usize = 92;
+const EXPECTED_LEGACY_MAPS: usize = 92;
+/// Custom V3 maps registered alongside the 92 legacy Windows source maps.
+/// Legacy parity fingerprints (`EXPECTED_SERVER_SET_FNV1A64`, `PATCHES`) still
+/// validate all 92 source maps byte-for-byte; custom V3 maps are validated for
+/// exact client/server match and empty trap provenance.
+pub(crate) const CUSTOM_V3_MAPS: &[&str] = &["灵材秘境"];
+const EXPECTED_MAPS: usize = EXPECTED_LEGACY_MAPS + CUSTOM_V3_MAPS.len();
 const EXPECTED_MISMATCHES: usize = 9;
 const EXPECTED_CHANGED_CELLS: usize = 1_588;
+
+pub(crate) fn is_custom_v3_map(name: &str) -> bool {
+    CUSTOM_V3_MAPS.contains(&name)
+}
 
 #[derive(Debug, Deserialize)]
 pub(crate) struct ObstacleCatalogue {
@@ -197,6 +207,7 @@ fn validate(
     }
 
     let mut aggregate = FNV_OFFSET;
+    let mut custom_seen = 0usize;
     let mut overrides = HashMap::with_capacity(PATCHES.len());
     for record in catalogue.maps {
         let grid = grids
@@ -207,6 +218,16 @@ fn validate(
                 "client and server obstacle dimensions differ for {}",
                 record.name
             );
+        }
+        if is_custom_v3_map(&record.name) {
+            if !record.client_server_match || record.sha256 != record.client_sha256 {
+                bail!(
+                    "custom V3 obstacle map '{}' must declare matching client/server grids",
+                    record.name
+                );
+            }
+            custom_seen += 1;
+            continue;
         }
         aggregate = aggregate_grid_fingerprint(aggregate, &record.name, grid)?;
         let patch = PATCHES.iter().find(|patch| patch.name == record.name);
@@ -227,6 +248,12 @@ fn validate(
                 bail!("duplicate selected client obstacle map");
             }
         }
+    }
+    if custom_seen != CUSTOM_V3_MAPS.len() {
+        bail!(
+            "custom V3 obstacle map count mismatch: found {custom_seen}, expected {}",
+            CUSTOM_V3_MAPS.len()
+        );
     }
     if aggregate != EXPECTED_SERVER_SET_FNV1A64 || overrides.len() != PATCHES.len() {
         bail!("source obstacle grid set differs from selected client replay");

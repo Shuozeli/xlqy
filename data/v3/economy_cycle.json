@@ -40,6 +40,14 @@
       "gathering": ["龙葵", "牡丹", "何首乌", "灭寂果", "并蒂莲"],
       "peeling": ["蛟筋", "龙筋", "仙豹皮", "仙豹筋", "魔熊皮", "死之凝魄"],
       "combat_exclusive": ["魔魄"]
+    },
+    {
+      "tier": 6,
+      "label": "T6 太古灵材（灵材秘境·八级）",
+      "mining": ["玄天陨铁", "太古星晶", "太初灵石"],
+      "gathering": ["九叶还魂草", "太清灵芝", "建木神枝", "瑶池仙露"],
+      "peeling": ["太古兽皮", "神兽灵筋"],
+      "combat_exclusive": []
     }
   ],
   "filter_purify": {
@@ -65,7 +73,10 @@
       { "id": "sand_1_2", "family": "sand", "label": "灵砂凝炼 凡→灵", "from_tier": 1, "to_tier": 2, "input_item": "凡阶灵砂", "input_count": 5, "catalyst_count": 0, "money_fee": 5000,  "extra_combat_item": null, "extra_combat_count": 0, "output_item": "灵阶灵砂", "output_count": 1, "byproduct_sand": "", "byproduct_count": 0 },
       { "id": "sand_2_3", "family": "sand", "label": "灵砂凝炼 灵→宝", "from_tier": 2, "to_tier": 3, "input_item": "灵阶灵砂", "input_count": 5, "catalyst_count": 0, "money_fee": 10000, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "宝阶灵砂", "output_count": 1, "byproduct_sand": "", "byproduct_count": 0 },
       { "id": "sand_3_4", "family": "sand", "label": "灵砂凝炼 宝→仙", "from_tier": 3, "to_tier": 4, "input_item": "宝阶灵砂", "input_count": 5, "catalyst_count": 0, "money_fee": 20000, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "仙阶灵砂", "output_count": 1, "byproduct_sand": "", "byproduct_count": 0 },
-      { "id": "sand_4_5", "family": "sand", "label": "灵砂凝炼 仙→神", "from_tier": 4, "to_tier": 5, "input_item": "仙阶灵砂", "input_count": 5, "catalyst_count": 0, "money_fee": 40000, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "神阶灵砂", "output_count": 1, "byproduct_sand": "", "byproduct_count": 0 }
+      { "id": "sand_4_5", "family": "sand", "label": "灵砂凝炼 仙→神", "from_tier": 4, "to_tier": 5, "input_item": "仙阶灵砂", "input_count": 5, "catalyst_count": 0, "money_fee": 40000, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "神阶灵砂", "output_count": 1, "byproduct_sand": "", "byproduct_count": 0 },
+      { "id": "ore_t8_sand", "family": "mining", "label": "八级矿精炼→神阶灵砂", "from_tier": 6, "to_tier": 6, "input_item": "玄天陨铁", "input_count": 2, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "神阶灵砂", "output_count": 3, "byproduct_sand": "神阶灵砂", "byproduct_count": 1 },
+      { "id": "herb_t8_sand", "family": "gathering", "label": "八级草精炼→神阶灵砂", "from_tier": 6, "to_tier": 6, "input_item": "九叶还魂草", "input_count": 2, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "神阶灵砂", "output_count": 3, "byproduct_sand": "神阶灵砂", "byproduct_count": 1 },
+      { "id": "peel_t8_sand", "family": "peeling", "label": "八级皮精炼→神阶灵砂", "from_tier": 6, "to_tier": 6, "input_item": "太古兽皮", "input_count": 2, "catalyst_count": 1, "extra_combat_item": null, "extra_combat_count": 0, "output_item": "神阶灵砂", "output_count": 3, "byproduct_sand": "神阶灵砂", "byproduct_count": 1 }
     ]
   },
   "alchemy_recipes": [
@@ -241,6 +252,66 @@
       "effect_summary": "【纯玩家产】一键 0 钱修满神器全部耐久，顶级战斗党长期刚需",
       "player_only": true, "npc_reference_price": null, "money_fee": 0,
       "ingredients": [{ "item": "琥珀", "count": 3 }, { "item": "龙筋", "count": 2 }, { "item": "神阶灵砂", "count": 3 }]
+    },
+    {
+      "id": "t8_heal_elixir", "track": "recovery", "tier": 6, "output_item": "生生造化丹", "output_count": 4,
+      "effect_summary": "【八级秘境精炼】双倍产出顶级续航丹药",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "九叶还魂草", "count": 2 }, { "item": "瑶池仙露", "count": 2 }, { "item": "炼丹真火", "count": 1 }]
+    },
+    {
+      "id": "t8_farm_rainbow", "track": "farming", "tier": 6, "output_item": "七彩金丹", "output_count": 2,
+      "effect_summary": "【八级秘境精炼】双倍产出七彩金丹，省去五行精华",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "太清灵芝", "count": 3 }, { "item": "太古星晶", "count": 3 }, { "item": "神兽灵筋", "count": 2 }, { "item": "炼丹真火", "count": 1 }]
+    },
+    {
+      "id": "t8_combat_atk", "track": "combat_buff", "tier": 6, "output_item": "聚力丹", "output_count": 1,
+      "effect_summary": "【八级秘境精炼】1小时物理和法术攻击翻倍（远低于藏珍阁 250万）",
+      "player_only": false, "npc_reference_price": 2500000, "money_fee": 0,
+      "ingredients": [{ "item": "玄天陨铁", "count": 4 }, { "item": "太古兽皮", "count": 3 }, { "item": "建木神枝", "count": 3 }, { "item": "炼丹真火", "count": 6 }]
+    },
+    {
+      "id": "t8_combat_leech", "track": "combat_buff", "tier": 6, "output_item": "嗜血丹", "output_count": 1,
+      "effect_summary": "【八级秘境精炼】1小时造成伤害翻倍（远低于藏珍阁 350万）",
+      "player_only": false, "npc_reference_price": 3500000, "money_fee": 0,
+      "ingredients": [{ "item": "太古星晶", "count": 4 }, { "item": "神兽灵筋", "count": 3 }, { "item": "太清灵芝", "count": 3 }, { "item": "炼丹真火", "count": 8 }]
+    },
+    {
+      "id": "t8_combat_wuxing", "track": "combat_buff", "tier": 6, "output_item": "五色仙石丹", "output_count": 2,
+      "effect_summary": "【八级秘境精炼】双倍产出五色仙石丹",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "太初灵石", "count": 3 }, { "item": "建木神枝", "count": 3 }, { "item": "太古兽皮", "count": 2 }, { "item": "炼丹真火", "count": 4 }]
+    },
+    {
+      "id": "t8_protect_immortal", "track": "protection", "tier": 6, "output_item": "免死丹", "output_count": 1,
+      "effect_summary": "【八级秘境精炼】24小时免死保护（催化费立省 80万，远低于藏珍阁 500万）",
+      "player_only": false, "npc_reference_price": 5000000, "money_fee": 400000,
+      "ingredients": [{ "item": "九叶还魂草", "count": 4 }, { "item": "瑶池仙露", "count": 3 }, { "item": "神兽灵筋", "count": 3 }, { "item": "炼丹真火", "count": 6 }]
+    },
+    {
+      "id": "t8_enhance_gem", "track": "talisman_pet", "tier": 6, "output_item": "强化宝石", "output_count": 2,
+      "effect_summary": "【八级秘境专属】凝聚太古矿晶炼成强化宝石×2",
+      "player_only": true, "npc_reference_price": null, "money_fee": 30000,
+      "ingredients": [{ "item": "玄天陨铁", "count": 5 }, { "item": "太古星晶", "count": 5 }, { "item": "太初灵石", "count": 4 }, { "item": "滤鼎催化液", "count": 2 }]
+    },
+    {
+      "id": "t8_lucky_talisman", "track": "talisman_pet", "tier": 6, "output_item": "强化幸运符", "output_count": 2,
+      "effect_summary": "【八级秘境专属】凝聚神木仙露炼成强化幸运符×2",
+      "player_only": true, "npc_reference_price": null, "money_fee": 30000,
+      "ingredients": [{ "item": "太古星晶", "count": 4 }, { "item": "建木神枝", "count": 4 }, { "item": "瑶池仙露", "count": 3 }, { "item": "滤鼎催化液", "count": 2 }]
+    },
+    {
+      "id": "t8_pet_spring", "track": "talisman_pet", "tier": 6, "output_item": "单宠灵泉露", "output_count": 2,
+      "effect_summary": "【八级秘境精炼】双倍产出 24h 单宠灵泉露",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "九叶还魂草", "count": 2 }, { "item": "瑶池仙露", "count": 3 }, { "item": "太古兽皮", "count": 2 }]
+    },
+    {
+      "id": "t8_repair_kit", "track": "repair_kit", "tier": 6, "output_item": "补天修器包", "output_count": 4,
+      "effect_summary": "【八级秘境精工】免灵砂直出 4 个补天修器包",
+      "player_only": true, "npc_reference_price": null, "money_fee": 0,
+      "ingredients": [{ "item": "玄天陨铁", "count": 2 }, { "item": "太古兽皮", "count": 2 }, { "item": "建木神枝", "count": 2 }]
     }
   ],
   "material_repair": {

@@ -450,6 +450,78 @@
       "description": "携带期间，出战宠物死亡时立即满血复活且不降忠诚，卷轴不消耗。",
       "base_price": 0,
       "general_shop_can_sell": true
+    },
+    {
+      "name": "玄天陨铁",
+      "id": "item/extension/玄天陨铁",
+      "base": "琥珀",
+      "description": "灵材秘境八级矿藏产出的稀有玄铁，用于高阶精炼、炼丹与修器包合成。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "太古星晶",
+      "id": "item/extension/太古星晶",
+      "base": "玛瑙",
+      "description": "灵材秘境八级矿脉凝结的星辰灵晶，用于强化宝石、幸运符与高阶灵丹炼制。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "太初灵石",
+      "id": "item/extension/太初灵石",
+      "base": "火灵石",
+      "description": "灵材秘境八级灵石脉产出的本源灵石，用于炼制强化宝石与五色仙石丹。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "九叶还魂草",
+      "id": "item/extension/九叶还魂草",
+      "base": "何首乌",
+      "description": "灵材秘境八级药草产出的珍稀灵草，用于炼制免死丹、生生造化丹与灵泉露。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "太清灵芝",
+      "id": "item/extension/太清灵芝",
+      "base": "牡丹",
+      "description": "灵材秘境八级药草孕育的稀有灵芝，用于炼制七彩金丹与高阶战斗增益丹药。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "建木神枝",
+      "id": "item/extension/建木神枝",
+      "base": "金刚木",
+      "description": "灵材秘境八级神木产出的灵木精华，用于炼制强化幸运符、仙丹与补天修器包。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "瑶池仙露",
+      "id": "item/extension/瑶池仙露",
+      "base": "晨露水",
+      "description": "灵材秘境八级灵泉采集的仙泉灵露，用于炼制免死丹、生生造化丹与灵泉露。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "太古兽皮",
+      "id": "item/extension/太古兽皮",
+      "base": "仙豹皮",
+      "description": "灵材秘境八级灵兽剥取的珍稀兽皮，用于合成补天修器包、战斗丹与灵泉露。",
+      "base_price": 0,
+      "general_shop_can_sell": false
+    },
+    {
+      "name": "神兽灵筋",
+      "id": "item/extension/神兽灵筋",
+      "base": "龙筋",
+      "description": "灵材秘境八级灵兽剥取的强韧灵筋，用于炼制免死丹、七彩金丹与高阶战斗丹。",
+      "base_price": 0,
+      "general_shop_can_sell": false
     }
   ]
 }

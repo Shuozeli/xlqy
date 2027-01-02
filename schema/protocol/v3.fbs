@@ -60,11 +60,19 @@ table V3TideMap {
   y: uint16;
 }
 
+table V3TimedRealmTier {
+  minutes: uint32;
+  fee: uint64;
+  label: string;
+}
+
 table V3RealmOption {
   id: string;
   label: string;
   map_name: string;
   entry_fee: uint64;
+  timed_tiers: [V3TimedRealmTier];
+  active_remaining_secs: uint64 = 0;
 }
 
 table V3Affix {
@@ -254,4 +262,7 @@ table S2cV3State {
   filter_protect_enhanced: bool = true;
   // Appended: Player Wardrobe cosmetics & pet transmog state.
   wardrobe: V3WardrobeState;
+  // Appended: Timed secret-realm HUD state (excluded from server countdown diffing).
+  active_timed_realm_map: string;
+  active_timed_realm_remaining_secs: uint64 = 0;
 }

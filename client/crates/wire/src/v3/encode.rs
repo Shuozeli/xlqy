@@ -12,6 +12,14 @@ pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
         V3ActionRequest::SecretRealmTravel(id) => {
             (p::V3ActionKind::SecretRealmTravel, id.as_str(), 0, 0, 0, 0)
         }
+        V3ActionRequest::SecretRealmTravelTimed { id, minutes } => (
+            p::V3ActionKind::SecretRealmTravel,
+            id.as_str(),
+            u64::from(*minutes),
+            0,
+            0,
+            0,
+        ),
         V3ActionRequest::GachaPull => (p::V3ActionKind::GachaPull, "", 0, 0, 0, 0),
         V3ActionRequest::GachaPull10 => (p::V3ActionKind::GachaPull10, "", 0, 0, 0, 0),
         V3ActionRequest::OneClickRecycle => (p::V3ActionKind::OneClickRecycle, "", 0, 0, 0, 0),

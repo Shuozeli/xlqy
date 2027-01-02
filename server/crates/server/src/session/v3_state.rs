@@ -331,6 +331,10 @@ impl StateLink {
 fn without_countdowns(state: &V3StateWire) -> V3StateWire {
     let mut summary = state.clone();
     summary.next_rotation_secs = 0;
+    summary.active_timed_realm_remaining_secs = 0;
+    for option in &mut summary.realm_options {
+        option.active_remaining_secs = 0;
+    }
     for title in &mut summary.titles {
         title.expires_remaining_secs = 0;
     }

@@ -83,13 +83,53 @@ impl V3RuntimeService {
             .destinations
             .iter()
             .filter(|d| crate::v3_rules::can_enter_realm(player, &d.id))
-            .map(|d| V3RealmOptionWire {
-                id: d.id.clone(),
-                label: d.label.clone(),
-                map_name: d.map_name.clone(),
-                entry_fee: d.entry_fee,
+            .map(|d| {
+                let active_remaining_secs = if d.timed_tiers.is_empty() {
+                    0
+                } else {
+                    rec.timed_realms
+                        .get(&d.map_name)
+                        .copied()
+                        .unwrap_or(0)
+                        .saturating_sub(now_ms)
+                        / 1_000
+                };
+                V3RealmOptionWire {
+                    id: d.id.clone(),
+                    label: d.label.clone(),
+                    map_name: d.map_name.clone(),
+                    entry_fee: d.entry_fee,
+                    timed_tiers: d
+                        .timed_tiers
+                        .iter()
+                        .map(|t| V3TimedRealmTierWire {
+                            minutes: t.minutes,
+                            fee: t.fee,
+                            label: t.label.clone(),
+                        })
+                        .collect(),
+                    active_remaining_secs,
+                }
             })
             .collect();
+
+        let (active_timed_realm_map, active_timed_realm_remaining_secs) = cfg
+            .economy
+            .secret_realm_scroll
+            .destinations
+            .iter()
+            .find(|d| !d.timed_tiers.is_empty() && d.map_name == player.map)
+            .map(|d| {
+                let rem = rec
+                    .timed_realms
+                    .get(&d.map_name)
+                    .copied()
+                    .unwrap_or(0)
+                    .saturating_sub(now_ms)
+                    / 1_000;
+                (d.map_name.clone(), rem)
+            })
+            .unwrap_or_default();
 
         let last_gacha_reward = this
             .last_gacha_rewards
@@ -237,6 +277,8 @@ impl V3RuntimeService {
                 protect_enhanced: rec.filter_rule.protect_enhanced,
             },
             wardrobe: Some(this.build_wardrobe_wire(rec, cfg)),
+            active_timed_realm_map,
+            active_timed_realm_remaining_secs,
         }
     }
 }

@@ -146,7 +146,7 @@ fn a_medicine_says_how_much_it_heals_on_the_server() {
         assert_eq!(numbers(&recipe.effect), expected, "{}", recipe.effect);
         assert_eq!(potion["resource"], "life");
     }
-    assert_eq!(medicines, 10);
+    assert_eq!(medicines, 13);
 }
 
 /// 「1小时」 of the four pills: how long the script of the item sets its flag.

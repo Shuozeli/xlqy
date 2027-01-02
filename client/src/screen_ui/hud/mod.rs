@@ -23,6 +23,7 @@ mod quick_items;
 mod server_label;
 pub(crate) mod status;
 mod team_list;
+mod timed_realm_badge;
 mod tooltip;
 mod top;
 
@@ -193,19 +194,31 @@ pub fn draw_with_v3(
                         &mailbox,
                         now,
                     );
-                    let team_top =
+                    let mut below_minimap_top =
                         team_list::top(minimap_visible, minimap_height, model.minimap_state);
-                    team_list::draw(ui, frame, world, team_top);
+                    if let Some(v3) = v3_hud.as_deref_mut() {
+                        below_minimap_top += timed_realm_badge::draw(
+                            ui,
+                            frame,
+                            &world.char.map,
+                            below_minimap_top,
+                            now,
+                            v3,
+                        );
+                    }
+                    team_list::draw(ui, frame, world, below_minimap_top);
                     if world.team.members.is_empty() {
                         let tracker = xlqy_core::activity_hub::project_tracker(model, world);
+                        let tracker_top = daily_tracker::top(
+                            minimap_visible,
+                            minimap_height,
+                            model.minimap_state,
+                        )
+                        .max(below_minimap_top);
                         daily_tracker::draw(
                             ui,
                             frame,
-                            daily_tracker::top(
-                                minimap_visible,
-                                minimap_height,
-                                model.minimap_state,
-                            ),
+                            tracker_top,
                             &tracker,
                             now,
                         );

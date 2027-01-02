@@ -85,6 +85,21 @@
         "map_name": "五行山山洞三",
         "entry_fee": 20000,
         "kind": "afk_cave"
+      },
+      {
+        "id": "spirit_material_realm",
+        "label": "灵材秘境（全系采集·允许PK）",
+        "map_name": "灵材秘境",
+        "entry_fee": 30000,
+        "kind": "timed_gathering",
+        "timed_tiers": [
+          { "minutes": 30, "fee": 30000, "label": "30分钟" },
+          { "minutes": 60, "fee": 50000, "label": "1小时" },
+          { "minutes": 120, "fee": 90000, "label": "2小时" },
+          { "minutes": 240, "fee": 160000, "label": "4小时" },
+          { "minutes": 480, "fee": 280000, "label": "8小时" }
+        ],
+        "max_accumulated_minutes": 720
       }
     ]
   },

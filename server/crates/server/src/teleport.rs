@@ -1006,12 +1006,12 @@ mod tests {
     fn production_catalogue_loads_all_source_regions_and_rules() {
         let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../data");
         let catalogue = SourcePortalCatalogue::load(&data).unwrap();
-        assert_eq!(catalogue.map_count(), 92);
+        assert_eq!(catalogue.map_count(), 93);
         assert_eq!(catalogue.region_count(), 221);
         assert_eq!(catalogue.portal_count(), 271);
         assert_eq!(catalogue.pk_mode("杭州城"), 0);
         assert_eq!(catalogue.pk_mode("江陵府"), 0);
-        assert_eq!(catalogue.pk_mode("七星洞二层"), 2);
+        assert_eq!((catalogue.pk_mode("七星洞二层"), catalogue.pk_mode("灵材秘境")), (2, 2));
         assert_eq!(catalogue.pk_mode("太湖"), 1);
     }
 

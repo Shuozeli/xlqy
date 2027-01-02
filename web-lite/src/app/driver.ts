@@ -89,7 +89,15 @@ export interface ExtrasData {
     readonly cp_realm: string;
     readonly cp_advice: string;
     readonly cp_breakdown: string;
-    readonly realms: { readonly id: string; readonly label: string; readonly map_name: string; readonly fee_text: string; readonly affordable: boolean }[];
+    readonly realms: {
+      readonly id: string;
+      readonly label: string;
+      readonly map_name: string;
+      readonly fee_text: string;
+      readonly affordable: boolean;
+      readonly timed_tiers: { readonly minutes: number; readonly fee_text: string; readonly label: string }[];
+      readonly active_remaining_secs: number;
+    }[];
     readonly gacha_tokens: number;
     readonly gacha_mythic_pity: string;
     readonly gacha_rare_pity: string;
@@ -106,6 +114,8 @@ export interface ExtrasData {
     readonly filter_recipes: { readonly id: string; readonly label: string; readonly detail: string }[];
     readonly alchemy_recipes: { readonly id: string; readonly label: string; readonly detail: string }[];
     readonly enchants: { readonly id: string; readonly title: string; readonly materials: string }[];
+    readonly active_timed_realm_map: string;
+    readonly active_timed_realm_remaining_secs: number;
   };
 }
 
@@ -402,7 +412,15 @@ export class GameDriver {
           cp_realm: v3.cp_realm,
           cp_advice: v3.cp_advice,
           cp_breakdown: v3.cp_breakdown,
-          realms: take(v3.realms, (o) => ({ id: o.id, label: o.label, map_name: o.map_name, fee_text: o.fee_text, affordable: o.affordable })),
+          realms: take(v3.realms, (o) => ({
+            id: o.id,
+            label: o.label,
+            map_name: o.map_name,
+            fee_text: o.fee_text,
+            affordable: o.affordable,
+            timed_tiers: take(o.timed_tiers, (t) => ({ minutes: t.minutes, fee_text: t.fee_text, label: t.label })),
+            active_remaining_secs: o.active_remaining_secs,
+          })),
           gacha_tokens: v3.gacha_tokens,
           gacha_mythic_pity: v3.gacha_mythic_pity,
           gacha_rare_pity: v3.gacha_rare_pity,
@@ -419,6 +437,8 @@ export class GameDriver {
           filter_recipes: take(v3.filter_recipes, (f) => ({ id: f.id, label: f.label, detail: f.detail })),
           alchemy_recipes: take(v3.alchemy_recipes, (a) => ({ id: a.id, label: a.label, detail: a.detail })),
           enchants: take(v3.enchants, (e) => ({ id: e.id, title: e.title, materials: e.materials })),
+          active_timed_realm_map: v3.active_timed_realm_map,
+          active_timed_realm_remaining_secs: v3.active_timed_realm_remaining_secs,
         },
       };
       r.free();

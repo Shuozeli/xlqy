@@ -171,6 +171,11 @@ impl WebFacade {
         self.client.v3_send(V3ActionRequest::SecretRealmTravel(id));
     }
 
+    pub fn v3_secret_realm_timed(&mut self, id: String, minutes: u32) {
+        self.client
+            .v3_send(V3ActionRequest::SecretRealmTravelTimed { id, minutes });
+    }
+
     pub fn v3_land_scroll(&mut self, map_name: String) {
         self.client.v3_send(V3ActionRequest::LandScrollTravel(map_name));
     }

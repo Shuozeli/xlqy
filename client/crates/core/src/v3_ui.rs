@@ -84,6 +84,14 @@ pub struct SkyBoardUiView {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TimedRealmTierView {
+    pub minutes: u32,
+    pub fee: u64,
+    pub fee_zh: String,
+    pub label: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SecretRealmOptionView {
     pub id: String,
     pub label: String,
@@ -91,6 +99,8 @@ pub struct SecretRealmOptionView {
     pub entry_fee: u64,
     pub entry_fee_zh: String,
     pub affordable: bool,
+    pub timed_tiers: Vec<TimedRealmTierView>,
+    pub active_remaining_secs: u64,
 }
 
 /// The server appends new entries for older six-row clients. Group the new
@@ -253,6 +263,17 @@ pub struct V3LiveState {
     pub state_seq: u64,
     pub filter_rule: UiEquipFilterRule,
     pub wardrobe: Option<WardrobeUiState>,
+    /// Active timed secret-realm HUD info (`""` when outside timed realms).
+    pub active_timed_realm_map: String,
+    pub active_timed_realm_remaining_secs: u64,
+}
+
+/// Format remaining seconds as `HH:MM:SS` for the timed secret-realm HUD badge.
+pub fn format_hms_countdown(secs: u64) -> String {
+    let h = secs / 3_600;
+    let m = (secs % 3_600) / 60;
+    let s = secs % 60;
+    format!("{h:02}:{m:02}:{s:02}")
 }
 
 /// Format remaining countdown for 24h enchant or pet-bound 灵泉 tooltips.
