@@ -2,23 +2,13 @@
 
 use super::*;
 
-/// Report both totals independently of the mixed grid's page and filters.
-pub(super) fn draw_places(
-    ui: &egui::Ui,
-    frame: &mut ScreenFrame<'_>,
-    used: usize,
-    vault_equips: Option<usize>,
-) {
+/// Report total bag capacity cleanly on Row 3.
+pub(super) fn draw_places(ui: &egui::Ui, frame: &mut ScreenFrame<'_>, used: usize) {
     let color = if used >= NATIVE_BAG_SLOTS { FULL_BAG } else { MUTED_JADE };
     let number = format!("{used}/{NATIVE_BAG_SLOTS}");
-    let vault = match vault_equips {
-        Some(count) => xlqy_core::tr!("百宝囊不占普通背包格 · 装备 {} 件", count),
-        None => xlqy_core::tr!("正在同步百宝囊").to_owned(),
-    };
     let lines = [
-        ("inventory.places.name", layout::PLACES_NAME, xlqy_core::tr!("普通背包"), color),
+        ("inventory.places.name", layout::PLACES_NAME, xlqy_core::tr!("背包"), color),
         ("inventory.places", layout::PLACES, number.as_str(), color),
-        ("inventory.vault", layout::VAULT, vault.as_str(), GOLD_DIM),
     ];
     for (id, place, value, tone) in lines {
         glass::text(ui, frame, place, (value, 9.0, tone), Align2::CENTER_CENTER);

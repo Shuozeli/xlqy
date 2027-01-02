@@ -10,12 +10,7 @@ use xlqy_core::v3_ui::{
     V3ActionRequest, V3ItemCategory, V3LiveState,
 };
 #[cfg(test)]
-use xlqy_core::v3_ui::UiEquipFilterState;
-#[cfg(test)]
-use xlqy_core::v3_ui::{
-    filter_equip_entries, filter_stack_entries, SecretRealmOptionView,
-    TowerRankRowUiView, UiEquipEntry, UiStackEntry,
-};
+use xlqy_core::v3_ui::{SecretRealmOptionView, TowerRankRowUiView};
 use xlqy_core::UiEvent;
 use xlqy_testkit::{UiNodeKind, UiRenderTree};
 
@@ -30,7 +25,7 @@ mod state;
 mod tower;
 mod widgets;
 use sky_board::{draw_secret_realm, draw_sky_board};
-pub use state::{V3BagContextMenu, V3BagMenuTarget, V3HudState, WorkshopTarget};
+pub use state::{V3HudState, WorkshopTarget};
 use tower::draw_tower_ranking;
 pub(crate) use widgets::{glass_pill_button, modal_close_button, money_color, money_label_text, paint_modal_header, tier_style};
 
@@ -68,11 +63,10 @@ pub fn draw_v3_hud_overlay(
         }
     }
     if state.equip_filter_open {
-        let equips = live.as_ref().map(|s| s.equips.as_slice()).unwrap_or(&[]);
         crate::screen_ui::inventory::filter_modal::draw(
             ctx,
             plane,
-            equips,
+            world,
             state,
             interactive_rects,
             events,

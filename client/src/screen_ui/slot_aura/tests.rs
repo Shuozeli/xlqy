@@ -2,91 +2,57 @@
 //! slot glows across 神器, 传世神兽, 仙器, 宝器, and 凡器.
 
 use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Rect, Stroke, StrokeKind};
-use xlqy_core::v3_ui::{UiAffixLine, UiEquipEntry, UiStackEntry, V3ItemCategory};
 use xlqy_core::ItemView;
 
 use crate::screen_ui::activity_hub::snapshot_tests::EguiSoftwareRenderer;
 
 use super::geometry::perimeter_point;
 use super::{
-    classify_item_view, classify_v3_equip, classify_v3_stack, paint_slot_aura_back,
-    paint_slot_aura_front, SlotAuraFlags, SlotAuraTier,
+    classify_item_view, paint_slot_aura_back, paint_slot_aura_front, SlotAuraFlags, SlotAuraTier,
 };
+
+fn item_view(name: &str, item_class: i64, gold_affix_count: u8, has_v3_enchant: bool) -> ItemView {
+    ItemView {
+        name: name.into(),
+        icon: String::new(),
+        qty: 1,
+        enchant: 0,
+        item_class,
+        gold_affix_count,
+        has_v3_enchant,
+        equip_kind: Some(6),
+        equippable: true,
+        usable: false,
+    }
+}
 
 #[test]
 fn classifier_distinguishes_mythic_pets_divine_gear_immortal_and_common_items() {
-    let divine_eq = UiEquipEntry {
-        item_uid: 1,
-        name: "青锋剑".into(),
-        slot_kind: 1,
-        tier: 4,
-        level: 80,
-        enhance_stars: 0,
-        affixes: vec![
-            UiAffixLine { id: "atk_pct".into(), label: "攻击百分比".into(), value: 12, unit: "%".into(), is_gold: true },
-            UiAffixLine { id: "lifesteal".into(), label: "攻击吸血".into(), value: 6, unit: "%".into(), is_gold: true },
-            UiAffixLine { id: "crit_dmg".into(), label: "暴击伤害".into(), value: 22, unit: "%".into(), is_gold: true },
-        ],
-        enchant_label: Some("破军".into()),
-        enchant_remaining_secs: 86_000,
-    };
-    let (tier, flags) = classify_v3_equip(&divine_eq);
+    let divine_eq = item_view("青锋剑", 4, 3, true);
+    let (tier, flags) = classify_item_view(&divine_eq);
     assert_eq!(tier, SlotAuraTier::Divine);
     assert!(flags.enchanted && flags.god_roll);
 
-    let mythic_pet = UiStackEntry {
-        item_uid: 2,
-        name: "齐天大圣".into(),
-        category: V3ItemCategory::PetsMounts,
-        quantity: 1,
-        mount_affixes: vec![],
-    };
-    let (ptier, _) = classify_v3_stack(&mythic_pet);
-    assert_eq!(ptier, SlotAuraTier::MythicPet);
+    let mythic_pet = item_view("齐天大圣", 0, 0, false);
+    assert_eq!(classify_item_view(&mythic_pet).0, SlotAuraTier::MythicPet);
 
     for name in ["红斗篷", "极品红斗篷", "从从", "冬之幻灵", "启娴幻灵", "噬炎鸟", "冥光狼"] {
-        let entry = UiStackEntry {
-            item_uid: 20,
-            name: name.into(),
-            category: V3ItemCategory::PetsMounts,
-            quantity: 1,
-            mount_affixes: vec![],
-        };
         assert_eq!(
-            classify_v3_stack(&entry).0,
+            classify_item_view(&item_view(name, 0, 0, false)).0,
             SlotAuraTier::MythicPet,
             "{name} must get MythicPet prismatic glow"
         );
     }
     for name in ["扣扣", "人参果", "小飞鱼", "盘丝仙子", "团团", "圆圆", "腐骨恶灵", "双尾浣熊"] {
-        let entry = UiStackEntry {
-            item_uid: 21,
-            name: name.into(),
-            category: V3ItemCategory::PetsMounts,
-            quantity: 1,
-            mount_affixes: vec![],
-        };
         assert_eq!(
-            classify_v3_stack(&entry).0,
+            classify_item_view(&item_view(name, 0, 0, false)).0,
             SlotAuraTier::Immortal,
             "{name} must get Immortal violet glow"
         );
     }
 
-    let rare_mount = UiStackEntry {
-        item_uid: 3,
-        name: "天灵焰".into(),
-        category: V3ItemCategory::PetsMounts,
-        quantity: 1,
-        mount_affixes: vec![UiAffixLine {
-            id: "move_speed_pct".into(),
-            label: "移速加成".into(),
-            value: 15,
-            unit: "%".into(),
-            is_gold: true,
-        }],
-    };
-    assert_eq!(classify_v3_stack(&rare_mount).0, SlotAuraTier::Immortal);
+    let rare_mount = item_view("天灵焰", 3, 1, false);
+    assert_eq!(classify_item_view(&rare_mount).0, SlotAuraTier::Immortal);
 
     let mortal = ItemView {
         name: "红药".into(),
@@ -94,6 +60,7 @@ fn classifier_distinguishes_mythic_pets_divine_gear_immortal_and_common_items() 
         qty: 10,
         enchant: 0,
         item_class: 0,
+        gold_affix_count: 0,
         has_v3_enchant: false,
         equip_kind: None,
         equippable: false,

@@ -54,11 +54,12 @@ pub(super) fn draw_inlay_subtab(
         state.workshop_inlay_only_owned = !state.workshop_inlay_only_owned;
     }
 
+    let _ = live;
     // Two columns, so that every gem of the rules has a place.
     let column = (w - 8.0) * 0.5;
     let mut shown = 0usize;
     for gem in inlay_gems() {
-        let have = count_item(world, live, gem.name);
+        let have = count_item(world, gem.name);
         if state.workshop_inlay_only_owned && have == 0 {
             continue;
         }

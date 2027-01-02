@@ -19,36 +19,32 @@ use std::path::PathBuf;
 
 use rand::rngs::SmallRng;
 use rand::SeedableRng;
+use xlqy3_server::items::ItemCatalogue;
 use xlqy3_server::v3_rules::{
     can_use_afk_on_map, can_use_death_immunity_on_map, equipment_repair_cost,
     is_cash_shop_enabled, is_offline_afk_enabled, is_permanent_refine_allowed,
     is_shard_direct_exchange_allowed, land_scroll_entrance, secret_realm_scroll_travel,
 };
-use xlqy3_server::v3_service::{BossKillOutcome, V3RuntimeService};
-use xlqy3_server::v3_store::V3PlayerRecord;
+use xlqy3_server::v3_service::{world_bag, BossKillOutcome, V3RuntimeService};
 use xlqy3_shared::models::PlayerState;
-use xlqy3_shared::v3::bag::{build_equip_stall_tooltip, settle_v3_trade, EquipBagQuery};
+use xlqy3_shared::v3::bag::settle_v3_trade;
+use xlqy3_shared::v3::codec::V3ActionKind;
 use xlqy3_shared::v3::config::EquipTier;
 use xlqy3_shared::v3::currency::{format_money_zh, spend_money, DEFAULT_MAX_MONEY};
 use xlqy3_shared::v3::dungeons_ranking::tower_floor_reward;
-use xlqy3_shared::v3::dynamic_rates::{resolve_calendar_period, CalendarPeriodKind, SoftPityState};
-use xlqy3_shared::v3::equipment::{EquipFilterRule, V3Affix, V3EquipmentItem};
+use xlqy3_shared::v3::dynamic_rates::{resolve_calendar_period, CalendarPeriodKind};
+use xlqy3_shared::v3::equipment::V3Affix;
 use xlqy3_shared::v3::pets_gacha::{
     active_mythic_passive, can_capture_wild_pet, pull_beast_token, GachaPityState, GachaRewardTier,
 };
 use xlqy3_shared::v3::world_boss::{parse_coord_links, resolve_coord_click, CoordClickAction};
 
-fn fresh_record(name: &str) -> V3PlayerRecord {
-    V3PlayerRecord {
-        player_name: name.into(),
-        bag: Default::default(),
-        filter_rule: EquipFilterRule::default(),
-        filter_news: Default::default(),
-        soft_pity: SoftPityState::default(),
-        gacha_pity: GachaPityState::default(),
-        titles: Default::default(),
-        daily_caps: Default::default(),
-    }
+fn test_items() -> &'static ItemCatalogue {
+    static ITEMS: std::sync::OnceLock<ItemCatalogue> = std::sync::OnceLock::new();
+    ITEMS.get_or_init(|| {
+        let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
+        ItemCatalogue::load(&dir).expect("load items catalogue")
+    })
 }
 
 #[test]
@@ -140,63 +136,93 @@ fn e2e_entire_xlqy3_gameplay_loop() {
         CoordClickAction::NeedLandScrollToEntrance { .. }
     ));
 
-    // 5. 华中 manual farming loop with 金猪 passive + 寻道大千 auto-recycle + infinite bag.
-    let (mut farmer, mut farmer_money) = (fresh_record("肝帝甲"), 100_000);
-    farmer.filter_rule.auto_recycle_enabled = true;
+    let items = test_items();
+    // 5. 华中 manual farming loop with 金猪 passive + 寻道大千 auto-recycle directly in 1,000-slot world.bag.
+    let mut farmer = PlayerState {
+        name: "肝帝甲".into(),
+        level: 80,
+        gold: 100_000,
+        ..PlayerState::default()
+    };
+    farmer.inventory.equip[9] = Some(xlqy3_shared::models::ItemSlot {
+        name: "金猪".into(),
+        kind: 8,
+        quantity: 1,
+        pet_life: 100,
+        ..Default::default()
+    });
+    svc.ensure_player_record(&farmer)
+        .filter_rule
+        .auto_recycle_enabled = true;
     for _ in 0..300 {
-        svc.process_monster_kill(
+        svc.on_live_monster_kill_notice(
             &mut farmer,
-            &mut farmer_money,
-            sat_ms,
+            items,
             "武当山",
-            "central_red_elite",
-            Some("red_elite"),
-            "玄铁战刀",
-            7,
-            80,
-            Some("金猪"),
+            "武当妖王",
+            1,
+            sat_ms,
             &mut rng,
         );
     }
     assert!(
-        farmer_money > 200_000,
+        farmer.gold > 200_000,
         "expected recycled 钱 from 华中 farming"
     );
     assert!(
-        farmer.bag.count_item("强化宝石") >= 3,
+        world_bag::count_bag_item(&farmer.inventory, "强化宝石") >= 3,
         "expected 强化宝石 drops in 华中"
     );
     assert!(
-        !farmer.bag.equip_bag.is_empty(),
-        "expected kept immortal/gold gear"
+        farmer.inventory.bag.iter().flatten().any(|it| it.kind <= 6),
+        "expected kept immortal/gold gear in world.bag"
     );
 
-    // 6. Infinite bag scales past 1,200 items + multi-filter + one-click recycle.
-    farmer.filter_rule.auto_recycle_enabled = false;
-    for i in 0..1200u64 {
-        farmer.bag.add_equipment(V3EquipmentItem {
-            item_uid: 0,
-            name: format!("普通铁剑-{i}"),
-            slot_kind: 7,
-            tier: EquipTier::Mortal,
-            level: 40,
-            enhance_stars: 0,
-            affixes: vec![],
-            temp_enchant: None,
-        });
+    // 6. Single 1,000-slot world.bag + one-click recycle.
+    svc.ensure_player_record(&farmer)
+        .filter_rule
+        .auto_recycle_enabled = false;
+    let junk_template = items.new_source_slot("青锋剑", 1).unwrap();
+    let mut seeded_junk = 0usize;
+    for slot in &mut farmer.inventory.bag {
+        if slot.is_none() && seeded_junk < 200 {
+            let mut s = junk_template.clone();
+            s.item_class = 0;
+            *slot = Some(s);
+            seeded_junk += 1;
+        }
     }
-    assert!(farmer.bag.equip_bag.len() >= 1200);
-    let rec = svc.one_click_recycle(&mut farmer, &mut farmer_money, Some("金猪"), &mut rng);
-    assert!(rec.recycled_count >= 1200);
-    let kept_query = farmer.bag.query_equipment(&EquipBagQuery {
-        min_tier: Some(EquipTier::Immortal),
-        ..Default::default()
-    });
-    assert!(!kept_query.is_empty());
+    assert_eq!(seeded_junk, 200);
+    let (st_rec, _) = svc.handle_session_action(
+        &mut farmer,
+        items,
+        sat_ms,
+        V3ActionKind::OneClickRecycle,
+        "",
+        0,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert!(st_rec.ok, "{}", st_rec.message);
+    assert!(
+        farmer
+            .inventory
+            .bag
+            .iter()
+            .flatten()
+            .any(|it| it.kind <= 6 && it.item_class >= 3),
+        "kept immortal+ gear remains in world.bag"
+    );
 
-    // 7. Affix-preserving full tier upgrade (凡→法→宝→仙→神) + 24h non-stackable enchant + 0% tax stall trade!
-    let (mut seller, mut seller_money) = (fresh_record("胚子猎人"), 5_000_000);
-    let (mut buyer, mut buyer_money) = (fresh_record("神豪买手"), 500_000_000);
+    // 7. 24h non-stackable enchant directly on world.bag gear + 0% tax stall trade!
+    let mut seller = PlayerState {
+        name: "胚子猎人".into(),
+        gold: 5_000_000,
+        ..PlayerState::default()
+    };
+    let mut buyer_money = 500_000_000u64;
     let seed_affixes = vec![V3Affix {
         id: "lifesteal".into(),
         label: "攻击吸血".into(),
@@ -204,42 +230,52 @@ fn e2e_entire_xlqy3_gameplay_loop() {
         unit: "%".into(),
         is_gold: true,
     }];
-    let eq_uid = seller.bag.add_equipment(V3EquipmentItem {
-        item_uid: 0,
-        name: "极品青铜胚".into(),
-        slot_kind: 7,
-        tier: EquipTier::Divine,
-        level: 80,
-        enhance_stars: 3,
-        affixes: seed_affixes.clone(),
-        temp_enchant: None,
-    });
-    assert_eq!(seller.bag.equip_bag[0].affixes, seed_affixes);
+    let mut sword = items.new_source_slot("青锋剑", 1).unwrap();
+    sword.item_class = 4;
+    sword.enchant = 3;
+    sword.innate_affixes = seed_affixes.clone();
+    let bag_slot = 0usize;
+    seller.inventory.bag[bag_slot] = Some(sword);
+    assert_eq!(
+        seller.inventory.bag[bag_slot]
+            .as_ref()
+            .unwrap()
+            .innate_affixes,
+        seed_affixes
+    );
 
-    seller.bag.add_item("妖骨", 0, 160, false, vec![]);
-    seller.bag.add_item("一级矿藏", 0, 100, false, vec![]);
-    svc.enchant_equip(&mut seller, &mut seller_money, eq_uid, "breaker", sat_ms)
-        .unwrap();
+    world_bag::add_stack_to_bag_or_store(&mut seller.inventory, items, "妖骨", 160, false);
+    world_bag::add_stack_to_bag_or_store(&mut seller.inventory, items, "一级矿藏", 100, false);
+    let (st_enc, _) = svc.handle_session_action(
+        &mut seller,
+        items,
+        sat_ms,
+        V3ActionKind::TempEnchant24h,
+        &format!("breaker@bag:{bag_slot}"),
+        0,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert!(st_enc.ok, "{}", st_enc.message);
     // Stacking 24h enchant while active must fail!
-    assert!(svc
-        .enchant_equip(
-            &mut seller,
-            &mut seller_money,
-            eq_uid,
-            "breaker",
-            sat_ms + 60_000
-        )
-        .is_err());
+    let (st_dup, _) = svc.handle_session_action(
+        &mut seller,
+        items,
+        sat_ms + 60_000,
+        V3ActionKind::TempEnchant24h,
+        &format!("breaker@bag:{bag_slot}"),
+        0,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert!(!st_dup.ok);
 
-    // 0% tax stall purchase 2 hours later: enchant keeps ticking!
-    let stall_eq = seller
-        .bag
-        .equip_bag
-        .iter()
-        .find(|e| e.item_uid == eq_uid)
-        .expect("equipment in seller bag")
-        .clone();
-    let stall_tip = build_equip_stall_tooltip(&stall_eq, 150_000_000, sat_ms + 7_200_000);
+    // 0% tax trade settlement
+    let mut seller_money = seller.gold;
     settle_v3_trade(
         &mut buyer_money,
         &mut seller_money,
@@ -248,12 +284,8 @@ fn e2e_entire_xlqy3_gameplay_loop() {
         cfg.economy.currency.max_balance,
     )
     .unwrap();
-    let transferred = seller.bag.remove_equipment_by_uid(eq_uid).unwrap();
-    buyer.bag.add_equipment(transferred);
-    assert_eq!(stall_tip.price_zh, "1亿5000万");
-    assert_eq!(stall_tip.enchant_remaining_secs, Some(86_400 - 7_200));
     assert_eq!(buyer_money, 350_000_000);
-    assert_eq!(buyer.bag.equip_bag.len(), 1);
+    assert_eq!(seller_money, seller.gold + 150_000_000);
 
     // 8. World Boss contest: individual highest damage + rare mount affix upgrade!
     svc.record_boss_damage("boss_wudang", "齐天战神", 115_000)
@@ -351,6 +383,7 @@ fn e2e_title_collection_passive_stats_timed_expiry_and_wire_roundtrip() {
     // 2. Equip `tower_weekly_rank1` overhead via binary session action -> overhead updates, bonuses stay identical!
     let (st_eq, _) = svc.handle_session_action(
         &mut player,
+        test_items(),
         t0,
         xlqy3_shared::v3::codec::V3ActionKind::EquipTitle,
         "tower_weekly_rank1",
@@ -382,6 +415,7 @@ fn e2e_title_collection_passive_stats_timed_expiry_and_wire_roundtrip() {
     // 3. Hide overhead title ("") -> cosmetic cleared, passive bonuses 100% unchanged!
     let (st_hide, _) = svc.handle_session_action(
         &mut player,
+        test_items(),
         t0,
         xlqy3_shared::v3::codec::V3ActionKind::EquipTitle,
         "",
@@ -398,6 +432,7 @@ fn e2e_title_collection_passive_stats_timed_expiry_and_wire_roundtrip() {
     // 4. Re-equip timed `tower_weekly_rank1` and advance 7 days + 1s -> auto-expires!
     let _ = svc.handle_session_action(
         &mut player,
+        test_items(),
         t0,
         xlqy3_shared::v3::codec::V3ActionKind::EquipTitle,
         "tower_weekly_rank1",
@@ -454,30 +489,25 @@ fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
     damaged_divine.wear_max = 100;
     player.inventory.equip[0] = Some(damaged_divine);
 
-    // 1. Seed raw T1 mining materials + 藏珍阁 catalyst (`滤鼎催化液`) & `炼丹真火`
-    // Put catalysts ONLY in native `player.inventory.bag` (single copy — zero duplication!)
-    // to prove FilterPurify & AlchemyCraft atomically absorb from native bag.
-    let mut cat_slot = xlqy3_shared::models::ItemSlot::default();
-    cat_slot.name = "滤鼎催化液".into();
-    cat_slot.quantity = 10;
-    player.inventory.bag[0] = Some(cat_slot);
-    let mut fire_slot = xlqy3_shared::models::ItemSlot::default();
-    fire_slot.name = "炼丹真火".into();
-    fire_slot.quantity = 5;
-    player.inventory.bag[1] = Some(fire_slot);
-    {
-        let rec = svc.ensure_player_record(&player);
-        rec.bag.add_item("铁矿石", 10, 25, false, vec![]);
-        rec.bag.add_item("琥珀", 10, 10, false, vec![]);
-        rec.bag.add_item("龙筋", 10, 10, false, vec![]);
-        rec.bag.add_item("神阶灵砂", 10, 10, false, vec![]);
-        rec.bag.add_item("何首乌", 10, 10, false, vec![]);
-        rec.bag.add_item("五行精华", 10, 10, false, vec![]);
+    let items = test_items();
+    // 1. Seed raw T1 mining materials + 藏珍阁 catalyst (`滤鼎催化液`) & `炼丹真火` directly in world.bag!
+    for (name, qty) in [
+        ("滤鼎催化液", 10),
+        ("炼丹真火", 5),
+        ("铁矿石", 25),
+        ("琥珀", 10),
+        ("龙筋", 10),
+        ("神阶灵砂", 10),
+        ("何首乌", 10),
+        ("五行精华", 10),
+    ] {
+        world_bag::add_stack_to_bag_or_store(&mut player.inventory, items, name, qty, false);
     }
 
-    // 2. Instant 「灵气滤鼎」 (Seawater-Filter): 5 batches of T1->T2 ore -> produces 寒铁矿 + 凡阶灵砂 ×10!
+    // 2. Instant 「灵气滤鼎」 (Seawater-Filter): 5 batches of T1->T2 ore -> produces 寒铁矿 + 凡阶灵砂 ×5!
     let (st_filter, _) = svc.handle_session_action(
         &mut player,
+        items,
         now_ms,
         V3ActionKind::FilterPurify,
         "ore_1_2",
@@ -496,6 +526,7 @@ fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
     let gold_before_sand = player.gold;
     let (st_sand, _) = svc.handle_session_action(
         &mut player,
+        items,
         now_ms,
         V3ActionKind::FilterPurify,
         "sand_1_2",
@@ -512,6 +543,7 @@ fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
     // 3. Player Alchemy: craft T5 `补天修器包` (pure player-crafted, never sold in 藏珍阁) & `七彩金丹`!
     let (st_kit, _) = svc.handle_session_action(
         &mut player,
+        items,
         now_ms,
         V3ActionKind::AlchemyCraft,
         "repair_kit_t5",
@@ -526,6 +558,7 @@ fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
 
     let (st_pill, _) = svc.handle_session_action(
         &mut player,
+        items,
         now_ms,
         V3ActionKind::AlchemyCraft,
         "farm_t5",
@@ -542,6 +575,7 @@ fn e2e_treasury_filter_alchemy_material_repair_and_daily_caps() {
     let gold_before_repair = player.gold;
     let (st_rep, _) = svc.handle_session_action(
         &mut player,
+        items,
         now_ms,
         V3ActionKind::MaterialRepair,
         "all",
@@ -604,6 +638,7 @@ fn e2e_combat_power_map_difficulty_scaling_and_underpower_pressure() {
 
     let (st_low, _) = svc.handle_session_action(
         &mut starter,
+        test_items(),
         now_ms,
         V3ActionKind::Status,
         "",
@@ -643,6 +678,7 @@ fn e2e_combat_power_map_difficulty_scaling_and_underpower_pressure() {
     // 2. LandScrollTravel to 衡山山洞 teleports to entrance AND warns with 【战力警示】!
     let (st_tp, tp) = svc.handle_session_action(
         &mut starter,
+        test_items(),
         now_ms,
         V3ActionKind::LandScrollTravel,
         "衡山山洞",
@@ -686,50 +722,41 @@ fn xlqy3_single_equip_recycle_all_5_tiers_via_session_action() {
     player.gold = 500_000;
     svc.ensure_player_record(&player);
 
-    // Seed 5 equipment items covering ALL 5 tiers (凡器 / 法器 / 宝器 / 仙器 / 神器)
+    let items = test_items();
+    // Seed 5 equipment items covering ALL 5 tiers (凡器 / 法器 / 宝器 / 仙器 / 神器) directly in world.bag
     let tiers = [
-        (EquipTier::Mortal, "精铁长剑"),
-        (EquipTier::Spirit, "青云法袍"),
-        (EquipTier::Treasure, "寒玉宝冠"),
-        (EquipTier::Immortal, "九霄仙靴"),
-        (EquipTier::Divine, "太古神戒"),
+        (EquipTier::Mortal, "青锋剑"),
+        (EquipTier::Spirit, "青锋剑"),
+        (EquipTier::Treasure, "青锋剑"),
+        (EquipTier::Immortal, "青锋剑"),
+        (EquipTier::Divine, "青锋剑"),
     ];
-    let mut uids = Vec::new();
-    for (tier, eq_name) in tiers {
-        let uid = svc
-            .players
-            .get_mut(&player.name)
-            .unwrap()
-            .bag
-            .add_equipment(V3EquipmentItem {
-                item_uid: 0,
-                name: eq_name.into(),
-                slot_kind: 0,
-                tier,
-                level: 70,
-                enhance_stars: 0,
-                affixes: vec![V3Affix {
-                    id: "crit_rate".into(),
-                    label: "暴击率".into(),
-                    value: 6,
-                    unit: "%".into(),
-                    is_gold: true,
-                }],
-                temp_enchant: None,
-            });
-        uids.push((tier, eq_name, uid));
+    let mut slots = Vec::new();
+    for (idx, (tier, eq_name)) in tiers.into_iter().enumerate() {
+        let mut item = items.new_source_slot(eq_name, 1).unwrap();
+        item.item_class = tier as i32;
+        item.innate_affixes = vec![V3Affix {
+            id: "crit_rate".into(),
+            label: "暴击率".into(),
+            value: 6,
+            unit: "%".into(),
+            is_gold: true,
+        }];
+        player.inventory.bag[idx] = Some(item);
+        slots.push((tier, eq_name, idx as u16));
     }
 
-    // Recycle EACH equipment individually via V3ActionKind::OneClickRecycle with param_u64 = uid
-    for (tier, eq_name, uid) in uids {
+    // Recycle EACH equipment individually via V3ActionKind::OneClickRecycle with param_str = "bag:<slot>"
+    for (tier, eq_name, slot) in slots {
         let gold_before = player.gold;
         let numen_before = player.numen;
         let (st, _) = svc.handle_session_action(
             &mut player,
+            items,
             now_ms,
             V3ActionKind::OneClickRecycle,
-            "",
-            uid,
+            &format!("bag:{slot}"),
+            0,
             0,
             0,
             0,
@@ -761,30 +788,21 @@ fn xlqy3_single_equip_recycle_all_5_tiers_via_session_action() {
         }
     }
     assert!(
-        svc.players
-            .get(&player.name)
-            .unwrap()
+        player
+            .inventory
             .bag
-            .equip_bag
-            .is_empty(),
+            .iter()
+            .flatten()
+            .all(|it| it.kind > 6),
         "all 5 individually recycled equipments removed"
     );
     assert_eq!(
-        svc.players
-            .get(&player.name)
-            .unwrap()
-            .bag
-            .count_item("神器碎片"),
+        world_bag::count_bag_item(&player.inventory, "神器碎片"),
         0,
         "Divine single recycle must never credit retired 神器碎片"
     );
     assert!(
-        svc.players
-            .get(&player.name)
-            .unwrap()
-            .bag
-            .count_item("强化宝石碎片")
-            >= 1,
+        world_bag::count_bag_item(&player.inventory, "强化宝石碎片") >= 1,
         "Divine single recycle credited 强化宝石碎片"
     );
 }

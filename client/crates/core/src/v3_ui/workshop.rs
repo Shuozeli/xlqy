@@ -2,35 +2,32 @@
 //! `rewards/workshop_remote.rs`; no NPC is needed.
 
 use super::tables::GEM_RULES;
-use super::{V3ActionRequest, V3LiveState};
+use super::V3ActionRequest;
 use crate::equipment_progression::InlayStat;
 use crate::model::EquipSlot;
 use crate::world::{ItemInstance, WorldSnapshot};
 
-/// The chosen piece: worn, in the ordinary bag, or in 3.0's own bag.
+/// The chosen piece: worn or in the unified bag.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum WorkshopTarget {
     Equip(usize),
     Bag(usize),
-    V3Equip(u64),
 }
 
 impl WorkshopTarget {
-    /// How the server names the place; it cannot work on 3.0's own bag.
+    /// How the server names the place.
     pub fn wire_slot(self) -> Option<(&'static str, usize)> {
         match self {
             Self::Equip(idx) => Some(("equip", idx)),
             Self::Bag(idx) => Some(("bag", idx)),
-            Self::V3Equip(_) => None,
         }
     }
 
-    /// `equip:<n>`, `bag:<n>` or `v3:<uid>`, as a page names its rows.
+    /// `equip:<n>` or `bag:<n>`, as a page names its rows.
     pub fn key(self) -> String {
         match self {
             Self::Equip(idx) => format!("equip:{idx}"),
             Self::Bag(idx) => format!("bag:{idx}"),
-            Self::V3Equip(uid) => format!("v3:{uid}"),
         }
     }
 
@@ -39,18 +36,17 @@ impl WorkshopTarget {
         match kind {
             "equip" => at.parse().ok().map(Self::Equip),
             "bag" => at.parse().ok().map(Self::Bag),
-            "v3" => at.parse().ok().map(Self::V3Equip),
             _ => None,
         }
     }
 
-    /// `workshop:<op>:<place>`, or `None` for a piece the server cannot reach.
+    /// `workshop:<op>:<place>`.
     pub fn command(self, op: &str) -> Option<String> {
         self.wire_slot()
             .map(|(kind, idx)| format!("workshop:{op}:{kind}:{idx}"))
     }
 
-    /// The ordinary item there.
+    /// The item there.
     pub fn item(self, world: &WorldSnapshot) -> Option<&ItemInstance> {
         let (kind, idx) = self.wire_slot()?;
         let items = if kind == "equip" { &world.equip } else { &world.bag };
@@ -94,11 +90,8 @@ pub struct WorkshopRow {
     pub mount_tier: i64,
 }
 
-/// Everything one can work on: worn, carried, and the equipment of 3.0.
-pub fn workshop_rows(
-    world: Option<&WorldSnapshot>,
-    live: Option<&V3LiveState>,
-) -> Vec<WorkshopRow> {
+/// Everything one can work on: worn and carried in the unified bag.
+pub fn workshop_rows(world: Option<&WorldSnapshot>) -> Vec<WorkshopRow> {
     let row = |item: &ItemInstance, target, kind| WorkshopRow {
         target,
         kind,
@@ -128,16 +121,6 @@ pub fn workshop_rows(
             row(item, WorkshopTarget::Bag(item.i as usize), kind_of(item))
         }));
     }
-    let own = live.map_or(&[][..], |live| &live.equips);
-    rows.extend(own.iter().map(|piece| WorkshopRow {
-        target: WorkshopTarget::V3Equip(piece.item_uid),
-        kind: WorkshopKind::Gear,
-        name: piece.name.clone(),
-        tier: piece.tier,
-        star: piece.enhance_stars,
-        aptitude: 0,
-        mount_tier: 0,
-    }));
     rows
 }
 
@@ -145,15 +128,8 @@ pub fn workshop_rows(
 /// left.
 pub fn enchant_state(
     world: Option<&WorldSnapshot>,
-    live: Option<&V3LiveState>,
     target: WorkshopTarget,
 ) -> Option<(usize, Option<(String, u64)>)> {
-    if let WorkshopTarget::V3Equip(uid) = target {
-        let piece = live?.equips.iter().find(|piece| piece.item_uid == uid)?;
-        let label = piece.enchant_label.clone();
-        let now = label.map(|label| (label, piece.enchant_remaining_secs));
-        return Some((usize::from(piece.tier.min(4)), now));
-    }
     let item = target.item(world?)?;
     let secs = item.v3_enchant_remaining_secs;
     let now = (secs > 0).then(|| (item.v3_enchant_label.clone(), secs));
@@ -163,10 +139,6 @@ pub fn enchant_state(
 /// Put the enchantment on the chosen piece.
 pub fn enchant_request(target: WorkshopTarget, enchant: &str) -> V3ActionRequest {
     match target {
-        WorkshopTarget::V3Equip(item_uid) => V3ActionRequest::TempEnchant24h {
-            item_uid,
-            enchant_id: enchant.into(),
-        },
         WorkshopTarget::Equip(slot) => {
             V3ActionRequest::TempEnchantOrdinary(format!("{enchant}@equip:{slot}"))
         }
@@ -184,17 +156,16 @@ pub const APTITUDE_PCTS: [u8; 11] = [0, 3, 6, 9, 12, 15, 18, 22, 26, 30, 35];
 /// 坐骑灵羽 for each of a mount's ten 阶.
 pub const MOUNT_TIER_COSTS: [u16; 10] = [3, 5, 8, 10, 12, 15, 18, 21, 25, 30];
 
-/// How many of `name` the player carries, in both bags.
-pub fn count_item(world: Option<&WorldSnapshot>, live: Option<&V3LiveState>, name: &str) -> u64 {
-    let ordinary: u64 = world.map_or(0, |world| {
-        let named = world.bag.iter().filter(|item| item.name == name);
-        named.map(|item| item.qty.max(0) as u64).sum()
-    });
-    let own: u64 = live.map_or(0, |live| {
-        let named = live.items.iter().filter(|item| item.name == name);
-        named.map(|item| item.quantity).sum()
-    });
-    ordinary + own
+/// How many of `name` the player carries in the unified bag.
+pub fn count_item(world: Option<&WorldSnapshot>, name: &str) -> u64 {
+    world.map_or(0, |world| {
+        world
+            .bag
+            .iter()
+            .filter(|item| item.name == name)
+            .map(|item| item.qty.max(0) as u64)
+            .sum()
+    })
 }
 
 /// A gem a piece takes.

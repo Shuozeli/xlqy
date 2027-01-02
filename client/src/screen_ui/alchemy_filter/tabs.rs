@@ -24,7 +24,8 @@ pub(super) fn draw_filter_tab(
 ) {
     let (wx, wy, ww, _) = WINDOW;
     let s = frame.plane.scale;
-    let cat_cnt = count_item(world, live, CATALYST_ITEM);
+    let _ = live;
+    let cat_cnt = count_item(world, CATALYST_ITEM);
 
     // Family switcher + live catalyst count
     let families: [(u8, &str, &str); 4] = [
@@ -69,13 +70,13 @@ pub(super) fn draw_filter_tab(
             false,
         );
 
-        let have_in = count_item(world, live, r.input_item);
-        let have_out = count_item(world, live, r.output_item);
-        let have_sand = count_item(world, live, r.byproduct_sand);
+        let have_in = count_item(world, r.input_item);
+        let have_out = count_item(world, r.output_item);
+        let have_sand = count_item(world, r.byproduct_sand);
         let can_1 = have_in >= r.input_count
             && cat_cnt >= r.catalyst_count
             && r.extra_item
-                .map_or(true, |(ex, needed)| count_item(world, live, ex) >= needed);
+                .map_or(true, |(ex, needed)| count_item(world, ex) >= needed);
 
         glass::label(
             ui,
@@ -170,7 +171,7 @@ pub(super) fn draw_alchemy_tab(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
     world: Option<&WorldSnapshot>,
-    live: Option<&V3LiveState>,
+    _live: Option<&V3LiveState>,
     state: &mut V3HudState,
 ) {
     let (wx, wy, ww, _) = WINDOW;
@@ -265,7 +266,7 @@ pub(super) fn draw_alchemy_tab(
             .ingredients
             .iter()
             .map(|(nm, cnt)| {
-                let have = count_item(world, live, nm);
+                let have = count_item(world, nm);
                 format!("{} {have}/{cnt}", xlqy_core::i18n::display_name(nm))
             })
             .collect();
@@ -282,7 +283,7 @@ pub(super) fn draw_alchemy_tab(
         let can_craft = r
             .ingredients
             .iter()
-            .all(|(nm, cnt)| count_item(world, live, nm) >= *cnt);
+            .all(|(nm, cnt)| count_item(world, nm) >= *cnt);
         let bx = card.0 + card.2 - 126.0;
         let by = card.1 + (row_h - 24.0) * 0.5;
         let id1 = format!("v3.alchemy.craft1.{}", r.id);

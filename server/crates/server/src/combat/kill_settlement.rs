@@ -54,6 +54,7 @@ pub(super) async fn settle_npc_kill(
         source_script_before,
         mut source_outcome,
         v3_actor_notices,
+        v3_actor_inv_changed,
     ) = {
         let mut w = world.lease().await;
         let source_team_exp_limit = w.source_team_exp_limit;
@@ -134,6 +135,7 @@ pub(super) async fn settle_npc_kill(
                             fetch_on_kill: false,
                             script_operations: Vec::new(),
                             script_messages: Vec::new(),
+                            boss_items: Vec::new(),
                             message: String::new(),
                         }
                     });
@@ -296,6 +298,7 @@ pub(super) async fn settle_npc_kill(
         // only the owning authenticated sessions receive the resulting remote
         // operations after the actor commits.
         let mut v3_actor_notices = Vec::new();
+        let mut v3_actor_inv_changed = false;
         let v3_now_ms = w.simulation_clock.unix_time_ms();
         let mut script_players = w.online.clone();
         script_players.insert(player.name.clone(), player.clone());
@@ -306,17 +309,48 @@ pub(super) async fn settle_npc_kill(
                 .iter()
                 .map(|c| (c.player_name.clone(), c.damage.max(1) as u64))
                 .collect();
-            if let Some((owner, notice)) = w.v3.settle_live_world_boss_kill(
+            let items_cat = std::sync::Arc::clone(&w.data);
+            if let Some(settled) = w.v3.settle_live_world_boss_kill(
                 boss_id,
                 &npc_name,
                 &boss_contribs,
                 &|name| script_players.get(name).map(crate::v3_service::Wearer::from),
+                &items_cat.items,
                 v3_now_ms,
                 &mut *rng,
             ) {
-                w.send_system_near(&player.map, target_x, target_y, &notice);
-                if owner == player.name {
-                    v3_actor_notices.push(xlqy3_shared::chat_channel::system_text(notice));
+                w.send_system_near(&player.map, target_x, target_y, &settled.notice);
+                if settled.owner == player.name {
+                    if let Some(actor) = script_players.get_mut(&player.name) {
+                        if w.v3
+                            .deliver_boss_items(actor, &items_cat.items, settled.items)
+                        {
+                            v3_actor_inv_changed = true;
+                        }
+                    }
+                    v3_actor_notices.push(xlqy3_shared::chat_channel::system_text(settled.notice));
+                } else if !settled.items.is_empty() {
+                    rewards
+                        .entry(settled.owner.clone())
+                        .or_insert_with(|| crate::world::CombatReward {
+                            target_player: settled.owner.clone(),
+                            map_id: player.map.clone(),
+                            npc_name: npc_name.clone(),
+                            npc_class,
+                            pet_exp_calls: Vec::new(),
+                            exp: 0,
+                            numen: 0,
+                            favor: 0,
+                            honor: 0,
+                            kill_credit: false,
+                            fetch_on_kill: false,
+                            script_operations: Vec::new(),
+                            script_messages: Vec::new(),
+                            boss_items: Vec::new(),
+                            message: String::new(),
+                        })
+                        .boss_items
+                        .extend(settled.items);
                 }
             }
             if let Some(actor) = script_players.get_mut(&player.name) {
@@ -336,14 +370,20 @@ pub(super) async fn settle_npc_kill(
             if reward.kill_credit {
                 let _ = crate::task_objectives::record_kill(&reward.npc_name, target);
                 if reward.target_player == player.name {
-                    if let Some(notice) = w.v3.on_live_monster_kill_notice(
+                    let items_cat = std::sync::Arc::clone(&w.data);
+                    let (notice, inv_changed) = w.v3.on_live_monster_kill_notice(
                         target,
+                        &items_cat.items,
                         &reward.map_id,
                         &reward.npc_name,
                         reward.npc_class,
                         v3_now_ms,
                         &mut *rng,
-                    ) {
+                    );
+                    if inv_changed {
+                        v3_actor_inv_changed = true;
+                    }
+                    if let Some(notice) = notice {
                         v3_actor_notices.push(notice);
                     }
                 }
@@ -469,6 +509,7 @@ pub(super) async fn settle_npc_kill(
                     fetch_on_kill: false,
                     script_operations: Vec::new(),
                     script_messages: Vec::new(),
+                    boss_items: Vec::new(),
                     message: String::new(),
                 })
                 .script_operations
@@ -494,6 +535,7 @@ pub(super) async fn settle_npc_kill(
                     fetch_on_kill: false,
                     script_operations: Vec::new(),
                     script_messages: Vec::new(),
+                    boss_items: Vec::new(),
                     message: String::new(),
                 })
                 .script_messages
@@ -511,6 +553,7 @@ pub(super) async fn settle_npc_kill(
             source_script_before,
             source_outcome,
             v3_actor_notices,
+            v3_actor_inv_changed,
         )
     };
     crate::session::world_job::run(world, player, |job_world, job_player| {
@@ -610,12 +653,14 @@ pub(super) async fn settle_npc_kill(
             });
         }
     }
-    if actor_operations.iter().any(|operation| {
-        matches!(
-            operation,
-            crate::death_scripts::SourcePlayerOperation::GiveItem(_)
-        )
-    }) {
+    if v3_actor_inv_changed
+        || actor_operations.iter().any(|operation| {
+            matches!(
+                operation,
+                crate::death_scripts::SourcePlayerOperation::GiveItem(_)
+            )
+        })
+    {
         direct_events.push(S2cMsg::Inventory {
             inv: player.inventory.clone(),
             gold: player.gold,

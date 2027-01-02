@@ -7,7 +7,7 @@ use super::*;
 use crate::equipment_progression::classes;
 use crate::items::ItemCatalogue;
 use xlqy3_shared::models::ItemSlot;
-use xlqy3_shared::v3::bag::MountMake;
+use xlqy3_shared::v3::bag::{MountMake, V3InfiniteBag};
 use xlqy3_shared::v3::equipment::V3Affix;
 use xlqy3_shared::v3::world_boss::{
     format_mount_boss_announcement, next_mount_boss_ms, roll_mount_boss_loot,
@@ -144,7 +144,9 @@ impl V3RuntimeService {
         Ok(BossKillOutcome::Mount { owner, loot })
     }
 
-    /// Puts `loot` into the winner's 3.0 bag, wherever he is, and says so.
+    /// Settle a mount boss kill: returns `BossSettlement` with `ItemSlot`s for
+    /// online winners or stores into drain-only `rec.bag` for offline winners.
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn settle_mount_boss<R: Rng + ?Sized>(
         &mut self,
         boss_id: &str,
@@ -152,8 +154,10 @@ impl V3RuntimeService {
         owner: String,
         loot: MountBossLoot,
         wearer: Option<Wearer>,
+        is_online: bool,
+        catalogue: &ItemCatalogue,
         rng: &mut R,
-    ) -> (String, String) {
+    ) -> BossSettlement {
         let cfg = v3_config::current();
         let mut declared = cfg.world_bosses.mount_bosses.iter();
         let levels = declared
@@ -162,6 +166,7 @@ impl V3RuntimeService {
         let mount = self.gear.mount(wearer, levels, rng).map(str::to_owned);
         let rec = self.ensure_record_by_name(&owner);
         let mut labels = Vec::new();
+        let mut delivered = Vec::new();
         match mount {
             Some(mount) => {
                 labels.push(xlqy3_shared::tr!(
@@ -170,7 +175,21 @@ impl V3RuntimeService {
                     mount,
                     loot.affixes.len()
                 ));
-                give_mount(&mut rec.bag, &mount, loot.tier, loot.affixes, rng);
+                if is_online {
+                    if let Some((slot, _make)) = world_bag::make_boss_mount_slot(
+                        catalogue,
+                        &mount,
+                        loot.tier,
+                        loot.affixes.clone(),
+                        rng,
+                    ) {
+                        delivered.push(slot);
+                    } else {
+                        give_mount(&mut rec.bag, &mount, loot.tier, loot.affixes, rng);
+                    }
+                } else {
+                    give_mount(&mut rec.bag, &mount, loot.tier, loot.affixes, rng);
+                }
             }
             None => tracing::error!(
                 boss = boss_id,
@@ -180,7 +199,15 @@ impl V3RuntimeService {
         if loot.feathers > 0 {
             labels.push(format!("{FEATHER}×{}", loot.feathers));
             let count = u64::from(loot.feathers);
-            rec.bag.add_item(FEATHER, 0, count, false, Vec::new());
+            if is_online {
+                if let Ok(slot) = catalogue.new_source_slot(FEATHER, loot.feathers as u16) {
+                    delivered.push(slot);
+                } else {
+                    rec.bag.add_item(FEATHER, 0, count, false, Vec::new());
+                }
+            } else {
+                rec.bag.add_item(FEATHER, 0, count, false, Vec::new());
+            }
         }
         let snapshot = rec.clone();
         self.unsaved.record(&snapshot);
@@ -190,7 +217,11 @@ impl V3RuntimeService {
             boss_name,
             labels.join(" + ")
         );
-        (owner, notice)
+        BossSettlement {
+            owner,
+            notice,
+            items: delivered,
+        }
     }
 }
 

@@ -1,16 +1,12 @@
 #![cfg(test)]
 use super::*;
 use bevy_egui::egui;
-use xlqy_core::v3_ui::{
-    UiAffixLine, UiEquipEntry, UiStackEntry, V3ActionRequest, V3ItemCategory, V3LiveState,
-};
+use xlqy_core::v3_ui::{V3ActionRequest, V3ItemCategory};
 use xlqy_core::{
     EquipSlot, ItemDef, ItemInstance, ItemKind, ItemMenuState, SlotRef, UiEvent, UiModel,
     WindowId, WindowState, WorldSnapshot,
 };
 use xlqy_testkit::UiRenderTree;
-
-use crate::screen_ui::v3_panels::{V3BagContextMenu, V3BagMenuTarget};
 
 fn lock_v3_inbox() -> std::sync::MutexGuard<'static, ()> {
     crate::runtime::inbox::v3::test_lock()
@@ -135,7 +131,8 @@ fn classic_scale_unified_bag_layout_clean_empty_state_and_zero_forbidden_copy() 
 
     let (trace, _) = render_inventory(&empty_world, &assets, &mut v3);
 
-    assert_eq!(text_of(&trace, "inventory.vault"), "正在同步百宝囊");
+    assert_eq!(text_of(&trace, "inventory.places.name"), "背包");
+    assert_eq!(text_of(&trace, "inventory.places"), "0/1000");
 
     // Essential semantic controls exist; retired dual tabs & 整理 do not!
     for id in [
@@ -413,70 +410,38 @@ fn with_used_places(used: i64) -> WorldSnapshot {
     WorldSnapshot { bag: (0..used).map(item).collect(), ..Default::default() }
 }
 
-/// 3.0's own bag with this many pieces.
-fn with_pieces(pieces: u64) -> V3LiveState {
-    let piece = |item_uid| UiEquipEntry { item_uid, name: "九霄仙剑".into(), tier: 3, ..Default::default() };
-    V3LiveState { equips: (1..=pieces).map(piece).collect(), ..Default::default() }
-}
-
 fn interaction_of(trace: &UiRenderTree, id: &str) -> Option<String> {
     let node = trace.nodes.iter().find(|node| node.id == id);
     node.unwrap_or_else(|| panic!("no {id}")).interaction.clone()
 }
 
 #[test]
-fn mixed_bag_totals_do_not_change_when_search_hides_the_items() {
+fn bag_totals_do_not_change_when_search_hides_the_items() {
     let _guard = lock_v3_inbox();
-    crate::runtime::inbox::v3::set_for_test(with_pieces(24));
+    crate::runtime::inbox::v3::reset();
     let (bag, assets) = (with_used_places(179), ScreenAssets::default());
     let mut v3 = V3HudState::default();
     for keyword in ["", "不存在的装备"] {
         v3.item_keyword = keyword.into();
         let (page, _) = render_inventory(&bag, &assets, &mut v3);
-        assert_eq!(text_of(&page, "inventory.places.name"), "普通背包");
+        assert_eq!(text_of(&page, "inventory.places.name"), "背包");
         assert_eq!(text_of(&page, "inventory.places"), "179/1000");
-        assert_eq!(text_of(&page, "inventory.vault"), "百宝囊不占普通背包格 · 装备 24 件");
     }
 }
 
 #[test]
-fn the_page_after_the_ordinary_bag_does_not_look_like_free_places() {
-    // Arrange
+fn the_pages_of_the_bag_show_its_free_places() {
     let _guard = lock_v3_inbox();
-    crate::runtime::inbox::v3::set_for_test(with_pieces(4));
-    let (full, assets) = (with_used_places(1000), ScreenAssets::default());
-    let mut v3 = V3HudState {
-        item_bag_page: 25,
-        ..Default::default()
-    };
-
-    // Act
-    let (page, _) = render_inventory(&full, &assets, &mut v3);
-
-    // Assert
-    assert_eq!(text_of(&page, "inventory.places"), "1000/1000");
-    assert_eq!(text_of(&page, "inventory.own-bag"), "这里是百宝囊，不是普通背包的空格");
-    assert_eq!(interaction_of(&page, "inventory.bag.empty.4").as_deref(), Some("not_a_place"));
-    assert_eq!(interaction_of(&page, "inventory.equip.slot.3").as_deref(), Some("v3_equip_tile"));
-}
-
-#[test]
-fn the_pages_of_the_ordinary_bag_show_its_free_places() {
-    // Arrange: the pieces lie in free cells of the last page.
-    let _guard = lock_v3_inbox();
-    crate::runtime::inbox::v3::set_for_test(with_pieces(4));
+    crate::runtime::inbox::v3::reset();
     let (bag, assets) = (with_used_places(970), ScreenAssets::default());
     let mut v3 = V3HudState {
         item_bag_page: 24,
         ..Default::default()
     };
 
-    // Act
     let (page, _) = render_inventory(&bag, &assets, &mut v3);
 
-    // Assert
     assert_eq!(text_of(&page, "inventory.places"), "970/1000");
-    assert!(!page.nodes.iter().any(|node| node.id == "inventory.own-bag"));
     assert_eq!(click_cell(&bag, &mut v3, 39, true), ["place 999"]);
     let free = interaction_of(&page, "inventory.bag.999");
     assert_eq!(free.as_deref(), Some("empty_bag_drop_target"));
@@ -516,105 +481,14 @@ fn click_cell(world: &WorldSnapshot, v3: &mut V3HudState, cell: usize, carrying:
 }
 
 #[test]
-fn a_cell_after_a_full_ordinary_bag_takes_nothing_and_says_why() {
-    // Arrange
-    let _guard = lock_v3_inbox();
-    crate::runtime::inbox::v3::set_for_test(with_pieces(4));
-    let full = with_used_places(1000);
-    let mut v3 = V3HudState {
-        item_bag_page: 25,
-        ..Default::default()
-    };
-
-    // Act
-    let [empty_hand, on_a_cell, on_a_piece] =
-        [(20, false), (20, true), (1, true)].map(|(cell, carrying)| click_cell(&full, &mut v3, cell, carrying));
-
-    // Assert: before, the first place of the bag was clicked instead.
-    let full_bag = "普通背包已满（1000/1000），请先腾出一格";
-    assert_eq!(empty_hand, [""; 0]);
-    assert_eq!(on_a_cell, [full_bag]);
-    assert_eq!(on_a_piece, [full_bag]);
-}
-
-#[test]
-fn a_cell_after_the_ordinary_bag_puts_things_into_its_free_place() {
-    // Arrange: one place is free, and the pieces fill it and a page of their own.
-    let _guard = lock_v3_inbox();
-    crate::runtime::inbox::v3::set_for_test(with_pieces(4));
-    let mut bag = with_used_places(1000);
-    bag.bag.remove(95);
-    let mut v3 = V3HudState {
-        item_bag_page: 25,
-        ..Default::default()
-    };
-
-    // Act
-    let events = click_cell(&bag, &mut v3, 20, true);
-
-    // Assert
-    assert_eq!(events, ["place 95"]);
-}
-
-/// The texts of the right-click menu of an entry of 3.0's own bag.
-fn v3_menu_texts(world: &WorldSnapshot, target: V3BagMenuTarget) -> Vec<String> {
-    let context = egui::Context::default();
-    let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
-    let plane = SourcePlane::from_viewport(bounds);
-    let mut v3 = V3HudState {
-        v3_bag_menu: Some(V3BagContextMenu { x: 520.0, y: 220.0, target }),
-        ..Default::default()
-    };
-    let mut trace = UiRenderTree::default();
-    let _ = context.run_ui(
-        egui::RawInput { screen_rect: Some(bounds), ..Default::default() },
-        |_| {
-            let (mut rects, mut events) = (Vec::new(), Vec::new());
-            view::draw_v3_bag_menu(&context, world, plane, &mut v3, &mut rects, &mut events, &mut trace);
-        },
-    );
-    all_painted_text(&trace)
-}
-
-#[test]
-fn v3_menu_unifies_equip_verb_and_omits_duplicate_bag_capacity_line() {
-    // Arrange
-    let piece = V3BagMenuTarget::V3Equip { item_uid: 7, name: "九霄仙剑".into() };
-    let stack = |name: &str, category| V3BagMenuTarget::V3Stack { item_uid: 8, name: name.into(), category };
-    let pet = stack("冬之仙子", V3ItemCategory::PetsMounts);
-    let ore = stack("铁矿石", V3ItemCategory::Materials);
-
-    // Act
-    let texts = [(1000, piece), (13, pet), (13, ore)]
-        .map(|(used, target)| v3_menu_texts(&with_used_places(used), target));
-
-    // Assert: unified 「装备」 verb and no duplicate 「普通背包 x/1000」 footer row.
-    assert_eq!(
-        texts[0],
-        vec!["装备", "去工坊附魔", "摆摊", "回收", "展示"],
-        "{texts:?}"
-    );
-    for lines in &texts {
-        assert!(
-            !lines.iter().any(|text| text.starts_with("普通背包")),
-            "duplicate capacity line must not appear in context menu: {lines:?}"
-        );
-        assert!(
-            !lines.iter().any(|text| text == "穿戴"),
-            "equipment verb must be unified as 装备: {lines:?}"
-        );
-    }
-}
-
-#[test]
-fn native_equip_and_v3_equip_menus_share_width_hide_dead_rows_and_are_mutually_exclusive() {
+fn native_equip_menu_hides_dead_rows_and_recycles_bag_slot_directly() {
     let mut world = WorldSnapshot::default();
     world.bag.push(xlqy_core::ItemInstance {
         i: 2,
         name: "紫金神盔".into(),
         qty: 1,
         equippable: true,
-        equip_slot: 1,
+        equip_slot: 0,
         ..Default::default()
     });
     let menu = xlqy_core::ItemMenuView {
@@ -670,48 +544,9 @@ fn native_equip_and_v3_equip_menus_share_width_hide_dead_rows_and_are_mutually_e
         .and_then(|n| n.rect)
         .expect("native panel rect")
         .width;
-
-    // V3Equip menu matches the exact same 98px width.
-    v3.v3_bag_menu = Some(crate::screen_ui::v3_panels::V3BagContextMenu {
-        x: 540.0,
-        y: 360.0,
-        target: V3BagMenuTarget::V3Equip {
-            item_uid: 99,
-            name: "九霄仙剑".into(),
-        },
-    });
-    let mut v3_trace = UiRenderTree::default();
-    let _ = ctx.run_ui(
-        egui::RawInput {
-            screen_rect: Some(bounds),
-            ..Default::default()
-        },
-        |_| {
-            let mut interactive = Vec::new();
-            view::draw_v3_bag_menu(
-                &ctx,
-                &world,
-                plane,
-                &mut v3,
-                &mut interactive,
-                &mut native_events,
-                &mut v3_trace,
-            );
-        },
-    );
-    let v3_panel_w = v3_trace
-        .nodes
-        .iter()
-        .find(|n| n.id == "inventory.v3-menu")
-        .and_then(|n| n.rect)
-        .expect("v3 panel rect")
-        .width;
-    assert_eq!(native_panel_w, v3_panel_w);
     assert_eq!(native_panel_w, 9800);
-    // Opaque backing (alpha = 255) prevents bleed-through over bright gold text.
     assert_eq!(view::MENU_BG.a(), 255);
 
-    // Clicking 「摆摊」 and 「回收」 on native equip emits VendingSeller / EquipmentRecycle(Open) + CloseItemMenu.
     let click_native_row = |row_id: &str| -> Vec<UiEvent> {
         let mut v3_local = V3HudState::default();
         let rect = native_trace
@@ -765,221 +600,10 @@ fn native_equip_and_v3_equip_menus_share_width_hide_dead_rows_and_are_mutually_e
         .any(|e| matches!(e, UiEvent::OpenWindow(WindowId::VendingSeller))));
     assert!(stall_evs.iter().any(|e| matches!(e, UiEvent::CloseItemMenu)));
     let recycle_evs = click_native_row("inventory.item-menu.recycle");
-    assert!(recycle_evs.iter().any(|e| matches!(
-        e,
-        UiEvent::EquipmentRecycle(xlqy_core::equipment_recycle::EquipmentRecycleUiEvent::Open)
-    )));
+    assert!(recycle_evs
+        .iter()
+        .any(|e| matches!(e, UiEvent::V3Action(V3ActionRequest::RecycleBagSlot(2)))));
     assert!(recycle_evs.iter().any(|e| matches!(e, UiEvent::CloseItemMenu)));
-
-    // Strict mutual exclusion: while v3_bag_menu is Some, draw_menu_with_v3 renders nothing.
-    let mut suppressed_trace = UiRenderTree::default();
-    let _ = ctx.run_ui(
-        egui::RawInput {
-            screen_rect: Some(bounds),
-            ..Default::default()
-        },
-        |_| {
-            let mut interactive = Vec::new();
-            draw_menu_with_v3(
-                &ctx,
-                plane,
-                &menu,
-                Some(&world),
-                Some(&mut v3),
-                &mut interactive,
-                &mut native_events,
-                &mut suppressed_trace,
-            );
-        },
-    );
-    assert!(suppressed_trace.nodes.is_empty());
-}
-
-#[test]
-fn v3_equip_right_click_menu_and_secret_realm_scroll_click_work_in_unified_bag() {
-    let _guard = lock_v3_inbox();
-    crate::runtime::inbox::v3::reset();
-    let assets = ScreenAssets::default();
-    let empty_world = WorldSnapshot::default();
-    crate::runtime::inbox::v3::set_for_test(V3LiveState {
-        equips: vec![UiEquipEntry {
-            item_uid: 777,
-            name: "九霄仙剑".into(),
-            slot_kind: 7,
-            tier: 3,
-            level: 70,
-            enhance_stars: 0,
-            affixes: vec![UiAffixLine {
-                id: "crit".into(),
-                label: "暴击率".into(),
-                value: 8,
-                unit: "%".into(),
-                is_gold: true,
-            }],
-            enchant_label: None,
-            enchant_remaining_secs: 0,
-        }],
-        items: vec![
-            UiStackEntry {
-                item_uid: 801,
-                name: "秘境卷轴".into(),
-                category: V3ItemCategory::ScrollsTokens,
-                quantity: 1,
-                mount_affixes: vec![],
-            },
-            UiStackEntry {
-                item_uid: 802,
-                name: "天兽令".into(),
-                category: V3ItemCategory::ScrollsTokens,
-                quantity: 5,
-                mount_affixes: vec![],
-            },
-        ],
-        ..Default::default()
-    });
-
-    let mut v3 = V3HudState::default();
-    let ctx = egui::Context::default();
-    let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
-    let plane = SourcePlane::from_viewport(bounds);
-    let view_state = xlqy_core::build_view(&model(false, &empty_world), &empty_world);
-    let inv = view_state.inventory.as_ref().unwrap();
-
-    // Right-click slot 0 (九霄仙剑) -> opens V3BagContextMenu!
-    let c0 = layout::bag(0);
-    let p0 = egui::pos2(c0.0 + c0.2 * 0.5, c0.1 + c0.3 * 0.5);
-    let mut events = Vec::new();
-    for step in [None, Some(true), Some(false)] {
-        let mut trace = UiRenderTree::default();
-        let mut evs = vec![egui::Event::PointerMoved(p0)];
-        if let Some(pressed) = step {
-            evs.push(egui::Event::PointerButton {
-                pos: p0,
-                button: egui::PointerButton::Secondary,
-                pressed,
-                modifiers: egui::Modifiers::NONE,
-            });
-        }
-        let _ = ctx.run_ui(
-            egui::RawInput {
-                screen_rect: Some(bounds),
-                events: evs,
-                ..Default::default()
-            },
-            |ui| {
-                let mut interactive = Vec::new();
-                let mut frame = ScreenFrame::new(plane, &mut interactive, &mut events, &mut trace);
-                view::draw(ui, &mut frame, &assets, &empty_world, inv, false, false, &mut v3);
-            },
-        );
-    }
-    assert!(
-        v3.v3_bag_menu.is_some(),
-        "right-clicking V3 equipment must open V3BagContextMenu"
-    );
-
-    let full_bag = with_used_places(1000);
-    // Render the context menu (穿戴/附魔/摆摊/回收; 升品 removed in 3.0) and click row 3 (回收) -> emits RecycleSingleEquip(777)!
-    let mut menu_trace = UiRenderTree::default();
-    let _ = ctx.run_ui(
-        egui::RawInput {
-            screen_rect: Some(bounds),
-            ..Default::default()
-        },
-        |_| {
-            let mut interactive = Vec::new();
-            view::draw_v3_bag_menu(&ctx, &full_bag, plane, &mut v3, &mut interactive, &mut events, &mut menu_trace);
-        },
-    );
-    assert!(
-        !all_painted_text(&menu_trace).iter().any(|t| t == "升品"),
-        "XLQY 3.0 bag context menu must not offer retired 升品 action"
-    );
-    let recycle_rect = menu_trace
-        .nodes
-        .iter()
-        .find(|n| n.id == "inventory.v3-menu.action.3")
-        .and_then(|n| n.rect)
-        .expect("missing 回收 menu action");
-    let rp = egui::pos2(
-        (recycle_rect.x as f32 + recycle_rect.width as f32 * 0.5) / 100.0,
-        (recycle_rect.y as f32 + recycle_rect.height as f32 * 0.5) / 100.0,
-    );
-    for step in [None, Some(true), Some(false)] {
-        let mut tr = UiRenderTree::default();
-        let mut evs = vec![egui::Event::PointerMoved(rp)];
-        if let Some(pressed) = step {
-            evs.push(egui::Event::PointerButton {
-                pos: rp,
-                button: egui::PointerButton::Primary,
-                pressed,
-                modifiers: egui::Modifiers::NONE,
-            });
-        }
-        let _ = ctx.run_ui(
-            egui::RawInput {
-                screen_rect: Some(bounds),
-                events: evs,
-                ..Default::default()
-            },
-            |_| {
-                let mut interactive = Vec::new();
-                view::draw_v3_bag_menu(&ctx, &full_bag, plane, &mut v3, &mut interactive, &mut events, &mut tr);
-            },
-        );
-    }
-    assert!(
-        events
-            .iter()
-            .any(|e| matches!(e, UiEvent::V3Action(V3ActionRequest::RecycleSingleEquip(777)))),
-        "clicking 回收 in right-click menu must emit RecycleSingleEquip(777)"
-    );
-    assert!(v3.v3_bag_menu.is_none());
-
-    // Left-clicking 秘境卷轴 (slot 2, after 九霄仙剑 & 天兽令 or slot 1) opens Secret Realm sheet!
-    let (tr_items, _) = render_inventory(&empty_world, &assets, &mut v3);
-    let scroll_rect = tr_items
-        .nodes
-        .iter()
-        .find(|n| {
-            n.id.starts_with("inventory.v3_stack.")
-                && n.paint.iter().any(|p| matches!(p, xlqy_testkit::UiPaintTrace::Text { value, .. } if value == "秘境卷轴"))
-        })
-        .and_then(|n| n.rect)
-        .expect("秘境卷轴 tile must render in unified bag");
-    let sp = egui::pos2(
-        (scroll_rect.x as f32 + scroll_rect.width as f32 * 0.5) / 100.0,
-        (scroll_rect.y as f32 + scroll_rect.height as f32 * 0.5) / 100.0,
-    );
-    for step in [None, Some(true), Some(false)] {
-        let mut tr = UiRenderTree::default();
-        let mut evs = vec![egui::Event::PointerMoved(sp)];
-        if let Some(pressed) = step {
-            evs.push(egui::Event::PointerButton {
-                pos: sp,
-                button: egui::PointerButton::Primary,
-                pressed,
-                modifiers: egui::Modifiers::NONE,
-            });
-        }
-        let _ = ctx.run_ui(
-            egui::RawInput {
-                screen_rect: Some(bounds),
-                events: evs,
-                ..Default::default()
-            },
-            |ui| {
-                let mut interactive = Vec::new();
-                let mut frame = ScreenFrame::new(plane, &mut interactive, &mut events, &mut tr);
-                view::draw(ui, &mut frame, &assets, &empty_world, inv, false, false, &mut v3);
-            },
-        );
-    }
-    assert!(
-        v3.secret_realm_open,
-        "clicking 秘境卷轴 in bag must open secret realm sheet"
-    );
-    crate::runtime::inbox::v3::reset();
 }
 
 #[test]
@@ -1415,7 +1039,7 @@ fn hovering_a_dropped_piece_shows_its_base_attributes() {
     // Arrange
     let _guard = lock_v3_inbox();
     crate::runtime::inbox::v3::reset();
-    let world = WorldSnapshot {
+    let mut world = WorldSnapshot {
         item_defs: vec![ItemDef {
             definition_id: "item/staff".into(),
             name: "寒戈杖".into(),
@@ -1432,20 +1056,16 @@ fn hovering_a_dropped_piece_shows_its_base_attributes() {
         .into(),
         ..Default::default()
     };
-    crate::runtime::inbox::v3::set_for_test(V3LiveState {
-        equips: vec![UiEquipEntry {
-            item_uid: 7,
-            name: "寒戈杖".into(),
-            level: 60,
-            affixes: vec![UiAffixLine {
-                id: "lifesteal".into(),
-                label: "攻击吸血 +6%".into(),
-                value: 6,
-                unit: String::new(),
-                is_gold: false,
-            }],
-            ..Default::default()
-        }],
+    world.bag.push(ItemInstance {
+        i: 0,
+        definition_id: "item/staff".into(),
+        name: "寒戈杖".into(),
+        qty: 1,
+        equippable: true,
+        equip_slot: 6,
+        item_class: 0,
+        quality: 100,
+        v3_innate_affixes: vec!["天生：攻击吸血 +6%".into()],
         ..Default::default()
     });
     let context = egui::Context::default();
@@ -1474,19 +1094,9 @@ fn hovering_a_dropped_piece_shows_its_base_attributes() {
     crate::runtime::inbox::v3::reset();
 
     // Assert
-    let card = trace.nodes.iter().find(|node| node.id == "inventory.hover_card");
-    let shown: Vec<&str> = card
-        .expect("a hovered piece has a card")
-        .paint
-        .iter()
-        .filter_map(|paint| match paint {
-            xlqy_testkit::UiPaintTrace::Text { value, .. } => Some(value.as_str()),
-            _ => None,
-        })
-        .collect();
-    println!("the card: {shown:#?}");
-    for line in ["需要等级 60", "增加物攻 140", "增加法攻 56"] {
-        assert!(shown.contains(&line), "no {line} in {shown:?}");
+    let shown = all_painted_text(&trace);
+    for line in ["需要等级 60", "增加物攻", "增加法攻"] {
+        assert!(shown.iter().any(|s| s.contains(line)), "no {line} in {shown:?}");
     }
     assert!(shown.iter().any(|line| line.contains("攻击吸血 +6%")), "{shown:?}");
 }

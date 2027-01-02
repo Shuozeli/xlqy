@@ -454,7 +454,10 @@ async fn swept_floors_are_paid_one_by_one_and_count_in_the_ranking() {
         (NAME, 2)
     );
     assert_eq!(scene.player.gold - gold, 18_000 + 21_000);
-    assert_eq!(world.v3.players[NAME].bag.count_item("强化宝石"), 2);
+    assert_eq!(
+        crate::v3_service::world_bag::count_bag_item(&scene.player.inventory, "强化宝石"),
+        2
+    );
     let page = instance::tower_ranking_in(&world);
     assert_eq!(page.len(), 1);
     assert_eq!(page[0].item0, NAME);

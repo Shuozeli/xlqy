@@ -30,6 +30,8 @@ pub(crate) fn is_recyclable(item: &ItemSlot, today: i32) -> bool {
         && item.inlay_stacks.is_empty()
         && item.refine_lines.is_empty()
         && item.mount_tier == 0
+        && !item.innate_affixes.iter().any(|a| a.is_gold)
+        && item.v3_enchant_expires_ms == 0
         && !crate::inventory::is_expired(item, today)
 }
 

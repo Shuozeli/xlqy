@@ -45,7 +45,6 @@ export interface Sheet {
   readonly attributes: readonly StatRow[];
   readonly equipment: readonly ItemRow[];
   readonly bag: readonly ItemRow[];
-  readonly vaultEquipmentCount: number | undefined;
   readonly warehouse: readonly ItemRow[];
   readonly friends: readonly FriendRow[];
   /** PK 模式 0 和平 / 1 切磋 / 2 仇杀 and its label. */
@@ -115,7 +114,6 @@ function sheet(value: SheetView): Sheet {
     attributes: s.attributes.map((row) => take(row, (r) => ({ label: r.label, value: r.value }))),
     equipment: s.equipment.map(item),
     bag: s.bag.map(item),
-    vaultEquipmentCount: s.vault_equipment_count,
     warehouse: s.warehouse.map(item),
     friends: s.friends.map((row) => take(row, (r) => ({ name: r.name, presence: r.presence }))),
     pkMode: s.pk_mode,

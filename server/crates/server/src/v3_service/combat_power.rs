@@ -108,17 +108,6 @@ pub fn compute_player_combat_power(
         }
     }
 
-    // Include V3 infinite bag active enchants if equipped slot mirrors haven't synced yet.
-    if let Some(r) = rec {
-        let bag_enchants = r
-            .bag
-            .equip_bag
-            .iter()
-            .filter(|e| e.temp_enchant.as_ref().is_some_and(|t| t.is_active(now_ms)))
-            .count() as u32;
-        active_24h_enchants = active_24h_enchants.max(bag_enchants.min(4));
-    }
-
     let title_owned = rec.map_or(0, |r| r.titles.owned.len() as u64);
     let title_score = title_owned * 280
         + (player.title_bonuses.attack_pct.max(0.0) * 180.0) as u64

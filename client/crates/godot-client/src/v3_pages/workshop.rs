@@ -66,16 +66,14 @@ impl Workshop {
         }
     }
 
-    /// What the list of this tab offers. A piece of 3.0 can only be enchanted.
+    /// What the list of this tab offers.
     fn rows(&self, seen: Seen) -> Vec<WorkshopRow> {
-        let mut rows = workshop_rows(Some(seen.world), seen.live);
+        let mut rows = workshop_rows(Some(seen.world));
         rows.retain(|row| match (self.tab, row.kind) {
             ("pet", WorkshopKind::Gear) => false,
             ("pet", WorkshopKind::Pet) => self.pet_filter != 2,
             ("pet", WorkshopKind::Mount) => self.pet_filter != 1,
-            (tab, WorkshopKind::Gear) => {
-                tab == "enchant" || !matches!(row.target, WorkshopTarget::V3Equip(_))
-            }
+            (_, WorkshopKind::Gear) => true,
             _ => false,
         });
         rows
@@ -216,7 +214,6 @@ fn note_of(row: &WorkshopRow) -> String {
         (WorkshopTarget::Equip(_), WorkshopKind::Mount) => tr!("骑乘"),
         (WorkshopTarget::Equip(_), _) => tr!("已穿"),
         (WorkshopTarget::Bag(_), _) => tr!("背包"),
-        (WorkshopTarget::V3Equip(_), _) => tr!("词条"),
     };
     if row.kind == WorkshopKind::Mount {
         format!("{place} · {}", tr!("{}阶坐骑", row.mount_tier))
@@ -307,7 +304,7 @@ fn enhance_card(page: &mut Page, seen: Seen, item: &ItemInstance, forge: &Forge)
 }
 
 fn enchant_page(page: &mut Page, seen: Seen, row: &WorkshopRow) {
-    let Some((tier, active)) = enchant_state(Some(seen.world), seen.live, row.target) else {
+    let Some((tier, active)) = enchant_state(Some(seen.world), row.target) else {
         return;
     };
     page.line(display_name(&row.name), tier_tone(row.tier));

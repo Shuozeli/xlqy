@@ -47,11 +47,6 @@ pub fn project_app(client: &WebClient) -> AppView {
             .filter(|_| in_world)
             .map(|world| {
                 let mut sheet = project_sheet_localized(world, client.display_names());
-                sheet.vault_equipment_count = client
-                    .game()
-                    .v3
-                    .as_ref()
-                    .and_then(|live| u32::try_from(live.equips.len()).ok());
                 sheet.logout_countdown = client.game().logout_countdown().map_or(0, u32::from);
                 sheet
             }),

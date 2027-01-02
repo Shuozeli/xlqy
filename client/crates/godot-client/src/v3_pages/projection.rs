@@ -6,14 +6,14 @@ use serde_json::{json, Value};
 use xlqy_core::v3_ui::{format_money_zh, V3LiveState};
 
 use super::page::Page;
-use super::{Seen, V3Pages, ALTAR, FARM, VAULT, WORKSHOP};
+use super::{Seen, V3Pages, ALTAR, FARM, FILTER, WORKSHOP};
 use crate::ui::WorldSnapshot;
 
 impl V3Pages {
     /// What decides how the page of `sheet` looks.
     pub(crate) fn hash_state(&self, sheet: &str, world_rev: u64, ui_rev: u64, h: &mut impl Hasher) {
         sheet.hash(h);
-        if matches!(sheet, VAULT | WORKSHOP | FARM | ALTAR) {
+        if matches!(sheet, FILTER | WORKSHOP | FARM | ALTAR) {
             (self.revision, world_rev, ui_rev).hash(h);
             crate::runtime::inbox::v3::seq().hash(h);
         }
@@ -24,7 +24,7 @@ impl V3Pages {
         crate::runtime::inbox::v3::with_latest(|live| {
             let seen = Seen { world, live };
             let mut page = match sheet {
-                VAULT => self.vault.page(seen, self.asked_twice.as_deref()),
+                FILTER => self.filter.page(seen),
                 WORKSHOP => self.workshop.page(seen, &self.forge),
                 FARM => self.farm.page(seen),
                 ALTAR => self.altar.page(seen),

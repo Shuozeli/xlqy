@@ -17,9 +17,10 @@ pub(super) fn draw_mount_stage(
     let s = frame.plane.scale;
     let loc_txt = if slot_kind == "equip" { xlqy_core::tr!("骑乘中") } else { xlqy_core::tr!("背包中") };
     let tier = mount.mount_tier.clamp(0, 10) as usize;
-    let feathers = count_item(Some(world), live, "坐骑灵羽");
+    let _ = live;
+    let feathers = count_item(Some(world), "坐骑灵羽");
     let [fine, flawless, perfect] =
-        ["精致升级宝石", "无瑕升级宝石", "完美升级宝石"].map(|gem| count_item(Some(world), live, gem));
+        ["精致升级宝石", "无瑕升级宝石", "完美升级宝石"].map(|gem| count_item(Some(world), gem));
 
     // 1. Mount Tier (坐骑灵羽 0→10)
     fx::paint_ios_card(ui.painter(), frame.rect(x, y, w, 120.0), 8.0 * s, false);

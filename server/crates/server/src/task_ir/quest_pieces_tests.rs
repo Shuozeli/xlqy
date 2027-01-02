@@ -5,7 +5,6 @@ use super::quest_pieces::{QuestPiece, QUEST_PIECES};
 use super::*;
 use crate::daily_limits::Daily;
 use crate::task_state::{set_source_log, set_source_var};
-use xlqy3_shared::v3::bag::V3InfiniteBag;
 
 /// A character that lost `piece` in the middle of its task.
 fn without(piece: &QuestPiece) -> PlayerState {
@@ -95,7 +94,7 @@ fn one_kind_a_day_leaves_the_other_kinds() {
 #[test]
 fn whoever_keeps_one_elsewhere_gets_none() {
     type Keep = fn(&mut PlayerState, ItemSlot);
-    let elsewhere: [(&str, Keep); 4] = [
+    let elsewhere: [(&str, Keep); 3] = [
         ("storage", |player, item| {
             player.inventory.store[0] = Some(item)
         }),
@@ -104,11 +103,6 @@ fn whoever_keeps_one_elsewhere_gets_none() {
         }),
         ("cursor", |player, item| {
             player.inventory.cursor = Some(item)
-        }),
-        ("other bag", |player, item| {
-            let mut bag = V3InfiniteBag::default();
-            bag.add_item(&item.name, 0, 1, false, Vec::new());
-            player.end_step(Some(&bag.into()));
         }),
     ];
     let street = Street::with("路人");

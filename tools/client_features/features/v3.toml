@@ -1,126 +1,64 @@
-title = "打宝、百宝囊和仙坛"
+title = "打宝、滤装回收和仙坛"
 
 [[feature]]
-id = "v3.vault_open"
-name = "打开百宝囊"
-desktop = "背包 → 百宝囊页签"
+id = "v3.bag_status"
+name = "同步 3.0 玩法状态"
+desktop = "打开背包或 3.0 界面自动同步"
 desktop_events = ["V3Action::Status"]
 desktop_commands = ["V3"]
-phone = "背包 → 右侧 百宝囊，或更多 → 百宝囊"
+phone = "打开背包滤装或 3.0 页面自动同步"
 phone_verbs = ["v3_refresh"]
 phone_commands = ["V3"]
 status = "same"
 tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
 
 [[feature]]
-id = "v3.vault_browse"
-name = "分类、搜索和翻页"
-desktop = "百宝囊 → 类别 / 搜索 / 滚动"
+id = "v3.bag_places"
+name = "查看统一 1000 格背包容量"
+desktop = "背包 → 底部「背包 x/1000」"
 desktop_events = []
 desktop_commands = []
-phone = "百宝囊 → 类别 / 搜索 / 翻页"
-phone_verbs = ["vault_category", "vault_search", "vault_page", "vault_pick"]
-phone_commands = []
-status = "same"
-note = "电脑滚动，手机每页 60 件。"
-tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
-
-[[feature]]
-id = "v3.ordinary_bag_places"
-name = "看普通背包还有没有空格"
-desktop = "背包 → 戒指下面的「普通背包 x/1000」；右键百宝囊的装备、宠物或坐骑也有。1000 格以后的页写着这里是百宝囊"
-desktop_events = []
-desktop_commands = []
-phone = "背包 → 「x/1000 格」；百宝囊 → 点装备、宠物或坐骑 → 「普通背包 x/1000」"
+phone = "背包 → 底部「背包 x/1000」"
 phone_verbs = []
 phone_commands = []
 status = "same"
-note = "电脑把两个背包排在同一批页里，所以要标出普通背包到哪里为止；手机是两个页面。"
+note = "全部装备、材料、宠物与坐骑统一存放于 1000 格背包，不再区分百宝囊。"
 tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
-
-[[feature]]
-id = "v3.vault_wear"
-name = "穿上百宝囊里的装备"
-desktop = "背包 → 右键百宝囊的装备 → 穿戴"
-desktop_events = ["V3Action::WearEquipment"]
-desktop_commands = ["V3"]
-phone = "百宝囊 → 点装备 → 穿上"
-phone_verbs = ["vault_wear"]
-phone_commands = ["V3"]
-status = "same"
-tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
-
-[[feature]]
-id = "v3.vault_summon"
-name = "使用宠物或坐骑"
-desktop = "百宝囊 → 双击宠物"
-desktop_events = ["V3Action::SummonV3Pet"]
-desktop_commands = ["V3"]
-phone = "百宝囊 → 点宠物 → 召唤"
-phone_verbs = ["vault_summon"]
-phone_commands = ["V3"]
-status = "same"
-tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
-
-[[feature]]
-id = "v3.vault_sell"
-name = "放到摊位出售"
-desktop = "百宝囊 → 右键 → 上架"
-desktop_events = ["V3Action::ListEquipToStall", "V3Action::ListStackToStall"]
-desktop_commands = ["V3"]
-phone = "百宝囊 → 点物品 → 上架"
-phone_verbs = ["vault_sell_piece", "vault_sell_stack"]
-phone_commands = ["V3"]
-status = "same"
-note = "两边都会打开摊位，在那里定价钱。"
-tests = ["mobile/test/e2e/30_hud_map_and_shortcuts.e2e.test.ts"]
-
-[[feature]]
-id = "v3.vault_workshop"
-name = "从物品直接去用它的地方"
-desktop = "百宝囊 → 右键 → 去附魔、去提纯、去炼丹、去抽奖、去秘境"
-desktop_events = []
-desktop_commands = []
-phone = "百宝囊 → 点物品 → 去附魔、去提纯、去炼丹、去抽奖、去秘境"
-phone_verbs = ["vault_workshop", "v3_open"]
-phone_commands = []
-status = "same"
-tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
 
 [[feature]]
 id = "v3.recycle_piece"
-name = "回收一件装备"
-desktop = "百宝囊 → 右键 → 回收"
-desktop_events = ["V3Action::RecycleSingleEquip"]
+name = "回收背包单件装备"
+desktop = "背包 → 右键装备 → 回收"
+desktop_events = ["V3Action::RecycleBagSlot"]
 desktop_commands = ["V3"]
-phone = "百宝囊 → 点装备 → 回收 → 再点一次"
-phone_verbs = ["vault_recycle"]
+phone = "背包 → 装备 → 回收"
+phone_verbs = ["bag_recycle_slot"]
 phone_commands = ["V3"]
 status = "same"
-note = "手机要点两次，因为没有右键菜单挡着，容易误点。"
+note = "直接按背包物理格位回收单件未锁定装备。"
 tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
 
 [[feature]]
 id = "v3.recycle_all"
-name = "一键回收"
-desktop = "百宝囊 → 一键回收"
+name = "一键回收背包装备"
+desktop = "背包 → 一键回收"
 desktop_events = ["V3Action::OneClickRecycle"]
 desktop_commands = ["V3"]
-phone = "百宝囊 → 一键回收 → 再点一次"
-phone_verbs = ["vault_recycle_all", "filter_save_recycle"]
+phone = "背包 → 批量回收，或滤装规则 → 保存并回收"
+phone_verbs = ["bag_recycle_all", "filter_save_recycle"]
 phone_commands = ["V3"]
 status = "same"
-note = "只回收滤装规则不留的装备。"
+note = "只回收滤装规则不留的背包装备，自动保护已附魔/已强化/已镶嵌/已绑定装备。"
 tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]
 
 [[feature]]
 id = "v3.filter_rule"
 name = "滤装规则"
-desktop = "百宝囊 → 滤装规则 → 保存"
+desktop = "背包 → 滤装 → 保存"
 desktop_events = ["V3Action::UpdateEquipFilterRule"]
 desktop_commands = ["V3"]
-phone = "百宝囊 → 滤装规则 → 保存"
-phone_verbs = ["filter_open", "filter_edit", "filter_save"]
+phone = "背包 → 滤装 → 保存"
+phone_verbs = ["filter_edit", "filter_save"]
 phone_commands = ["V3"]
 status = "same"
 tests = ["mobile/test/e2e/24_v3_pages.e2e.test.ts"]

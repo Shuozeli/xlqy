@@ -4,11 +4,12 @@
 //! `tests/snapshots/v3_ui_contract.snap`.
 
 use xlqy_core::v3_ui::{
-    click_chat_coord, filter_equip_entries, filter_stack_entries, format_money_zh,
-    format_remaining_duration_zh, money_tier_rgb, parse_chat_coords, stall_price_input_readout,
-    UiAffixLine, UiChatCoordClickResult, UiEquipEntry, UiEquipFilterState, UiStackEntry,
-    V3FeatureVisibility, V3ItemCategory,
+    classify_bag_item, click_chat_coord, format_money_zh, format_remaining_duration_zh,
+    money_tier_rgb, parse_chat_coords, preview_bag_filter_counts, stall_price_input_readout,
+    UiChatCoordClickResult, UiEquipFilterRule, V3FeatureVisibility, V3ItemCategory,
 };
+use xlqy_core::world::ItemInstance;
+use xlqy_core::ItemKind;
 
 #[test]
 fn v3_desktop_and_web_ui_contract_snapshot() {
@@ -34,82 +35,61 @@ fn v3_desktop_and_web_ui_contract_snapshot() {
     lines.push(format!("countdown_23h: {}", format_remaining_duration_zh(82_800)));
     lines.push(format!("countdown_7d: {}", format_remaining_duration_zh(604_800)));
 
-    let equips = vec![
-        UiEquipEntry {
-            item_uid: 101,
+    let bag = vec![
+        ItemInstance {
+            i: 0,
             name: "青铜神胚剑".into(),
-            slot_kind: 7,
-            tier: 0,
-            level: 50,
-            enhance_stars: 0,
-            affixes: vec![UiAffixLine {
-                id: "lifesteal".into(),
-                label: "攻击吸血".into(),
-                value: 6,
-                unit: "%".into(),
-                is_gold: true,
-            }],
-            enchant_label: Some("破军 +4%".into()),
-            enchant_remaining_secs: 43_200,
-        },
-        UiEquipEntry {
-            item_uid: 102,
-            name: "废铁剑".into(),
-            slot_kind: 7,
-            tier: 0,
-            level: 50,
-            enhance_stars: 0,
-            affixes: vec![],
-            enchant_label: None,
-            enchant_remaining_secs: 0,
-        },
-    ];
-    let kept = filter_equip_entries(
-        &equips,
-        &UiEquipFilterState {
-            min_gold_affixes: 1,
-            only_enchanted: true,
+            equippable: true,
+            equip_slot: 6,
+            item_class: 0,
+            v3_innate_affixes: vec!["★ 天生：攻击吸血 +6%".into()],
+            v3_enchant_label: "破军 +4%".into(),
+            v3_enchant_remaining_secs: 43_200,
             ..Default::default()
         },
-    );
-    lines.push(format!(
-        "equip_filter: kept={} first_uid={} first_name={}",
-        kept.len(),
-        kept[0].item_uid,
-        kept[0].name
-    ));
-
-    let items = vec![
-        UiStackEntry {
-            item_uid: 201,
-            name: "天兽令".into(),
-            category: V3ItemCategory::ScrollsTokens,
-            quantity: 12,
-            mount_affixes: vec![],
+        ItemInstance {
+            i: 1,
+            name: "废铁剑".into(),
+            equippable: true,
+            equip_slot: 6,
+            item_class: 0,
+            ..Default::default()
         },
-        UiStackEntry {
-            item_uid: 202,
+        ItemInstance {
+            i: 2,
+            name: "天兽令".into(),
+            qty: 12,
+            ..Default::default()
+        },
+        ItemInstance {
+            i: 3,
             name: "一级矿藏".into(),
-            category: V3ItemCategory::Materials,
-            quantity: 180,
-            mount_affixes: vec![],
+            qty: 180,
+            ..Default::default()
         },
     ];
-    let tokens = filter_stack_entries(&items, V3ItemCategory::ScrollsTokens, "天兽");
+    let (kept, recycled) =
+        preview_bag_filter_counts(&bag, &[], &UiEquipFilterRule::preset_keep_immortal_plus());
+    lines.push(format!("equip_filter: kept={kept} recycled={recycled}"));
+
+    let tokens: Vec<_> = bag
+        .iter()
+        .filter(|it| {
+            classify_bag_item(&it.name, ItemKind::Unknown) == V3ItemCategory::ScrollsTokens
+                && it.name.contains("天兽")
+        })
+        .collect();
     lines.push(format!(
         "item_search: count={} name={} qty={}",
         tokens.len(),
         tokens[0].name,
-        tokens[0].quantity
+        tokens[0].qty
     ));
 
     let coords = parse_chat_coords("【世界Boss】「武当魔尊」刷新于 [武当山 (1280, 960)]！");
     let same_map = click_chat_coord("武当山", &coords[0]);
     let other_map = click_chat_coord("杭州城", &coords[0]);
-    lines.push(format!(
-        "coord_same_map: {:?}",
-        same_map
-    ));
+    lines.push(format!("coord_same_map: {:?}", same_map));
     assert!(matches!(same_map, UiChatCoordClickResult::WalkTo { x: 1280, y: 960 }));
     lines.push(format!("coord_other_map: {:?}", other_map));
 

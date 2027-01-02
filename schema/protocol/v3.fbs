@@ -18,13 +18,14 @@ enum V3ActionKind : ubyte {
   TowerChallenge = 7,
   EquipTitle = 8,
   GachaPull10 = 9,
+  // DEPRECATED: ListEquipToStall = 10, ListStackToStall = 11 (items live directly in world.bag).
   ListEquipToStall = 10,
   ListStackToStall = 11,
   FilterPurify = 12,
   AlchemyCraft = 13,
   MaterialRepair = 14,
   LandScrollTravel = 15,
-  // param_u64: the item_uid of a piece in 3.0's own bag.
+  // DEPRECATED: WearEquipment = 16 (items live directly in world.bag).
   WearEquipment = 16,
   // Restore equipped clothes/weapon/mount appearance after ChangeBody/SetBody.
   RevertBody = 17,
@@ -183,8 +184,8 @@ table S2cV3State {
   rare_pity: uint32;
   rare_hard_pity: uint32;
   last_gacha_reward: string;
-  equips: [V3EquipItem];
-  items: [V3StackItem];
+  equips: [V3EquipItem] (deprecated);
+  items: [V3StackItem] (deprecated);
   filter_min_tier: ubyte;
   filter_min_affixes: ubyte;
   filter_min_gold_affixes: ubyte;

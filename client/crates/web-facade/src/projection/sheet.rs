@@ -70,7 +70,6 @@ pub fn project_sheet_localized(
         attributes: attributes(world),
         equipment: items::equipment(&world.equip, world, names),
         bag: items::slots(&world.bag, world, names),
-        vault_equipment_count: None,
         warehouse: items::slots(&world.store, world, names),
         friends: friends(world),
         pk_mode: c.pk_mode,

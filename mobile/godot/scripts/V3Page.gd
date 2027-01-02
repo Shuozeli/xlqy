@@ -137,25 +137,6 @@ func _choices(to: Control, page: Dictionary) -> void:
 			flow.add_child(lbl)
 		_keys(flow, UIKit.arr(choice, "keys"))
 		to.add_child(flow)
-	if page.get("search") != null:
-		to.add_child(_search(UIKit.s(page, "search")))
-
-## The words count once they are finished: a page built anew with every letter
-## would take the keyboard away.
-func _search(typed: String) -> Control:
-	var row := PageKit.row()
-	var box := UIKit.line_edit(typed, "按名字查找…", "v3.search", false, KEY_H)
-	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.text_submitted.connect(func(words: String) -> void: UIKit.act("vault_search", words))
-	row.add_child(box)
-	var find := UIKit.btn("查找", "v3.search.go", "default", 13, KEY_H)
-	find.pressed.connect(func() -> void: UIKit.act("vault_search", box.text))
-	row.add_child(find)
-	if typed != "":
-		var clear := UIKit.btn("清除", "v3.search.clear", "default", 13, KEY_H)
-		clear.pressed.connect(func() -> void: UIKit.act("vault_search", ""))
-		row.add_child(clear)
-	return row
 
 func _pick_list(picks: Array) -> Control:
 	var list := PageKit.list("v3.picks", 5, LIST_W)
@@ -259,19 +240,9 @@ static func _act_v3(verb: String, arg: String, a: int) -> void:
 		"title_show": UIKit.act("title_show", arg, a)
 		"title_wear": UIKit.act("title_wear", arg, a)
 		"title_hide": UIKit.act("title_hide", arg, a)
-		"vault_category": UIKit.act("vault_category", arg, a)
-		"vault_search": UIKit.act("vault_search", arg, a)
-		"vault_page": UIKit.act("vault_page", arg, a)
-		"vault_pick": UIKit.act("vault_pick", arg, a)
-		"vault_wear": UIKit.act("vault_wear", arg, a)
 		"revert_body": UIKit.act("revert_body", arg, a)
-		"vault_summon": UIKit.act("vault_summon", arg, a)
-		"vault_sell_piece": UIKit.act("vault_sell_piece", arg, a)
-		"vault_sell_stack": UIKit.act("vault_sell_stack", arg, a)
-		"vault_workshop": UIKit.act("vault_workshop", arg, a)
-		"vault_recycle": UIKit.act("vault_recycle", arg, a)
-		"vault_recycle_all": UIKit.act("vault_recycle_all", arg, a)
-		"filter_open": UIKit.act("filter_open", arg, a)
+		"bag_recycle_all": UIKit.act("bag_recycle_all", arg, a)
+		"bag_recycle_slot": UIKit.act("bag_recycle_slot", arg, a)
 		"filter_edit": UIKit.act("filter_edit", arg, a)
 		"filter_save": UIKit.act("filter_save", arg, a)
 		"filter_save_recycle": UIKit.act("filter_save_recycle", arg, a)

@@ -14,19 +14,15 @@ fn item(i: i64, kind: i64, name: &str) -> ItemInstance {
 
 #[test]
 fn a_key_names_the_same_place_again() {
-    for target in [
-        WorkshopTarget::Equip(9),
-        WorkshopTarget::Bag(31),
-        WorkshopTarget::V3Equip(77),
-    ] {
+    for target in [WorkshopTarget::Equip(9), WorkshopTarget::Bag(31)] {
         assert_eq!(WorkshopTarget::from_key(&target.key()), Some(target));
     }
     assert_eq!(WorkshopTarget::from_key("bag:x"), None);
+    assert_eq!(WorkshopTarget::from_key("v3:77"), None);
 }
 
 #[test]
-fn a_piece_in_the_new_bag_has_no_workshop_command() {
-    assert_eq!(WorkshopTarget::V3Equip(1).command("enhance"), None);
+fn a_bag_piece_has_its_workshop_command() {
     assert_eq!(
         WorkshopTarget::Bag(3).command("enhance").as_deref(),
         Some("workshop:enhance:bag:3")
@@ -49,7 +45,7 @@ fn mounts_and_pets_are_told_apart_in_the_bag_too() {
     };
 
     // Act
-    let kinds: Vec<_> = workshop_rows(Some(&world), None)
+    let kinds: Vec<_> = workshop_rows(Some(&world))
         .into_iter()
         .map(|row| (row.name, row.kind))
         .collect();

@@ -98,19 +98,6 @@ impl InvIcon {
         }
         Self::EqWeapon
     }
-
-    /// The picture for a place of 3.0 equipment.
-    pub(super) fn for_v3_place(place: u8) -> Self {
-        match place {
-            1 => Self::EqHead,
-            2 => Self::EqBody,
-            3 => Self::EqPendant,
-            4 => Self::EqWrist,
-            5 => Self::EqFoot,
-            6 => Self::EqRing,
-            _ => Self::EqWeapon,
-        }
-    }
 }
 
 pub(super) fn paint(ui: &egui::Ui, rect: Rect, icon: InvIcon, tint: Color32) {

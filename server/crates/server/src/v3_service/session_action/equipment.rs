@@ -1,4 +1,5 @@
 use super::*;
+use crate::items::ItemCatalogue;
 
 impl V3RuntimeService {
     pub(super) fn handle_update_equip_filter(
@@ -48,11 +49,14 @@ impl V3RuntimeService {
         String::new()
     }
 
+    #[allow(clippy::too_many_arguments)]
     pub(super) fn handle_one_click_recycle<R: Rng + ?Sized>(
         &mut self,
         player: &mut PlayerState,
+        catalogue: &ItemCatalogue,
         cfg: &xlqy3_shared::v3::config::V3ConfigBundle,
         name: &str,
+        param_str: &str,
         param_u64: u64,
         now_ms: u64,
         rng: &mut R,
@@ -60,34 +64,24 @@ impl V3RuntimeService {
         let mut ok = true;
         let mut message = String::new();
         if let Some(mut rec) = self.players.remove(name) {
-            let pet = crate::pets::pet_out(player).map(str::to_owned);
-            let active_pet_name = pet.as_deref();
-            if param_u64 > 0 {
-                match self.recycle_single_equip_at(
-                    &mut rec,
-                    &mut player.gold,
-                    param_u64,
-                    active_pet_name,
-                    now_ms,
-                    rng,
-                ) {
-                    Ok((eq, summary)) => {
-                        player.numen = player.numen.saturating_add(summary.numen_gained as i32);
+            if let Some(slot_str) = param_str.strip_prefix("bag:") {
+                let Ok(slot_index) = slot_str.parse::<usize>() else {
+                    self.players.insert(name.to_owned(), rec);
+                    return (false, xlqy3_shared::tr!("无效的背包格位").into());
+                };
+                match self.recycle_single_bag_slot(player, &mut rec, catalogue, slot_index, rng) {
+                    Ok((eq_name, tier, summary)) => {
                         rec.titles.progress.recycled_equips_total = rec
                             .titles
                             .progress
                             .recycled_equips_total
                             .saturating_add(summary.recycled_count as u64);
                         if rec.titles.progress.recycled_equips_total >= 100 {
-                            let _ = unlock_title(
-                                &mut rec.titles,
-                                &cfg.titles,
-                                "recycle_100",
-                                now_ms,
-                            );
+                            let _ =
+                                unlock_title(&mut rec.titles, &cfg.titles, "recycle_100", now_ms);
                         }
                         self.unsaved.record(&rec);
-                        let tier_zh = match eq.tier {
+                        let tier_zh = match tier {
                             EquipTier::Mortal => xlqy3_shared::tr!("凡器"),
                             EquipTier::Spirit => xlqy3_shared::tr!("法器"),
                             EquipTier::Treasure => xlqy3_shared::tr!("宝器"),
@@ -104,7 +98,7 @@ impl V3RuntimeService {
                         message = xlqy3_shared::tr!(
                             "单件回收【{}·{}】：获得 {} 钱、{} 元神{}",
                             tier_zh,
-                            eq.name,
+                            eq_name,
                             xlqy3_shared::v3::currency::format_money_zh(summary.money_gained),
                             summary.numen_gained,
                             extra
@@ -115,16 +109,12 @@ impl V3RuntimeService {
                         message = e;
                     }
                 }
-                self.players.insert(name.to_owned(), rec);
+            } else if param_u64 > 0 {
+                ok = false;
+                message = xlqy3_shared::tr!("百宝囊已合并至背包，请在背包右键回收单件装备").into();
             } else {
-                let summary = self.one_click_recycle_at(
-                    &mut rec,
-                    &mut player.gold,
-                    active_pet_name,
-                    now_ms,
-                    rng,
-                );
-                player.numen = player.numen.saturating_add(summary.numen_gained as i32);
+                let summary =
+                    self.one_click_recycle_bag(player, &mut rec, catalogue, now_ms, rng);
                 rec.titles.progress.recycled_equips_total = rec
                     .titles
                     .progress
@@ -134,7 +124,6 @@ impl V3RuntimeService {
                     let _ = unlock_title(&mut rec.titles, &cfg.titles, "recycle_100", now_ms);
                 }
                 self.unsaved.record(&rec);
-                self.players.insert(name.to_owned(), rec);
                 let mut extra = String::new();
                 if summary.enhance_gem_shards > 0 {
                     extra.push_str(&xlqy3_shared::tr!(
@@ -150,6 +139,7 @@ impl V3RuntimeService {
                     extra
                 );
             }
+            self.players.insert(name.to_owned(), rec);
         }
         (ok, message)
     }
@@ -160,13 +150,12 @@ impl V3RuntimeService {
         cfg: &xlqy3_shared::v3::config::V3ConfigBundle,
         name: &str,
         param_str: &str,
-        param_u64: u64,
         now_ms: u64,
     ) -> (bool, String) {
         let mut ok = true;
         let mut message = String::new();
         if let Some(mut rec) = self.players.remove(name) {
-            // `breaker@equip:7`: an ordinary item, by its place.
+            // `breaker@equip:7` or `breaker@bag:0`.
             let (param_str, worn_place) = param_str
                 .split_once('@')
                 .map_or((param_str, None), |(id, place)| (id, Some(place)));
@@ -180,22 +169,9 @@ impl V3RuntimeService {
             } else {
                 param_str
             };
-            if let Some(dir) = cfg
-                .equipment_rules
-                .temporary_enchant
-                .directions
-                .iter()
-                .find(|d| d.id == enchant_id)
-            {
-                Self::absorb_legacy_bag_item(player, &mut rec, &dir.mob_material);
-                Self::absorb_legacy_bag_item(player, &mut rec, &dir.gather_material);
-            }
             let enchanted = match worn_place {
-                Some(place) => Self::enchant_ordinary(&mut rec, player, place, enchant_id, now_ms),
-                None => {
-                    let money = &mut player.gold;
-                    self.enchant_equip(&mut rec, money, param_u64, enchant_id, now_ms)
-                }
+                Some(place) => Self::enchant_ordinary(player, place, enchant_id, now_ms),
+                None => Err(xlqy3_shared::tr!("请从装备栏或背包中选择一件装备进行附魔").into()),
             };
             match enchanted {
                 Ok(receipt) => {

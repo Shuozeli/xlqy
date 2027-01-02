@@ -99,17 +99,33 @@ pub(crate) fn advance_combat_reward_in(
     } else {
         Vec::new()
     };
+    let mut v3_inv_changed = false;
+    if !reward.boss_items.is_empty() {
+        let items_cat = std::sync::Arc::clone(&world.data);
+        if world
+            .v3
+            .deliver_boss_items(player, &items_cat.items, reward.boss_items)
+        {
+            v3_inv_changed = true;
+        }
+    }
     if reward.kill_credit {
         let now_ms = world.simulation_clock.unix_time_ms();
         let mut rng = rand::thread_rng();
-        if let Some(line) = world.v3.on_live_monster_kill_notice(
+        let items_cat = std::sync::Arc::clone(&world.data);
+        let (line, inv_changed) = world.v3.on_live_monster_kill_notice(
             player,
+            &items_cat.items,
             &reward.map_id,
             &reward.npc_name,
             reward.npc_class,
             now_ms,
             &mut rng,
-        ) {
+        );
+        if inv_changed {
+            v3_inv_changed = true;
+        }
+        if let Some(line) = line {
             kill_notices.push(line);
         }
     }
@@ -255,7 +271,8 @@ pub(crate) fn advance_combat_reward_in(
             ),
         });
     }
-    if !script_applied.added_items.is_empty()
+    if v3_inv_changed
+        || !script_applied.added_items.is_empty()
         || pet_exp_outcome.changed
         || moon_box_recheck
             .as_ref()

@@ -10,10 +10,8 @@ pub enum V3ActionRequest {
     GachaPull,
     GachaPull10,
     OneClickRecycle,
-    /// Recycle a single equipment piece in `equip_bag` by `item_uid`.
-    RecycleSingleEquip(u64),
-    /// Summon/equip a pet or mount from the V3 Infinite Vault (`item_bag`) by `item_uid`.
-    SummonV3Pet(u64),
+    /// Recycle a single equipment piece in `world.bag` by physical bag slot (`param_str = "bag:<slot>"`).
+    RecycleBagSlot(u16),
     UpdateEquipFilter {
         min_tier: u8,
         min_affixes: u8,
@@ -21,25 +19,12 @@ pub enum V3ActionRequest {
     },
     /// Save full composable multi-dimensional equipment filter rule.
     UpdateEquipFilterRule(UiEquipFilterRule),
-    TempEnchant24h {
-        item_uid: u64,
-        enchant_id: String,
-    },
-    /// The same for an ordinary item: `<enchantment>@equip:<n>` or
-    /// `<enchantment>@bag:<n>`.
+    /// 24h enchantment on an equipped or carried item: `<enchantment>@equip:<n>`
+    /// or `<enchantment>@bag:<n>`.
     TempEnchantOrdinary(String),
-    /// Put on a piece from 3.0's own bag (`item_uid`).
-    WearEquipment(u64),
     TowerChallenge,
     /// Equip an owned title overhead by ID, or pass `""` to hide the overhead title.
     EquipTitle(String),
-    /// Move a V3 Infinite Equipment Bag item (`item_uid`) onto the player's stall (`SlotRef::Sale`).
-    ListEquipToStall(u64),
-    /// Move a tradable V3 Infinite Vault stack item (`item_name`, `quantity`, 0 = up to 99) onto the player's stall.
-    ListStackToStall {
-        item_name: String,
-        quantity: u64,
-    },
     /// Instant 「灵气滤鼎」 seawater-filter purification (`batches == 0` means filter all).
     FilterPurify {
         recipe_id: String,

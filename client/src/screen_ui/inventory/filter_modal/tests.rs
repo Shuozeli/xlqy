@@ -1,48 +1,70 @@
 use super::*;
-use xlqy_core::v3_ui::UiAffixLine;
+use xlqy_core::world::{ItemDef, ItemInstance, ItemReq};
+use xlqy_core::ItemKind;
 
-fn sample_bag_equips() -> Vec<UiEquipEntry> {
-    vec![
-        UiEquipEntry {
-            item_uid: 1,
-            name: "太古神剑".into(),
-            slot_kind: 7,
-            tier: 4,
-            level: 80,
-            enhance_stars: 0,
-            affixes: vec![UiAffixLine {
-                id: "lifesteal".into(),
-                label: "攻击吸血".into(),
-                value: 6,
-                unit: "%".into(),
-                is_gold: true,
-            }],
-            enchant_label: None,
-            enchant_remaining_secs: 0,
-        },
-        UiEquipEntry {
-            item_uid: 2,
-            name: "青铜铁剑".into(),
-            slot_kind: 7,
-            tier: 0,
-            level: 50,
-            enhance_stars: 0,
-            affixes: vec![],
-            enchant_label: None,
-            enchant_remaining_secs: 0,
-        },
-        UiEquipEntry {
-            item_uid: 3,
-            name: "附魔玄铁盔".into(),
-            slot_kind: 1,
-            tier: 1,
-            level: 50,
-            enhance_stars: 0,
-            affixes: vec![],
-            enchant_label: Some("破军".into()),
-            enchant_remaining_secs: 3600,
-        },
-    ]
+fn sample_world() -> WorldSnapshot {
+    WorldSnapshot {
+        item_defs: vec![
+            ItemDef {
+                definition_id: "sword_80".into(),
+                name: "太古神剑".into(),
+                kind: ItemKind::Weapon,
+                req: ItemReq { level: 80, ..Default::default() },
+                ..Default::default()
+            },
+            ItemDef {
+                definition_id: "sword_50".into(),
+                name: "青铜铁剑".into(),
+                kind: ItemKind::Weapon,
+                req: ItemReq { level: 50, ..Default::default() },
+                ..Default::default()
+            },
+            ItemDef {
+                definition_id: "hat_50".into(),
+                name: "附魔玄铁盔".into(),
+                kind: ItemKind::Hat,
+                req: ItemReq { level: 50, ..Default::default() },
+                ..Default::default()
+            },
+        ]
+        .into(),
+        bag: vec![
+            ItemInstance {
+                i: 0,
+                definition_id: "sword_80".into(),
+                name: "太古神剑".into(),
+                qty: 1,
+                equippable: true,
+                equip_slot: 6,
+                item_class: 4,
+                v3_innate_affixes: vec!["★ 天生：攻击吸血 +6%".into()],
+                ..Default::default()
+            },
+            ItemInstance {
+                i: 1,
+                definition_id: "sword_50".into(),
+                name: "青铜铁剑".into(),
+                qty: 1,
+                equippable: true,
+                equip_slot: 6,
+                item_class: 0,
+                ..Default::default()
+            },
+            ItemInstance {
+                i: 2,
+                definition_id: "hat_50".into(),
+                name: "附魔玄铁盔".into(),
+                qty: 1,
+                equippable: true,
+                equip_slot: 0,
+                item_class: 1,
+                v3_enchant_label: "破军".into(),
+                v3_enchant_remaining_secs: 3600,
+                ..Default::default()
+            },
+        ],
+        ..Default::default()
+    }
 }
 
 #[test]
@@ -55,12 +77,15 @@ fn filter_modal_clears_inventory_has_zero_overlap_updates_live_preview_and_emits
         crate::screen_ui::inventory::layout::WINDOW.0
     );
 
-    let equips = sample_bag_equips();
+    let world = sample_world();
     let mut state = V3HudState::default();
     state.equip_filter_open = true;
     state.filter_rule_draft = UiEquipFilterRule::preset_divine_only();
-    // With divine_only + protect_enchanted=true: item 1 (Divine) & item 3 (Enchanted) kept, item 2 recycled!
-    assert_eq!(preview_filter_counts(&equips, &state.filter_rule_draft), (2, 1));
+    // With divine_only + protect_enchanted=true: item 0 (Divine) & item 2 (Enchanted) kept, item 1 recycled!
+    assert_eq!(
+        preview_bag_filter_counts(&world.bag, &world.item_defs, &state.filter_rule_draft),
+        (2, 1)
+    );
 
     let ctx = egui::Context::default();
     let bounds = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(800.0, 600.0));
@@ -77,7 +102,7 @@ fn filter_modal_clears_inventory_has_zero_overlap_updates_live_preview_and_emits
             draw(
                 &ctx,
                 plane,
-                &equips,
+                &world,
                 &mut state,
                 &mut interactive,
                 &mut events,
@@ -159,7 +184,7 @@ fn filter_modal_clears_inventory_has_zero_overlap_updates_live_preview_and_emits
             },
             |_| {
                 let mut inter = Vec::new();
-                draw(&ctx, plane, &equips, &mut state, &mut inter, &mut events, &mut tr);
+                draw(&ctx, plane, &world, &mut state, &mut inter, &mut events, &mut tr);
             },
         );
     }

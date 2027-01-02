@@ -17,10 +17,17 @@ mod recipes;
 mod tables;
 mod workshop;
 pub use actions::V3ActionRequest;
-pub use bag::{UiAffixLine, UiEquipEntry, UiEquipFilterState, UiStackEntry, V3BagTab, V3ItemCategory, category_sort_rank, classify_bag_item, equip_slot_order, filter_equip_entries, filter_stack_entries, material_tier_rank, ordered_equips, ordered_stacks};
+pub use bag::{
+    category_sort_rank, classify_bag_item, equip_slot_order, material_tier_rank, V3ItemCategory,
+};
 pub use coords::{UiChatCoord, UiChatCoordClickResult, click_chat_coord, parse_chat_coords};
 pub use enchant::{enchant_effect_text, enchants, Enchant, ENCHANT_COSTS};
-pub use equip_rule::{ALL_SLOTS_MASK, ALL_TIERS_MASK, CANONICAL_AFFIX_IDS, TIER_MASK_EXPLICIT, UiEquipFilterRule, canonical_affix_bit, canonical_affix_specs, canonical_equip_slot_bit, canonical_slot_labels, preview_filter_counts, should_keep_ui_equip};
+pub use equip_rule::{
+    affix_line_bit, canonical_affix_bit, canonical_affix_specs, canonical_equip_slot_kind_bit,
+    canonical_item_kind_bit, canonical_slot_labels, is_bag_filter_equipment,
+    preview_bag_filter_counts, should_keep_bag_item, UiEquipFilterRule, ALL_SLOTS_MASK,
+    ALL_TIERS_MASK, CANONICAL_AFFIX_IDS, TIER_MASK_EXPLICIT,
+};
 pub use forge::{Forge, ForgeCast};
 pub use gacha::{gacha_hint, gacha_rates, mythic_passive_rows, passive_for_item, resolve_slot_for_outcome, wheel_slots, GachaTier, PrizeSlot};
 pub use money::{format_compact_money_zh, format_money_commas, format_money_zh, money_tier_rgb, stall_price_input_readout};
@@ -219,8 +226,6 @@ pub struct V3LiveState {
     pub sky_board: Option<SkyBoardUiView>,
     pub realm_options: Vec<SecretRealmOptionView>,
     pub gacha: Option<GachaWheelUiView>,
-    pub equips: Vec<UiEquipEntry>,
-    pub items: Vec<UiStackEntry>,
     pub filter_min_tier: u8,
     pub filter_min_affixes: u8,
     pub filter_min_gold_affixes: u8,

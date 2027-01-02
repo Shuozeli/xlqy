@@ -75,7 +75,6 @@ func build(hud: OuterHud, aim: AimPad) -> void:
 		["guild", "帮派", "more.guild", "flag"],
 		["social", "社交", "more.social", "people"],
 		["craft", "工坊", "more.craft", "hammer"],
-		["vault", "百宝囊", "more.vault", "bag", "bag-many"],
 		["farm", "打宝", "more.farm", "swords", "chest"],
 		["altar", "仙坛", "more.altar", "paw", "altar"],
 		["log", "日志", "more.log", "list"],

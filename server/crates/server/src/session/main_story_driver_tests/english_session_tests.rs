@@ -231,6 +231,7 @@ async fn english_kill_reward_notice_names_the_item_in_english() {
             .get(&story.player.name)
             .cloned()
             .unwrap_or_default(),
+        boss_items: Vec::new(),
         message: String::new(),
     };
 

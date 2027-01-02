@@ -16,7 +16,8 @@ pub(super) fn draw_enchant_subtab(
 ) {
     let (x, y, w, _h) = area;
     let s = frame.plane.scale;
-    let Some((tier, active)) = enchant_state(world, live, selected) else {
+    let _ = live;
+    let Some((tier, active)) = enchant_state(world, selected) else {
         return;
     };
     let active_txt = match &active {
@@ -50,9 +51,7 @@ pub(super) fn draw_enchant_subtab(
             10.0,
             theme::GOLD_TITLE,
         );
-        let owned = enchant
-            .materials
-            .map(|name| count_item(world, live, name));
+        let owned = enchant.materials.map(|name| count_item(world, name));
         let cost = xlqy_core::tr!(
             "{}  ·  {} {}/{} · {} {}/{} · {}钱",
             enchant_effect_text(enchant.id, enchant.values[tier]),

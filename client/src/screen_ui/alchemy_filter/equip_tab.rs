@@ -38,7 +38,6 @@ fn badge(target: WorkshopTarget) -> &'static str {
     match target {
         WorkshopTarget::Equip(_) => xlqy_core::tr!("已穿"),
         WorkshopTarget::Bag(_) => xlqy_core::tr!("背包"),
-        WorkshopTarget::V3Equip(_) => xlqy_core::tr!("词条"),
     }
 }
 
@@ -55,8 +54,9 @@ pub(super) fn draw_equip_tab(
     let body_y = wy + 82.0;
     let body_h = wh - 116.0;
 
-    // Build unified list of ALL equipment: worn gear + bag gear + V3 equips.
-    let rows: Vec<_> = workshop_rows(world, live)
+    let _ = live;
+    // Build unified list of ALL equipment: worn gear + bag gear.
+    let rows: Vec<_> = workshop_rows(world)
         .into_iter()
         .filter(|row| row.kind == WorkshopKind::Gear)
         .collect();
@@ -134,9 +134,6 @@ pub(super) fn draw_equip_tab(
             if resp.clicked() {
                 state.workshop_selected_equip = Some(row.target);
                 state.forge.stop();
-                if matches!(row.target, WorkshopTarget::V3Equip(_)) {
-                    state.workshop_equip_subtab = 2;
-                }
             }
         }
     }

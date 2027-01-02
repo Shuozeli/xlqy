@@ -17,45 +17,31 @@ fn snapshot_v3_feature_visibility_and_money_formatting() {
 }
 
 #[test]
-fn snapshot_infinite_bag_filtering_and_chat_walk_only() {
-    let equips = vec![
-        UiEquipEntry {
-            item_uid: 1,
+fn snapshot_bag_filtering_and_chat_walk_only() {
+    use crate::world::ItemInstance;
+    let bag = vec![
+        ItemInstance {
+            i: 0,
             name: "青铜剑".into(),
-            slot_kind: 7,
-            tier: 0,
-            level: 50,
-            enhance_stars: 0,
-            affixes: vec![UiAffixLine {
-                id: "lifesteal".into(),
-                label: "攻击吸血".into(),
-                value: 6,
-                unit: "%".into(),
-                is_gold: true,
-            }],
-            enchant_label: Some("破军 +4%".into()),
-            enchant_remaining_secs: 43_200,
+            equippable: true,
+            equip_slot: 6,
+            item_class: 0,
+            v3_innate_affixes: vec!["★ 天生：攻击吸血 +6%".into()],
+            v3_enchant_label: "破军 +4%".into(),
+            v3_enchant_remaining_secs: 43_200,
+            ..Default::default()
         },
-        UiEquipEntry {
-            item_uid: 2,
+        ItemInstance {
+            i: 1,
             name: "普通铁剑".into(),
-            slot_kind: 7,
-            tier: 0,
-            level: 50,
-            enhance_stars: 0,
-            affixes: vec![],
-            enchant_label: None,
-            enchant_remaining_secs: 0,
+            equippable: true,
+            equip_slot: 6,
+            item_class: 0,
+            ..Default::default()
         },
     ];
-    let filter = UiEquipFilterState {
-        min_gold_affixes: 1,
-        only_enchanted: true,
-        ..Default::default()
-    };
-    let filtered = filter_equip_entries(&equips, &filter);
-    assert_eq!(filtered.len(), 1);
-    assert_eq!(filtered[0].item_uid, 1);
+    let rule = UiEquipFilterRule::preset_keep_immortal_plus();
+    assert_eq!(preview_bag_filter_counts(&bag, &[], &rule), (1, 1));
 
     let coords = parse_chat_coords("【世界Boss】「武当魔尊」刷新于 [武当山 (1280, 960)]！");
     assert_eq!(coords.len(), 1);

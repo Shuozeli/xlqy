@@ -1,34 +1,25 @@
-//! Classic-scale (`309×376` + `66px` extension) Unified Single Bag (`WindowId::Inventory`).
+//! Classic-scale (`309×376` + `66px` extension) Unified Single 1,000-Slot Bag (`WindowId::Inventory`).
 //!
 //! Uses the original 4× HD `panel-inventory_f000.png` artwork so the 10 worn
 //! equipment slots and the `8×5 = 40` unified single-bag grid share an exact
 //! 1:1 `36×36` scale and stay neatly docked on the right (`x=490..799`), keeping
 //! the center character and left-side shop/stall/storage windows 100% clear.
-//!
-//! All items — native bag items, V3 equipment, and V3 stackable items — live in
-//! one unified auto-sorted grid with a single-row category filter strip
-//! (`全部 / 装备 / 材料 / 丹药 / 宝石 / 卷轴 / 宠骑 / 任务`, zero `外观`).
-//! Every empty slot is an interactive `SlotRef::Bag(first_free_native)` target
-//! so unequipping worn gear or returning QuickItem bar items always succeeds.
 
 use crate::screen_ui::guide_link;
 use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Rect, Stroke, StrokeKind};
 use xlqy_core::v3_ui::{
     classify_bag_item, format_compact_money_zh, format_money_commas, format_money_zh,
-    format_remaining_duration_zh, UiEquipEntry, UiStackEntry, V3ActionRequest, V3ItemCategory,
+    V3ActionRequest, V3ItemCategory,
 };
 use xlqy_core::{ItemKind, SlotRef, UiEvent, WindowId};
-use xlqy_testkit::{UiNodeKind, UiPaintTrace, UiRenderTree};
+use xlqy_testkit::{UiNodeKind, UiPaintTrace};
 
 use crate::screen_ui::activity_hub::fx;
 use crate::screen_ui::glass::{self, SourceRect};
-use crate::screen_ui::root::SourcePlane;
-use crate::screen_ui::v3_panels::{
-    money_color, tier_style, V3BagContextMenu, V3BagMenuTarget, V3HudState,
-};
+use crate::screen_ui::v3_panels::{money_color, V3HudState};
 use crate::screen_ui::{assets::ScreenAssets, frame::ScreenFrame, source_text};
 
-use super::icons::{self, HoverCard, InvIcon};
+use super::icons::{self, HoverCard};
 use super::{item, layout, widgets};
 
 mod context_menu;
@@ -41,15 +32,10 @@ mod item_menu;
 mod slot;
 mod toolbar;
 mod tooltip;
-mod v3_cells;
-mod v3_menu;
-use entries::{find_item_sprite_by_name, UnifiedEntry};
+use entries::BagEntry;
 pub use item_menu::draw_item_menu_with_v3;
 use slot::{native_slot, pointer_in, text_button};
-use tooltip::hint_color;
 pub(crate) use tooltip::{item_tooltip, item_tooltip_at, item_tooltip_size};
-use v3_cells::{draw_v3_equip_cell, draw_v3_stack_cell};
-pub use v3_menu::draw_v3_bag_menu;
 
 const GOLD_BRIGHT: Color32 = Color32::from_rgb(232, 198, 122);
 const GOLD_DIM: Color32 = Color32::from_rgb(176, 144, 84);
@@ -71,7 +57,6 @@ pub(super) const TEXT: Color32 = IVORY_INK;
 const PARENT: &str = "window.Inventory";
 const GRID_SLOTS: usize = 40;
 const NATIVE_BAG_SLOTS: usize = xlqy_core::BAG_SLOT_COUNT as usize;
-/// The number of taken places of a full ordinary bag.
 const FULL_BAG: Color32 = Color32::from_rgb(240, 112, 96);
 
 #[allow(clippy::too_many_arguments)]
@@ -109,8 +94,6 @@ pub fn draw(
 
     let live = crate::runtime::inbox::v3::latest();
     let money = view.gold.max(0) as u64;
-    let v3_equips = live.as_ref().map(|st| st.equips.as_slice()).unwrap_or(&[]);
-    let v3_items = live.as_ref().map(|st| st.items.as_slice()).unwrap_or(&[]);
 
     if !v3.filter_synced {
         if let Some(st) = live.as_ref() {
@@ -182,7 +165,6 @@ pub fn draw(
             xlqy_core::slot_occupant(world, slot_ref),
             view.shop_service.as_ref(),
             true,
-            &mut v3.v3_bag_menu,
         );
         hovered_tooltip = tip.or(hovered_tooltip);
     }
@@ -193,7 +175,7 @@ pub fn draw(
         category: v3.item_category,
         keyword: v3.item_keyword.trim().to_lowercase(),
     };
-    let paged_slots = entries::page_slots(world, view, v3_equips, v3_items, &filter);
+    let paged_slots = entries::page_slots(world, view, &filter);
     let total_pages = paged_slots.len().div_ceil(GRID_SLOTS).max(1);
     grid::draw_grid(
         ui,
@@ -204,14 +186,13 @@ pub fn draw(
         &paged_slots,
         filter.keeps_slots(),
         carrying,
-        &mut hovered_card,
         &mut hovered_tooltip,
     );
     toolbar::draw_toolbar(ui, frame, v3, total_pages, &mut hovered_card);
-    footer::draw_places(ui, frame, world.bag.len(), live.as_ref().map(|st| st.equips.len()));
+    footer::draw_places(ui, frame, world.bag.len());
 
     // 10. Floating hover tooltip rendered last above all cells & buttons.
-    if !item_menu_open && v3.v3_bag_menu.is_none() {
+    if !item_menu_open {
         if let Some((anchor, tooltip)) = hovered_tooltip {
             item_tooltip(ui, frame, anchor, &tooltip, "inventory", PARENT);
         } else if let Some(card) = hovered_card {

@@ -11,21 +11,14 @@ async function openBagItem(user: ReturnType<typeof renderWorld>['user']) {
 }
 
 describe('bag capacity', () => {
-  it('counts ordinary slots separately from stack quantities and Treasure Bag equipment', async () => {
-    const { user, publish, facade } = renderWorld();
+  it('shows the unified 1000-slot bag and 2000-slot warehouse totals', async () => {
+    const { user } = renderWorld();
     await user.click(screen.getAllByRole('button', { name: /背包/ })[0]);
-    expect(screen.getByText('百宝囊物品不占普通背包格')).toBeTruthy();
-
-    for (const count of [0, 25]) {
-      publish({ sheet: fakeSheet({ vault_equipment_count: count }) });
-      expect(screen.getByRole('heading', { name: '普通背包 · 1/1000' })).toBeTruthy();
-      expect(screen.getByText(`百宝囊不占普通背包格 · 装备 ${count} 件`)).toBeTruthy();
-    }
+    expect(screen.getByRole('heading', { name: '背包 · 1/1000' })).toBeTruthy();
+    expect(screen.queryByText(/百宝囊/)).toBeNull();
     await user.click(screen.getByText('仓库（0）'));
     expect(screen.getByRole('heading', { name: '仓库 · 0/2000' })).toBeTruthy();
     expect(screen.queryByText(/百宝囊/)).toBeNull();
-    await user.click(screen.getByText('背包（1）'));
-    expect(facade.calls.filter((call) => call === 'guide')).toHaveLength(1);
   });
 });
 

@@ -219,9 +219,7 @@ pub(super) fn draw_toolbar(
             .push(UiEvent::V3Action(V3ActionRequest::OneClickRecycle));
     }
 
-    // Equipment in the ordinary bag (taken off, from tasks, home-made) is
-    // recycled or taken apart in the 装备回收 window; 回收 above knows only
-    // what 3.0's monsters dropped.
+    // Classic 装备回收 / 分解 window for manual decomposition & material extraction.
     if text_button(
         ui,
         frame,
@@ -232,8 +230,8 @@ pub(super) fn draw_toolbar(
         false,
         false,
         true,
-        xlqy_core::tr!("装备回收"),
-        xlqy_core::tr!("回收或分解换下来的和任务给的装备，也可以设成自动"),
+        xlqy_core::tr!("装备分解"),
+        xlqy_core::tr!("手动分解装备或设置经典自动分解"),
         hovered_card,
     ) {
         frame.events.push(UiEvent::EquipmentRecycle(

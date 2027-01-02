@@ -1,9 +1,8 @@
 use super::*;
 use serde_json::Value;
-use crate::ui::{ItemInstance, ServerAction, UiModel, WindowId};
+use crate::ui::{ItemInstance, ServerAction, UiModel};
 use xlqy_core::v3_ui::{
-    CombatPowerUiView, GachaOutcomeUiView, GachaWheelUiView, SkyBoardUiView, UiEquipEntry, UiStackEntry,
-    UiTitleEntry, V3ItemCategory,
+    CombatPowerUiView, GachaOutcomeUiView, GachaWheelUiView, SkyBoardUiView, UiTitleEntry,
 };
 
 /// The pages with one state of the server, as one player sees them.
@@ -88,14 +87,6 @@ fn world() -> WorldSnapshot {
     world
 }
 
-fn piece(uid: u64, name: &str) -> UiEquipEntry {
-    UiEquipEntry { item_uid: uid, name: name.into(), tier: 1, level: 60, ..Default::default() }
-}
-
-fn stack(uid: u64, name: &str, category: V3ItemCategory) -> UiStackEntry {
-    UiStackEntry { item_uid: uid, name: name.into(), category, quantity: 5, mount_affixes: vec![] }
-}
-
 /// Every key of a page, wherever it stands.
 fn keys(page: &Value) -> Vec<Value> {
     let mut found = Vec::new();
@@ -131,60 +122,19 @@ fn opening_a_page_asks_the_server_for_its_state_once() {
 }
 
 #[test]
-fn a_big_number_of_an_item_reaches_the_server_unchanged() {
-    // Arrange: more than a number of the script holds exactly.
-    let uid = 9_007_199_254_740_993;
-    let live = V3LiveState { equips: vec![piece(uid, "虎影刀")], ..Default::default() };
-    let mut phone = Phone::new(VAULT, live);
-    let wear = key_of(&phone.page(), &format!("v3.vault_wear.{uid}"));
-
-    // Act
-    let sent = phone.tap("vault_wear", wear["arg"].as_str().unwrap(), 0);
-
-    // Assert
-    assert_eq!(sent, [ServerAction::V3(V3ActionRequest::WearEquipment(uid))]);
-}
-
-#[test]
 fn reverting_body_sends_revert_body_action() {
-    let mut phone = Phone::new(VAULT, V3LiveState::default());
+    let mut phone = Phone::new(FILTER, V3LiveState::default());
     let sent = phone.tap("revert_body", "", 0);
     assert_eq!(sent, [ServerAction::V3(V3ActionRequest::RevertBody)]);
 }
 
 #[test]
-fn recycling_needs_a_second_tap_on_the_same_key() {
-    // Arrange
-    let live = V3LiveState { equips: vec![piece(1, "虎影刀"), piece(2, "虎影刀")], ..Default::default() };
-    let mut phone = Phone::new(VAULT, live);
-
-    // Act
-    let first = phone.tap("vault_recycle", "1", 0);
-    let other = phone.tap("vault_recycle", "2", 0);
-    let back = phone.tap("vault_recycle", "1", 0);
-    let sure = phone.tap("vault_recycle", "1", 0);
-
-    // Assert
-    assert!(first.is_empty() && other.is_empty() && back.is_empty());
-    assert_eq!(sure, [ServerAction::V3(V3ActionRequest::RecycleSingleEquip(1))]);
-}
-
-#[test]
-fn selling_opens_the_stall_where_the_price_is_set() {
-    // Arrange
-    let live = V3LiveState {
-        items: vec![stack(4, "寒铁矿", V3ItemCategory::Materials)],
-        ..Default::default()
-    };
-    let mut phone = Phone::new(VAULT, live);
-
-    // Act
-    let sent = phone.tap("vault_sell_stack", "寒铁矿", 0);
-
-    // Assert
-    let list = V3ActionRequest::ListStackToStall { item_name: "寒铁矿".into(), quantity: 0 };
-    assert_eq!(sent, [ServerAction::V3(list)]);
-    assert!(phone.model.is_open(WindowId::VendingSeller));
+fn bag_recycle_actions_target_world_bag_directly() {
+    let mut phone = Phone::new(FILTER, V3LiveState::default());
+    let all = phone.tap("bag_recycle_all", "", 0);
+    let single = phone.tap("bag_recycle_slot", "", 7);
+    assert_eq!(all, [ServerAction::V3(V3ActionRequest::OneClickRecycle)]);
+    assert_eq!(single, [ServerAction::V3(V3ActionRequest::RecycleBagSlot(7))]);
 }
 
 #[test]
@@ -192,8 +142,7 @@ fn the_filter_starts_from_the_servers_rule_and_is_saved_as_edited() {
     // Arrange
     let mut live = V3LiveState::default();
     live.filter_rule.min_level = 50;
-    let mut phone = Phone::new(VAULT, live.clone());
-    phone.tap("filter_open", "", 0);
+    let mut phone = Phone::new(FILTER, live.clone());
     phone.tap("filter_edit", "level", 1);
     // A later state must not undo what is being edited.
     phone.receive(live.clone());
@@ -207,19 +156,29 @@ fn the_filter_starts_from_the_servers_rule_and_is_saved_as_edited() {
 }
 
 #[test]
-fn a_long_bag_comes_in_pages() {
-    // Arrange
-    let equips = (1..=130).map(|uid| piece(uid, "虎影刀")).collect();
-    let mut phone = Phone::new(VAULT, V3LiveState { equips, ..Default::default() });
-    let rows = |page: &Value| page["picks"].as_array().unwrap().len();
-
-    // Act
-    let first = phone.page();
-    phone.tap("vault_page", "", 2);
-    let last = phone.page();
-
-    // Assert
-    assert_eq!((rows(&first), rows(&last)), (60, 10));
+fn filter_page_previews_world_bag_equipment_and_save_recycles() {
+    let mut phone = Phone::new(FILTER, V3LiveState::default());
+    phone.world.bag.push(ItemInstance {
+        i: 0,
+        name: "青铜铁剑".into(),
+        equippable: true,
+        equip_slot: 6,
+        item_class: 0,
+        ..Default::default()
+    });
+    phone.world.bag.push(ItemInstance {
+        i: 1,
+        name: "太古神剑".into(),
+        equippable: true,
+        equip_slot: 6,
+        item_class: 4,
+        ..Default::default()
+    });
+    let page = phone.page();
+    assert!(page.to_string().contains("当前背包：保留 1 件 · 回收 1 件"), "{page}");
+    let sent = phone.tap("filter_save_recycle", "", 0);
+    assert_eq!(sent.len(), 2);
+    assert!(matches!(sent[1], ServerAction::V3(V3ActionRequest::OneClickRecycle)));
 }
 
 #[test]
@@ -272,26 +231,6 @@ fn a_pet_in_the_bag_is_raised_where_it_lies() {
     assert_eq!(sent.len(), 2);
     assert_eq!(sent, order);
     assert!(phone.page()["picks"][0]["key"]["label"] == "雪刃虎");
-}
-
-#[test]
-fn a_piece_from_the_bag_of_3_0_is_only_offered_for_enchanting() {
-    // Arrange
-    let live = V3LiveState { equips: vec![piece(77, "虎影刀")], ..Default::default() };
-    let mut phone = Phone::new(VAULT, live);
-    phone.tap("vault_workshop", "v3:77", 0);
-    phone.frame(WORKSHOP);
-
-    // Act
-    let enchanting = phone.page();
-    phone.tap("v3_tab", "enhance", 0);
-    let enhancing = phone.page();
-
-    // Assert
-    let offered = |page: &Value| keys(page).iter().any(|key| key["id"] == "v3.forge_pick.v3:77");
-    assert_eq!(enchanting["tab"], "enchant");
-    assert!(offered(&enchanting));
-    assert!(!offered(&enhancing));
 }
 
 #[test]
@@ -498,17 +437,12 @@ fn sky() -> SkyBoardUiView {
 fn every_key_of_every_page_is_a_command_the_pages_know() {
     // Arrange
     let live = V3LiveState {
-        equips: vec![piece(1, "虎影刀")],
-        items: vec![
-            stack(2, "秘境卷轴", V3ItemCategory::Misc),
-            stack(3, "寒铁矿", V3ItemCategory::Materials),
-        ],
         combat_power: Some(CombatPowerUiView::default()),
         sky_board: Some(sky()),
         ..Default::default()
     };
     let tabs = [
-        (VAULT, &["", "rule"][..]),
+        (FILTER, &[""][..]),
         (WORKSHOP, &["enhance", "inlay", "enchant", "upgrade", "pet", "purify", "alchemy", "repair", "help"]),
         (FARM, &["maps", "sky", "tower", "realm"]),
         (ALTAR, &["gacha", "rates", "history", "titles"]),
@@ -518,7 +452,9 @@ fn every_key_of_every_page_is_a_command_the_pages_know() {
     for (sheet, tabs) in tabs {
         for tab in tabs {
             phone.frame(sheet);
-            phone.tap(if *tab == "rule" { "filter_open" } else { "v3_tab" }, tab, 0);
+            if !tab.is_empty() {
+                phone.tap("v3_tab", tab, 0);
+            }
 
             // Act
             let page = phone.page();
@@ -538,60 +474,5 @@ fn every_key_of_every_page_is_a_command_the_pages_know() {
             }
         }
     }
-    assert!(seen > 100, "{seen}");
-}
-
-#[test]
-fn a_piece_of_the_vault_shows_its_base_attributes() {
-    // Arrange
-    let affix = xlqy_core::v3_ui::UiAffixLine {
-        id: "lifesteal".into(),
-        label: "攻击吸血 +6%".into(),
-        value: 6,
-        unit: String::new(),
-        is_gold: true,
-    };
-    let sword = UiEquipEntry { affixes: vec![affix], ..piece(1, "虎影刀") };
-    let mut phone = Phone::new(VAULT, V3LiveState { equips: vec![sword], ..Default::default() });
-    phone.world.item_defs = vec![xlqy_core::ItemDef {
-        definition_id: "item/blade".into(),
-        name: "虎影刀".into(),
-        kind: xlqy_core::ItemKind::Weapon,
-        equip_slot: 6,
-        stats: xlqy_core::ItemStats { attack: [100, 0, 0, 0, 0, 0], ..Default::default() },
-        ..Default::default()
-    }]
-    .into();
-
-    // Act
-    let page = phone.page();
-
-    // Assert: 法器 of the best quality is worth 90 %.
-    let lines: Vec<&str> = page["cards"][0]["lines"]
-        .as_array()
-        .expect("the lines of the card")
-        .iter()
-        .filter_map(|line| line["text"].as_str())
-        .collect();
-    assert!(lines.contains(&"增加物攻 190"), "{lines:?}");
-    assert!(lines.contains(&"★ 天生：攻击吸血 +6%"), "{lines:?}");
-}
-
-#[test]
-fn what_can_be_put_on_shows_how_full_the_ordinary_bag_is() {
-    // Arrange: the world's bag holds two things.
-    let pet = stack(2, "冬之仙子", V3ItemCategory::PetsMounts);
-    let ore = stack(3, "铁矿石", V3ItemCategory::Materials);
-    let live = V3LiveState { equips: vec![piece(1, "虎影刀")], items: vec![pet, ore], ..Default::default() };
-    let mut phone = Phone::new(VAULT, live);
-
-    // Act
-    let shown = ["piece:1", "stack:2", "stack:3"].map(|entry| {
-        phone.tap("vault_pick", entry, 0);
-        phone.page().to_string().contains("普通背包 2/1000")
-    });
-
-    // Assert
-    assert_eq!(shown, [true, true, false]);
-    assert!(phone.page().to_string().contains("百宝囊物品不占普通背包格"));
+    assert!(seen > 90, "{seen}");
 }

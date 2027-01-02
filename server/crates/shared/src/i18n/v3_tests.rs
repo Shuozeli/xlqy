@@ -5,8 +5,7 @@ use std::path::Path;
 use super::outbound::localize_frame;
 use super::*;
 use crate::v3::codec::{
-    decode_state_frame, encode_state_frame, V3AffixWire, V3EquipItemWire, V3MapRecWire,
-    V3StateWire, V3TitleEntryWire,
+    decode_state_frame, encode_state_frame, V3MapRecWire, V3StateWire, V3TitleEntryWire,
 };
 use crate::v3::config::V3ConfigBundle;
 
@@ -26,17 +25,6 @@ fn state(rules: &V3ConfigBundle) -> V3StateWire {
             ""
         ),
         period_label: rules.dynamic_rates.schedules.holiday.label.clone(),
-        equips: vec![V3EquipItemWire {
-            item_uid: 7,
-            name: "青锋剑".into(),
-            affixes: vec![V3AffixWire {
-                stat_id: "crit_rate".into(),
-                label: "暴击率 +5%".into(),
-                value: 5,
-                gold: true,
-            }],
-            ..Default::default()
-        }],
         titles: rules
             .titles
             .titles
@@ -94,7 +82,6 @@ fn the_state_is_sent_in_english_and_its_names_stay_the_keys() {
         "{}",
         shown.period_label
     );
-    assert_eq!(shown.equips, source.equips);
     for (title, own) in shown.titles.iter().zip(&source.titles) {
         assert_eq!(title.name, own.name);
         for text in [

@@ -113,6 +113,21 @@ pub fn canonical_equip_slot_bit(slot_kind: u8) -> u16 {
     }
 }
 
+/// Translate `ItemSlot::kind` (`0=头盔, 1=项链, 2=戒指, 3=护腕, 4=衣服, 5=靴子, 6=武器`)
+/// to `EquipFilterRule::slot_mask` (`bit 0=武器, 1=头盔, 2=项链, 3=衣服, 4=护腕, 5=戒指, 6=靴子`).
+pub fn canonical_item_kind_bit(item_kind: u8) -> u16 {
+    match item_kind {
+        6 => 1 << 0, // 武器
+        0 => 1 << 1, // 头盔
+        1 => 1 << 2, // 项链
+        4 => 1 << 3, // 衣服
+        3 => 1 << 4, // 护腕
+        2 => 1 << 5, // 戒指
+        5 => 1 << 6, // 靴子
+        _ => 0,
+    }
+}
+
 fn default_true() -> bool {
     true
 }
@@ -225,38 +240,45 @@ impl Default for EquipFilterRule {
     }
 }
 
-/// Returns `true` if `item` should be KEPT (not recycled) under `rule`.
-pub fn should_keep_equipment(item: &V3EquipmentItem, rule: &EquipFilterRule) -> bool {
+/// Shared composable filter predicate for both `V3EquipmentItem` and `world.bag` `ItemSlot`.
+#[allow(clippy::too_many_arguments)]
+fn should_keep_fields(
+    slot_bit: u16,
+    tier: EquipTier,
+    level: u16,
+    enhance_stars: u8,
+    affixes: &[V3Affix],
+    has_active_enchant: bool,
+    rule: &EquipFilterRule,
+) -> bool {
     // 1. Safety protection locks always preserve enchanted / enhanced gear.
-    if rule.protect_enchanted && item.temp_enchant.is_some() {
+    if rule.protect_enchanted && has_active_enchant {
         return true;
     }
-    if rule.protect_enhanced && item.enhance_stars > 0 {
+    if rule.protect_enhanced && enhance_stars > 0 {
         return true;
     }
 
     // 2. Hard pre-gates: slot bitmask & minimum level.
-    if rule.slot_mask != 0 {
-        let bit = canonical_equip_slot_bit(item.slot_kind);
-        if (rule.slot_mask & bit) == 0 {
-            return false;
-        }
+    if rule.slot_mask != 0 && (rule.slot_mask & slot_bit) == 0 {
+        return false;
     }
-    if rule.min_level > 0 && item.level < rule.min_level {
+    if rule.min_level > 0 && level < rule.min_level {
         return false;
     }
 
     // 3. Composable criteria: tier mask, min affix count, min gold affixes, wanted affixes.
     let effective_tiers = rule.effective_tier_mask();
-    let tier_bit = 1u8 << (item.tier.index() as u8);
+    let tier_bit = 1u8 << (tier.index() as u8);
     let tier_enabled = effective_tiers != 0;
     let tier_ok = (effective_tiers & tier_bit) != 0;
 
     let affix_cnt_enabled = rule.min_affix_count > 0;
-    let affix_cnt_ok = item.affixes.len() >= rule.min_affix_count;
+    let affix_cnt_ok = affixes.len() >= rule.min_affix_count;
 
+    let gold_cnt = affixes.iter().filter(|a| a.is_gold).count();
     let gold_cnt_enabled = rule.min_gold_affixes > 0;
-    let gold_cnt_ok = item.gold_affix_count() >= rule.min_gold_affixes;
+    let gold_cnt_ok = gold_cnt >= rule.min_gold_affixes;
 
     let wanted_mask = rule.effective_affix_mask();
     let wanted_enabled = wanted_mask != 0 || !rule.keep_if_any_affix_ids.is_empty();
@@ -264,7 +286,7 @@ pub fn should_keep_equipment(item: &V3EquipmentItem, rule: &EquipFilterRule) -> 
         false
     } else if wanted_mask != 0 {
         let mut matched = 0u32;
-        for a in &item.affixes {
+        for a in affixes {
             if rule.affix_require_gold && !a.is_gold {
                 continue;
             }
@@ -280,7 +302,7 @@ pub fn should_keep_equipment(item: &V3EquipmentItem, rule: &EquipFilterRule) -> 
             matched != 0
         }
     } else {
-        item.affixes.iter().any(|a| {
+        affixes.iter().any(|a| {
             (!rule.affix_require_gold || a.is_gold)
                 && rule.keep_if_any_affix_ids.iter().any(|w| w == &a.id)
         })
@@ -308,6 +330,47 @@ pub fn should_keep_equipment(item: &V3EquipmentItem, rule: &EquipFilterRule) -> 
             || (gold_cnt_enabled && gold_cnt_ok)
             || (wanted_enabled && wanted_ok)
     }
+}
+
+/// Returns `true` if `item` should be KEPT (not recycled) under `rule`.
+pub fn should_keep_equipment(item: &V3EquipmentItem, rule: &EquipFilterRule) -> bool {
+    should_keep_fields(
+        canonical_equip_slot_bit(item.slot_kind),
+        item.tier,
+        item.level,
+        item.enhance_stars,
+        &item.affixes,
+        item.temp_enchant.is_some(),
+        rule,
+    )
+}
+
+/// Returns `true` if an `ItemSlot` in `world.bag` should be KEPT (not recycled)
+/// under `rule`. Non-equipment, bound, inlaid, or refined gear is always kept.
+pub fn should_keep_bag_slot(
+    item: &crate::models::ItemSlot,
+    level: u16,
+    now_ms: u64,
+    rule: &EquipFilterRule,
+) -> bool {
+    if item.kind > 6 || item.bound || !item.inlay_stacks.is_empty() || !item.refine_lines.is_empty()
+    {
+        return true;
+    }
+    let has_active_enchant = if now_ms == 0 {
+        item.v3_enchant_expires_ms > 0
+    } else {
+        item.v3_enchant_expires_ms > now_ms
+    };
+    should_keep_fields(
+        canonical_item_kind_bit(item.kind),
+        EquipTier::from_item_class(item.item_class.clamp(0, 4) as u8),
+        level,
+        item.enchant,
+        &item.innate_affixes,
+        has_active_enchant,
+        rule,
+    )
 }
 
 /// Roll a single monster's equipment drop using config-driven tables and
@@ -459,17 +522,17 @@ pub struct RecycleSummary {
     pub enhance_gem_shards: u32,
 }
 
-/// Recycle a batch of equipment items into 「钱」 + 元神 + optional shards.
-pub fn recycle_equipment_batch<R: Rng + ?Sized>(
-    items: &[V3EquipmentItem],
+/// Recycle a batch of equipment tiers into 「钱」 + 元神 + optional shards.
+pub fn recycle_tiers_batch<R: Rng + ?Sized>(
+    tiers: &[EquipTier],
     eq_cfg: &EquipmentRulesConfig,
     recycle_money_bonus_pct: i32,
     rng: &mut R,
 ) -> RecycleSummary {
     let mut sum = RecycleSummary::default();
     let bonus_mult = 1.0 + (recycle_money_bonus_pct.max(0) as f64) / 100.0;
-    for item in items {
-        let Some(y) = eq_cfg.recycle_yields.get(&item.tier) else {
+    for &tier in tiers {
+        let Some(y) = eq_cfg.recycle_yields.get(&tier) else {
             continue;
         };
         sum.recycled_count += 1;
@@ -481,6 +544,17 @@ pub fn recycle_equipment_batch<R: Rng + ?Sized>(
         }
     }
     sum
+}
+
+/// Recycle a batch of equipment items into 「钱」 + 元神 + optional shards.
+pub fn recycle_equipment_batch<R: Rng + ?Sized>(
+    items: &[V3EquipmentItem],
+    eq_cfg: &EquipmentRulesConfig,
+    recycle_money_bonus_pct: i32,
+    rng: &mut R,
+) -> RecycleSummary {
+    let tiers: Vec<EquipTier> = items.iter().map(|i| i.tier).collect();
+    recycle_tiers_batch(&tiers, eq_cfg, recycle_money_bonus_pct, rng)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -804,5 +878,65 @@ mod tests {
         let mut non_gold_ls = weapon.clone();
         non_gold_ls.affixes[0].is_gold = false;
         assert!(!should_keep_equipment(&non_gold_ls, &affix_only));
+    }
+
+    #[test]
+    fn canonical_item_kind_bit_maps_all_seven_slots_and_filters_bag_slots() {
+        // ItemSlot::kind: 0=头盔, 1=项链, 2=戒指, 3=护腕, 4=衣服, 5=靴子, 6=武器
+        // Filter slot_mask bits: 0=武器, 1=头盔, 2=项链, 3=衣服, 4=护腕, 5=戒指, 6=靴子
+        let expected: [(u8, u16); 7] = [
+            (6, 1 << 0), // 武器
+            (0, 1 << 1), // 头盔
+            (1, 1 << 2), // 项链
+            (4, 1 << 3), // 衣服
+            (3, 1 << 4), // 护腕
+            (2, 1 << 5), // 戒指
+            (5, 1 << 6), // 靴子
+        ];
+        let mut combined = 0u16;
+        for (kind, bit) in expected {
+            assert_eq!(canonical_item_kind_bit(kind), bit, "slot kind {kind}");
+            combined |= bit;
+            let rule = EquipFilterRule {
+                tier_mask: TIER_MASK_EXPLICIT | ALL_TIERS_MASK,
+                slot_mask: bit,
+                min_level: 50,
+                ..Default::default()
+            };
+            let mut slot = crate::models::ItemSlot {
+                kind,
+                item_class: 2,
+                ..Default::default()
+            };
+            assert!(should_keep_bag_slot(&slot, 60, 1_000, &rule));
+            assert!(!should_keep_bag_slot(&slot, 40, 1_000, &rule));
+            slot.kind = (kind + 1) % 7;
+            assert!(!should_keep_bag_slot(&slot, 60, 1_000, &rule));
+        }
+        assert_eq!(combined, ALL_SLOTS_MASK);
+        assert_eq!(canonical_item_kind_bit(7), 0);
+        assert_eq!(canonical_item_kind_bit(10), 0);
+
+        // Safety locks: bound, inlaid, refined, active 24h enchant, enhanced.
+        let strict_reject = EquipFilterRule {
+            tier_mask: TIER_MASK_EXPLICIT,
+            min_affix_count: 0,
+            min_gold_affixes: 0,
+            protect_enchanted: true,
+            protect_enhanced: true,
+            ..Default::default()
+        };
+        let mut slot = crate::models::ItemSlot {
+            kind: 6,
+            item_class: 0,
+            ..Default::default()
+        };
+        assert!(!should_keep_bag_slot(&slot, 50, 1_000, &strict_reject));
+        slot.v3_enchant_expires_ms = 2_000;
+        assert!(should_keep_bag_slot(&slot, 50, 1_000, &strict_reject));
+        assert!(!should_keep_bag_slot(&slot, 50, 3_000, &strict_reject));
+        slot.v3_enchant_expires_ms = 0;
+        slot.bound = true;
+        assert!(should_keep_bag_slot(&slot, 50, 1_000, &strict_reject));
     }
 }

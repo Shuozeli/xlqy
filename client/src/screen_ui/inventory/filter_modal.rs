@@ -14,10 +14,10 @@
 
 use bevy_egui::egui::{self, Align2, Color32, CornerRadius, Pos2, Stroke, StrokeKind};
 use xlqy_core::v3_ui::{
-    canonical_affix_specs, canonical_slot_labels, preview_filter_counts, UiEquipEntry,
-    UiEquipFilterRule, V3ActionRequest,
+    canonical_affix_specs, canonical_slot_labels, preview_bag_filter_counts, UiEquipFilterRule,
+    V3ActionRequest,
 };
-use xlqy_core::UiEvent;
+use xlqy_core::{UiEvent, WorldSnapshot};
 use xlqy_testkit::{UiNodeKind, UiRenderTree};
 
 use crate::screen_ui::activity_hub::theme;
@@ -134,7 +134,7 @@ fn stepper(
 pub fn draw(
     ctx: &egui::Context,
     plane: SourcePlane,
-    equips: &[UiEquipEntry],
+    world: &WorldSnapshot,
     state: &mut V3HudState,
     interactive_rects: &mut Vec<egui::Rect>,
     events: &mut Vec<UiEvent>,
@@ -211,7 +211,7 @@ pub fn draw(
             draw_presets_and_kinds(ui, &mut frame, rule);
             draw_thresholds(ui, &mut frame, rule);
             draw_affixes_and_locks(ui, &mut frame, rule);
-            draw_footer(ui, &mut frame, rule, equips);
+            draw_footer(ui, &mut frame, rule, world);
         });
 }
 
@@ -220,7 +220,7 @@ fn draw_footer(
     ui: &mut egui::Ui,
     frame: &mut ScreenFrame<'_>,
     rule: &mut UiEquipFilterRule,
-    equips: &[UiEquipEntry],
+    world: &WorldSnapshot,
 ) {
     let (wx, wy, ww, wh) = WINDOW;
     // Footer separator + Live bag preview + [保存] & [保存并回收(Y)]
@@ -234,7 +234,7 @@ fn draw_footer(
         Stroke::new(1.0, theme::SEPARATOR),
     );
 
-    let (kept, recycled) = preview_filter_counts(equips, rule);
+    let (kept, recycled) = preview_bag_filter_counts(&world.bag, &world.item_defs, rule);
     let preview_txt = xlqy_core::tr!("当前背包：保留 {} 件 · 回收 {} 件", kept, recycled);
     glass::label(
         ui,

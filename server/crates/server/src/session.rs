@@ -200,8 +200,6 @@ mod treasure;
 #[cfg(test)]
 mod trials_e2e_tests;
 #[cfg(test)]
-mod v3_items_tests;
-#[cfg(test)]
 mod v3_lost_update_tests;
 #[cfg(test)]
 mod v3_record_tests;

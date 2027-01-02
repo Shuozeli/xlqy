@@ -25,8 +25,9 @@ pub(super) fn draw_upgrade_subtab(
     let Some(item) = world.and_then(|w| selected.item(w)) else {
         return;
     };
-    let flawless = count_item(world, live, "无瑕升级宝石");
-    let perfect = count_item(world, live, "完美升级宝石");
+    let _ = live;
+    let flawless = count_item(world, "无瑕升级宝石");
+    let perfect = count_item(world, "完美升级宝石");
 
     fx::paint_ios_card(ui.painter(), frame.rect(x, y, w, 128.0), 8.0 * s, false);
     glass::label(

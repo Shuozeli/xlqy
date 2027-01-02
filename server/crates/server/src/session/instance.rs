@@ -268,10 +268,12 @@ pub(crate) async fn sweep_tower(
                     let lines = mail_bundles(&mut granted, now as i64, &bundles, |bundle| {
                         xlqy3_shared::tr!("扫荡奖励（{}）", bundle.detail)
                     });
+                    let items_cat = std::sync::Arc::clone(&job_world.data);
                     for floor in swept {
                         messages.push(system_text(
                             job_world.v3.record_authoritative_tower_floor_clear(
                                 &mut granted,
+                                &items_cat.items,
                                 u32::from(floor),
                                 true,
                                 now,
@@ -602,8 +604,10 @@ pub(super) async fn apply_floor_clear(
                     "tower.all_time_first" => xlqy3_shared::tr!(fmt "首次到达通天塔第{floor}层"),
                     _ => xlqy3_shared::tr!(fmt "本周首通通天塔第{floor}层"),
                 });
+                let items_cat = std::sync::Arc::clone(&w.data);
                 let v3_tower_line = w.v3.record_authoritative_tower_floor_clear(
                     &mut next,
+                    &items_cat.items,
                     u32::from(floor),
                     first_this_week,
                     now.max(0) as u64,

@@ -3,9 +3,8 @@
 
 use xlqy_core::v3_ui::{
     format_money_zh, CombatPowerUiView, DailyCapUiView, GachaOutcomeUiView, GachaWheelUiView,
-    MapRecUiView, SecretRealmOptionView, SkyBoardUiView, TowerRankRowUiView, UiAffixLine,
-    UiEquipEntry, UiEquipFilterRule, UiStackEntry, UiTitleEntry, UiTitleMilestone,
-    V3ActionRequest, V3ItemCategory, V3LiveState,
+    MapRecUiView, SecretRealmOptionView, SkyBoardUiView, TowerRankRowUiView, UiEquipFilterRule,
+    UiTitleEntry, UiTitleMilestone, V3ActionRequest, V3LiveState,
 };
 
 use crate::proto::wrapper::xlqy3::proto as p;
@@ -20,19 +19,6 @@ pub fn is_v3_kind(kind: u8) -> bool {
 
 fn text(v: Option<&str>) -> String {
     v.unwrap_or_default().to_owned()
-}
-
-fn map_category(code: u8) -> V3ItemCategory {
-    match code {
-        1 => V3ItemCategory::Materials,
-        2 => V3ItemCategory::GemsTalismans,
-        3 => V3ItemCategory::Potions,
-        4 => V3ItemCategory::ScrollsTokens,
-        5 => V3ItemCategory::Misc,
-        6 => V3ItemCategory::PetsMounts,
-        7 => V3ItemCategory::QuestItems,
-        _ => V3ItemCategory::Misc,
-    }
 }
 
 /// Decode a size-prefixed `S2cWrapper { S2cV3State }` frame.
@@ -96,54 +82,6 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
         pull_seq: st.gacha_pull_seq(),
         last_batch,
     });
-    let equips = st
-        .equips()
-        .map(|v| {
-            v.iter()
-                .map(|e| {
-                    let enc = text(e.enchant_label());
-                    UiEquipEntry {
-                        item_uid: e.item_uid(),
-                        name: text(e.name()),
-                        slot_kind: e.slot_kind(),
-                        tier: e.tier(),
-                        level: e.level(),
-                        enhance_stars: e.enhance_stars(),
-                        affixes: e
-                            .affixes()
-                            .map(|av| {
-                                av.iter()
-                                    .map(|a| UiAffixLine {
-                                        id: text(a.stat_id()),
-                                        label: text(a.label()),
-                                        value: a.value(),
-                                        unit: String::new(),
-                                        is_gold: a.gold(),
-                                    })
-                                    .collect()
-                            })
-                            .unwrap_or_default(),
-                        enchant_label: (!enc.is_empty()).then_some(enc),
-                        enchant_remaining_secs: e.enchant_remaining_secs(),
-                    }
-                })
-                .collect()
-        })
-        .unwrap_or_default();
-    let items = st
-        .items()
-        .map(|v| {
-            v.iter()
-                .map(|it| UiStackEntry {
-                    item_uid: it.item_uid(),
-                    name: text(it.name()),
-                    category: map_category(it.category()),
-                    quantity: it.quantity(),
-                    mount_affixes: Vec::new(),
-                })
-                .collect()
-        })
-        .unwrap_or_default();
     let tower_ranks = st
         .tower_ranks()
         .map(|v| {
@@ -248,8 +186,6 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
         sky_board,
         realm_options,
         gacha,
-        equips,
-        items,
         filter_min_tier: st.filter_min_tier(),
         filter_min_affixes: st.filter_min_affixes(),
         filter_min_gold_affixes: st.filter_min_gold_affixes(),
@@ -285,23 +221,4 @@ pub fn decode_v3_frame(frame: &[u8]) -> Option<V3LiveState> {
             protect_enhanced: st.filter_protect_enhanced(),
         },
     })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn map_category_matches_all_seven_canonical_wire_codes() {
-        assert_eq!(map_category(1), V3ItemCategory::Materials);
-        assert_eq!(map_category(2), V3ItemCategory::GemsTalismans);
-        assert_eq!(map_category(3), V3ItemCategory::Potions);
-        assert_eq!(map_category(4), V3ItemCategory::ScrollsTokens);
-        assert_eq!(map_category(5), V3ItemCategory::Misc);
-        assert_eq!(map_category(6), V3ItemCategory::PetsMounts);
-        assert_eq!(map_category(7), V3ItemCategory::QuestItems);
-        // Unknown codes fall back to Misc so items never vanish from the unified bag.
-        assert_eq!(map_category(0), V3ItemCategory::Misc);
-        assert_eq!(map_category(99), V3ItemCategory::Misc);
-    }
 }

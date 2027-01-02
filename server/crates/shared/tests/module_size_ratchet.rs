@@ -18,7 +18,6 @@ const PRODUCTION_LINE_CAP: usize = 1_000;
 /// at or below the cap. Never raise a ceiling or add an entry.
 const OVERSIZED_CEILINGS: &[(&str, usize)] = &[
     ("src/formulas.rs", 1247),
-    ("src/v3/codec.rs", 1024),
     ("src/v3/config.rs", 1313),
 ];
 

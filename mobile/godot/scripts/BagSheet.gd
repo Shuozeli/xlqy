@@ -387,15 +387,17 @@ func build(host: Control, snap: Dictionary, tabs: Array, on_close: Callable, on_
 	util_r.add_theme_constant_override("separation", 8)
 	mid_v.add_child(util_r)
 	var count_lbl := UIKit.label(
-		"普通背包 %d/%d\n百宝囊物品不占普通背包格" % [bag_items.size(), UIKit.i(bag, "capacity")],
+		"背包 %d/%d" % [bag_items.size(), UIKit.i(bag, "capacity")],
 		12, UIKit.COL_GOLD, "bag.capacity"
 	)
 	count_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	util_r.add_child(count_lbl)
+	var filt_b := UIKit.btn("滤装", "bag.filter", "default", 14, 44.0)
+	filt_b.pressed.connect(func() -> void: leave.call("filter"))
+	util_r.add_child(filt_b)
 	var rec_b := UIKit.btn("批量回收", "bag.recycle", "default", 14, 44.0)
 	rec_b.pressed.connect(func() -> void:
-		UIKit.act("v3_open", "recycle")
-		leave.call("craft")
+		UIKit.act("bag_recycle_all")
 	)
 	util_r.add_child(rec_b)
 	var sort_b := UIKit.btn("整理", "bag.sort", "default", 14, 44.0)

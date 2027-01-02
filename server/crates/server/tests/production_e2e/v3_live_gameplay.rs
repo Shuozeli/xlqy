@@ -113,11 +113,6 @@ async fn production_e2e_xlqy3_live_binary_flatbuffers_gameplay_loop() -> Result<
         "TowerChallenge must NOT forge weekly ranking without clearing real combat floor: {:?}",
         tower.tower_ranks
     );
-    ensure!(
-        !tower.items.iter().any(|it| it.name == "神器碎片" && it.quantity >= 1),
-        "TowerChallenge must NOT mint free 神器碎片 before real combat clear: {:?}",
-        tower.items
-    );
 
     server.shutdown().await
 }

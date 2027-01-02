@@ -478,6 +478,7 @@ fn a_locked_inventory_refuses_every_life_skill_before_any_confirm() {
         qty: 1,
         enchant: 0,
         item_class: 0,
+        gold_affix_count: 0,
         has_v3_enchant: false,
         equip_kind: None,
         equippable: false,

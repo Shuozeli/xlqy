@@ -15,13 +15,18 @@ impl V3RuntimeService {
         let mut dirty = false;
 
         if let Some(rec) = self.players.get_mut(&name) {
-            let has_divine = rec
-                .bag
-                .equip_bag
+            let mut all_gear = player
+                .inventory
+                .equip
                 .iter()
-                .any(|e| e.tier == EquipTier::Divine);
-            let has_triple_gold = rec.bag.equip_bag.iter().any(|e| {
-                e.tier == EquipTier::Divine && e.affixes.iter().filter(|a| a.is_gold).count() >= 3
+                .chain(player.inventory.bag.iter())
+                .chain(player.inventory.store.iter())
+                .flatten()
+                .filter(|it| it.kind <= 6);
+            let has_divine = all_gear.clone().any(|it| it.item_class >= 4);
+            let has_triple_gold = all_gear.any(|it| {
+                it.item_class >= 4
+                    && it.innate_affixes.iter().filter(|a| a.is_gold).count() >= 3
             });
             let reached_recycle = rec.titles.progress.recycled_equips_total >= 100;
             let reached_enchant = rec.titles.progress.enchants_applied >= 10;

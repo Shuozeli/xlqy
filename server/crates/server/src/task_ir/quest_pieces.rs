@@ -107,7 +107,6 @@ fn owns(player: &PlayerState, name: &str) -> bool {
     .any(|slots| slots.iter().flatten().any(named))
         || inventory.cursor.as_ref().is_some_and(named)
         || inventory.pending_pick_items.iter().any(named)
-        || player.v3_bag().is_some_and(|bag| bag.count_item(name) > 0)
 }
 
 impl PlayerTaskHost<'_> {
@@ -120,7 +119,7 @@ impl PlayerTaskHost<'_> {
             return Ok(());
         }
         let refusal = if owns(self.player, piece.name) {
-            Some(tr!("您已经有{}了，请到仓库、百宝囊等处找一找", piece.name))
+            Some(tr!("您已经有{}了，请到背包、仓库等处找一找", piece.name))
         } else if source_value(self.player, DAY, &piece.key()) > 0 {
             Some(tr!("{}今天已经补过一次，请明日再来", piece.name))
         } else {

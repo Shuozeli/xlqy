@@ -16,8 +16,14 @@
 use rand::Rng;
 use serde::{Deserialize, Serialize};
 
-use super::bag::V3InfiniteBag;
 use super::config::EquipTier;
+
+/// Storage abstraction for 灵气滤鼎, 丹器合成, and 材料精修 over `world.bag`.
+pub trait V3ItemStore {
+    fn count_item(&self, name: &str) -> u64;
+    fn consume_item(&mut self, name: &str, count: u64) -> bool;
+    fn add_item(&mut self, name: &str, count: u64) -> Result<(), String>;
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct EconomyCycleConfig {
@@ -181,19 +187,26 @@ pub struct FilterPurifyOutcome {
     pub money_spent: u64,
 }
 
-pub fn execute_filter_purify<R: Rng + ?Sized>(
-    bag: &mut V3InfiniteBag,
+pub fn execute_filter_purify<S: V3ItemStore + ?Sized, R: Rng + ?Sized>(
+    store: &mut S,
     recipe_id: &str,
     requested_batches: u64,
     cfg: &EconomyCycleConfig,
     rng: &mut R,
 ) -> Result<FilterPurifyOutcome, String> {
     let mut unlimited = u64::MAX;
-    execute_filter_purify_with_money(bag, &mut unlimited, recipe_id, requested_batches, cfg, rng)
+    execute_filter_purify_with_money(
+        store,
+        &mut unlimited,
+        recipe_id,
+        requested_batches,
+        cfg,
+        rng,
+    )
 }
 
-pub fn execute_filter_purify_with_money<R: Rng + ?Sized>(
-    bag: &mut V3InfiniteBag,
+pub fn execute_filter_purify_with_money<S: V3ItemStore + ?Sized, R: Rng + ?Sized>(
+    store: &mut S,
     player_money: &mut u64,
     recipe_id: &str,
     requested_batches: u64,
@@ -203,14 +216,14 @@ pub fn execute_filter_purify_with_money<R: Rng + ?Sized>(
     let recipe = cfg
         .filter_recipe(recipe_id)
         .ok_or_else(|| crate::tr!(fmt "未找到提纯配方「{recipe_id}」"))?;
-    let max_by_input = bag.count_item(&recipe.input_item) / recipe.input_count.max(1);
+    let max_by_input = store.count_item(&recipe.input_item) / recipe.input_count.max(1);
     let max_by_cat = if recipe.catalyst_count > 0 {
-        bag.count_item(&cfg.filter_purify.catalyst_item) / recipe.catalyst_count
+        store.count_item(&cfg.filter_purify.catalyst_item) / recipe.catalyst_count
     } else {
         u64::MAX
     };
     let max_by_extra = match (&recipe.extra_combat_item, recipe.extra_combat_count) {
-        (Some(extra), cnt) if cnt > 0 => bag.count_item(extra) / cnt,
+        (Some(extra), cnt) if cnt > 0 => store.count_item(extra) / cnt,
         _ => u64::MAX,
     };
     let max_by_money = if recipe.money_fee > 0 {
@@ -231,16 +244,16 @@ pub fn execute_filter_purify_with_money<R: Rng + ?Sized>(
     if batches == 0 || max_possible < batches {
         let mut missing = Vec::new();
         let need_in = recipe.input_count.saturating_mul(batches.max(1));
-        if bag.count_item(&recipe.input_item) < need_in {
+        if store.count_item(&recipe.input_item) < need_in {
             missing.push(format!("{}×{}", recipe.input_item, need_in));
         }
         let need_cat = recipe.catalyst_count.saturating_mul(batches.max(1));
-        if need_cat > 0 && bag.count_item(&cfg.filter_purify.catalyst_item) < need_cat {
+        if need_cat > 0 && store.count_item(&cfg.filter_purify.catalyst_item) < need_cat {
             missing.push(format!("{}×{}", cfg.filter_purify.catalyst_item, need_cat));
         }
         if let (Some(extra), cnt) = (&recipe.extra_combat_item, recipe.extra_combat_count) {
             let need_ex = cnt.saturating_mul(batches.max(1));
-            if need_ex > 0 && bag.count_item(extra) < need_ex {
+            if need_ex > 0 && store.count_item(extra) < need_ex {
                 missing.push(format!("{extra}×{need_ex}"));
             }
         }
@@ -256,16 +269,16 @@ pub fn execute_filter_purify_with_money<R: Rng + ?Sized>(
     if money_spent > 0 {
         *player_money = player_money.saturating_sub(money_spent);
     }
-    bag.consume_item(&recipe.input_item, recipe.input_count * batches);
+    store.consume_item(&recipe.input_item, recipe.input_count * batches);
     if recipe.catalyst_count > 0 {
-        bag.consume_item(
+        store.consume_item(
             &cfg.filter_purify.catalyst_item,
             recipe.catalyst_count * batches,
         );
     }
     if let (Some(extra), cnt) = (&recipe.extra_combat_item, recipe.extra_combat_count) {
         if cnt > 0 {
-            bag.consume_item(extra, cnt * batches);
+            store.consume_item(extra, cnt * batches);
         }
     }
 
@@ -280,15 +293,9 @@ pub fn execute_filter_purify_with_money<R: Rng + ?Sized>(
         .output_count
         .saturating_mul(batches.saturating_add(crit_procs));
     let byproduct_gained = recipe.byproduct_count.saturating_mul(batches);
-    bag.add_item(&recipe.output_item, 10, output_gained, false, vec![]);
+    store.add_item(&recipe.output_item, output_gained)?;
     if byproduct_gained > 0 && !recipe.byproduct_sand.is_empty() {
-        bag.add_item(
-            &recipe.byproduct_sand,
-            10,
-            byproduct_gained,
-            false,
-            vec![],
-        );
+        store.add_item(&recipe.byproduct_sand, byproduct_gained)?;
     }
 
     Ok(FilterPurifyOutcome {
@@ -315,8 +322,8 @@ pub struct AlchemyCraftOutcome {
     pub money_spent: u64,
 }
 
-pub fn execute_alchemy_craft(
-    bag: &mut V3InfiniteBag,
+pub fn execute_alchemy_craft<S: V3ItemStore + ?Sized>(
+    store: &mut S,
     player_money: &mut u64,
     recipe_id: &str,
     batches: u64,
@@ -336,7 +343,7 @@ pub fn execute_alchemy_craft(
     let mut missing = Vec::new();
     for ing in &recipe.ingredients {
         let need = ing.count.saturating_mul(batches);
-        if bag.count_item(&ing.item) < need {
+        if store.count_item(&ing.item) < need {
             missing.push(format!("{}×{}", ing.item, need));
         }
     }
@@ -346,10 +353,10 @@ pub fn execute_alchemy_craft(
 
     *player_money -= total_fee;
     for ing in &recipe.ingredients {
-        bag.consume_item(&ing.item, ing.count.saturating_mul(batches));
+        store.consume_item(&ing.item, ing.count.saturating_mul(batches));
     }
     let gained = recipe.output_count.saturating_mul(batches);
-    bag.add_item(&recipe.output_item, 0, gained, false, vec![]);
+    store.add_item(&recipe.output_item, gained)?;
 
     Ok(AlchemyCraftOutcome {
         recipe_id: recipe.id.clone(),
@@ -371,8 +378,8 @@ pub struct MaterialRepairOutcome {
     pub money_spent: u64,
 }
 
-pub fn execute_material_repair_tier(
-    bag: &mut V3InfiniteBag,
+pub fn execute_material_repair_tier<S: V3ItemStore + ?Sized>(
+    store: &mut S,
     tier: EquipTier,
     cfg: &EconomyCycleConfig,
 ) -> Result<MaterialRepairOutcome, String> {
@@ -380,8 +387,8 @@ pub fn execute_material_repair_tier(
         .repair_rule(tier)
         .ok_or_else(|| crate::tr!("未配置该品阶材料维修规则").to_string())?;
     // 1. Prefer the matching player-crafted 修器包 for maximum convenience!
-    if bag.count_item(&rule.kit_item) >= rule.kit_count {
-        bag.consume_item(&rule.kit_item, rule.kit_count);
+    if store.count_item(&rule.kit_item) >= rule.kit_count {
+        store.consume_item(&rule.kit_item, rule.kit_count);
         return Ok(MaterialRepairOutcome {
             tier,
             used_kit: Some((rule.kit_item.clone(), rule.kit_count)),
@@ -394,11 +401,11 @@ pub fn execute_material_repair_tier(
         let can_raw = rule
             .fallback_materials
             .iter()
-            .all(|ing| bag.count_item(&ing.item) >= ing.count);
+            .all(|ing| store.count_item(&ing.item) >= ing.count);
         if can_raw {
             let mut used = Vec::with_capacity(rule.fallback_materials.len());
             for ing in &rule.fallback_materials {
-                bag.consume_item(&ing.item, ing.count);
+                store.consume_item(&ing.item, ing.count);
                 used.push((ing.item.clone(), ing.count));
             }
             return Ok(MaterialRepairOutcome {
@@ -574,7 +581,33 @@ mod tests {
     use crate::v3::config::V3ConfigBundle;
     use rand::rngs::SmallRng;
     use rand::SeedableRng;
+    use std::collections::BTreeMap;
     use std::path::PathBuf;
+
+    #[derive(Default)]
+    struct TestItemStore(BTreeMap<String, u64>);
+
+    impl V3ItemStore for TestItemStore {
+        fn count_item(&self, name: &str) -> u64 {
+            self.0.get(name).copied().unwrap_or(0)
+        }
+        fn consume_item(&mut self, name: &str, count: u64) -> bool {
+            let cur = self.count_item(name);
+            if cur < count {
+                return false;
+            }
+            if cur == count {
+                self.0.remove(name);
+            } else {
+                self.0.insert(name.to_owned(), cur - count);
+            }
+            true
+        }
+        fn add_item(&mut self, name: &str, count: u64) -> Result<(), String> {
+            *self.0.entry(name.to_owned()).or_insert(0) += count;
+            Ok(())
+        }
+    }
 
     fn load_cfg() -> V3ConfigBundle {
         V3ConfigBundle::load_from_dir(
@@ -586,9 +619,9 @@ mod tests {
     #[test]
     fn filter_purify_turns_low_tier_into_higher_tier_plus_sand_and_crits() {
         let cfg = load_cfg();
-        let mut bag = V3InfiniteBag::default();
-        bag.add_item("铁矿石", 10, 50, false, vec![]);
-        bag.add_item("滤鼎催化液", 10, 10, false, vec![]);
+        let mut bag = TestItemStore::default();
+        bag.add_item("铁矿石", 50).unwrap();
+        bag.add_item("滤鼎催化液", 10).unwrap();
 
         let mut rng = SmallRng::seed_from_u64(42);
         let out = execute_filter_purify(&mut bag, "ore_1_2", 10, &cfg.economy_cycle, &mut rng)
@@ -628,10 +661,10 @@ mod tests {
         let cfg = load_cfg();
         assert!(cfg.economy_cycle.material_repair.money_cost_enabled);
 
-        let mut bag = V3InfiniteBag::default();
-        bag.add_item("琥珀", 10, 10, false, vec![]);
-        bag.add_item("龙筋", 10, 10, false, vec![]);
-        bag.add_item("神阶灵砂", 10, 10, false, vec![]);
+        let mut bag = TestItemStore::default();
+        bag.add_item("琥珀", 10).unwrap();
+        bag.add_item("龙筋", 10).unwrap();
+        bag.add_item("神阶灵砂", 10).unwrap();
 
         let mut money = 100_000u64;
         // Craft 1 batch (= 2 补天修器包) with 0 money spent

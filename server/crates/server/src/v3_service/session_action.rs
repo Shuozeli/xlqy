@@ -3,6 +3,7 @@ mod equipment;
 mod travel;
 
 use super::*;
+use crate::items::ItemCatalogue;
 pub(crate) use travel::dungeon_page;
 
 impl V3RuntimeService {
@@ -12,6 +13,7 @@ impl V3RuntimeService {
     pub fn handle_session_action<R: Rng + ?Sized>(
         &mut self,
         player: &mut PlayerState,
+        catalogue: &ItemCatalogue,
         now_ms: u64,
         action: V3ActionKind,
         param_str: &str,
@@ -23,6 +25,7 @@ impl V3RuntimeService {
     ) -> (V3StateWire, Option<(String, u16, u16)>) {
         self.handle_session_action_with_filter(
             player,
+            catalogue,
             now_ms,
             action,
             param_str,
@@ -40,6 +43,7 @@ impl V3RuntimeService {
     pub fn handle_session_action_with_filter<R: Rng + ?Sized>(
         &mut self,
         player: &mut PlayerState,
+        catalogue: &ItemCatalogue,
         now_ms: u64,
         action: V3ActionKind,
         param_str: &str,
@@ -63,8 +67,9 @@ impl V3RuntimeService {
                 (ok, message, teleport) = Self::handle_secret_realm_travel(player, cfg, param_str);
             }
             V3ActionKind::GachaPull | V3ActionKind::GachaPull10 => {
-                (ok, message) =
-                    self.handle_gacha_pull(player, cfg, &name, action, now_ms, rng);
+                (ok, message) = self.handle_gacha_pull(
+                    player, catalogue, cfg, &name, action, now_ms, rng,
+                );
             }
             V3ActionKind::UpdateEquipFilter => {
                 message = self.handle_update_equip_filter(
@@ -76,13 +81,13 @@ impl V3RuntimeService {
                 );
             }
             V3ActionKind::OneClickRecycle => {
-                (ok, message) =
-                    self.handle_one_click_recycle(player, cfg, &name, param_u64, now_ms, rng);
+                (ok, message) = self.handle_one_click_recycle(
+                    player, catalogue, cfg, &name, param_str, param_u64, now_ms, rng,
+                );
             }
             V3ActionKind::TempEnchant24h => {
-                (ok, message) = self.handle_temp_enchant_24h(
-                    player, cfg, &name, param_str, param_u64, now_ms,
-                );
+                (ok, message) =
+                    self.handle_temp_enchant_24h(player, cfg, &name, param_str, now_ms);
             }
             V3ActionKind::TowerChallenge => {
                 // Live sessions route `TowerChallenge` to `session::instance::enter_tower`
@@ -96,24 +101,31 @@ impl V3RuntimeService {
             V3ActionKind::EquipTitle => {
                 (ok, message) = self.handle_equip_title(player, cfg, &name, param_str, now_ms);
             }
-            // These need the item catalogue: `session::v3::run_action`.
             V3ActionKind::ListEquipToStall
             | V3ActionKind::ListStackToStall
-            | V3ActionKind::WearEquipment
-            | V3ActionKind::RevertBody => {
+            | V3ActionKind::WearEquipment => {
                 ok = false;
-                message = xlqy3_shared::tr!("请通过实时摊位入口上架物品").into();
+                message =
+                    xlqy3_shared::tr!("百宝囊已合并至背包，请直接在背包中穿戴或摆摊").into();
+            }
+            V3ActionKind::RevertBody => {
+                ok = false;
+                message = xlqy3_shared::tr!("请通过实时会话解除变身").into();
             }
             V3ActionKind::FilterPurify => {
-                (ok, message) =
-                    self.handle_filter_purify(player, cfg, &name, param_str, param_u64, rng);
+                (ok, message) = self.handle_filter_purify(
+                    player, catalogue, cfg, &name, param_str, param_u64, rng,
+                );
             }
             V3ActionKind::AlchemyCraft => {
-                (ok, message) =
-                    self.handle_alchemy_craft(player, cfg, &name, param_str, param_u64);
+                (ok, message) = self.handle_alchemy_craft(
+                    player, catalogue, cfg, &name, param_str, param_u64,
+                );
             }
             V3ActionKind::MaterialRepair => {
-                (ok, message) = self.handle_material_repair(player, cfg, &name, param_str);
+                (ok, message) = self.handle_material_repair(
+                    player, catalogue, cfg, &name, param_str,
+                );
             }
             V3ActionKind::LandScrollTravel => {
                 (ok, message, teleport) =
@@ -139,9 +151,11 @@ impl V3RuntimeService {
         (state, teleport)
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn handle_gacha_pull<R: Rng + ?Sized>(
         &mut self,
         player: &mut PlayerState,
+        catalogue: &ItemCatalogue,
         cfg: &xlqy3_shared::v3::config::V3ConfigBundle,
         name: &str,
         action: V3ActionKind,
@@ -154,20 +168,7 @@ impl V3RuntimeService {
             1
         };
         let token_name = cfg.pets_gacha.gacha.token_item_name.clone();
-        let v3_count = self
-            .players
-            .get(name)
-            .map(|rec| rec.bag.count_item(&token_name))
-            .unwrap_or(0);
-        let legacy_count: u64 = player
-            .inventory
-            .bag
-            .iter()
-            .filter_map(|s| s.as_ref())
-            .filter(|it| it.name == token_name)
-            .map(|it| u64::from(it.quantity))
-            .sum();
-        let total_available = v3_count.saturating_add(legacy_count);
+        let total_available = world_bag::count_bag_item(&player.inventory, &token_name);
         if total_available < pulls {
             let message = if pulls == 1 {
                 xlqy3_shared::tr!(fmt "缺少「{token_name}」，无法摇奖")
@@ -182,29 +183,9 @@ impl V3RuntimeService {
             return (true, String::new());
         };
 
-        // Atomically deduct `pulls` tokens from V3 bag first, then legacy bag.
-        let from_v3 = v3_count.min(pulls);
-        if from_v3 > 0 {
-            let _ = rec.bag.consume_item(&token_name, from_v3);
-        }
-        let mut rem = pulls - from_v3;
-        if rem > 0 {
-            for slot in player
-                .inventory
-                .bag
-                .matching_mut(|it| it.name == token_name && it.quantity > 0)
-            {
-                let it = slot.as_mut().unwrap();
-                let take = u64::from(it.quantity).min(rem);
-                it.quantity -= take as u16;
-                rem -= take;
-                if it.quantity == 0 {
-                    *slot = None;
-                }
-                if rem == 0 {
-                    break;
-                }
-            }
+        // Atomically deduct `pulls` tokens directly from `world.bag`.
+        if !world_bag::consume_bag_item(&mut player.inventory, &token_name, pulls) {
+            return (false, xlqy3_shared::tr!(fmt "缺少「{token_name}」，无法摇奖"));
         }
 
         let mut batch_wire = Vec::with_capacity(pulls as usize);
@@ -237,17 +218,21 @@ impl V3RuntimeService {
                 let gain = 50_000u64.saturating_mul(u64::from(out.count));
                 let _ = credit_money(&mut player.gold, gain, max_bal);
             } else {
-                let item_kind: u8 = match out.tier {
-                    GachaRewardTier::Mythic | GachaRewardTier::Rare => 8,
-                    GachaRewardTier::Growth => 11,
-                };
-                rec.bag.add_item(
-                    out.item_name.clone(),
-                    item_kind,
+                let left = world_bag::add_stack_to_bag_or_store(
+                    &mut player.inventory,
+                    catalogue,
+                    &out.item_name,
                     u64::from(out.count),
                     false,
-                    vec![],
                 );
+                if left > 0 {
+                    let item_kind: u8 = match out.tier {
+                        GachaRewardTier::Mythic | GachaRewardTier::Rare => 8,
+                        GachaRewardTier::Growth => 11,
+                    };
+                    rec.bag
+                        .add_item(out.item_name.clone(), item_kind, left, false, vec![]);
+                }
             }
 
             match out.tier {

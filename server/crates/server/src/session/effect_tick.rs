@@ -247,7 +247,6 @@ pub(super) async fn advance_effect_tick_inner(
             }
         );
     }
-    let items_taken = v3::take_items(player, world, writer, minute_boundary).await;
     // 通天塔: a week that ended (Sunday 24:00) is paid by mail, also to a
     // character that was away at that time.
     let tower_week_paid = if minute_boundary {
@@ -683,7 +682,6 @@ pub(super) async fn advance_effect_tick_inner(
         || recovery_outcome.changed()
         || flag_outcome.changed
         || tower_week_paid
-        || items_taken
         || craft_outcome.is_some()
         || vending_changed
         || task_state_changed

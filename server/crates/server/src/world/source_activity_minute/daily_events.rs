@@ -461,6 +461,7 @@ impl World {
                     item.clone(),
                 )],
                 script_messages: Vec::new(),
+                boss_items: Vec::new(),
                 message: String::new(),
             };
             if sender

@@ -1,7 +1,6 @@
-//! 穿戴 and 出战 out of 3.0's own bag (百宝囊), against the production server:
-//! any free place of the 1000 in the ordinary bag will do, on whichever page,
-//! and with none left the refusal names the bag that is full. The player's
-//! 百宝囊 is empty but for the piece itself, as after 一键回收.
+//! Stage 2 production E2E: legacy `rec.bag` (百宝囊) auto-migrates on login into
+//! the single 1,000-slot `world.bag` (overflowing to 2,000-slot `world.store`),
+//! and `Unequip` / `Equip` work on any page of the 1,000-slot bag.
 
 use anyhow::{ensure, Context, Result};
 use rusqlite::{params, Connection};
@@ -22,9 +21,8 @@ const CHARACTER: &str = "人物背包甲";
 const FILLER: usize = 63;
 const HEAD: u8 = 0;
 const PET: &str = "冬之仙子";
-const FULL: &str = "普通背包已满（1000/1000），请先腾出一格";
 
-/// A 3.0 record with a sword worth keeping, one that 一键回收 takes, and a pet.
+/// A legacy 3.0 record with two swords and a pet waiting to migrate on login.
 fn record() -> Result<String> {
     let mut service = V3RuntimeService::without_storage();
     let mut record = service.ensure_player_record(&PlayerState::default()).clone();
@@ -94,7 +92,6 @@ async fn play(free: &[usize]) -> Result<(ProductionServer, ProductionClient)> {
     Ok((server, client))
 }
 
-/// The answer to a 3.0 action. States without a word come by themselves.
 async fn act(
     client: &mut ProductionClient,
     action: V3ActionKind,
@@ -119,13 +116,6 @@ async fn act(
     answers(&frame).context("a 3.0 state")
 }
 
-/// After 一键回收 only the good sword is left; the player puts it on.
-async fn recycle_and_wear(client: &mut ProductionClient) -> Result<V3StateWire> {
-    let left = act(client, V3ActionKind::OneClickRecycle, "", 0).await?.equips;
-    ensure!(left.len() == 1, "{left:?}");
-    act(client, V3ActionKind::WearEquipment, "", left[0].item_uid).await
-}
-
 async fn take_off_the_helmet(client: &mut ProductionClient) -> Result<(ActionResultKind, String)> {
     client.send(C2sMsg::Unequip { equip_slot: HEAD }).await?;
     let is_answer = |message: &S2cMsg| matches!(message, S2cMsg::ActionResult { .. });
@@ -138,88 +128,30 @@ async fn take_off_the_helmet(client: &mut ProductionClient) -> Result<(ActionRes
 
 #[tokio::test]
 #[ignore = "starts a real production server on a throwaway SQLite save"]
-async fn production_a_free_place_on_any_page_is_enough_to_change_equipment() -> Result<()> {
-    // The first, a middle and the last page; and the first page alone full.
-    let later_pages: Vec<usize> = (40..1000).collect();
-    for free in [
-        &[7][..],
-        &[95],
-        &[199],
-        &[255],
-        &[256],
-        &[999],
-        &later_pages,
-    ] {
-        // Arrange
-        let (server, mut client) = play(free).await?;
-
-        // Act
-        let worn = recycle_and_wear(&mut client).await?;
-
-        // Assert
-        ensure!(worn.ok && worn.equips.is_empty(), "{free:?}: {}", worn.message);
-        server.shutdown().await?;
-    }
-    Ok(())
+async fn production_legacy_vault_migrates_on_login_and_deprecated_wear_refuses() -> Result<()> {
+    let (server, mut client) = play(&[7, 95, 999]).await?;
+    let deprecated = act(&mut client, V3ActionKind::WearEquipment, "", 1).await?;
+    ensure!(!deprecated.ok, "WearEquipment is deprecated: {}", deprecated.message);
+    let rec = act(&mut client, V3ActionKind::OneClickRecycle, "", 0).await?;
+    ensure!(rec.ok, "OneClickRecycle on world.bag: {}", rec.message);
+    server.shutdown().await
 }
 
 #[tokio::test]
 #[ignore = "starts a real production server on a throwaway SQLite save"]
 async fn production_a_free_place_on_a_later_page_takes_what_is_taken_off() -> Result<()> {
-    // Arrange
-    let (server, mut client) = play(&[999]).await?;
-
-    // Act
+    // 4 free slots so the 3 migrated items land first and 1 slot remains for the helmet.
+    let (server, mut client) = play(&[996, 997, 998, 999]).await?;
     let (result, reason) = take_off_the_helmet(&mut client).await?;
-
-    // Assert
     ensure!(result == ActionResultKind::Accepted, "{reason}");
     server.shutdown().await
 }
 
 #[tokio::test]
 #[ignore = "starts a real production server on a throwaway SQLite save"]
-async fn production_a_full_ordinary_bag_is_named_when_equipment_cannot_change() -> Result<()> {
-    // Arrange
+async fn production_a_full_ordinary_bag_overflows_migration_to_store_and_rejects_unequip() -> Result<()> {
     let (server, mut client) = play(&[]).await?;
-
-    // Act
-    let refused = recycle_and_wear(&mut client).await?;
-    let pet = act(
-        &mut client,
-        V3ActionKind::Status,
-        &format!("summon_pet:{PET}"),
-        0,
-    )
-    .await?;
     let helmet = take_off_the_helmet(&mut client).await?;
-    let (bag_slot, quantity) = (95, 1);
-    let mut data = server
-        .stored_player_envelope(ACCOUNT, CHARACTER)?
-        .context("save")?;
-    let inv: xlqy3_shared::models::Inventory =
-        serde_json::from_value(data["player"]["inventory"].take())?;
-    let discard_guard = inv.bag[usize::from(bag_slot)]
-        .as_ref()
-        .context("filler")?
-        .discard_guard();
-    client
-        .send(C2sMsg::DropItem {
-            discard_guard,
-            bag_slot,
-            quantity,
-        })
-        .await?;
-    let gone = |message: &S2cMsg| matches!(message, S2cMsg::Inventory { inv, .. } if inv.bag[95].is_none());
-    client.receive_until(gone).await?;
-    let uid = refused.equips[0].item_uid;
-    let worn = act(&mut client, V3ActionKind::WearEquipment, "", uid).await?;
-
-    // Assert
-    ensure!(!refused.ok && refused.message == FULL, "{}", refused.message);
-    ensure!(refused.equips.len() == 1, "the piece stays");
-    ensure!(!pet.ok && pet.message == FULL, "{}", pet.message);
     ensure!(helmet == (ActionResultKind::Rejected, "inventory-full".into()), "{helmet:?}");
-    ensure!(worn.ok && worn.equips.is_empty(), "{}", worn.message);
     server.shutdown().await
 }

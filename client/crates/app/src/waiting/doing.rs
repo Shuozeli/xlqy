@@ -160,16 +160,11 @@ fn v3(action: &V3ActionRequest) -> Option<&'static str> {
         A::Status => return None,
         A::GachaPull | A::GachaPull10 => tr!("正在抽奖…"),
         A::SecretRealmTravel(_) | A::TowerChallenge | A::LandScrollTravel(_) => tr!("正在传送…"),
-        A::OneClickRecycle | A::RecycleSingleEquip(_) => tr!("正在回收…"),
+        A::OneClickRecycle | A::RecycleBagSlot(_) => tr!("正在回收…"),
         A::UpdateEquipFilter { .. } | A::UpdateEquipFilterRule(_) => tr!("正在保存…"),
         A::FilterPurify { .. } | A::AlchemyCraft { .. } => tr!("正在制作…"),
-        A::ListEquipToStall(_) | A::ListStackToStall { .. } => tr!("正在上架…"),
-        A::WearEquipment(_) => tr!("正在更换装备…"),
         A::RevertBody => tr!("正在解除变身…"),
         A::MaterialRepair(_) => tr!("正在修理…"),
-        A::SummonV3Pet(_)
-        | A::TempEnchant24h { .. }
-        | A::TempEnchantOrdinary(_)
-        | A::EquipTitle(_) => tr!("正在处理…"),
+        A::TempEnchantOrdinary(_) | A::EquipTitle(_) => tr!("正在处理…"),
     })
 }

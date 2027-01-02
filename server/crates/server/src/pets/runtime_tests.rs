@@ -85,30 +85,20 @@ fn summon_all_14_v3_mythic_pets_from_infinite_vault_with_drawable_sprites() {
         "冥光狼",
         "从从",
     ];
-    let mut pet_uids = Vec::new();
+    let items = std::sync::Arc::clone(&world.data);
+    let today = crate::inventory::source_local_day_at(now_ms);
+    let mut bag_slots = Vec::new();
     for pet_name in all_14 {
-        let uid = world
-            .v3
-            .players
-            .get_mut(&player.name)
-            .unwrap()
-            .bag
-            .add_item(pet_name, 8, 1, false, vec![]);
-        pet_uids.push((pet_name, uid));
+        let mut slot = items.items.new_source_slot(pet_name, 1).expect("pet slot");
+        crate::v3_service::world_bag::apply_pet_defaults(&mut slot);
+        let added = crate::inventory::add_to_bag(&mut player.inventory, &items.items, slot)
+            .expect("add pet to world.bag");
+        bag_slots.push((pet_name, added.slot));
     }
 
-    for (idx, (pet_name, uid)) in pet_uids.iter().enumerate() {
-        let items = std::sync::Arc::clone(&world.data);
-        let (st, changed) =
-            world
-                .v3
-                .handle_summon_v3_pet(&mut player, &items.items, now_ms, *uid, "");
-        assert!(st.ok && changed, "summoning {pet_name} failed: {}", st.message);
-        assert!(
-            st.message.contains("已召唤") && st.message.contains(pet_name),
-            "msg={}",
-            st.message
-        );
+    for (idx, (pet_name, bag_slot)) in bag_slots.iter().enumerate() {
+        crate::equipment::equip_from_bag(&mut player, &items.items, *bag_slot, today)
+            .unwrap_or_else(|e| panic!("equipping {pet_name} failed: {}", e.0));
         assert_eq!(
             player.inventory.equip[9].as_ref().map(|p| p.name.as_str()),
             Some(*pet_name)

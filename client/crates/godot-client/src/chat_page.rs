@@ -163,17 +163,10 @@ impl ChatPage {
     }
 }
 
-/// 展示 of something in the bag, worn, or in 3.0's own bag.
+/// 展示 of something in the bag or worn.
 fn shown(cmd: &MobileCmd, world: &WorldSnapshot) -> Option<Vec<UiEvent>> {
     let (container, at) = cmd.arg.split_once(':')?;
     let name = match container {
-        "piece" => {
-            let uid: u64 = at.parse().ok()?;
-            crate::runtime::inbox::v3::with_latest(|live| {
-                let piece = live?.equips.iter().find(|piece| piece.item_uid == uid)?;
-                Some(piece.name.clone())
-            })?
-        }
         "bag" => xlqy_core::slot_occupant(world, SlotRef::Bag(at.parse().ok()?))?.name,
         "equip" => {
             let slot = xlqy_core::EquipSlot::from_idx(at.parse().ok()?)?;

@@ -125,90 +125,6 @@ pub(super) async fn handle_move_item(
                 );
                 return Ok(());
             }
-            // Guard V3 stalled equipment proxies (`item_uid != 0`): they may only be
-            // rearranged within `Sale` or atomically reclaimed back to the V3 infinite
-            // equip bag via `Sale -> Bag`, NEVER escaped to `Store`/`Equip`/`Craft`/`Quick`.
-            let src_v3_uid = match from_container {
-                ItemContainer::Sale => player
-                    .inventory
-                    .sale
-                    .get(usize::from(from_slot))
-                    .and_then(|s| s.as_ref())
-                    .map(|s| s.item_uid)
-                    .unwrap_or(0),
-                ItemContainer::Bag => player
-                    .inventory
-                    .bag
-                    .get(usize::from(from_slot))
-                    .and_then(|s| s.as_ref())
-                    .map(|s| s.item_uid)
-                    .unwrap_or(0),
-                ItemContainer::Store => player
-                    .inventory
-                    .store
-                    .get(usize::from(from_slot))
-                    .and_then(|s| s.as_ref())
-                    .map(|s| s.item_uid)
-                    .unwrap_or(0),
-                ItemContainer::Craft => player
-                    .inventory
-                    .craft
-                    .get(usize::from(from_slot))
-                    .and_then(|s| s.as_ref())
-                    .map(|s| s.item_uid)
-                    .unwrap_or(0),
-                _ => 0,
-            };
-            if src_v3_uid != 0 {
-                if from_container == ItemContainer::Sale && to_container == ItemContainer::Bag {
-                    let item_name = player
-                        .inventory
-                        .sale
-                        .get(usize::from(from_slot))
-                        .and_then(|s| s.as_ref())
-                        .map(|s| s.name.clone())
-                        .unwrap_or_default();
-                    if job_world.v3.reclaim_stalled_equip(player, src_v3_uid) {
-                        player_state_publications.push(PlayerStatePublication {
-                            player: player.clone(),
-                        });
-                        let told = xlqy3_shared::tr!("已从摊位取回装备至无限装备背包");
-                        writer.push(Outgoing::v3_answer(true, told.into()));
-                        send!(
-                            writer,
-                            player_action_result(
-                                player,
-                                ActionKind::ItemMove,
-                                ActionResultKind::Accepted,
-                                "",
-                                "",
-                                0,
-                                0,
-                                &item_name,
-                                1,
-                                &player.map,
-                                "",
-                            )
-                        );
-                        send!(writer, inventory_update(player));
-                        return Ok(());
-                    }
-                } else if !(from_container == ItemContainer::Sale
-                    && to_container == ItemContainer::Sale)
-                {
-                    send!(
-                        writer,
-                        rejected_player_action(
-                            player,
-                            ActionKind::ItemMove,
-                            "",
-                            "",
-                            "v3-stalled-equip-must-reclaim-to-bag",
-                        )
-                    );
-                    return Ok(());
-                }
-            }
             let equipment_move =
                 from_container == ItemContainer::Equip || to_container == ItemContainer::Equip;
             let outcome = world_job::run_in(job_world, player, |world, job_player| {
@@ -256,23 +172,6 @@ pub(super) async fn handle_move_item(
                     } else if from_container == ItemContainer::Sale
                         || to_container == ItemContainer::Sale
                     {
-                        if from_container == ItemContainer::Sale
-                            && to_container == ItemContainer::Bag
-                        {
-                            let reclaimed_uid = player
-                                .inventory
-                                .bag
-                                .get(usize::from(to_slot))
-                                .and_then(|s| s.as_ref())
-                                .map(|s| s.item_uid)
-                                .unwrap_or(0);
-                            if reclaimed_uid != 0
-                                && job_world.v3.reclaim_stalled_equip(player, reclaimed_uid)
-                            {
-                                let told = xlqy3_shared::tr!("已从摊位取回装备至无限装备背包");
-                                writer.push(Outgoing::v3_answer(true, told.into()));
-                            }
-                        }
                         player_state_publications.push(PlayerStatePublication {
                             player: player.clone(),
                         });

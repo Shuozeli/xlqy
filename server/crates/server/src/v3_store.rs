@@ -49,11 +49,16 @@ impl V3PlayerRecord {
     }
 }
 
+fn is_empty_bag(bag: &Shared<V3InfiniteBag>) -> bool {
+    bag.is_empty() && bag.next_uid == 0
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct V3PlayerRecord {
     /// The row it is stored in says whose it is.
     #[serde(skip)]
     pub player_name: String,
+    #[serde(default, skip_serializing_if = "is_empty_bag")]
     pub bag: Shared<V3InfiniteBag>,
     pub filter_rule: EquipFilterRule,
     /// What the player knows of recycling by default ([`FilterNews`]).

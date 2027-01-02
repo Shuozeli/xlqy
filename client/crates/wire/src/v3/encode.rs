@@ -6,6 +6,7 @@ use super::*;
 pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
     let mut b = flatbuffers::FlatBufferBuilder::with_capacity(128);
     let mut filter_rule: Option<&UiEquipFilterRule> = None;
+    let bag_slot_param;
     let (kind, param_str, param_u64, min_tier, min_affixes, min_gold_affixes) = match action {
         V3ActionRequest::Status => (p::V3ActionKind::Status, "", 0, 0, 0, 0),
         V3ActionRequest::SecretRealmTravel(id) => {
@@ -14,11 +15,16 @@ pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
         V3ActionRequest::GachaPull => (p::V3ActionKind::GachaPull, "", 0, 0, 0, 0),
         V3ActionRequest::GachaPull10 => (p::V3ActionKind::GachaPull10, "", 0, 0, 0, 0),
         V3ActionRequest::OneClickRecycle => (p::V3ActionKind::OneClickRecycle, "", 0, 0, 0, 0),
-        V3ActionRequest::RecycleSingleEquip(uid) => {
-            (p::V3ActionKind::OneClickRecycle, "", *uid, 0, 0, 0)
-        }
-        V3ActionRequest::SummonV3Pet(uid) => {
-            (p::V3ActionKind::Status, "summon_pet", *uid, 0, 0, 0)
+        V3ActionRequest::RecycleBagSlot(slot) => {
+            bag_slot_param = format!("bag:{slot}");
+            (
+                p::V3ActionKind::OneClickRecycle,
+                bag_slot_param.as_str(),
+                0,
+                0,
+                0,
+                0,
+            )
         }
         V3ActionRequest::UpdateEquipFilter {
             min_tier,
@@ -43,37 +49,11 @@ pub fn encode_v3_action(action: &V3ActionRequest) -> Vec<u8> {
                 rule.min_gold_affixes,
             )
         }
-        V3ActionRequest::TempEnchant24h {
-            item_uid,
-            enchant_id,
-        } => (
-            p::V3ActionKind::TempEnchant24h,
-            enchant_id.as_str(),
-            *item_uid,
-            0,
-            0,
-            0,
-        ),
         V3ActionRequest::TempEnchantOrdinary(what) => {
             (p::V3ActionKind::TempEnchant24h, what.as_str(), 0, 0, 0, 0)
         }
-        V3ActionRequest::WearEquipment(uid) => (p::V3ActionKind::WearEquipment, "", *uid, 0, 0, 0),
         V3ActionRequest::TowerChallenge => (p::V3ActionKind::TowerChallenge, "", 0, 0, 0, 0),
         V3ActionRequest::EquipTitle(id) => (p::V3ActionKind::EquipTitle, id.as_str(), 0, 0, 0, 0),
-        V3ActionRequest::ListEquipToStall(uid) => {
-            (p::V3ActionKind::ListEquipToStall, "", *uid, 0, 0, 0)
-        }
-        V3ActionRequest::ListStackToStall {
-            item_name,
-            quantity,
-        } => (
-            p::V3ActionKind::ListStackToStall,
-            item_name.as_str(),
-            *quantity,
-            0,
-            0,
-            0,
-        ),
         V3ActionRequest::FilterPurify { recipe_id, batches } => (
             p::V3ActionKind::FilterPurify,
             recipe_id.as_str(),

@@ -7,7 +7,6 @@ use anyhow::Result;
 use xlqy3_shared::models::{PlayerState, S2cMsg};
 use xlqy3_shared::v3::codec::{V3ActionKind, V3EquipFilterWire};
 
-use super::v3_state::V3State;
 use super::{
     attr_update_with, inventory_update, prepare_source_task_teleport_in, state_update_with,
     world_job, write_s2c_messages, Out, Outgoing, SessionTeleportPublication, TeleportPublication,
@@ -117,35 +116,6 @@ pub(super) async fn handle_v3_action(
     result
 }
 
-/// Everything 3.0 gave since the last second moves on into the ordinary bag
-/// (`V3RuntimeService::hand_over`). Returns whether anything did.
-pub(super) async fn take_items(
-    player: &mut PlayerState,
-    world: &SharedWorld,
-    writer: &mut Out,
-    again: bool,
-) -> bool {
-    let (moved, now_full) = world_job::run(world, player, |world, name| {
-        world_job::with_player(world, name, |world, player| {
-            let data = std::sync::Arc::clone(&world.data);
-            let v3 = &mut world.v3;
-            let had_room = !v3.left_something_over(&player.name);
-            let moved = v3.hand_over(player, &data.items, again);
-            (moved, had_room && v3.left_something_over(&player.name))
-        })
-    })
-    .await;
-    if moved {
-        writer.push(Outgoing::Message(inventory_update(player)));
-    }
-    if now_full {
-        writer.push(Outgoing::V3State(V3State::ChangedNow));
-    } else if moved {
-        writer.push(Outgoing::V3State(V3State::Changed));
-    }
-    moved
-}
-
 /// The action itself, on the live player.
 #[allow(clippy::too_many_arguments)]
 fn run_action(
@@ -169,8 +139,6 @@ fn run_action(
     let title_before = (player.active_title.clone(), player.active_title_tier);
     let bonuses_before = player.title_bonuses;
     let inv_before = player.inventory.clone();
-    let is_summon_pet = action == V3ActionKind::Status
-        && (param_str == "summon_pet" || param_str.starts_with("summon_pet:"));
     // 3.0.8 PK / red-name gate for V3 travel, gacha, recycle, craft, and enchant actions.
     let pk_refusal = super::pk_guards::v3_action_refusal(player, action);
     // The dead and those with a stall hear of that first.
@@ -185,25 +153,17 @@ fn run_action(
             (st, None, false, false)
         } else if matches!(
             action,
-            V3ActionKind::ListEquipToStall | V3ActionKind::ListStackToStall
+            V3ActionKind::ListEquipToStall
+                | V3ActionKind::ListStackToStall
+                | V3ActionKind::WearEquipment
         ) {
-            let (st, inv_changed) = v3.handle_stall_list_action(
+            let st = v3.build_wire_summary(
                 player,
-                &data.items,
                 now_ms,
-                action,
-                param_str,
-                param_u64,
+                false,
+                xlqy3_shared::tr!("百宝囊已合并至背包，请直接在背包中穿戴或摆摊").into(),
             );
-            (st, None, inv_changed, false)
-        } else if is_summon_pet {
-            let name_hint = param_str.strip_prefix("summon_pet:").unwrap_or("");
-            let (st, changed) =
-                v3.handle_summon_v3_pet(player, &data.items, now_ms, param_u64, name_hint);
-            (st, None, changed, changed)
-        } else if action == V3ActionKind::WearEquipment {
-            let (st, worn) = v3.handle_wear(player, &data.items, now_ms, param_u64);
-            (st, None, worn, worn)
+            (st, None, false, false)
         } else if action == V3ActionKind::RevertBody {
             let today = crate::inventory::source_local_day_at(now_ms);
             let reverted = crate::equipment::revert_body_transform(player, &data.items, today);
@@ -221,6 +181,7 @@ fn run_action(
             let mut rng = rand::thread_rng();
             let (st, tp) = v3.handle_session_action_with_filter(
                 player,
+                &data.items,
                 now_ms,
                 action,
                 param_str,
@@ -243,6 +204,7 @@ fn run_action(
     let (mut ok, mut message) = (state.ok, state.message);
     if !inventory_changed
         && (!player.inventory.bag.is_same(&inv_before.bag)
+            || !player.inventory.store.is_same(&inv_before.store)
             || !player.inventory.equip.is_same(&inv_before.equip))
     {
         inventory_changed = true;

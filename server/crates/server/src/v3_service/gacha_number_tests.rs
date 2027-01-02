@@ -38,29 +38,51 @@ impl OpenClient {
 
 struct Run {
     service: V3RuntimeService,
+    players: std::collections::BTreeMap<String, PlayerState>,
     now_ms: u64,
+}
+
+fn test_items() -> &'static crate::items::ItemCatalogue {
+    crate::pet_mount::test_items()
 }
 
 impl Run {
     fn started_at(now_ms: u64) -> Self {
         Self {
             service: V3RuntimeService::without_storage(),
+            players: std::collections::BTreeMap::new(),
             now_ms,
         }
     }
 
     fn give_tokens(&mut self, name: &str, count: u64) {
-        self.service.ensure_player_record(&hero(name));
-        let record = self.service.players.get_mut(name).unwrap();
-        record.bag.add_item(TOKEN, 2, count, false, vec![]);
+        let player = self
+            .players
+            .entry(name.to_owned())
+            .or_insert_with(|| hero(name));
+        assert_eq!(
+            world_bag::add_stack_to_bag_or_store(
+                &mut player.inventory,
+                test_items(),
+                TOKEN,
+                count,
+                false,
+            ),
+            0
+        );
     }
 
     /// The character does `action`; its client gets the answer.
     fn act(&mut self, name: &str, client: &mut OpenClient, action: V3ActionKind) -> V3StateWire {
         client.waiting = action != V3ActionKind::Status;
+        let player = self
+            .players
+            .entry(name.to_owned())
+            .or_insert_with(|| hero(name));
         let mut rng = SmallRng::seed_from_u64(7);
         let (state, _) = self.service.handle_session_action(
-            &mut hero(name),
+            player,
+            test_items(),
             self.now_ms,
             action,
             "",

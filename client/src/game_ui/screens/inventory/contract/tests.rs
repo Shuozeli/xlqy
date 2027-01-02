@@ -75,6 +75,7 @@ fn occupied_equipment_contract_includes_exact_icon_and_badges() {
         qty: 12,
         enchant: 9,
         item_class: 4,
+        gold_affix_count: 0,
         has_v3_enchant: false,
         equip_kind: Some(0),
         equippable: true,

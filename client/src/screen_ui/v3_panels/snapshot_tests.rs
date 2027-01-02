@@ -1,6 +1,6 @@
 use super::*;
 use crate::screen_ui::activity_hub::snapshot_tests::EguiSoftwareRenderer;
-use xlqy_core::v3_ui::{UiAffixLine, V3FeatureVisibility};
+use xlqy_core::v3_ui::V3FeatureVisibility;
 
 fn sample_sky_board() -> SkyBoardUiView {
     SkyBoardUiView {
@@ -39,44 +39,6 @@ fn secret_realm_keeps_the_tower_after_the_new_training_map() {
     assert_eq!(original[5].id, "sky_tower");
 }
 
-fn sample_equips() -> Vec<UiEquipEntry> {
-    vec![
-        UiEquipEntry {
-            item_uid: 1001,
-            name: "太古天雷剑".into(),
-            slot_kind: 1,
-            tier: 4,
-            level: 80,
-            enhance_stars: 0,
-            affixes: vec![
-                UiAffixLine { id: "lifesteal".into(), label: "攻击吸血".into(), value: 6, unit: "%".into(), is_gold: true },
-                UiAffixLine { id: "attack_pct".into(), label: "攻击百分比".into(), value: 12, unit: "%".into(), is_gold: true },
-            ],
-            enchant_label: Some("破军 +16%".into()),
-            enchant_remaining_secs: 82_800,
-        },
-        UiEquipEntry {
-            item_uid: 1002,
-            name: "青云凡木剑".into(),
-            slot_kind: 1,
-            tier: 0,
-            level: 50,
-            enhance_stars: 0,
-            affixes: vec![UiAffixLine { id: "hp_regen".into(), label: "每秒回血".into(), value: 120, unit: "".into(), is_gold: true }],
-            enchant_label: None,
-            enchant_remaining_secs: 0,
-        },
-    ]
-}
-
-fn sample_items() -> Vec<UiStackEntry> {
-    vec![
-        UiStackEntry { item_uid: 2001, name: "神器碎片".into(), category: V3ItemCategory::GemsTalismans, quantity: 18, mount_affixes: vec![] },
-        UiStackEntry { item_uid: 2002, name: "天兽令".into(), category: V3ItemCategory::ScrollsTokens, quantity: 12, mount_affixes: vec![] },
-        UiStackEntry { item_uid: 2003, name: "齐天大圣（单宠灵泉）".into(), category: V3ItemCategory::PetsMounts, quantity: 1, mount_affixes: vec![] },
-    ]
-}
-
 fn sample_ranking() -> Vec<TowerRankRowUiView> {
     vec![
         TowerRankRowUiView { rank: 1, player_name: "剑尊无极".into(), profession: "道家".into(), highest_floor: 30, clear_time_secs: 74, weekly_reward_preview: "天兽令×5 + 神器碎片×5 + 150万钱".into() },
@@ -101,19 +63,6 @@ fn v3_glass_sheets_and_right_widget_snapshot_and_layout_invariants() {
     world.char.map = "武当山".into();
     world.on_sale = true;
 
-    let mut items = sample_items();
-    for i in 0..1_200 {
-        items.push(UiStackEntry {
-            item_uid: 10_000 + i as u64,
-            name: format!("华东玄铁矿_{i}"),
-            category: V3ItemCategory::Materials,
-            quantity: 99,
-            mount_affixes: vec![],
-        });
-    }
-    assert!(filter_stack_entries(&items, V3ItemCategory::Materials, "玄铁矿").len() >= 1_200);
-    assert_eq!(filter_equip_entries(&sample_equips(), &UiEquipFilterState::default()).len(), 2);
-
     crate::runtime::inbox::v3::set_for_test(xlqy_core::v3_ui::V3LiveState {
         ok: true,
         message: "通天塔第 1 层通关！获得 1万5千 钱与神器碎片×1".into(),
@@ -129,8 +78,6 @@ fn v3_glass_sheets_and_right_widget_snapshot_and_layout_invariants() {
             pull_seq: 0,
             last_batch: Vec::new(),
         }),
-        equips: sample_equips(),
-        items,
         tower_ranks: sample_ranking(),
         filter_min_tier: 2,
         filter_min_affixes: 2,
@@ -244,8 +191,6 @@ fn title_gallery_sheet_renders_cleanly_and_emits_equip_and_unequip_actions() {
         sky_board: Some(sample_sky_board()),
         realm_options: sample_realm_options(250_000_000),
         gacha: None,
-        equips: vec![],
-        items: vec![],
         tower_ranks: vec![],
         filter_min_tier: 0,
         filter_min_affixes: 0,

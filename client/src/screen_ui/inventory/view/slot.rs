@@ -91,7 +91,6 @@ pub(super) fn native_slot(
     occupant: Option<xlqy_core::ItemRef>,
     shop_service: Option<&xlqy_core::ShopServiceContext>,
     transparent_empty: bool,
-    v3_bag_menu: &mut Option<V3BagContextMenu>,
 ) -> Option<((f32, f32, f32, f32), xlqy_core::ItemTooltip)> {
     let s = frame.plane.scale;
     let rect = frame.rect(source.0, source.1, source.2, source.3);
@@ -117,13 +116,22 @@ pub(super) fn native_slot(
         ui.painter().rect_stroke(
             rect,
             cr,
-            Stroke::new(1.2, GOLD_BRIGHT),
+            Stroke::new(1.3, GOLD_BRIGHT),
+            StrokeKind::Inside,
+        );
+    } else if let Some(val) = value.filter(|it| item::is_gear_piece(it)) {
+        let tier = val.item_class.clamp(0, 4) as u8;
+        ui.painter().rect_stroke(
+            rect,
+            cr,
+            Stroke::new(0.9, item::tier_border_color(tier)),
             StrokeKind::Inside,
         );
     }
 
     let inner = rect.shrink(0.5 * s);
-    let painted_item = value.and_then(|value| item::paint(ui, frame.plane, inner, value));
+    let painted_item =
+        value.and_then(|value| item::paint_with_world(ui, frame.plane, inner, value, Some(world)));
     if let Some((tier, flags)) = slot_aura {
         crate::screen_ui::slot_aura::paint_slot_aura_front(
             ui, rect, cr_px, s, tier, flags,
@@ -160,7 +168,6 @@ pub(super) fn native_slot(
                 .unwrap_or(rect.center());
             let anchor_x = ((position.x - frame.plane.origin.x) / frame.plane.scale).trunc() as i32;
             let anchor_y = ((position.y - frame.plane.origin.y) / frame.plane.scale).trunc() as i32;
-            *v3_bag_menu = None;
             frame.events.push(UiEvent::OpenItemMenu {
                 slot,
                 occupant,

@@ -96,8 +96,6 @@ pub struct SheetView {
     pub attributes: Vec<StatRowView>,
     pub equipment: Vec<ItemRowView>,
     pub bag: Vec<ItemRowView>,
-    /// Separate from ordinary slots. Absent until the first Treasure Bag snapshot.
-    pub vault_equipment_count: Option<u32>,
     pub warehouse: Vec<ItemRowView>,
     pub friends: Vec<FriendRowView>,
     /// PK 模式 0 和平 / 1 切磋 / 2 仇杀 and its label.

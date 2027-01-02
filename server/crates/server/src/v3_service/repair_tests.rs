@@ -28,14 +28,17 @@ fn hero(gold: u64) -> PlayerState {
     }
 }
 
-fn give_kits(service: &mut V3RuntimeService, player: &PlayerState, count: u64) {
-    service.ensure_player_record(player);
-    let record = service.players.get_mut(&player.name).unwrap();
-    record.bag.add_item(KIT, 10, count, false, vec![]);
+fn give_kits(player: &mut PlayerState, count: u64) {
+    player.inventory.bag[0] = Some(ItemSlot {
+        name: KIT.into(),
+        kind: 10,
+        quantity: count as u16,
+        ..ItemSlot::default()
+    });
 }
 
-fn kits_left(service: &V3RuntimeService, player: &PlayerState) -> u64 {
-    service.players[&player.name].bag.count_item(KIT)
+fn kits_left(player: &PlayerState) -> u64 {
+    world_bag::count_bag_item(&player.inventory, KIT)
 }
 
 #[test]
@@ -44,7 +47,7 @@ fn a_worn_down_item_spends_a_kit_and_no_money() {
     let mut service = V3RuntimeService::without_storage();
     let mut player = hero(0);
     player.inventory.equip[WEAPON] = Some(treasure(50));
-    give_kits(&mut service, &player, 2);
+    give_kits(&mut player, 2);
 
     // Act
     let said = service.money_repair_equipped_and_bag(&mut player, None);
@@ -52,7 +55,7 @@ fn a_worn_down_item_spends_a_kit_and_no_money() {
     // Assert
     assert_eq!(said.unwrap(), "已修理 1 件装备，消耗 0 钱、1 个修器包");
     assert_eq!(player.inventory.equip[WEAPON].as_ref().unwrap().wear, 100);
-    assert_eq!(kits_left(&service, &player), 1);
+    assert_eq!(kits_left(&player), 1);
 }
 
 #[test]
@@ -61,19 +64,14 @@ fn a_kit_bought_from_a_stall_is_used_too() {
     let mut service = V3RuntimeService::without_storage();
     let mut player = hero(0);
     player.inventory.equip[WEAPON] = Some(treasure(0));
-    player.inventory.bag[0] = Some(ItemSlot {
-        name: KIT.into(),
-        kind: 10,
-        quantity: 1,
-        ..ItemSlot::default()
-    });
+    give_kits(&mut player, 1);
 
     // Act
     let said = service.money_repair_equipped_and_bag(&mut player, None);
 
     // Assert
     assert!(said.is_ok(), "{said:?}");
-    assert_eq!(kits_left(&service, &player), 0);
+    assert_eq!(kits_left(&player), 0);
     assert!(player.inventory.bag[0].is_none());
 }
 
@@ -83,7 +81,7 @@ fn a_scratched_item_costs_money_and_keeps_the_kit() {
     let mut service = V3RuntimeService::without_storage();
     let mut player = hero(100_000);
     player.inventory.equip[WEAPON] = Some(treasure(51));
-    give_kits(&mut service, &player, 1);
+    give_kits(&mut player, 1);
 
     // Act
     service
@@ -92,7 +90,7 @@ fn a_scratched_item_costs_money_and_keeps_the_kit() {
 
     // Assert
     assert!(player.gold < 100_000);
-    assert_eq!(kits_left(&service, &player), 1);
+    assert_eq!(kits_left(&player), 1);
 }
 
 #[test]
@@ -102,7 +100,7 @@ fn a_repair_the_player_cannot_pay_spends_nothing() {
     let mut player = hero(0);
     player.inventory.equip[WEAPON] = Some(treasure(10));
     player.inventory.equip[ARMOUR] = Some(treasure(10));
-    give_kits(&mut service, &player, 1);
+    give_kits(&mut player, 1);
 
     // Act
     let said = service.money_repair_equipped_and_bag(&mut player, None);
@@ -110,5 +108,5 @@ fn a_repair_the_player_cannot_pay_spends_nothing() {
     // Assert
     assert!(said.is_err());
     assert_eq!(player.inventory.equip[WEAPON].as_ref().unwrap().wear, 10);
-    assert_eq!(kits_left(&service, &player), 1);
+    assert_eq!(kits_left(&player), 1);
 }

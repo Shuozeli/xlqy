@@ -7,7 +7,7 @@ use super::*;
 use crate::equipment_lines::EquipmentLineCatalogue;
 use crate::items::ItemCatalogue;
 use xlqy3_shared::models::{Gender, ItemSlot};
-use xlqy3_shared::v3::equipment::V3TempEnchant;
+use xlqy3_shared::v3::equipment::{V3EquipmentItem, V3TempEnchant};
 use xlqy3_shared::wu_xing::WuXing;
 
 /// Item kind of each 3.0 place (武器, 头盔, 衣服, 项链, 护腕, 靴子, 戒指).
@@ -193,8 +193,8 @@ fn put_enchant(slot: &mut ItemSlot, enchant: &V3TempEnchant, now_ms: u64) {
 /// more often would detach the affected pages each time.
 const REFRESH_SECS: u64 = 60;
 
-/// Take the 24 h enchantments that have run out off the worn items and those
-/// in the bag, and bring the time left of the others up to date. Returns
+/// Take the 24 h enchantments that have run out off worn, carried, stored, and
+/// stalled items, and bring the time left of the others up to date. Returns
 /// whether anything changed.
 pub(crate) fn refresh_enchants(
     player: &mut PlayerState,
@@ -210,6 +210,8 @@ pub(crate) fn refresh_enchants(
     let inventory = &mut player.inventory;
     let worn = inventory.equip.iter().flatten().any(old);
     let carried = inventory.bag.items().any(old);
+    let stored = inventory.store.items().any(old);
+    let stalled = inventory.sale.items().any(old);
     let refresh = |slot: &mut ItemSlot| V3RuntimeService::refresh_slot_v3_timers(slot, now_ms);
     if worn {
         inventory.equip.iter_mut().flatten().for_each(refresh);
@@ -222,7 +224,19 @@ pub(crate) fn refresh_enchants(
             .bag
             .edit_where(old, |cell| refresh(cell.as_mut().unwrap()));
     }
-    worn || carried
+    if stored {
+        player
+            .inventory
+            .store
+            .edit_where(old, |cell| refresh(cell.as_mut().unwrap()));
+    }
+    if stalled {
+        player
+            .inventory
+            .sale
+            .edit_where(old, |cell| refresh(cell.as_mut().unwrap()));
+    }
+    worn || carried || stored || stalled
 }
 
 /// An ordinary item named `equip:<n>` or `bag:<n>`.
@@ -242,73 +256,29 @@ impl V3RuntimeService {
         self
     }
 
-    /// 穿戴 of a piece in 3.0's own bag: it takes a place in the ordinary bag
-    /// and is put on by the ordinary rules, so what was worn before goes back
-    /// into that place whole.
-    fn wear(
-        &mut self,
-        player: &mut PlayerState,
-        catalogue: &ItemCatalogue,
-        now_ms: u64,
-        item_uid: u64,
-    ) -> Result<String, String> {
-        let rec = self.ensure_player_record(player);
-        let pieces = &rec.bag.equip_bag;
-        let piece = pieces
-            .iter()
-            .find(|piece| piece.item_uid == item_uid)
-            .ok_or(xlqy3_shared::tr!("未在装备背包中找到该装备"))?;
-        let slot = ordinary_equipment(catalogue, piece, now_ms)
-            .ok_or(xlqy3_shared::tr!("这件装备不能穿戴，只能回收"))?;
-        let slot = ItemSlot {
-            item_uid: 0,
-            ..slot
-        };
-        let name = piece.name.clone();
-        let mut next = player.clone();
-        let added = hand_over::into_ordinary_bag(&mut next.inventory, catalogue, slot)?;
-        let today = crate::inventory::source_local_day_at(now_ms);
-        crate::equipment::equip_from_bag(&mut next, catalogue, added.slot, today)
-            .map_err(|error| pets::refusal(error.0))?;
-        *player = next;
-        rec.bag.remove_equipment_by_uid(item_uid);
-        let rec = rec.clone();
-        self.unsaved.record(&rec);
-        Ok(xlqy3_shared::tr!("已穿上「{}」", name))
-    }
-
-    /// The answer to 穿戴, and whether the piece was put on.
-    pub(crate) fn handle_wear(
-        &mut self,
-        player: &mut PlayerState,
-        catalogue: &ItemCatalogue,
-        now_ms: u64,
-        item_uid: u64,
-    ) -> (V3StateWire, bool) {
-        let done = self.wear(player, catalogue, now_ms, item_uid);
-        let worn = done.is_ok();
-        let (Ok(message) | Err(message)) = done;
-        (self.build_wire_summary(player, now_ms, worn, message), worn)
-    }
-
     /// The 24 h enchantment for an ordinary item, worn or in the bag.
     /// `place` is `equip:<n>` or `bag:<n>`.
     pub(super) fn enchant_ordinary(
-        rec: &mut V3PlayerRecord,
         player: &mut PlayerState,
         place: &str,
         direction_id: &str,
         now_ms: u64,
     ) -> Result<TempEnchantReceipt, String> {
-        let gold = player.gold;
-        let slot = ordinary_item(player, place)
-            .filter(|slot| slot.kind <= 6)
-            .ok_or(xlqy3_shared::tr!("请选择一件装备"))?;
-        if slot.v3_enchant_expires_ms > now_ms {
+        let (tier, active) = {
+            let slot = ordinary_item(player, place)
+                .filter(|slot| slot.kind <= 6)
+                .ok_or(xlqy3_shared::tr!("请选择一件装备"))?;
+            (
+                EquipTier::from_item_class(slot.item_class.clamp(0, 4) as u8),
+                slot.v3_enchant_expires_ms > now_ms,
+            )
+        };
+        if active {
             return Err(xlqy3_shared::tr!("该装备限时附魔尚未到期，不可叠加时长").into());
         }
-        let tier = EquipTier::from_item_class(slot.item_class.clamp(0, 4) as u8);
-        let (enchant, receipt) = Self::buy_enchant(rec, tier, direction_id, now_ms, gold)?;
+        let (enchant, receipt) =
+            Self::buy_enchant(&mut player.inventory, tier, direction_id, now_ms, player.gold)?;
+        let slot = ordinary_item(player, place).expect("validated slot");
         put_enchant(slot, &enchant, now_ms);
         player.gold -= receipt.money_spent;
         Ok(receipt)

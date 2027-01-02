@@ -25,9 +25,6 @@ pub(crate) fn store_batch(
         if !seen.insert(index) || guard == 0 || item.discard_guard() != guard {
             return Err(InventoryError("stale-selection"));
         }
-        if item.item_uid != 0 {
-            return Err(InventoryError("v3-stalled-equip-must-reclaim-to-bag"));
-        }
         catalogue
             .validate_slot(item)
             .map_err(|_| InventoryError("invalid-source-item"))?;

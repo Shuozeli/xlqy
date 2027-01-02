@@ -15,5 +15,5 @@ mod streams;
 #[cfg(test)]
 mod tests;
 
-pub use grade::{classify_item_view, classify_v3_equip, classify_v3_stack, SlotAuraFlags, SlotAuraTier};
+pub use grade::{classify_item_view, SlotAuraFlags, SlotAuraTier};
 pub use render::{paint_slot_aura_back, paint_slot_aura_front};

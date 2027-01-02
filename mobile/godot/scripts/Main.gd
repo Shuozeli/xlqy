@@ -535,8 +535,8 @@ func _delta_affects_sheet(sheet_id: String, delta_d: Dictionary) -> bool:
 				"recycle":
 					return delta_d.has("recycle")
 			return false
-		"vault", "farm", "altar":
-			return delta_d.has("v3Page")
+		"filter", "farm", "altar":
+			return delta_d.has("v3Page") or (active_sheet == "filter" and delta_d.has("bag"))
 		"map":
 			# Both can arrive together while the character walks.
 			if delta_d.has("guide"):
@@ -620,9 +620,7 @@ func _sync_sheet_layers(force: bool = false) -> void:
 			primary_sheets.build_bag(sheet_host, snap, close_cb, open_cb, rerender_cb)
 		"craft":
 			secondary_sheets.build_craft(sheet_host, snap, close_cb, open_cb, rerender_cb)
-		"vault":
-			primary_sheets.build_vault(sheet_host, snap, close_cb, open_cb)
-		"farm", "altar":
+		"filter", "farm", "altar":
 			var page := v3_page.build(sheet_host, snap, active_sheet, close_cb, open_cb)
 			v3_page.fill(page["body"], page["page"])
 		"map":

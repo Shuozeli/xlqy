@@ -113,6 +113,7 @@ pub struct ItemView {
     pub qty: i64,
     pub enchant: i64, // +N badge (0 = none)
     pub item_class: i64, // 0 凡 / 1 法 / 2 宝 / 3 仙 / 4 神
+    pub gold_affix_count: u8,
     pub has_v3_enchant: bool,
     pub equip_kind: Option<u8>,
     pub equippable: bool, // click → equip
@@ -124,12 +125,19 @@ impl ItemView {
         let icon = definition
             .map(|definition| definition.visual_asset_id.clone())
             .unwrap_or_default();
+        let gold_affix_count = it
+            .v3_innate_affixes
+            .iter()
+            .filter(|line| line.starts_with('★'))
+            .count()
+            .min(usize::from(u8::MAX)) as u8;
         ItemView {
             name: it.name.clone(),
             icon,
             qty: it.qty,
             enchant: it.enchant,
             item_class: it.item_class,
+            gold_affix_count,
             has_v3_enchant: it.v3_enchant_remaining_secs > 0,
             // `SnapItemDef.equip_slot` is an unsigned source-kind field, so
             // non-equipment definitions decode with zero as well.  The item
@@ -146,10 +154,8 @@ impl ItemView {
 mod item_tooltip;
 mod shelf_tooltip;
 mod tooltip_stats;
-mod v3_piece_tooltip;
 pub use item_tooltip::ItemTooltip;
 pub use shelf_tooltip::{cash_shelf_tooltip, item_definition_tooltip};
-pub use v3_piece_tooltip::v3_piece_tooltip;
 use tooltip_stats::EffectiveTooltipStats;
 
 /// The instance sitting at `slot` (bag/equip), by its `i`.

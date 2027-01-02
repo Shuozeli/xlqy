@@ -19,7 +19,6 @@ impl V3RuntimeService {
         if let Some(val) = self.last_gacha_batches.remove(old_name) {
             self.last_gacha_batches.insert(new_name.to_string(), val);
         }
-        self.left_over.remove(old_name);
         if let Some(wearer) = self.seen.remove(old_name) {
             self.seen.insert(new_name.to_owned(), wearer);
         }
@@ -75,7 +74,6 @@ impl V3RuntimeService {
         self.last_gacha_rewards.remove(name);
         self.gacha_pull_seqs.remove(name);
         self.last_gacha_batches.remove(name);
-        self.left_over.remove(name);
         self.seen.remove(name);
         if let Some(owners) = &mut self.owners {
             owners.remove(name);
@@ -89,7 +87,6 @@ impl V3RuntimeService {
         self.last_gacha_rewards.remove(name);
         self.gacha_pull_seqs.remove(name);
         self.last_gacha_batches.remove(name);
-        self.left_over.remove(name);
         if !self.unsaved.players.contains(name) && self.owners.is_some() {
             self.players.remove(name);
             if let Some(owners) = &mut self.owners {

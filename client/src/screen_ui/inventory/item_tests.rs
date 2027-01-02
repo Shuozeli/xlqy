@@ -7,6 +7,7 @@ fn item(name: &str, equip_kind: Option<u8>) -> ItemView {
         qty: 1,
         enchant: 0,
         item_class: 0,
+        gold_affix_count: 0,
         has_v3_enchant: false,
         equip_kind,
         equippable: equip_kind.is_some(),
@@ -30,6 +31,24 @@ fn only_equipment_without_a_picture_looks_like_equipment() {
 
     // Assert
     assert_eq!(drawn, [Some(InvIcon::EqWeapon), None, None, None, None]);
+}
+
+#[test]
+fn visual_parity_compact_qty_and_tier_crests() {
+    assert_eq!(compact_qty(999), "999");
+    assert_eq!(compact_qty(1_250), "1.2k");
+    assert_eq!(compact_qty(25_000), "2w");
+    assert_eq!(
+        [0, 1, 2, 3, 4].map(tier_short_crest),
+        ["凡", "法", "宝", "仙", "神"]
+    );
+    // All 5 tier border colors are distinct.
+    let colors = [0, 1, 2, 3, 4].map(tier_border_color);
+    for i in 0..colors.len() {
+        for j in (i + 1)..colors.len() {
+            assert_ne!(colors[i], colors[j]);
+        }
+    }
 }
 
 /// Items whose picture is in no original client found so far.

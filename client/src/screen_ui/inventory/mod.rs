@@ -63,9 +63,6 @@ pub fn draw(
                 v3,
             );
         });
-    if v3.v3_bag_menu.is_some() {
-        view::draw_v3_bag_menu(context, world, plane, v3, interactive_rects, events, trace);
-    }
 }
 
 #[cfg(test)]
@@ -91,11 +88,6 @@ pub fn draw_menu_with_v3(
     events: &mut Vec<crate::ui::UiEvent>,
     trace: &mut UiRenderTree,
 ) {
-    // Strict mutual exclusion: if a V3 bag menu is active this frame, do not
-    // paint the ordinary item menu on top of it.
-    if v3.as_ref().is_some_and(|state| state.v3_bag_menu.is_some()) {
-        return;
-    }
     // The menu's anchor is a point in the bag's placement (decision 37).
     let plane = plane.place_window(layout::WINDOW);
     let mut frame = ScreenFrame::new(plane, interactive_rects, events, trace);

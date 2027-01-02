@@ -481,6 +481,7 @@ pub(crate) fn advance_pvp_hit_in(
                             fetch_on_kill: false,
                             script_operations: Vec::new(),
                             script_messages: Vec::new(),
+                            boss_items: Vec::new(),
                             message: String::new(),
                         }),
                     );

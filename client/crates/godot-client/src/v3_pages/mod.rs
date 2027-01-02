@@ -4,11 +4,11 @@
 
 mod altar;
 mod farm;
+mod filter;
 mod make;
 mod page;
 mod projection;
 mod raise;
-mod vault;
 pub(crate) mod wheel;
 mod workshop;
 
@@ -20,7 +20,7 @@ use xlqy_core::v3_ui::{Forge, V3ActionRequest, V3LiveState};
 use crate::mobile_commands_impl::MobileCmd;
 use crate::ui::{UiEvent, WorldSnapshot};
 
-pub(crate) const VAULT: &str = "vault";
+pub(crate) const FILTER: &str = "filter";
 pub(crate) const WORKSHOP: &str = "craft";
 pub(crate) const FARM: &str = "farm";
 pub(crate) const ALTAR: &str = "altar";
@@ -34,7 +34,7 @@ struct Seen<'a> {
 
 impl Seen<'_> {
     fn have(&self, name: &str) -> u64 {
-        xlqy_core::v3_ui::count_item(Some(self.world), self.live, name)
+        xlqy_core::v3_ui::count_item(Some(self.world), name)
     }
 
     fn icon(&self, name: &str) -> &str {
@@ -47,7 +47,7 @@ impl Seen<'_> {
 /// What the player has chosen on the pages.
 #[derive(Default)]
 pub struct V3Pages {
-    vault: vault::Vault,
+    filter: filter::Filter,
     workshop: workshop::Workshop,
     farm: farm::Farm,
     altar: altar::Altar,
@@ -97,7 +97,7 @@ impl V3Pages {
             self.asked_twice = None;
             self.forge.stop();
             self.revision += 1;
-            if matches!(sheet, VAULT | WORKSHOP | FARM | ALTAR) {
+            if matches!(sheet, FILTER | WORKSHOP | FARM | ALTAR) {
                 events.push(v3(V3ActionRequest::Status));
             }
         }
@@ -130,11 +130,11 @@ impl V3Pages {
         let Some(live) = live else {
             // Another session began: its rules and pulls are not known yet.
             self.asked = false;
-            self.vault = vault::Vault::default();
+            self.filter = filter::Filter::default();
             self.altar = altar::Altar::default();
             return;
         };
-        self.vault.receive(live);
+        self.filter.receive(live);
         self.altar.receive(live, now);
         match live.open_sheet {
             1 => {
@@ -175,11 +175,7 @@ impl V3Pages {
         let arg = cmd.arg.as_str();
         let picked = u8::try_from(cmd.a).unwrap_or(0);
         let batches = u64::try_from(cmd.a).unwrap_or(1);
-        let uid = arg.parse::<u64>().unwrap_or(0);
         let one = |action| Some(vec![v3(action)]);
-        // What cannot be taken back asks for a second tap.
-        let asked = format!("{}.{arg}", cmd.verb);
-        let sure = self.asked_twice.as_ref() == Some(&asked);
         match cmd.verb.as_str() {
             "v3_tab" => return Some(self.go_to(arg)),
             // From an item of the bag to the page it is used on.
@@ -220,41 +216,23 @@ impl V3Pages {
             }
             "title_hide" => return one(V3ActionRequest::EquipTitle(String::new())),
 
-            "vault_category" => self.vault.choose_category(picked),
-            "vault_search" => self.vault.search(arg),
-            "vault_page" => self.vault.page = cmd.a.max(0) as usize,
-            "vault_pick" => self.vault.picked = arg.into(),
-            "vault_wear" => return one(V3ActionRequest::WearEquipment(uid)),
             "revert_body" => return one(V3ActionRequest::RevertBody),
-            "vault_summon" => return one(V3ActionRequest::SummonV3Pet(uid)),
-            "vault_sell_piece" => {
-                return Some(vault::to_stall(V3ActionRequest::ListEquipToStall(uid)));
+            "bag_recycle_all" => return one(V3ActionRequest::OneClickRecycle),
+            "bag_recycle_slot" => {
+                let slot = u16::try_from(cmd.a).unwrap_or(0);
+                return one(V3ActionRequest::RecycleBagSlot(slot));
             }
-            "vault_sell_stack" => {
-                let (item_name, quantity) = (arg.into(), 0);
-                let action = V3ActionRequest::ListStackToStall { item_name, quantity };
-                return Some(vault::to_stall(action));
-            }
-            "vault_workshop" => self.workshop.go_to(arg),
-            "vault_recycle" | "vault_recycle_all" if !sure => self.asked_twice = Some(asked),
-            "vault_recycle" => {
-                self.asked_twice = None;
-                return one(V3ActionRequest::RecycleSingleEquip(uid));
-            }
-            "vault_recycle_all" => {
-                self.asked_twice = None;
-                return one(V3ActionRequest::OneClickRecycle);
-            }
-            "filter_open" => self.vault.rule_open = !self.vault.rule_open,
-            "filter_edit" => self.vault.edit_rule(arg, cmd.a),
+            "filter_edit" => self.filter.edit_rule(arg, cmd.a),
             "filter_save" => {
-                self.vault.rule_open = false;
-                return one(V3ActionRequest::UpdateEquipFilterRule(self.vault.rule.clone()));
+                return one(V3ActionRequest::UpdateEquipFilterRule(
+                    self.filter.rule.clone(),
+                ));
             }
             "filter_save_recycle" => {
-                self.vault.rule_open = false;
                 return Some(vec![
-                    v3(V3ActionRequest::UpdateEquipFilterRule(self.vault.rule.clone())),
+                    v3(V3ActionRequest::UpdateEquipFilterRule(
+                        self.filter.rule.clone(),
+                    )),
                     v3(V3ActionRequest::OneClickRecycle),
                 ]);
             }

@@ -27,7 +27,7 @@ pub fn draw_item_menu_with_v3(
         Activate(u8),
         DeepLink(DeepLink),
         OpenVending,
-        OpenRecycle,
+        RecycleBagSlot(u16),
     }
     struct MenuEntry {
         id: String,
@@ -130,12 +130,14 @@ pub fn draw_item_menu_with_v3(
             accent: false,
             action: EntryAction::OpenVending,
         });
-        entries.push(MenuEntry {
-            id: "inventory.item-menu.recycle".into(),
-            label: xlqy_core::tr!("回收"),
-            accent: false,
-            action: EntryAction::OpenRecycle,
-        });
+        if let SlotRef::Bag(idx) = menu.slot {
+            entries.push(MenuEntry {
+                id: "inventory.item-menu.recycle".into(),
+                label: xlqy_core::tr!("回收"),
+                accent: false,
+                action: EntryAction::RecycleBagSlot(idx as u16),
+            });
+        }
         for row in &menu.rows {
             if matches!(row.index, 0 | 1 | 2 | 4) {
                 continue;
@@ -209,10 +211,10 @@ pub fn draw_item_menu_with_v3(
                     frame.events.push(UiEvent::OpenWindow(WindowId::VendingSeller));
                     frame.events.push(UiEvent::CloseItemMenu);
                 }
-                EntryAction::OpenRecycle => {
-                    frame.events.push(UiEvent::EquipmentRecycle(
-                        xlqy_core::equipment_recycle::EquipmentRecycleUiEvent::Open,
-                    ));
+                EntryAction::RecycleBagSlot(slot) => {
+                    frame
+                        .events
+                        .push(UiEvent::V3Action(V3ActionRequest::RecycleBagSlot(slot)));
                     frame.events.push(UiEvent::CloseItemMenu);
                 }
             }

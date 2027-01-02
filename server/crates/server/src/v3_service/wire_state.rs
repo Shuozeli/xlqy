@@ -9,10 +9,7 @@ impl V3RuntimeService {
         ok: bool,
         message: String,
     ) -> V3StateWire {
-        let mut state = self.build_wire_summary(player, now_ms, ok, message);
-        let pieces = self.pieces(&player.name).iter();
-        state.equips = pieces.map(|piece| wire_piece(piece, now_ms)).collect();
-        state
+        self.build_wire_summary(player, now_ms, ok, message)
     }
 
     /// The state without the pieces of 3.0's own bag.
@@ -64,28 +61,7 @@ impl V3RuntimeService {
             .collect();
 
         let token_name = &cfg.pets_gacha.gacha.token_item_name;
-        let bag_tokens: u64 = player
-            .inventory
-            .bag
-            .iter()
-            .flatten()
-            .filter(|i| i.name == *token_name)
-            .map(|i| u64::from(i.quantity))
-            .sum();
-        let v3_tokens: u64 = rec.bag.count_item(token_name);
-        let token_count = bag_tokens.saturating_add(v3_tokens);
-
-        let items: Vec<V3StackItemWire> = rec
-            .bag
-            .item_bag
-            .iter()
-            .map(|it| V3StackItemWire {
-                item_uid: it.item_uid,
-                name: it.name.clone(),
-                category: it.category.wire_code(),
-                quantity: it.quantity,
-            })
-            .collect();
+        let token_count = world_bag::count_bag_item(&player.inventory, token_name);
 
         let tide_maps = board
             .luck_tide
@@ -231,8 +207,6 @@ impl V3RuntimeService {
             rare_pity: rec.gacha_pity.rare_pity,
             rare_hard_pity: cfg.pets_gacha.gacha.rare_hard_pity,
             last_gacha_reward,
-            equips: Vec::new(),
-            items,
             filter_min_tier: rec.filter_rule.always_keep_min_tier as u8,
             filter_min_affixes: rec.filter_rule.min_affix_count as u8,
             filter_min_gold_affixes: rec.filter_rule.min_gold_affixes as u8,

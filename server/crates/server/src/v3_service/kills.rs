@@ -1,4 +1,18 @@
 use super::*;
+use crate::items::ItemCatalogue;
+
+/// Result of settling a live World Boss / Mount Boss kill.
+/// - If the winner is online, the caller delivers `items` directly into the
+///   winner's `world.bag` (actor immediately; non-actor via `CombatReward`).
+/// - If the winner is offline (`online == false`), `settle_live_world_boss_kill`
+///   records the drops safely in drain-only `rec.bag` so next login migrates
+///   them into `world.bag` with zero loss.
+#[derive(Debug, Clone)]
+pub(crate) struct BossSettlement {
+    pub(crate) owner: String,
+    pub(crate) notice: String,
+    pub(crate) items: Vec<ItemSlot>,
+}
 
 /// The drop table of a monster and, in 华中, its grade for gems and rare
 /// goods. `npc_class`: 0 ordinary, 1 blue elite, 2 red elite, 3 and more a
@@ -16,41 +30,66 @@ fn drop_table(map_name: &str, npc_class: u8) -> (&'static str, Option<&'static s
 
 /// `soul_drop` of the 3.0 economy settings: now and then a 魔魄 on an ordinary
 /// map. The copies of a map a dungeon runs in are no ordinary maps.
-fn leave_soul<R: Rng + ?Sized>(bag: &mut V3InfiniteBag, map_name: &str, rng: &mut R) {
+fn leave_soul<R: Rng + ?Sized>(
+    player: &mut PlayerState,
+    rec: &mut V3PlayerRecord,
+    catalogue: &ItemCatalogue,
+    map_name: &str,
+    rng: &mut R,
+) -> bool {
     let cfg = v3_config::current();
     let rule = &cfg.economy.soul_drop;
     let ordinary = !xlqy3_shared::map_key::is_instance_key(map_name)
         && rule.tracks.contains(&cfg.policy_for_map(map_name).track);
     if ordinary && rng.gen_ratio(1, rule.one_in) {
-        bag.add_item(rule.item_name.clone(), 0, 1, true, Vec::new());
+        let left = world_bag::add_stack_to_bag_or_store(
+            &mut player.inventory,
+            catalogue,
+            &rule.item_name,
+            1,
+            true,
+        );
+        if left > 0 {
+            rec.bag
+                .add_item(rule.item_name.clone(), 0, left, true, Vec::new());
+            return false;
+        }
+        return true;
     }
+    false
 }
 
 impl V3RuntimeService {
     /// Hot-path live monster kill hook: rolls XLQY 3.0 4-layer dynamic drops,
     /// auto-identifies pure-random innate affixes, applies 寻道大千 auto-filter/
-    /// auto-recycle, and returns only the
-    /// optional system chat notice without building an unused `V3StateWire`.
+    /// auto-recycle, inserts kept gear & materials directly into `world.bag`
+    /// (overflow `world.store`; 3,000-full fallback drain-only `rec.bag`), and
+    /// returns `(optional_chat_notice, inventory_changed)`.
+    #[allow(clippy::too_many_arguments)]
     pub fn on_live_monster_kill_notice<R: Rng + ?Sized>(
         &mut self,
         player: &mut PlayerState,
+        catalogue: &ItemCatalogue,
         map_name: &str,
         npc_name: &str,
         npc_class: u8,
         now_ms: u64,
         rng: &mut R,
-    ) -> Option<xlqy3_shared::models::S2cMsg> {
+    ) -> (Option<xlqy3_shared::models::S2cMsg>, bool) {
         self.ensure_player_record(player);
+        self.see(player);
         let name = player.name.clone();
         let pet = crate::pets::pet_out(player).map(str::to_owned);
         let mut notice = None;
+        let mut inventory_changed = false;
         if let Some(mut rec) = self.players.remove(&name) {
             let (source_key, central_grade) = drop_table(map_name, npc_class);
             let hunter = Wearer::from(&*player).hunting_on(map_name);
             let piece = self.gear.roll(hunter, rng);
-            let outcome = self.process_monster_kill(
+            let (outcome, inv_mutated) = self.process_monster_kill(
+                player,
                 &mut rec,
-                &mut player.gold,
+                catalogue,
                 now_ms,
                 map_name,
                 source_key,
@@ -61,6 +100,7 @@ impl V3RuntimeService {
                 pet.as_deref(),
                 rng,
             );
+            inventory_changed |= inv_mutated;
             if outcome.auto_recycled.recycled_count > 0 {
                 player.numen = player
                     .numen
@@ -75,7 +115,9 @@ impl V3RuntimeService {
                 notice = Some(if rec.filter_news != crate::v3_store::FilterNews::Known {
                     rec.filter_news = crate::v3_store::FilterNews::Known;
                     xlqy3_shared::chat_channel::system_text(
-                        text + xlqy3_shared::tr!("。宝器及以下的装备默认自动回收，想留下就到背包的「滤装」里改"),
+                        text + xlqy3_shared::tr!(
+                            "。宝器及以下的装备默认自动回收，想留下就到背包的「滤装」里改"
+                        ),
                     )
                 } else {
                     xlqy3_shared::chat_channel::gain(text)
@@ -90,11 +132,13 @@ impl V3RuntimeService {
                     gold_cnt
                 )));
             }
-            leave_soul(&mut rec.bag, map_name, rng);
+            if leave_soul(player, &mut rec, catalogue, map_name, rng) {
+                inventory_changed = true;
+            }
             self.unsaved.record(&rec);
             self.players.insert(name, rec);
         }
-        notice
+        (notice, inventory_changed)
     }
 
     /// Record damage against a live World Boss. Strictly individual (no party
@@ -190,17 +234,24 @@ impl V3RuntimeService {
     }
 
     /// Settle a live killed World Boss entity (`v3_boss_<id>`) strictly to the
-    /// individual highest-damage contributor (no party share), persisting drops
-    /// straight into the winner's V3 infinite bag and returning `(owner, notice)`.
-    pub fn settle_live_world_boss_kill<R: Rng + ?Sized>(
+    /// individual highest-damage contributor (no party share).
+    /// - If `online(&owner)` is `true`, returns `BossSettlement.items` for the
+    ///   caller to deliver straight into the winner's `world.bag` (actor directly;
+    ///   non-actor online winner via `CombatReward`).
+    /// - If `online(&owner)` is `false`, persists the drops in drain-only
+    ///   `rec.bag` so the winner's next login auto-migrates them into `world.bag`
+    ///   with zero loss.
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn settle_live_world_boss_kill<R: Rng + ?Sized>(
         &mut self,
         boss_id: &str,
         boss_name: &str,
         contributions: &[(String, u64)],
         wearer: &dyn Fn(&str) -> Option<Wearer>,
+        catalogue: &ItemCatalogue,
         now_ms: u64,
         rng: &mut R,
-    ) -> Option<(String, String)> {
+    ) -> Option<BossSettlement> {
         for (player_name, damage) in contributions {
             let _ = self.record_boss_damage(boss_id, player_name, (*damage).max(1));
         }
@@ -214,11 +265,22 @@ impl V3RuntimeService {
         let token_name = cfg.pets_gacha.gacha.token_item_name.clone();
         match outcome {
             BossKillOutcome::Mount { owner, loot } => {
+                let is_online = wearer(&owner).is_some();
                 let winner = self.wearer(&owner, wearer);
-                let settled = self.settle_mount_boss(boss_id, boss_name, owner, loot, winner, rng);
+                let settled = self.settle_mount_boss(
+                    boss_id,
+                    boss_name,
+                    owner,
+                    loot,
+                    winner,
+                    is_online,
+                    catalogue,
+                    rng,
+                );
                 Some(settled)
             }
             BossKillOutcome::Fixed { owner, loot } => {
+                let is_online = wearer(&owner).is_some();
                 let mut loot = loot;
                 let winner = self.wearer(&owner, wearer);
                 for eq in &mut loot.equipment {
@@ -228,6 +290,7 @@ impl V3RuntimeService {
                 }
                 let rec = self.ensure_record_by_name(&owner);
                 let mut labels = Vec::new();
+                let mut delivered = Vec::new();
                 for mut eq in loot.equipment {
                     let gold_cnt = eq.affixes.iter().filter(|a| a.is_gold).count();
                     labels.push(xlqy3_shared::tr!(
@@ -236,20 +299,41 @@ impl V3RuntimeService {
                         eq.affixes.len(),
                         gold_cnt
                     ));
-                    // Always allocate per-player monotonic UID (never rely on
-                    // transient global counter that resets to 10_000 on restart).
                     eq.item_uid = 0;
+                    if is_online {
+                        if let Some(mut slot) = ordinary_equipment(catalogue, &eq, now_ms) {
+                            slot.item_uid = 0;
+                            delivered.push(slot);
+                            continue;
+                        }
+                    }
                     rec.bag.add_equipment(eq);
                 }
                 if loot.enhance_gems > 0 && !enhance_gem_name.is_empty() {
                     labels.push(format!("{enhance_gem_name}×{}", loot.enhance_gems));
-                    rec.bag.add_item(
-                        enhance_gem_name.clone(),
-                        0,
-                        u64::from(loot.enhance_gems),
-                        false,
-                        Vec::new(),
-                    );
+                    if is_online {
+                        if let Ok(slot) = catalogue
+                            .new_source_slot(&enhance_gem_name, loot.enhance_gems as u16)
+                        {
+                            delivered.push(slot);
+                        } else {
+                            rec.bag.add_item(
+                                enhance_gem_name.clone(),
+                                0,
+                                u64::from(loot.enhance_gems),
+                                false,
+                                Vec::new(),
+                            );
+                        }
+                    } else {
+                        rec.bag.add_item(
+                            enhance_gem_name.clone(),
+                            0,
+                            u64::from(loot.enhance_gems),
+                            false,
+                            Vec::new(),
+                        );
+                    }
                 }
                 let _ = unlock_title(&mut rec.titles, &cfg.titles, "boss_slayer_fixed", now_ms);
                 let _ = unlock_title(&mut rec.titles, &cfg.titles, "first_divine_drop", now_ms);
@@ -261,11 +345,17 @@ impl V3RuntimeService {
                     boss_name,
                     labels.join(" + ")
                 );
-                Some((owner, notice))
+                Some(BossSettlement {
+                    owner,
+                    notice,
+                    items: delivered,
+                })
             }
             BossKillOutcome::Rare { owner, loot } => {
+                let is_online = wearer(&owner).is_some();
                 let rec = self.ensure_record_by_name(&owner);
                 let mut labels = Vec::new();
+                let mut delivered = Vec::new();
                 if let Some((mount_name, affixes)) = loot.mount_drop {
                     labels.push(xlqy3_shared::tr!(
                         "特殊坐骑「{}」({}词条)",
@@ -273,29 +363,75 @@ impl V3RuntimeService {
                         affixes.len()
                     ));
                     let tier = cfg.world_bosses.rare_mount_tier;
-                    mount_bosses::give_mount(&mut rec.bag, &mount_name, tier, affixes, rng);
+                    if is_online {
+                        if let Some((slot, _make)) = world_bag::make_boss_mount_slot(
+                            catalogue,
+                            &mount_name,
+                            tier,
+                            affixes.clone(),
+                            rng,
+                        ) {
+                            delivered.push(slot);
+                        } else {
+                            mount_bosses::give_mount(&mut rec.bag, &mount_name, tier, affixes, rng);
+                        }
+                    } else {
+                        mount_bosses::give_mount(&mut rec.bag, &mount_name, tier, affixes, rng);
+                    }
                     let _ = unlock_title(&mut rec.titles, &cfg.titles, "boss_affix_mount", now_ms);
                 }
                 let _ = unlock_title(&mut rec.titles, &cfg.titles, "boss_slayer_rare", now_ms);
                 if loot.beast_tokens > 0 {
                     labels.push(format!("{token_name}×{}", loot.beast_tokens));
-                    rec.bag.add_item(
-                        token_name.clone(),
-                        0,
-                        u64::from(loot.beast_tokens),
-                        false,
-                        Vec::new(),
-                    );
+                    if is_online {
+                        if let Ok(slot) =
+                            catalogue.new_source_slot(&token_name, loot.beast_tokens as u16)
+                        {
+                            delivered.push(slot);
+                        } else {
+                            rec.bag.add_item(
+                                token_name.clone(),
+                                0,
+                                u64::from(loot.beast_tokens),
+                                false,
+                                Vec::new(),
+                            );
+                        }
+                    } else {
+                        rec.bag.add_item(
+                            token_name.clone(),
+                            0,
+                            u64::from(loot.beast_tokens),
+                            false,
+                            Vec::new(),
+                        );
+                    }
                 }
                 if loot.enhance_gems > 0 && !enhance_gem_name.is_empty() {
                     labels.push(format!("{enhance_gem_name}×{}", loot.enhance_gems));
-                    rec.bag.add_item(
-                        enhance_gem_name.clone(),
-                        0,
-                        u64::from(loot.enhance_gems),
-                        false,
-                        Vec::new(),
-                    );
+                    if is_online {
+                        if let Ok(slot) = catalogue
+                            .new_source_slot(&enhance_gem_name, loot.enhance_gems as u16)
+                        {
+                            delivered.push(slot);
+                        } else {
+                            rec.bag.add_item(
+                                enhance_gem_name.clone(),
+                                0,
+                                u64::from(loot.enhance_gems),
+                                false,
+                                Vec::new(),
+                            );
+                        }
+                    } else {
+                        rec.bag.add_item(
+                            enhance_gem_name.clone(),
+                            0,
+                            u64::from(loot.enhance_gems),
+                            false,
+                            Vec::new(),
+                        );
+                    }
                 }
                 let snapshot = rec.clone();
                 self.unsaved.record(&snapshot);
@@ -305,18 +441,96 @@ impl V3RuntimeService {
                     boss_name,
                     labels.join(" + ")
                 );
-                Some((owner, notice))
+                Some(BossSettlement {
+                    owner,
+                    notice,
+                    items: delivered,
+                })
             }
         }
     }
 
-    /// Process a monster kill directly into a player's `V3PlayerRecord` (infinite
-    /// bag + 寻道大千 auto-recycle + 6 mythic pet passives + 华中 rare drops).
+    /// Deliver `BossSettlement.items` directly into an online winner's `world.bag`
+    /// (overflow `world.store`; 3,000-full fallback drain-only `rec.bag`).
+    /// Returns whether `player.inventory` changed.
+    pub(crate) fn deliver_boss_items(
+        &mut self,
+        player: &mut PlayerState,
+        catalogue: &ItemCatalogue,
+        items: Vec<ItemSlot>,
+    ) -> bool {
+        if items.is_empty() {
+            return false;
+        }
+        let mut changed = false;
+        let mut overflow = Vec::new();
+        for mut item in items {
+            item.item_uid = 0;
+            match world_bag::add_to_bag_or_store(&mut player.inventory, catalogue, item) {
+                Ok(_) => changed = true,
+                Err(unplaced) => overflow.push(unplaced),
+            }
+        }
+        if !overflow.is_empty() {
+            let rec = self.ensure_player_record(player);
+            for item in overflow {
+                if item.kind <= 6 {
+                    let place = match item.kind {
+                        6 => 0,
+                        0 => 1,
+                        4 => 2,
+                        1 => 3,
+                        3 => 4,
+                        5 => 5,
+                        2 => 6,
+                        _ => 0,
+                    };
+                    rec.bag.add_equipment(
+                        xlqy3_shared::v3::equipment::V3EquipmentItem {
+                            item_uid: 0,
+                            name: item.name,
+                            slot_kind: place,
+                            tier: EquipTier::from_item_class(item.item_class.clamp(0, 4) as u8),
+                            level: 0,
+                            enhance_stars: item.enchant,
+                            affixes: item.innate_affixes,
+                            temp_enchant: None,
+                        },
+                    );
+                } else if item.kind == crate::pet_mount::MOUNT_KIND {
+                    rec.bag.add_mount(
+                        item.name,
+                        xlqy3_shared::v3::bag::MountMake {
+                            item_class: item.item_class.clamp(0, 4) as u8,
+                            appearance_flags: item.appearance_flags,
+                        },
+                        item.innate_affixes,
+                    );
+                } else {
+                    rec.bag.add_item(
+                        item.name,
+                        item.kind,
+                        u64::from(item.quantity.max(1)),
+                        item.bound,
+                        item.innate_affixes,
+                    );
+                }
+            }
+            let snap = rec.clone();
+            self.unsaved.record(&snap);
+        }
+        changed
+    }
+
+    /// Process a monster kill directly into `player.inventory.bag` (overflow
+    /// `store`, 3,000-full fallback drain-only `rec.bag`) with 寻道大千
+    /// auto-recycle, 6 mythic pet passives, and 华中 rare drops.
     #[allow(clippy::too_many_arguments)]
     pub fn process_monster_kill<R: Rng + ?Sized>(
         &mut self,
-        player: &mut V3PlayerRecord,
-        money: &mut u64,
+        player: &mut PlayerState,
+        rec: &mut V3PlayerRecord,
+        catalogue: &ItemCatalogue,
         now_ms: u64,
         map_name: &str,
         source_key: &str,
@@ -326,10 +540,10 @@ impl V3RuntimeService {
         level: u16,
         active_pet_name: Option<&str>,
         rng: &mut R,
-    ) -> MonsterKillLootOutcome {
+    ) -> (MonsterKillLootOutcome, bool) {
         let cfg = v3_config::current();
-        prune_expired_titles(&mut player.titles, now_ms);
-        let title_summary = compute_effective_titles(&player.titles, &cfg.titles, now_ms);
+        prune_expired_titles(&mut rec.titles, now_ms);
+        let title_summary = compute_effective_titles(&rec.titles, &cfg.titles, now_ms);
         let title_drop_bonus = title_summary.total_bonus.drop_rate_pct.round() as i32;
         let passive = active_pet_name.and_then(|n| active_mythic_passive(n, &cfg.pets_gacha));
         let drop_bonus = passive
@@ -339,18 +553,17 @@ impl V3RuntimeService {
         let recycle_bonus = passive.map(|p| p.recycle_money_bonus_pct).unwrap_or(0);
         let pity_speedup = passive.map(|p| p.pity_step_speedup_pct).unwrap_or(0);
 
-        let uid = player.bag.alloc_uid();
         let mut outcome = resolve_monster_kill_loot(
             now_ms,
             map_name,
             source_key,
             central_grade,
-            uid,
+            0,
             base_equip_name,
             slot_kind,
             level,
-            &player.filter_rule,
-            &mut player.soft_pity,
+            &rec.filter_rule,
+            &mut rec.soft_pity,
             drop_bonus,
             recycle_bonus,
             pity_speedup,
@@ -362,92 +575,107 @@ impl V3RuntimeService {
         let gained = &mut outcome.auto_recycled.money_gained;
         *gained = gained.saturating_mul(100 + kill_bonus) / 100;
 
+        let mut inv_changed = false;
         let is_central = central_grade.is_some();
         for eq in &outcome.kept_equipment {
             let gold_cnt = eq.affixes.iter().filter(|a| a.is_gold).count();
             if is_central && gold_cnt > 0 {
                 let _ = unlock_title(
-                    &mut player.titles,
+                    &mut rec.titles,
                     &cfg.titles,
                     "first_huazhong_gold",
                     now_ms,
                 );
             }
             if eq.tier == EquipTier::Divine {
-                let _ = unlock_title(&mut player.titles, &cfg.titles, "first_divine_drop", now_ms);
+                let _ = unlock_title(&mut rec.titles, &cfg.titles, "first_divine_drop", now_ms);
                 if gold_cnt >= 3 {
                     let _ = unlock_title(
-                        &mut player.titles,
+                        &mut rec.titles,
                         &cfg.titles,
                         "triple_gold_artisan",
                         now_ms,
                     );
                 }
             }
-            player.bag.add_equipment(eq.clone());
+            if let Some(mut slot) = ordinary_equipment(catalogue, eq, now_ms) {
+                slot.item_uid = 0;
+                if world_bag::add_to_bag_or_store(&mut player.inventory, catalogue, slot).is_ok() {
+                    inv_changed = true;
+                } else {
+                    rec.bag.add_equipment(eq.clone());
+                }
+            } else {
+                rec.bag.add_equipment(eq.clone());
+            }
         }
         if outcome.auto_recycled.recycled_count > 0 {
-            player.titles.progress.recycled_equips_total = player
+            rec.titles.progress.recycled_equips_total = rec
                 .titles
                 .progress
                 .recycled_equips_total
                 .saturating_add(outcome.auto_recycled.recycled_count as u64);
-            if player.titles.progress.recycled_equips_total >= 100 {
-                let _ = unlock_title(&mut player.titles, &cfg.titles, "recycle_100", now_ms);
+            if rec.titles.progress.recycled_equips_total >= 100 {
+                let _ = unlock_title(&mut rec.titles, &cfg.titles, "recycle_100", now_ms);
             }
         }
         let cap = cfg.economy.currency.max_balance;
         let caps_cfg = &cfg.economy_cycle.daily_core_caps;
         if outcome.auto_recycled.money_gained > 0 {
-            credit_money(money, outcome.auto_recycled.money_gained, cap);
+            credit_money(&mut player.gold, outcome.auto_recycled.money_gained, cap);
         }
-        if outcome.auto_recycled.enhance_gem_shards > 0 {
-            player.bag.add_item(
-                "强化宝石碎片",
-                0,
-                outcome.auto_recycled.enhance_gem_shards as u64,
+        let mut give_stack = |item_name: &str, count: u64| {
+            let left = world_bag::add_stack_to_bag_or_store(
+                &mut player.inventory,
+                catalogue,
+                item_name,
+                count,
                 false,
-                vec![],
             );
+            if left < count {
+                inv_changed = true;
+            }
+            if left > 0 {
+                rec.bag.add_item(item_name, 0, left, false, vec![]);
+            }
+        };
+        if outcome.auto_recycled.enhance_gem_shards > 0 {
+            give_stack("强化宝石碎片", u64::from(outcome.auto_recycled.enhance_gem_shards));
         }
         if let Some(material) = &outcome.enchant_material {
-            player.bag.add_item(material.clone(), 0, 1, false, vec![]);
+            give_stack(material, 1);
         }
         if outcome.enhance_gems > 0 {
-            let (granted, _) = player.daily_caps.claim(
+            let (granted, _) = rec.daily_caps.claim(
                 now_ms,
                 DailyCoreCapKind::EnhanceGem,
                 outcome.enhance_gems,
                 caps_cfg,
             );
             if granted > 0 {
-                player
-                    .bag
-                    .add_item("强化宝石", 0, granted as u64, false, vec![]);
+                give_stack("强化宝石", u64::from(granted));
             }
         }
         for name in &outcome.rare_consumables {
             if let Some(cap_kind) = cap_kind_for_rare_consumable(name) {
-                let (granted, _) = player.daily_caps.claim(now_ms, cap_kind, 1, caps_cfg);
+                let (granted, _) = rec.daily_caps.claim(now_ms, cap_kind, 1, caps_cfg);
                 if granted == 0 {
                     continue;
                 }
             }
-            player.bag.add_item(name.clone(), 0, 1, false, vec![]);
+            give_stack(name, 1);
         }
         if outcome.bonus_beast_tokens > 0 {
-            let (granted, _) = player.daily_caps.claim(
+            let (granted, _) = rec.daily_caps.claim(
                 now_ms,
                 DailyCoreCapKind::BeastToken,
                 outcome.bonus_beast_tokens,
                 caps_cfg,
             );
             if granted > 0 {
-                player
-                    .bag
-                    .add_item("天兽令", 0, granted as u64, false, vec![]);
+                give_stack("天兽令", u64::from(granted));
             }
         }
-        outcome
+        (outcome, inv_changed)
     }
 }

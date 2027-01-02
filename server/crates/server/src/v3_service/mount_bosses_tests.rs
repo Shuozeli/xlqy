@@ -51,54 +51,90 @@ fn mounts(service: &V3RuntimeService, name: &str) -> Vec<V3StackItem> {
     stacks
 }
 
-/// `winner` kills `boss` alone, so many times.
-fn kill(service: &mut V3RuntimeService, boss: &str, winner: &PlayerState, times: usize) {
+/// `winner` kills `boss` alone, so many times, receiving drops straight into `world.bag`.
+fn kill_online(
+    service: &mut V3RuntimeService,
+    boss: &str,
+    winner: &mut PlayerState,
+    times: usize,
+) -> Vec<ItemSlot> {
     let mut rng = SmallRng::seed_from_u64(9);
     let hits = [(winner.name.clone(), 100)];
-    let online = |_: &str| Some(Wearer::from(winner));
+    let wearer_val = Wearer::from(&*winner);
+    let online = |_: &str| Some(wearer_val);
+    let mut all = Vec::new();
     for _ in 0..times {
         service.bosses.get_mut(boss).unwrap().alive = true;
-        let told =
-            service.settle_live_world_boss_kill(boss, "首领", &hits, &online, MIDNIGHT, &mut rng);
-        assert_eq!(told.expect("settled").0, winner.name);
+        let settled = service
+            .settle_live_world_boss_kill(
+                boss,
+                "首领",
+                &hits,
+                &online,
+                test_items(),
+                MIDNIGHT,
+                &mut rng,
+            )
+            .expect("settled");
+        assert_eq!(settled.owner, winner.name);
+        all.extend(settled.items.clone());
+        service.deliver_boss_items(winner, test_items(), settled.items);
+    }
+    all
+}
+
+/// `winner` kills `boss` while offline (`wearer` returns `None`), recording in drain-only `rec.bag`.
+fn kill_offline(service: &mut V3RuntimeService, boss: &str, winner: &PlayerState, times: usize) {
+    let mut rng = SmallRng::seed_from_u64(9);
+    let hits = [(winner.name.clone(), 100)];
+    service.see(winner);
+    for _ in 0..times {
+        service.bosses.get_mut(boss).unwrap().alive = true;
+        let settled = service
+            .settle_live_world_boss_kill(
+                boss,
+                "首领",
+                &hits,
+                &|_| None,
+                test_items(),
+                MIDNIGHT,
+                &mut rng,
+            )
+            .expect("settled");
+        assert_eq!(settled.owner, winner.name);
+        assert!(settled.items.is_empty());
     }
 }
 
 #[test]
 fn every_kill_gives_one_mount_and_a_few_feathers() {
     for boss in [LOW, MIDDLE, TOP] {
-        // Arrange
         let mut service = server();
-        let winner = rider("得主", Taoist, 95);
+        let mut winner = rider("得主", Taoist, 95);
 
         for kills in 1..=30 {
-            // Act
-            kill(&mut service, boss, &winner, 1);
-
-            // Assert
-            let won = mounts(&service, "得主");
-            assert_eq!(
-                won.iter().map(|stack| stack.quantity).collect::<Vec<_>>(),
-                vec![1; kills]
-            );
+            kill_online(&mut service, boss, &mut winner, 1);
+            let mount_cnt = winner
+                .inventory
+                .bag
+                .iter()
+                .flatten()
+                .filter(|s| s.kind == MOUNT_KIND)
+                .count();
+            assert_eq!(mount_cnt, kills);
         }
-        let bag = &service.players["得主"].bag;
-        let feathers = bag.count_item(FEATHER);
+        let feathers = world_bag::count_bag_item(&winner.inventory, FEATHER);
         assert!((60..=120).contains(&feathers), "{feathers} from 30 kills");
-        assert_eq!(bag.item_bag.len(), 31, "nothing else: {:?}", bag.item_bag);
-        assert!(bag.equip_bag.is_empty());
+        assert!(service.players["得主"].bag.is_empty());
     }
 }
 
 #[test]
 fn a_mount_is_a_treasure_and_about_one_in_seven_is_immortal() {
-    // Arrange
     let mut service = server();
+    let winner = rider("得主", Scholar, 95);
+    kill_offline(&mut service, TOP, &winner, 2_000);
 
-    // Act
-    kill(&mut service, TOP, &rider("得主", Scholar, 95), 2_000);
-
-    // Assert: 15 of 100.
     let won = mounts(&service, "得主");
     let class = |wanted| {
         won.iter()
@@ -131,16 +167,20 @@ fn the_mount_is_the_best_of_its_boss_that_the_winner_can_use() {
         (TOP, Scholar, 70, "云晶雀"),
     ];
     for (boss, profession, level, name) in wanted {
-        // Arrange
         let mut service = server();
+        let mut winner = rider("得主", profession, level);
+        kill_online(&mut service, boss, &mut winner, 3);
 
-        // Act
-        kill(&mut service, boss, &rider("得主", profession, level), 3);
-
-        // Assert
-        let won = mounts(&service, "得主");
+        let won: Vec<_> = winner
+            .inventory
+            .bag
+            .iter()
+            .flatten()
+            .filter(|s| s.kind == MOUNT_KIND)
+            .collect();
+        assert_eq!(won.len(), 3);
         assert!(
-            won.iter().all(|stack| stack.name == name),
+            won.iter().all(|slot| slot.name == name),
             "{boss} {profession:?} {level}: {won:?}"
         );
         let definition = test_items().definition(name).expect("a real mount");
@@ -153,24 +193,31 @@ fn the_mount_is_the_best_of_its_boss_that_the_winner_can_use() {
 
 #[test]
 fn the_highest_damage_gets_it_also_when_he_is_away() {
-    // Arrange: the monk was here and left; the taoist gives the last blow.
     let mut service = server();
-    let mut monk = rider("先走了", Buddhist, 92);
-    service.hand_over(&mut monk, test_items(), false);
+    let monk = rider("先走了", Buddhist, 92);
+    service.see(&monk);
     let taoist = rider("最后一击", Taoist, 95);
     let hits = [("先走了".to_owned(), 900), ("最后一击".to_owned(), 100)];
     let online = |name: &str| (name == taoist.name).then(|| Wearer::from(&taoist));
     let mut rng = SmallRng::seed_from_u64(9);
 
-    // Act
-    let told = service.settle_live_world_boss_kill(TOP, "首领", &hits, &online, MIDNIGHT, &mut rng);
+    let settled = service
+        .settle_live_world_boss_kill(
+            TOP,
+            "首领",
+            &hits,
+            &online,
+            test_items(),
+            MIDNIGHT,
+            &mut rng,
+        )
+        .expect("settled");
 
-    // Assert
-    let (owner, notice) = told.expect("settled");
-    assert_eq!(owner, "先走了");
+    assert_eq!(settled.owner, "先走了");
     assert!(
-        notice.contains("先走了") && notice.contains("天灵焰"),
-        "{notice}"
+        settled.notice.contains("先走了") && settled.notice.contains("天灵焰"),
+        "{}",
+        settled.notice
     );
     let names: Vec<_> = mounts(&service, "先走了")
         .into_iter()
@@ -182,62 +229,49 @@ fn the_highest_damage_gets_it_also_when_he_is_away() {
 
 #[test]
 fn a_winner_nobody_knows_any_more_still_gets_a_mount() {
-    // Arrange
     let mut service = server();
     let hits = [("不在的人".to_owned(), 900)];
     let mut rng = SmallRng::seed_from_u64(9);
 
-    // Act
-    service.settle_live_world_boss_kill(TOP, "首领", &hits, &|_| None, MIDNIGHT, &mut rng);
+    service.settle_live_world_boss_kill(
+        TOP,
+        "首领",
+        &hits,
+        &|_| None,
+        test_items(),
+        MIDNIGHT,
+        &mut rng,
+    );
 
-    // Assert
     let won = mounts(&service, "不在的人");
     assert_eq!(won.len(), 1);
     assert!(["天灵焰", "云晶雀", "化神剑"].contains(&won[0].name.as_str()));
 }
 
-/// The mount as it lies in the ordinary bag.
-fn handed_over(service: &mut V3RuntimeService, winner: &mut PlayerState) -> Vec<ItemSlot> {
-    service.hand_over(winner, test_items(), true);
-    let bag = winner.inventory.bag.iter().flatten();
-    bag.filter(|slot| slot.kind == MOUNT_KIND)
-        .cloned()
-        .collect()
-}
-
 #[test]
 fn what_he_holds_is_the_mount_that_dropped_and_he_can_ride_it() {
-    // Arrange
     let mut service = server();
     let mut winner = rider("得主", Buddhist, 95);
-    kill(&mut service, TOP, &winner, 1);
-    let dropped = mounts(&service, "得主").remove(0);
+    kill_online(&mut service, TOP, &mut winner, 1);
 
-    // Act
-    let held = handed_over(&mut service, &mut winner);
     let place = winner
         .inventory
         .bag
         .iter()
-        .position(|slot| slot.as_ref().is_some_and(|slot| slot.kind == MOUNT_KIND));
+        .position(|slot| slot.as_ref().is_some_and(|slot| slot.kind == MOUNT_KIND))
+        .expect("in the bag");
+    let mount = winner.inventory.bag[place].clone().unwrap();
     let today = crate::inventory::source_local_day_at(MIDNIGHT);
-    let place = place.expect("in the bag") as u16;
-    crate::equipment::equip_from_bag(&mut winner, test_items(), place, today).expect("ridden");
+    crate::equipment::equip_from_bag(&mut winner, test_items(), place as u16, today)
+        .expect("ridden");
 
-    // Assert
-    assert_eq!(held.len(), 1);
-    let mount = &held[0];
-    let make = dropped.mount_make;
-    assert_eq!(mount.item_class, i32::from(make.item_class));
+    assert!((2..=3).contains(&mount.item_class));
+    assert_eq!(mount.quality, 4);
     assert_eq!(
-        (mount.quality, mount.appearance_flags),
-        (4, make.appearance_flags)
+        mount.appearance_flags.count_ones(),
+        2 + mount.item_class as u32
     );
-    assert_eq!(
-        make.appearance_flags.count_ones(),
-        2 + u32::from(make.item_class)
-    );
-    assert_eq!(mount.innate_affixes, dropped.mount_affixes);
+    assert!(!mount.innate_affixes.is_empty());
     assert!(!mount.bound, "he may sell it");
     assert_eq!(
         winner.inventory.equip[MOUNT_SLOT].as_ref().unwrap().name,
@@ -247,40 +281,42 @@ fn what_he_holds_is_the_mount_that_dropped_and_he_can_ride_it() {
 }
 
 #[test]
-fn a_full_bag_keeps_the_mount_waiting() {
-    // Arrange
+fn a_full_bag_overflows_the_mount_to_store() {
     let mut service = server();
     let mut winner = rider("得主", Taoist, 95);
     for place in &mut winner.inventory.bag {
         *place = Some(test_items().new_slot("雪刃虎", 1).unwrap());
     }
-    kill(&mut service, TOP, &winner, 1);
+    kill_online(&mut service, TOP, &mut winner, 1);
 
-    // Act
-    let full = handed_over(&mut service, &mut winner);
-    let waiting = mounts(&service, "得主");
-    winner.inventory.bag.fill(None);
-    let room = handed_over(&mut service, &mut winner);
-
-    // Assert
-    assert!(full.is_empty());
-    assert_eq!(waiting.len(), 1);
-    assert_eq!(room.len(), 1);
-    assert_eq!(room[0].innate_affixes, waiting[0].mount_affixes);
+    let stored: Vec<_> = winner
+        .inventory
+        .store
+        .iter()
+        .flatten()
+        .filter(|s| s.kind == MOUNT_KIND)
+        .collect();
+    assert_eq!(stored.len(), 1);
+    assert!(!stored[0].innate_affixes.is_empty());
+    assert!(service.players["得主"].bag.is_empty());
 }
 
 #[test]
 fn recycling_leaves_the_mount_alone() {
-    // Arrange
     let mut service = server();
     let mut winner = rider("得主", Taoist, 95);
-    kill(&mut service, TOP, &winner, 20);
+    kill_online(&mut service, TOP, &mut winner, 20);
     let today = crate::inventory::source_local_day_at(MIDNIGHT);
 
-    // Act
-    let held = handed_over(&mut service, &mut winner);
+    let held: Vec<_> = winner
+        .inventory
+        .bag
+        .iter()
+        .flatten()
+        .filter(|s| s.kind == MOUNT_KIND)
+        .cloned()
+        .collect();
 
-    // Assert: a merchant's mount of the same class can be recycled.
     assert_eq!(held.len(), 20);
     assert!(held.iter().all(|mount| !is_recyclable(mount, today)));
     let bought = ItemSlot {

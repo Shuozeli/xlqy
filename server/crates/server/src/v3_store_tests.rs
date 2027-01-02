@@ -33,7 +33,15 @@ impl Storage {
         let record = db::load_v3_record(&self.url, ACCOUNT, name).unwrap();
         (
             player.map(|player| player.gold),
-            record.map(|record| record.bag.count_item("天兽令")),
+            record.map(|record| {
+                record
+                    .bag
+                    .item_bag
+                    .iter()
+                    .filter(|i| i.name == "天兽令")
+                    .map(|i| i.quantity)
+                    .sum::<u64>()
+            }),
         )
     }
 }
@@ -89,7 +97,16 @@ fn a_record_keeps_everything_through_storage() {
     let after: V3PlayerRecord = read(&encode(&before).unwrap());
 
     // Assert
-    assert_eq!(after.bag.count_item("天兽令"), 12);
+    assert_eq!(
+        after
+            .bag
+            .item_bag
+            .iter()
+            .filter(|i| i.name == "天兽令")
+            .map(|i| i.quantity)
+            .sum::<u64>(),
+        12
+    );
     assert_eq!(after.filter_rule, before.filter_rule);
     assert_eq!(after.soft_pity, before.soft_pity);
     assert_eq!(after.gacha_pity, before.gacha_pity);

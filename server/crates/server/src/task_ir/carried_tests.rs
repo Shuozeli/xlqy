@@ -6,7 +6,6 @@ use super::event_rewards_tests::{hero, Street};
 use super::*;
 use crate::daily_limits::Daily;
 use xlqy3_shared::item_ledger::{Kind, Step};
-use xlqy3_shared::v3::bag::V3InfiniteBag;
 
 const TOKEN: &str = "幽冥令";
 const TODAY: i32 = 20_000;
@@ -356,50 +355,8 @@ fn the_item_lock_stops_no_exchange_of_other_things() {
     assert!(tokens(&player).is_empty());
 }
 
-/// `player` has `units` more of `name` in the 百宝囊.
-fn waiting(player: &mut PlayerState, name: &str, units: u64) {
-    let mut bag = V3InfiniteBag::default();
-    bag.add_item(name, 0, units, false, Vec::new());
-    player.end_step(Some(&bag.into()));
-}
-
-#[test]
-fn whoever_has_enough_with_the_other_bag_is_told_so() {
-    // Arrange
-    let street = Street::with("杭州城守将");
-    let cases = [(6, true), (5, false)];
-
-    for (units, told_so) in cases {
-        let mut player = with_tokens(&street, &[(4, true)]);
-        waiting(&mut player, TOKEN, units);
-
-        // Act
-        let (told, _) = street.asking(&mut player, TOKENS);
-
-        // Assert
-        let line = format!("百宝囊里还有 {units} 个，取到背包里才算。");
-        assert_eq!(told[0], "您身上的幽冥令不足10个");
-        assert_eq!(told[1..] == [line], told_so, "{told:?}");
-        assert_eq!(told.len(), if told_so { 2 } else { 1 });
-        assert_eq!(tokens(&player), [(4, true)]);
-    }
-}
-
-#[test]
-fn whoever_is_not_refused_hears_nothing_of_the_other_bag() {
-    // Arrange
-    let street = Street::with("杭州城守将");
-    let mut player = with_tokens(&street, &[(10, true)]);
-    waiting(&mut player, TOKEN, 6);
-
-    // Act
-    let (told, _) = street.asking(&mut player, TOKENS);
-
-    // Assert
-    assert!(told.iter().all(|line| !line.contains("百宝囊")), "{told:?}");
-}
-
 /// Everything that is said in the talk `id`.
+#[allow(dead_code)]
 fn talk(street: &Street, player: &mut PlayerState, id: &str) -> Vec<String> {
     let script = street.ir.script(id).expect(id);
     let runtime = || TaskRuntime {
@@ -425,27 +382,6 @@ fn talk(street: &Street, player: &mut PlayerState, id: &str) -> Vec<String> {
             .expect(id);
     }
     said
-}
-
-#[test]
-fn a_talk_that_ends_with_a_refusal_has_one_more_line() {
-    // Arrange
-    let street = Street::with("杭州城守将");
-    let id = r"talk\杭州城\怪异的村民.txt";
-    let mut without = with_tokens(&street, &[]);
-    let mut with = without.clone();
-    waiting(&mut with, "密探腰牌", 1);
-
-    // Act
-    let said = [&mut without, &mut with].map(|player| talk(&street, player, id));
-
-    // Assert
-    assert_eq!(said[0], ["这人好古怪，还是离他远点吧。"]);
-    let [refusal, line] = said[1].as_slice() else {
-        panic!("{:?}", said[1]);
-    };
-    assert_eq!(*refusal, said[0][0]);
-    assert_eq!(line, "百宝囊里还有 1 个，取到背包里才算。");
 }
 
 /// Each step of 忍死须臾 looks at how far the task is. A second letter gives

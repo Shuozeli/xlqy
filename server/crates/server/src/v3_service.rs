@@ -14,34 +14,33 @@ mod boss_notice;
 mod combat_power;
 mod equipment;
 mod gear;
-mod hand_over;
 pub(crate) mod kept_bosses;
 mod kills;
+mod migration;
 mod mount_bosses;
-mod pets;
 mod records;
 mod session_action;
 pub use combat_power::{compute_player_combat_power, map_underpower_multipliers};
 pub use gear::Wearer;
 pub(crate) use gear::{ordinary_equipment, refresh_enchants, GearTable};
+pub(crate) use kills::BossSettlement;
+pub(crate) use migration::migrate_legacy_bag_on_login;
 pub(crate) use session_action::dungeon_page;
 mod stalls;
 mod tick;
 mod titles;
 mod tower;
-mod wire_pieces;
 mod wire_state;
-pub(crate) use wire_pieces::{piece_stamp, wire_piece};
+pub mod world_bag;
 
 use std::collections::BTreeMap;
 
 use rand::Rng;
-use xlqy3_shared::models::{AscClass, PlayerState};
-use xlqy3_shared::v3::bag::V3InfiniteBag;
+use xlqy3_shared::models::{AscClass, ItemSlot, PlayerState};
 use xlqy3_shared::v3::codec::{
-    V3ActionKind, V3AffixWire, V3CombatPowerWire, V3DailyCapWire, V3EquipFilterWire,
-    V3EquipItemWire, V3GachaOutcomeWire, V3MapRecWire, V3RealmOptionWire, V3StackItemWire,
-    V3StateWire, V3TideMapWire, V3TitleEntryWire, V3TitleMilestoneWire, V3TowerRankRowWire,
+    V3ActionKind, V3CombatPowerWire, V3DailyCapWire, V3EquipFilterWire, V3GachaOutcomeWire,
+    V3MapRecWire, V3RealmOptionWire, V3StateWire, V3TideMapWire, V3TitleEntryWire,
+    V3TitleMilestoneWire, V3TowerRankRowWire,
 };
 use xlqy3_shared::v3::combat_power::{
     assess_map_for_cp, build_map_recommendations, compute_combat_power,
@@ -58,7 +57,8 @@ use xlqy3_shared::v3::economy_cycle::{
     execute_material_repair_tier, DailyCoreCapKind, DailyCoreCapTracker,
 };
 use xlqy3_shared::v3::equipment::{
-    price_temp_enchant, RecycleSummary, TempEnchantReceipt, V3EquipmentItem,
+    price_temp_enchant, recycle_tiers_batch, should_keep_bag_slot, RecycleSummary,
+    TempEnchantReceipt,
 };
 use xlqy3_shared::v3::pets_gacha::{active_mythic_passive, pull_beast_token, GachaRewardTier};
 use xlqy3_shared::v3::titles::{
@@ -139,9 +139,6 @@ pub struct V3RuntimeService {
     last_gacha_pull_seq: u64,
     pub last_gacha_batches: BTreeMap<String, Vec<V3GachaOutcomeWire>>,
     pub tower_week_cache: BTreeMap<String, Vec<TowerRankingEntry>>,
-    /// Stacks and units that found no room in the ordinary bag
-    /// (`hand_over`), by character.
-    left_over: BTreeMap<String, (usize, u64)>,
 }
 
 impl V3RuntimeService {
@@ -171,7 +168,6 @@ impl V3RuntimeService {
             last_gacha_pull_seq: 0,
             last_gacha_batches: BTreeMap::new(),
             tower_week_cache: history.weeks,
-            left_over: BTreeMap::new(),
         }
     }
 
@@ -200,9 +196,9 @@ mod gacha_number_tests;
 #[cfg(test)]
 mod gear_tests;
 #[cfg(test)]
-mod hand_over_tests;
-#[cfg(test)]
 mod kills_tests;
+#[cfg(test)]
+mod migration_tests;
 #[cfg(test)]
 mod repair_tests;
 #[cfg(test)]

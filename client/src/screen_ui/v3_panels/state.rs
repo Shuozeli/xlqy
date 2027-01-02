@@ -2,28 +2,6 @@
 
 use super::*;
 
-/// Right-click context menu state for a V3 equipment or V3 vault item inside
-/// the unified single bag.
-#[derive(Debug, Clone)]
-pub struct V3BagContextMenu {
-    pub x: f32,
-    pub y: f32,
-    pub target: V3BagMenuTarget,
-}
-
-#[derive(Debug, Clone)]
-pub enum V3BagMenuTarget {
-    V3Equip {
-        item_uid: u64,
-        name: String,
-    },
-    V3Stack {
-        item_uid: u64,
-        name: String,
-        category: V3ItemCategory,
-    },
-}
-
 pub use xlqy_core::v3_ui::WorkshopTarget;
 
 /// Shared UI state owned by `ScreenUiRuntime` for XLQY 3.0 modal sheets and
@@ -54,9 +32,7 @@ pub struct V3HudState {
     pub selected_title_id: Option<String>,
     pub title_vfx: crate::screen_ui::title_vfx::TitleVfxRuntime,
     pub cp_surge: crate::screen_ui::cp_hud::CpSurgeRuntime,
-    pub selected_equip_uid: Option<u64>,
     pub equip_filter_open: bool,
-    pub v3_bag_menu: Option<V3BagContextMenu>,
     pub inventory_sync_open: bool,
     pub item_category: V3ItemCategory,
     pub item_keyword: String,
@@ -101,9 +77,7 @@ impl Default for V3HudState {
             selected_title_id: None,
             title_vfx: crate::screen_ui::title_vfx::TitleVfxRuntime::default(),
             cp_surge: crate::screen_ui::cp_hud::CpSurgeRuntime::default(),
-            selected_equip_uid: None,
             equip_filter_open: false,
-            v3_bag_menu: None,
             inventory_sync_open: false,
             item_category: V3ItemCategory::All,
             item_keyword: String::new(),
@@ -124,8 +98,7 @@ impl Default for V3HudState {
 
 impl V3HudState {
     pub fn any_modal_open(&self) -> bool {
-        self.v3_bag_menu.is_some()
-            || self.equip_filter_open
+        self.equip_filter_open
             || self.secret_realm_open
             || self.map_guide_open
             || self.gacha_open
@@ -138,9 +111,6 @@ impl V3HudState {
     /// Close the single topmost open 3.0 modal/menu on `Escape`.
     /// Returns `true` when Escape was consumed by a 3.0 surface.
     pub fn close_topmost_modal(&mut self) -> bool {
-        if self.v3_bag_menu.take().is_some() {
-            return true;
-        }
         for flag in [
             &mut self.equip_filter_open,
             &mut self.secret_realm_open,
@@ -184,9 +154,6 @@ impl V3HudState {
         self.raise_workshop();
         self.alchemy_tab = 3;
         self.workshop_selected_equip = Some(target);
-        if matches!(target, WorkshopTarget::V3Equip(_)) {
-            self.workshop_equip_subtab = 2;
-        }
         self.needs_status_refresh = true;
     }
 

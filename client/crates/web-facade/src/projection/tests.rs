@@ -114,24 +114,6 @@ fn equipment_and_bag_rows_carry_slot_names_and_public_icon_ids() {
 }
 
 #[test]
-fn vault_equipment_count_is_unknown_until_synced_and_does_not_fill_ordinary_slots() {
-    let mut client = client_in_world(&[], &[]);
-    let sheet = |client: &crate::client::WebClient| project_app(client).sheet.expect("sheet");
-    assert_eq!(sheet(&client).vault_equipment_count, None);
-
-    client.game.v3 = Some(xlqy_core::v3_ui::V3LiveState::default());
-    assert_eq!(sheet(&client).vault_equipment_count, Some(0));
-    client.game.v3.as_mut().unwrap().equips.push(xlqy_core::v3_ui::UiEquipEntry {
-        item_uid: 1,
-        name: "玄铁剑".into(),
-        ..Default::default()
-    });
-    let shown = sheet(&client);
-    assert_eq!(shown.vault_equipment_count, Some(1));
-    assert!(shown.bag.is_empty());
-}
-
-#[test]
 fn friends_show_which_client_they_are_online_with() {
     // Arrange
     let mut client = client_in_world(&[], &[]);

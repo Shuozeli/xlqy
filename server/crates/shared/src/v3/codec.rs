@@ -18,12 +18,15 @@ pub enum V3ActionKind {
     TowerChallenge = 7,
     EquipTitle = 8,
     GachaPull10 = 9,
+    // DEPRECATED: items live directly in world.bag.
     ListEquipToStall = 10,
+    // DEPRECATED: items live directly in world.bag.
     ListStackToStall = 11,
     FilterPurify = 12,
     AlchemyCraft = 13,
     MaterialRepair = 14,
     LandScrollTravel = 15,
+    // DEPRECATED: items live directly in world.bag.
     WearEquipment = 16,
     RevertBody = 17,
 }
@@ -68,27 +71,6 @@ pub struct V3RealmOptionWire {
     pub entry_fee: u64,
 }
 
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct V3AffixWire {
-    pub stat_id: String,
-    pub label: String,
-    pub value: i32,
-    pub gold: bool,
-}
-
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct V3EquipItemWire {
-    pub item_uid: u64,
-    pub name: String,
-    pub slot_kind: u8,
-    pub tier: u8,
-    pub affixes: Vec<V3AffixWire>,
-    pub enchant_label: String,
-    pub enchant_remaining_secs: u64,
-    pub level: u16,
-    pub enhance_stars: u8,
-}
-
 /// Composable multi-dimensional equipment filter wire payload (`C2sV3Action` & `S2cV3State`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct V3EquipFilterWire {
@@ -119,14 +101,6 @@ impl Default for V3EquipFilterWire {
             protect_enhanced: true,
         }
     }
-}
-
-#[derive(Debug, Clone, Default, PartialEq)]
-pub struct V3StackItemWire {
-    pub item_uid: u64,
-    pub name: String,
-    pub category: u8,
-    pub quantity: u64,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -228,8 +202,6 @@ pub struct V3StateWire {
     pub rare_pity: u32,
     pub rare_hard_pity: u32,
     pub last_gacha_reward: String,
-    pub equips: Vec<V3EquipItemWire>,
-    pub items: Vec<V3StackItemWire>,
     pub filter_min_tier: u8,
     pub filter_min_affixes: u8,
     pub filter_min_gold_affixes: u8,
@@ -355,67 +327,6 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
         })
         .collect();
     let realm_options = b.create_vector(&realm_options);
-
-    let equips: Vec<_> = state
-        .equips
-        .iter()
-        .map(|e| {
-            let affixes: Vec<_> = e
-                .affixes
-                .iter()
-                .map(|a| {
-                    let stat_id = b.create_string(&a.stat_id);
-                    let label = b.create_string(&a.label);
-                    p::V3Affix::create(
-                        &mut b,
-                        &p::V3AffixArgs {
-                            stat_id: Some(stat_id),
-                            label: Some(label),
-                            value: a.value,
-                            gold: a.gold,
-                        },
-                    )
-                })
-                .collect();
-            let affixes = b.create_vector(&affixes);
-            let name = b.create_string(&e.name);
-            let enchant_label = b.create_string(&e.enchant_label);
-            p::V3EquipItem::create(
-                &mut b,
-                &p::V3EquipItemArgs {
-                    item_uid: e.item_uid,
-                    name: Some(name),
-                    slot_kind: e.slot_kind,
-                    tier: e.tier,
-                    affixes: Some(affixes),
-                    enchant_label: Some(enchant_label),
-                    enchant_remaining_secs: e.enchant_remaining_secs,
-                    level: e.level,
-                    enhance_stars: e.enhance_stars,
-                },
-            )
-        })
-        .collect();
-    let equips = b.create_vector(&equips);
-
-    let items: Vec<_> = state
-        .items
-        .iter()
-        .map(|it| {
-            let name = b.create_string(&it.name);
-            p::V3StackItem::create(
-                &mut b,
-                &p::V3StackItemArgs {
-                    item_uid: it.item_uid,
-                    name: Some(name),
-                    category: it.category,
-                    quantity: it.quantity,
-                    pet_spring_remaining_secs: 0,
-                },
-            )
-        })
-        .collect();
-    let items = b.create_vector(&items);
 
     let tower_ranks: Vec<_> = state
         .tower_ranks
@@ -599,8 +510,6 @@ pub fn encode_state_frame(state: &V3StateWire) -> Vec<u8> {
             rare_pity: state.rare_pity,
             rare_hard_pity: state.rare_hard_pity,
             last_gacha_reward: Some(last_gacha_reward),
-            equips: Some(equips),
-            items: Some(items),
             filter_min_tier: state.filter_min_tier,
             filter_min_affixes: state.filter_min_affixes,
             filter_min_gold_affixes: state.filter_min_gold_affixes,
@@ -684,49 +593,6 @@ pub fn decode_state_frame(frame: &[u8]) -> Option<V3StateWire> {
         rare_pity: st.rare_pity(),
         rare_hard_pity: st.rare_hard_pity(),
         last_gacha_reward: st.last_gacha_reward().unwrap_or_default().to_string(),
-        equips: st
-            .equips()
-            .map(|v| {
-                v.iter()
-                    .map(|e| V3EquipItemWire {
-                        item_uid: e.item_uid(),
-                        name: e.name().unwrap_or_default().to_string(),
-                        slot_kind: e.slot_kind(),
-                        tier: e.tier(),
-                        affixes: e
-                            .affixes()
-                            .map(|av| {
-                                av.iter()
-                                    .map(|a| V3AffixWire {
-                                        stat_id: a.stat_id().unwrap_or_default().to_string(),
-                                        label: a.label().unwrap_or_default().to_string(),
-                                        value: a.value(),
-                                        gold: a.gold(),
-                                    })
-                                    .collect()
-                            })
-                            .unwrap_or_default(),
-                        enchant_label: e.enchant_label().unwrap_or_default().to_string(),
-                        enchant_remaining_secs: e.enchant_remaining_secs(),
-                        level: e.level(),
-                        enhance_stars: e.enhance_stars(),
-                    })
-                    .collect()
-            })
-            .unwrap_or_default(),
-        items: st
-            .items()
-            .map(|v| {
-                v.iter()
-                    .map(|it| V3StackItemWire {
-                        item_uid: it.item_uid(),
-                        name: it.name().unwrap_or_default().to_string(),
-                        category: it.category(),
-                        quantity: it.quantity(),
-                    })
-                    .collect()
-            })
-            .unwrap_or_default(),
         filter_min_tier: st.filter_min_tier(),
         filter_min_affixes: st.filter_min_affixes(),
         filter_min_gold_affixes: st.filter_min_gold_affixes(),
@@ -895,28 +761,6 @@ mod tests {
             rare_pity: 3,
             rare_hard_pity: 25,
             last_gacha_reward: "雪刃虎".into(),
-            equips: vec![V3EquipItemWire {
-                item_uid: 1001,
-                name: "青霜剑".into(),
-                slot_kind: 1,
-                tier: 4,
-                affixes: vec![V3AffixWire {
-                    stat_id: "hp_regen".into(),
-                    label: "回血 +240".into(),
-                    value: 240,
-                    gold: true,
-                }],
-                enchant_label: "24h 烈焰附魔".into(),
-                enchant_remaining_secs: 86_000,
-                level: 80,
-                enhance_stars: 5,
-            }],
-            items: vec![V3StackItemWire {
-                item_uid: 2001,
-                name: "神器碎片".into(),
-                category: 1,
-                quantity: 18,
-            }],
             filter_min_tier: 2,
             filter_min_affixes: 3,
             filter_min_gold_affixes: 1,

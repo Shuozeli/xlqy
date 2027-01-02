@@ -21,7 +21,7 @@ pub fn topic_of_sheet(sheet: &str, tab: &str) -> Option<T> {
         ("sheet.farm", _) => T::Treasure,
         ("sheet.altar", "titles") => T::Titles,
         ("sheet.altar", _) => T::BeastAltar,
-        ("sheet.vault" | "sheet.bag", _) => T::Bag,
+        ("sheet.filter" | "sheet.bag", _) => T::Bag,
         ("sheet.character", _) => T::Grades,
         // 生活 stands after the three schools.
         ("sheet.skills", "3") => T::LifeSkills,

@@ -270,6 +270,8 @@ pub struct CombatReward {
     /// authenticated session applies and persists these with the base reward.
     pub script_operations: Vec<crate::death_scripts::SourcePlayerOperation>,
     pub script_messages: Vec<crate::death_scripts::ScriptLine>,
+    /// World Boss / Mount Boss `ItemSlot` drops delivered to a non-actor online winner.
+    pub boss_items: Vec<xlqy3_shared::models::ItemSlot>,
     /// Empty for standard NPC reward text; populated by PvP settlement.
     pub message: String,
 }

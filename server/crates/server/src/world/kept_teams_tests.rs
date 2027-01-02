@@ -183,11 +183,13 @@ async fn a_killed_boss_is_saved_with_what_its_killer_won() {
 
     // Act
     let mut rng = rand::thread_rng();
+    let items_cat = std::sync::Arc::clone(&world.data);
     world.v3.settle_live_world_boss_kill(
         "boss_wudang",
         "武当魔尊",
         &[("甲".to_owned(), 5)],
         &|_| None,
+        &items_cat.items,
         NOON_MS + 1,
         &mut rng,
     );

@@ -1,6 +1,5 @@
 //! Which items have a light, and how bright. The phone reads this file too.
 
-use xlqy_core::v3_ui::{UiEquipEntry, UiStackEntry};
 use xlqy_core::ItemView;
 
 /// Visual aura rarity grade for an inventory / paper-doll / stall / trade slot.
@@ -14,7 +13,7 @@ pub enum SlotAuraTier {
     Immortal,
     /// 神器 / 神兵灵匣 — molten imperial gold twin chasing comets + diagonal sheen sweep.
     Divine,
-    /// 6 大传世神兽 / 顶级神骑 / 天兽令 — prismatic gold-magenta-cyan twin chasing comets + star glints.
+    /// 传世神兽 / 顶级神骑 / 天兽令 — prismatic gold-magenta-cyan twin chasing comets + star glints.
     MythicPet,
 }
 
@@ -30,7 +29,7 @@ impl SlotAuraTier {
 pub struct SlotAuraFlags {
     /// Active 24h enchantment (`附`) — adds cyan-gold secondary glint on comet heads.
     pub enchanted: bool,
-    /// 3+ innate gold affixes (`极品三金`) — amplifies sparkle brightness.
+    /// 3+ innate gold affixes (`极品三金`) or +9 Divine — amplifies sparkle brightness.
     pub god_roll: bool,
 }
 
@@ -101,45 +100,12 @@ fn is_divine_relic_name(name: &str) -> bool {
     n == "神兵灵匣" || n.contains("神器")
 }
 
-/// Classify a V3 Infinite Equipment Bag item (`装备背包`).
-pub fn classify_v3_equip(eq: &UiEquipEntry) -> (SlotAuraTier, SlotAuraFlags) {
-    let tier = match eq.tier {
-        4.. => SlotAuraTier::Divine,
-        3 => SlotAuraTier::Immortal,
-        2 => SlotAuraTier::Treasure,
-        _ => SlotAuraTier::None,
-    };
-    let flags = SlotAuraFlags {
-        enchanted: eq.enchant_label.is_some(),
-        god_roll: eq.gold_count() >= 3,
-    };
-    (tier, flags)
-}
-
-/// Classify a V3 Infinite Vault stack / pet / mount tile (`∞ 无限仓库`).
-pub fn classify_v3_stack(it: &UiStackEntry) -> (SlotAuraTier, SlotAuraFlags) {
-    let flags = SlotAuraFlags {
-        enchanted: false,
-        god_roll: it.mount_affixes.len() >= 2,
-    };
-    if is_mythic_pet_or_relic_name(&it.name) {
-        return (SlotAuraTier::MythicPet, flags);
-    }
-    if is_divine_relic_name(&it.name) || it.mount_affixes.len() >= 2 {
-        return (SlotAuraTier::Divine, flags);
-    }
-    if is_immortal_rare_name(&it.name) || !it.mount_affixes.is_empty() {
-        return (SlotAuraTier::Immortal, flags);
-    }
-    (SlotAuraTier::None, flags)
-}
-
-/// Classify any native `ItemView` (Paper-Doll equipped gear/pet/mount, native
-/// bag, Seller/Buyer stall slots, Direct Trade, and Storage).
+/// Classify any `ItemView` (Paper-Doll equipped gear/pet/mount, unified bag,
+/// Seller/Buyer stall slots, Direct Trade, and Storage).
 pub fn classify_item_view(item: &ItemView) -> (SlotAuraTier, SlotAuraFlags) {
     let flags = SlotAuraFlags {
         enchanted: item.has_v3_enchant,
-        god_roll: item.item_class >= 4 && item.enchant >= 9,
+        god_roll: item.gold_affix_count >= 3 || (item.item_class >= 4 && item.enchant >= 9),
     };
     if is_mythic_pet_or_relic_name(&item.name) {
         return (SlotAuraTier::MythicPet, flags);

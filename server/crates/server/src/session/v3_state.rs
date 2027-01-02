@@ -29,7 +29,6 @@ use xlqy3_shared::v3::codec::{encode_state_frame, V3StateWire};
 
 use super::assistant_told::{small, AssistantTold, News};
 use super::{Out, Outgoing};
-use crate::v3_service::{piece_stamp, wire_piece};
 use crate::world::SharedWorld;
 use crate::ws::backlog::Backlog;
 
@@ -49,6 +48,7 @@ pub(crate) enum V3State {
     /// The player did something and waits for the state with the result.
     Answer(V3Answer),
     /// Something in it may have changed by itself.
+    #[cfg_attr(not(test), allow(dead_code))]
     Changed,
     /// The same, and the player has to see it now.
     ChangedNow,
@@ -156,10 +156,8 @@ pub(crate) struct StateLink {
 }
 
 struct Sent {
-    /// Everything but the pieces and the countdowns.
+    /// Everything but the countdowns.
     summary: V3StateWire,
-    /// Uid and stamp of every piece, in their order.
-    pieces: Vec<(u64, u64)>,
     at: Instant,
     bytes: usize,
 }
@@ -204,7 +202,7 @@ impl StateLink {
             }
         }
         self.held |= wanted.changed;
-        self.urgent |= wanted.now || (wanted.changed && self.shows_a_moved_stack(world, player));
+        self.urgent |= wanted.now;
         if wanted.answer.is_none() && !(self.held && self.is_due(turn, wanted.now, now)) {
             return;
         }
@@ -279,27 +277,6 @@ impl StateLink {
         }
     }
 
-    /// Whether the client still shows a stack in 3.0's own bag that has moved
-    /// on into the ordinary one: it would see it in both.
-    fn shows_a_moved_stack(&self, world: &SharedWorld, player: &PlayerState) -> bool {
-        let Some(sent) = self
-            .sent
-            .as_ref()
-            .filter(|sent| !sent.summary.items.is_empty())
-        else {
-            return false;
-        };
-        let world = world.open();
-        let stacks = world.v3.stacks(&player.name);
-        sent.summary.items.iter().any(|shown| {
-            let mut left = stacks
-                .iter()
-                .filter(|stack| stack.item_uid == shown.item_uid);
-            left.next()
-                .is_none_or(|stack| stack.quantity < shown.quantity)
-        })
-    }
-
     fn waited_enough(&self, now: Instant) -> bool {
         self.sent.as_ref().is_none_or(|sent| {
             let bytes = u64::try_from(sent.bytes).unwrap_or(u64::MAX);
@@ -325,16 +302,11 @@ impl StateLink {
         let now_ms = world.simulation_clock.unix_time_ms();
         let v3 = &mut world.v3;
         let mut state = v3.build_wire_summary(player, now_ms, true, String::new());
-        let own = v3.pieces(&player.name);
-        let pieces: Vec<(u64, u64)> = own
-            .iter()
-            .map(|piece| (piece.item_uid, piece_stamp(piece, now_ms)))
-            .collect();
         let summary = without_countdowns(&state);
         let known = self
             .sent
             .as_ref()
-            .is_some_and(|sent| sent.pieces == pieces && sent.summary == summary);
+            .is_some_and(|sent| sent.summary == summary);
         if known && answer.is_none() {
             return None;
         }
@@ -343,11 +315,9 @@ impl StateLink {
             state.message = answer.message;
             state.open_sheet = answer.open_sheet;
         }
-        state.equips = own.iter().map(|piece| wire_piece(piece, now_ms)).collect();
         let frame = encode_state_frame(&state);
         self.sent = Some(Sent {
             summary,
-            pieces,
             at: now,
             bytes: frame.len(),
         });

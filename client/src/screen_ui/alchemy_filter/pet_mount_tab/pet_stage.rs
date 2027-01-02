@@ -154,7 +154,8 @@ pub(super) fn draw_pet_stage(
     fx::paint_ios_card(ui.painter(), frame.rect(x, ay, w, 74.0), 8.0 * s, false);
     let apt = pet.pet_aptitude.clamp(0, 10) as usize;
     let cur_pct = APTITUDE_PCTS[apt];
-    let stones_have = count_item(Some(world), live, "兽魂石");
+    let _ = live;
+    let stones_have = count_item(Some(world), "兽魂石");
     glass::label(
         ui,
         frame,
@@ -197,8 +198,8 @@ pub(super) fn draw_pet_stage(
     // 3. Pet Spring Card (灵泉回血: 500 HP / 5s, 7d/step, max 14d)
     let sy = ay + 82.0;
     fx::paint_ios_card(ui.painter(), frame.rect(x, sy, w, 78.0), 8.0 * s, false);
-    let dew_have = count_item(Some(world), live, "灵泉露");
-    let single_have = count_item(Some(world), live, "单宠灵泉露");
+    let dew_have = count_item(Some(world), "灵泉露");
+    let single_have = count_item(Some(world), "单宠灵泉露");
     let numen = world.char.numen;
     let spring_state = if pet.pet_spring_expires_day > 0 {
         xlqy_core::tr!("宠物灵泉回血：已激活（每5秒回500血 · 绑定本宠）")

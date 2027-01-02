@@ -336,8 +336,9 @@ pub(super) async fn handle(msg: C2sMsg, ctx: &mut MsgCtx<'_>) -> Result<()> {
                     // equipment repair is strictly 0-money pure-material repair!
                     if service == ItemService::Repair && !crate::v3_rules::is_money_repair_enabled()
                     {
+                        let items_cat = std::sync::Arc::clone(&job_world.data);
                         let v3 = &mut job_world.v3;
-                        match v3.material_repair_all_equipped_and_bag(player) {
+                        match v3.material_repair_all_equipped_and_bag(player, &items_cat.items) {
                             Ok(msg) => {
                                 writer.push(Outgoing::v3_answer(true, msg.clone()));
                                 send!(

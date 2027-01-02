@@ -97,19 +97,6 @@ fn a_run_ends_when_the_gems_are_gone() {
 }
 
 #[test]
-fn a_piece_in_the_new_bag_is_not_begun() {
-    // Arrange
-    let world = world(0, 9);
-    let mut forge = Forge::default();
-
-    // Act
-    forge.start(WorkshopTarget::V3Equip(5), &world.equip[0], true, 1.0);
-
-    // Assert
-    assert!(forge.cast.is_none() && !forge.running);
-}
-
-#[test]
 fn a_run_waits_for_a_slow_answer_instead_of_ordering_again() {
     // Arrange
     let world = world(6, 99);

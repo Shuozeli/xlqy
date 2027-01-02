@@ -155,8 +155,48 @@ pub(crate) async fn admit_character_session(
     let others = left_alone::read_others(world, storage_url, &player).await?;
     // Nothing waits from here until the character is in the world.
     offline_edits::catch_up(world, storage_url, account, &mut player, &mut revision).await?;
+    // Zero-loss one-time migration of retired dual-bag (`rec.bag` · 百宝囊) into
+    // `world.bag` (overflow 2,000-slot `world.store`; 3,000-full residual stays
+    // safely in drain-only `rec.bag`).
+    let migration_report = {
+        let mut w = world.lease().await;
+        let now_ms = w.simulation_clock.unix_time_ms();
+        let items_cat = std::sync::Arc::clone(&w.data);
+        let name = player.name.clone();
+        if let Some(mut rec) = w.v3.players.remove(&name) {
+            let report = crate::v3_service::migrate_legacy_bag_on_login(
+                &mut player,
+                &mut rec,
+                &items_cat.items,
+                now_ms,
+            );
+            if report.changed {
+                w.v3.unsaved.record(&rec);
+            }
+            w.v3.players.insert(name, rec);
+            report
+        } else {
+            // Still clear any stale `item_uid != 0` on inventory even if no v3 record exists.
+            let mut empty_rec = crate::v3_store::V3PlayerRecord {
+                player_name: name,
+                ..Default::default()
+            };
+            crate::v3_service::migrate_legacy_bag_on_login(
+                &mut player,
+                &mut empty_rec,
+                &items_cat.items,
+                now_ms,
+            )
+        }
+    };
     // The first step says what the save has; the login may add to it.
     player.end_step(world.open().v3.bag_of(&player.name));
+    if migration_report.changed {
+        world
+            .lease()
+            .await
+            .snapshot_player_nonblocking(account, &mut revision, &player);
+    }
     item_ledger::work_starts(&player.name, Kind::Login.into());
     let news = left_alone::settle(&world.open(), &mut player, &others);
     // A fresh login starts in 和平 (design §7 Q5); a managed reconnect
@@ -173,6 +213,12 @@ pub(crate) async fn admit_character_session(
         world.v3.sync_player_titles(&mut player, now_ms);
     }
     let session_token = register_online_player(world, account, &player).await?;
+    if let Some(notice) = migration_report.notice {
+        world.open().mailboxes.messages.post(
+            &player.name,
+            xlqy3_shared::chat_channel::system_text(notice),
+        );
+    }
     left_alone::tell(&world.open(), &player.name, news);
     let receiver_result = async {
         Ok::<_, anyhow::Error>(ConnectedCharacterOwnership {

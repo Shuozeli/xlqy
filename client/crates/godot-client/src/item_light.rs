@@ -4,7 +4,6 @@
 #[path = "../../../src/screen_ui/slot_aura/grade.rs"]
 mod grade;
 
-pub use grade::{classify_v3_equip, classify_v3_stack};
 use grade::{SlotAuraFlags, SlotAuraTier};
 use xlqy_core::{ItemInstance, ItemView, WorldSnapshot};
 

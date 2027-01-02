@@ -73,7 +73,6 @@ pub const FILTER: (f32, f32, f32, f32) = (678.0, 419.0, 34.0, 20.0);
 pub const RECYCLE: (f32, f32, f32, f32) = (714.0, 419.0, 38.0, 20.0);
 pub const DECOMPOSE: (f32, f32, f32, f32) = (754.0, 419.0, 41.0, 20.0);
 
-/// Bottom extension Row 3: ordinary slots and the separate Treasure Bag.
+/// Bottom extension Row 3: unified bag slot totals.
 pub const PLACES_NAME: (f32, f32, f32, f32) = (494.0, 441.0, 49.0, 16.0);
 pub const PLACES: (f32, f32, f32, f32) = (543.0, 441.0, 54.0, 16.0);
-pub const VAULT: (f32, f32, f32, f32) = (599.0, 441.0, 196.0, 16.0);

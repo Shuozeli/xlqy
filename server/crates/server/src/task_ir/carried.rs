@@ -144,24 +144,21 @@ pub(crate) fn take(player: &mut PlayerState, name: &str, wanted: u16, today: i32
     !parts.is_empty()
 }
 
-/// What a script found when it asked for an item of which there is some more,
-/// in the 百宝囊 or behind the item lock.
+/// What a script found when it asked for an item of which there is some more
+/// behind the item lock.
 #[derive(Debug, Clone, Copy)]
 pub struct Found {
     carried: u64,
     locked: u64,
-    waiting: u64,
     minimum: u64,
 }
 
 impl Found {
     pub(super) fn of(player: &PlayerState, name: &str, minimum: u64, today: i32) -> Option<Self> {
         let (carried, locked) = units(player, name, today);
-        let waiting = player.v3_bag().map_or(0, |bag| bag.count_item(name));
-        (locked > 0 || waiting > 0).then_some(Self {
+        (locked > 0).then_some(Self {
             carried,
             locked,
-            waiting,
             minimum,
         })
     }
@@ -177,17 +174,12 @@ impl Found {
             _ => return false,
         };
         let wanted = wanted.max(self.minimum);
-        let rest = self.locked.saturating_add(self.waiting);
-        self.carried < wanted && self.carried.saturating_add(rest) >= wanted
+        self.carried < wanted && self.carried.saturating_add(self.locked) >= wanted
     }
 
     /// Where the rest is.
     fn line(self) -> String {
-        if self.locked > 0 {
-            tr!("背包里还有 {} 个，物品锁打开后才算。", self.locked)
-        } else {
-            tr!("百宝囊里还有 {} 个，取到背包里才算。", self.waiting)
-        }
+        tr!("背包里还有 {} 个，物品锁打开后才算。", self.locked)
     }
 }
 

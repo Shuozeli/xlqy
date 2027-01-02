@@ -60,7 +60,7 @@ pub(super) fn draw_pet_mount_tab(
     let body_y = wy + 82.0;
     let body_h = wh - 116.0;
 
-    let filtered: Vec<_> = workshop_rows(world, live)
+    let filtered: Vec<_> = workshop_rows(world)
         .into_iter()
         .filter(|row| match state.workshop_pet_filter {
             1 => row.kind == WorkshopKind::Pet,

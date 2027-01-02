@@ -65,8 +65,6 @@ pub(super) async fn handle_vending_purchase(
     let buyer_name = player.name.clone();
     let cause = Cause::with(Kind::Stall, &seller_name);
     world.lease().await.because_for(&buyer_name, cause);
-    let mut buyer_told: Option<String> = None;
-    let mut buyer_after_v3: Option<PlayerState> = None;
     // One job: the purchase, both characters and one save of both.
     let bought = world_job::run(world, player, |world, name| {
         let unavailable = crate::vending::VendingError("seller-unavailable");
@@ -92,19 +90,6 @@ pub(super) async fn handle_vending_purchase(
             &world.data.items,
             crate::inventory::source_local_day(),
         )?;
-        let v3_transferred = outcome.purchased_item_uid != 0
-            && world.v3.transfer_stalled_equip(
-                &mut buyer_updated,
-                &seller_updated,
-                outcome.purchased_item_uid,
-            );
-        if v3_transferred {
-            buyer_told = Some(xlqy3_shared::tr!(
-                "已购入「{}」，已自动收入无限装备背包（词条与附魔完整保留）",
-                outcome.item_name
-            ));
-            buyer_after_v3 = Some(buyer_updated.clone());
-        }
         let mut rows = vec![world.rows_to_save(account, revision, &buyer_updated)];
         world.online.insert(name.to_owned(), buyer_updated);
         {
@@ -140,21 +125,6 @@ pub(super) async fn handle_vending_purchase(
                 .mailboxes
                 .messages
                 .post(&seller_name, inventory_update(&seller_updated));
-            if v3_transferred {
-                world.mailboxes.messages.post(
-                    &seller_name,
-                    S2cMsg::Chat {
-                        channel: xlqy3_shared::chat_channel::SYSTEM,
-                        from: String::new(),
-                        to: String::new(),
-                        text: xlqy3_shared::tr!(
-                            "摊位售出「{}」，入账 {} 钱",
-                            outcome.item_name,
-                            xlqy3_shared::v3::currency::format_money_zh(outcome.total_price)
-                        ),
-                    },
-                );
-            }
             if !unlocked.is_empty() {
                 let names: Vec<&str> = unlocked.iter().map(|u| u.title_name.as_str()).collect();
                 world.mailboxes.messages.post(
@@ -181,9 +151,6 @@ pub(super) async fn handle_vending_purchase(
             return super::explain_trade_lock(player, world, writer, reason).await;
         }
     };
-    if let Some(updated) = buyer_after_v3 {
-        *player = updated;
-    }
     writer.push(Outgoing::Message(vending_result(
         player,
         VendingCommand::Buy,
@@ -197,8 +164,5 @@ pub(super) async fn handle_vending_purchase(
         outcome.total_price,
     )));
     writer.push(Outgoing::Message(inventory_update(player)));
-    if let Some(told) = buyer_told {
-        writer.push(Outgoing::v3_answer(true, told));
-    }
     Ok(())
 }

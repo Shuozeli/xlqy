@@ -139,6 +139,7 @@ impl V3RuntimeService {
     pub fn record_authoritative_tower_floor_clear(
         &mut self,
         player: &mut PlayerState,
+        catalogue: &crate::items::ItemCatalogue,
         floor: u32,
         first_this_week: bool,
         now_ms: u64,
@@ -162,7 +163,16 @@ impl V3RuntimeService {
             ];
             if let Some(rec) = self.players.get_mut(&name) {
                 for (item, count) in items.iter().filter(|(_, count)| *count > 0) {
-                    rec.bag.add_item(*item, 0, u64::from(*count), false, vec![]);
+                    let left = world_bag::add_stack_to_bag_or_store(
+                        &mut player.inventory,
+                        catalogue,
+                        item,
+                        u64::from(*count),
+                        false,
+                    );
+                    if left > 0 {
+                        rec.bag.add_item(*item, 0, left, false, vec![]);
+                    }
                 }
                 if clamped_floor >= 10 {
                     let _ = unlock_title(&mut rec.titles, &cfg.titles, "tower_floor_10", now_ms);

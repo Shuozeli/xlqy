@@ -1,26 +1,18 @@
 use super::*;
+use crate::items::ItemCatalogue;
 use rand::rngs::SmallRng;
 use rand::SeedableRng;
+use xlqy3_shared::v3::bag::V3InfiniteBag;
 use xlqy3_shared::v3::config::EquipTier;
-use xlqy3_shared::v3::dynamic_rates::SoftPityState;
-use xlqy3_shared::v3::equipment::{EquipFilterRule, V3Affix, V3EquipmentItem};
-use xlqy3_shared::v3::pets_gacha::GachaPityState;
+use xlqy3_shared::v3::equipment::{V3Affix, V3EquipmentItem};
 
-fn fresh_player(name: &str) -> V3PlayerRecord {
-    V3PlayerRecord {
-        player_name: name.into(),
-        bag: Default::default(),
-        filter_rule: EquipFilterRule::default(),
-        filter_news: Default::default(),
-        soft_pity: SoftPityState::default(),
-        gacha_pity: GachaPityState::default(),
-        titles: PlayerTitleState::default(),
-        daily_caps: DailyCoreCapTracker::default(),
-    }
+fn test_catalogue() -> &'static ItemCatalogue {
+    crate::pet_mount::test_items()
 }
 
 #[test]
 fn full_v3_service_end_to_end_lifecycle_snapshot() {
+    let items = test_catalogue();
     let mut svc = V3RuntimeService::without_storage();
     let mut rng = SmallRng::seed_from_u64(3030);
     let sat_ms = 1_780_729_200_000_u64;
@@ -44,44 +36,55 @@ fn full_v3_service_end_to_end_lifecycle_snapshot() {
     assert_eq!(owner, "剑客甲");
     assert!(loot.equipment.iter().any(|e| e.tier == EquipTier::Divine));
 
-    // 3. The player enchants for 24h and sells at 0% tax.
-    let (mut seller, mut seller_money) = (fresh_player("剑客甲"), 5_000_000);
-    let (mut buyer, mut buyer_money) = (fresh_player("富商丙"), 500_000_000);
-    let uid = seller.bag.add_equipment(V3EquipmentItem {
-        item_uid: 0,
-        name: "天雷神胚剑".into(),
-        slot_kind: 7,
-        tier: EquipTier::Immortal,
-        level: 80,
-        enhance_stars: 0,
-        affixes: vec![V3Affix {
-            id: "lifesteal".into(),
-            label: "攻击吸血".into(),
-            value: 6,
-            unit: "%".into(),
-            is_gold: true,
-        }],
-        temp_enchant: None,
-    });
-    seller.bag.add_item("妖骨", 0, 160, false, vec![]);
-    seller.bag.add_item("一级矿藏", 0, 100, false, vec![]);
-    svc.enchant_equip(&mut seller, &mut seller_money, uid, "breaker", sat_ms)
+    // 3. The player enchants gear in `world.bag` for 24h directly.
+    let mut seller = PlayerState {
+        name: "剑客甲".into(),
+        gold: 5_000_000,
+        ..Default::default()
+    };
+    let sword = ordinary_equipment(
+        items,
+        &V3EquipmentItem {
+            item_uid: 0,
+            name: "青锋剑".into(),
+            slot_kind: 0,
+            tier: EquipTier::Immortal,
+            level: 60,
+            enhance_stars: 0,
+            affixes: vec![V3Affix {
+                id: "lifesteal".into(),
+                label: "攻击吸血".into(),
+                value: 6,
+                unit: "%".into(),
+                is_gold: true,
+            }],
+            temp_enchant: None,
+        },
+        sat_ms,
+    )
+    .unwrap();
+    let bag_slot = crate::inventory::add_to_bag(&mut seller.inventory, items, sword)
+        .unwrap()
+        .slot;
+    world_bag::add_stack_to_bag_or_store(&mut seller.inventory, items, "妖骨", 160, false);
+    world_bag::add_stack_to_bag_or_store(&mut seller.inventory, items, "一级矿藏", 100, false);
+    let (st, _) = svc.handle_session_action(
+        &mut seller,
+        items,
+        sat_ms,
+        V3ActionKind::TempEnchant24h,
+        &format!("breaker@bag:{bag_slot}"),
+        0,
+        0,
+        0,
+        0,
+        &mut rng,
+    );
+    assert!(st.ok, "{}", st.message);
+    let enchanted = seller.inventory.bag[usize::from(bag_slot)]
+        .as_ref()
         .unwrap();
-
-    let tooltip = svc
-        .buy_stall_equipment(
-            (&mut buyer, &mut buyer_money),
-            (&mut seller, &mut seller_money),
-            uid,
-            150_000_000,
-            sat_ms + 3_600_000,
-        )
-        .unwrap();
-    assert_eq!(tooltip.price_zh, "1亿5000万");
-    assert_eq!(tooltip.enchant_remaining_secs, Some(82_800));
-    assert_eq!(buyer_money, 350_000_000);
-    assert_eq!(buyer.bag.equip_bag.len(), 1);
-    assert_eq!(seller.bag.equip_bag.len(), 0);
+    assert!(enchanted.v3_enchant_expires_ms > sat_ms);
 }
 
 fn climbed(name: &str, week_id: i64, best_floor: u8, elapsed_ms: u64) -> PlayerState {
@@ -226,9 +229,11 @@ fn live_session_actions_kill_drop_upgrade_enchant_gacha_and_recycle() {
     };
     svc.ensure_player_record(&player);
 
-    // Relax filter so live monster kills keep dropped gear into equip_bag.
+    let items = test_catalogue();
+    // Relax filter so live monster kills keep dropped gear into world.bag.
     let (st_f, _) = svc.handle_session_action(
         &mut player,
+        items,
         now_ms,
         V3ActionKind::UpdateEquipFilter,
         "",
@@ -240,52 +245,62 @@ fn live_session_actions_kill_drop_upgrade_enchant_gacha_and_recycle() {
     );
     assert!(st_f.ok && st_f.filter_min_tier == 1);
 
-    // Live monster kills in 华中 drop equipment into infinite bag.
-    let mut dropped_uid = 0u64;
+    // Live monster kills in 华中 drop equipment straight into world.bag.
+    let mut dropped_slot = None;
     for _ in 0..80 {
-        svc.on_live_monster_kill_notice(&mut player, "武当山", "武当妖道", 0, now_ms, &mut rng);
-        let st = svc.build_wire_state(&player, now_ms, true, String::new());
-        if let Some(eq) = st.equips.first() {
-            dropped_uid = eq.item_uid;
+        svc.on_live_monster_kill_notice(
+            &mut player,
+            items,
+            "武当山",
+            "武当妖道",
+            0,
+            now_ms,
+            &mut rng,
+        );
+        if let Some((idx, _)) = player
+            .inventory
+            .bag
+            .iter()
+            .enumerate()
+            .find(|(_, s)| s.as_ref().is_some_and(|it| it.kind <= 6))
+        {
+            dropped_slot = Some(idx);
             break;
         }
     }
-    assert!(
-        dropped_uid > 0,
-        "expected live monster kill in 武当山 to drop gear"
-    );
+    let dropped_slot = dropped_slot.expect("expected live monster kill in 武当山 to drop gear");
 
-    // Seed upgrade & 24h enchant materials + 天兽令 into live v3 player bag.
-    {
-        let rec = svc.players.get_mut("实测剑仙").unwrap();
-        rec.bag.add_item("升级宝石", 1, 50, false, vec![]);
-        rec.bag.add_item("妖骨", 1, 200, false, vec![]);
-        rec.bag.add_item("一级矿藏", 1, 200, false, vec![]);
-        rec.bag.add_item("天兽令", 2, 2, false, vec![]);
-    }
+    // Seed 24h enchant materials + 天兽令 directly into world.bag.
+    world_bag::add_stack_to_bag_or_store(&mut player.inventory, items, "妖骨", 200, false);
+    world_bag::add_stack_to_bag_or_store(&mut player.inventory, items, "一级矿藏", 200, false);
+    world_bag::add_stack_to_bag_or_store(&mut player.inventory, items, "天兽令", 2, false);
 
     // TempEnchant24h via live session action attaches a 24h non-stackable enchant.
     let (st_enc, _) = svc.handle_session_action(
         &mut player,
+        items,
         now_ms,
         V3ActionKind::TempEnchant24h,
-        "breaker",
-        dropped_uid,
+        &format!("breaker@bag:{dropped_slot}"),
+        0,
         0,
         0,
         0,
         &mut rng,
     );
     assert!(st_enc.ok, "TempEnchant24h failed: {}", st_enc.message);
-    let whole = svc.build_wire_state(&player, now_ms, true, String::new());
-    assert!(whole
-        .equips
-        .iter()
-        .any(|e| e.item_uid == dropped_uid && e.enchant_remaining_secs > 80_000));
+    assert!(
+        player.inventory.bag[dropped_slot]
+            .as_ref()
+            .unwrap()
+            .v3_enchant_remaining_secs
+            > 80_000
+    );
 
     // GachaPull via live session action consumes 1 天兽令 and advances pity or grants reward.
     let (st_gacha, _) = svc.handle_session_action(
         &mut player,
+        items,
         now_ms,
         V3ActionKind::GachaPull,
         "",
@@ -304,6 +319,7 @@ fn live_session_actions_kill_drop_upgrade_enchant_gacha_and_recycle() {
     // GachaPull10 atomically refuses when fewer than 10 tokens remain without consuming any.
     let (st_ten_fail, _) = svc.handle_session_action(
         &mut player,
+        items,
         now_ms,
         V3ActionKind::GachaPull10,
         "",
@@ -318,12 +334,13 @@ fn live_session_actions_kill_drop_upgrade_enchant_gacha_and_recycle() {
     assert_eq!(st_ten_fail.gacha_pull_seq, now_ms);
 
     // Grant 10 tokens and push mythic_pity to 115 -> GachaPull10 guarantees a Mythic hit!
+    world_bag::add_stack_to_bag_or_store(&mut player.inventory, items, "天兽令", 10, false);
     if let Some(rec) = svc.players.get_mut(&player.name) {
-        rec.bag.add_item("天兽令", 2, 10, false, vec![]);
         rec.gacha_pity.mythic_pity = 115;
     }
     let (st_ten_ok, _) = svc.handle_session_action(
         &mut player,
+        items,
         now_ms,
         V3ActionKind::GachaPull10,
         "",
@@ -345,6 +362,7 @@ fn live_session_actions_kill_drop_upgrade_enchant_gacha_and_recycle() {
     // Tighten filter to Divine-only and OneClickRecycle clears lower-tier gear for 钱 + 元神.
     let _ = svc.handle_session_action(
         &mut player,
+        items,
         now_ms,
         V3ActionKind::UpdateEquipFilter,
         "",
@@ -357,6 +375,7 @@ fn live_session_actions_kill_drop_upgrade_enchant_gacha_and_recycle() {
     let gold_before_recycle = player.gold;
     let (st_rec, _) = svc.handle_session_action(
         &mut player,
+        items,
         now_ms,
         V3ActionKind::OneClickRecycle,
         "",
@@ -456,6 +475,7 @@ fn title_bonuses_boost_effective_stats_speed_and_observer_npc_view() {
     let mut rng = SmallRng::seed_from_u64(77);
     let _ = svc.handle_session_action(
         &mut player,
+        test_catalogue(),
         t0,
         V3ActionKind::EquipTitle,
         "tower_weekly_rank1",
@@ -474,7 +494,6 @@ fn title_bonuses_boost_effective_stats_speed_and_observer_npc_view() {
 fn v3_end_to_end_vending_transfers_enchanted_equip_and_infinite_stack_at_zero_tax() {
     let data = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../data");
     let catalogue = crate::items::ItemCatalogue::load(&data).expect("catalogue");
-    let mut svc = V3RuntimeService::without_storage();
     let t0 = 1_780_729_200_000_u64;
 
     let mut seller = PlayerState {
@@ -496,68 +515,49 @@ fn v3_end_to_end_vending_transfers_enchanted_equip_and_infinite_stack_at_zero_ta
         ..PlayerState::default()
     };
 
-    // Seed seller's V3 infinite bag with an enchanted god-roll 神器 + tradable 升级宝石
-    svc.ensure_player_record(&seller);
-    let equip_uid = {
-        let rec = svc.players.get_mut(&seller.name).unwrap();
-        rec.bag.add_item("升级宝石", 9, 20, false, vec![]);
-        rec.bag
-            .add_equipment(xlqy3_shared::v3::equipment::V3EquipmentItem {
-                item_uid: 99_001,
-                name: "青锋剑".into(),
-                slot_kind: 6,
-                tier: EquipTier::Divine,
-                level: 60,
-                enhance_stars: 9,
-                affixes: vec![
-                    xlqy3_shared::v3::equipment::V3Affix {
-                        id: "attack_pct".into(),
-                        label: "攻击百分比".into(),
-                        value: 12,
-                        unit: "%".into(),
-                        is_gold: true,
-                    },
-                    xlqy3_shared::v3::equipment::V3Affix {
-                        id: "crit_rate".into(),
-                        label: "暴击率".into(),
-                        value: 9,
-                        unit: "%".into(),
-                        is_gold: true,
-                    },
-                ],
-                temp_enchant: Some(xlqy3_shared::v3::equipment::V3TempEnchant {
-                    direction_id: "breaker".into(),
-                    label: "破军（攻/暴）".into(),
-                    value: 16,
+    // Seed seller's stall directly with an enchanted god-roll 神器 + tradable 升级宝石 (no dual-bag proxy!)
+    let mut eq_slot = ordinary_equipment(
+        &catalogue,
+        &xlqy3_shared::v3::equipment::V3EquipmentItem {
+            item_uid: 0,
+            name: "青锋剑".into(),
+            slot_kind: 0,
+            tier: EquipTier::Divine,
+            level: 60,
+            enhance_stars: 9,
+            affixes: vec![
+                xlqy3_shared::v3::equipment::V3Affix {
+                    id: "attack_pct".into(),
+                    label: "攻击百分比".into(),
+                    value: 12,
                     unit: "%".into(),
-                    expires_at_ms: t0 + 86_400_000,
-                }),
-            })
-    };
+                    is_gold: true,
+                },
+                xlqy3_shared::v3::equipment::V3Affix {
+                    id: "crit_rate".into(),
+                    label: "暴击率".into(),
+                    value: 9,
+                    unit: "%".into(),
+                    is_gold: true,
+                },
+            ],
+            temp_enchant: Some(xlqy3_shared::v3::equipment::V3TempEnchant {
+                direction_id: "breaker".into(),
+                label: "破军（攻/暴）".into(),
+                value: 16,
+                unit: "%".into(),
+                expires_at_ms: t0 + 86_400_000,
+            }),
+        },
+        t0,
+    )
+    .unwrap();
+    eq_slot.item_uid = 0;
+    seller.inventory.sale[0] = Some(eq_slot);
+    seller.inventory.sale[1] = Some(catalogue.new_source_slot("升级宝石", 10).unwrap());
 
-    // 1. Seller lists the enchanted 神器 + 升级宝石×10 from V3 Infinite Bag onto Stall
-    let (st_eq, changed_eq) = svc.handle_stall_list_action(
-        &mut seller,
-        &catalogue,
-        t0,
-        V3ActionKind::ListEquipToStall,
-        "",
-        equip_uid,
-    );
-    assert!(st_eq.ok && changed_eq, "list equip: {}", st_eq.message);
-    let (st_gem, changed_gem) = svc.handle_stall_list_action(
-        &mut seller,
-        &catalogue,
-        t0,
-        V3ActionKind::ListStackToStall,
-        "升级宝石",
-        10,
-    );
-    assert!(st_gem.ok && changed_gem, "list gem: {}", st_gem.message);
-    assert!(seller.inventory.sale[0].is_some());
-    assert!(seller.inventory.sale[1].is_some());
     let listed_eq = seller.inventory.sale[0].as_ref().unwrap();
-    assert_eq!(listed_eq.item_uid, equip_uid);
+    assert_eq!(listed_eq.item_uid, 0);
     assert_eq!(listed_eq.innate_affixes.len(), 2);
     assert!(listed_eq.innate_affixes[0]
         .line()
@@ -585,8 +585,8 @@ fn v3_end_to_end_vending_transfers_enchanted_equip_and_infinite_stack_at_zero_ta
     assert_eq!(visible.len(), 2);
     assert_eq!(visible[0].item.v3_enchant_remaining_secs, 82_800);
 
-    // 4. Buyer buys the enchanted 神器 at 1.5亿钱 (0% tax) -> transfers into buyer's V3 equip_bag
-    let outcome = crate::vending::purchase(
+    // 4. Buyer buys the enchanted 神器 at 1.5亿钱 (0% tax) -> lands directly in buyer's world.bag!
+    let _outcome = crate::vending::purchase(
         &mut buyer,
         &mut seller,
         0,
@@ -596,31 +596,21 @@ fn v3_end_to_end_vending_transfers_enchanted_equip_and_infinite_stack_at_zero_ta
         20_000,
     )
     .unwrap();
-    assert_eq!(outcome.purchased_item_uid, equip_uid);
-    assert!(svc.transfer_stalled_equip(&mut buyer, &seller, outcome.purchased_item_uid));
     assert_eq!(seller.gold, 151_000_000, "0% tax full credit to seller");
     assert_eq!(buyer.gold, 50_000_000);
-    assert!(
-        buyer
-            .inventory
-            .bag
-            .iter()
-            .flatten()
-            .all(|s| s.item_uid != equip_uid),
-        "proxy native slot removed from buyer bag"
-    );
-    let buyer_rec = svc.players.get(&buyer.name).unwrap();
-    assert_eq!(buyer_rec.bag.equip_bag.len(), 1);
-    let transferred = &buyer_rec.bag.equip_bag[0];
-    assert_eq!(transferred.tier, EquipTier::Divine);
-    assert_eq!(transferred.affixes.len(), 2);
+    let mut bought_eq = buyer
+        .inventory
+        .bag
+        .iter()
+        .flatten()
+        .find(|s| s.name == "青锋剑")
+        .expect("sword directly in buyer's world.bag")
+        .clone();
+    V3RuntimeService::refresh_slot_v3_timers(&mut bought_eq, t1);
+    assert_eq!(bought_eq.item_class, 4);
+    assert_eq!(bought_eq.innate_affixes.len(), 2);
     assert_eq!(
-        transferred
-            .temp_enchant
-            .as_ref()
-            .unwrap()
-            .remaining_seconds(t1),
-        82_800,
+        bought_eq.v3_enchant_remaining_secs, 82_800,
         "24h enchant ticks continuously across stall trade"
     );
 
@@ -786,8 +776,10 @@ fn p0_batch1_exploits_blocked_tower_boss_gem_single_copy_and_stalled_proxy_guard
         gold: 100_000,
         ..PlayerState::default()
     };
+    let items = test_catalogue();
     let (st, _) = svc.handle_session_action(
         &mut hero,
+        items,
         now_ms,
         V3ActionKind::TowerChallenge,
         "",
@@ -806,64 +798,31 @@ fn p0_batch1_exploits_blocked_tower_boss_gem_single_copy_and_stalled_proxy_guard
         st.tower_ranks.is_empty(),
         "direct TowerChallenge must not forge rank"
     );
-    assert_eq!(
-        svc.ensure_player_record(&hero).bag.count_item("神器碎片"),
-        0
-    );
+    assert_eq!(world_bag::count_bag_item(&hero.inventory, "神器碎片"), 0);
 
-    // Authoritative clear grants floor 1 reward ONCE (强化宝石×1, never 神器碎片); re-clearing grants 0 extra.
-    let msg1 = svc.record_authoritative_tower_floor_clear(&mut hero, 1, true, now_ms);
+    // Authoritative clear grants floor 1 reward ONCE (强化宝石×1, never 神器碎片) straight into world.bag.
+    let msg1 = svc.record_authoritative_tower_floor_clear(&mut hero, items, 1, true, now_ms);
     assert!(msg1.contains("首通"));
     assert_eq!(hero.gold, 118_000, "15,000 and 3,000 a floor");
-    assert_eq!(
-        svc.ensure_player_record(&hero).bag.count_item("神器碎片"),
-        0
-    );
-    assert_eq!(
-        svc.ensure_player_record(&hero).bag.count_item("强化宝石"),
-        1
-    );
-    let msg2 = svc.record_authoritative_tower_floor_clear(&mut hero, 1, false, now_ms + 1_000);
+    assert_eq!(world_bag::count_bag_item(&hero.inventory, "神器碎片"), 0);
+    assert_eq!(world_bag::count_bag_item(&hero.inventory, "强化宝石"), 1);
+    let msg2 =
+        svc.record_authoritative_tower_floor_clear(&mut hero, items, 1, false, now_ms + 1_000);
     assert!(!msg2.contains("首通"));
     assert_eq!(
         hero.gold, 118_000,
         "re-clearing same floor must not mint extra gold"
     );
-    assert_eq!(
-        svc.ensure_player_record(&hero).bag.count_item("神器碎片"),
-        0
-    );
-    assert_eq!(
-        svc.ensure_player_record(&hero).bag.count_item("强化宝石"),
-        1
-    );
+    assert_eq!(world_bag::count_bag_item(&hero.inventory, "神器碎片"), 0);
+    assert_eq!(world_bag::count_bag_item(&hero.inventory, "强化宝石"), 1);
 
-    // Floor 10 also gives what the settings list for it.
-    svc.record_authoritative_tower_floor_clear(&mut hero, 10, true, now_ms + 2_000);
+    // Floor 10 also gives what the settings list for it directly into world.bag.
+    svc.record_authoritative_tower_floor_clear(&mut hero, items, 10, true, now_ms + 2_000);
     assert_eq!(hero.gold, 163_000);
-    let bag = &svc.ensure_player_record(&hero).bag;
     assert_eq!(
-        ["强化宝石", "精致升级宝石", "天兽令"].map(|item| bag.count_item(item)),
+        ["强化宝石", "精致升级宝石", "天兽令"]
+            .map(|item| world_bag::count_bag_item(&hero.inventory, item)),
         [1 + 1 + 3, 10, 1]
-    );
-
-    // P0-2: Native bag catalyst is atomically absorbed (zero duplication).
-    let mut cat = xlqy3_shared::models::ItemSlot::default();
-    cat.name = "滤鼎催化液".into();
-    cat.quantity = 3;
-    hero.inventory.bag[0] = Some(cat);
-    let moved = {
-        let rec = svc.ensure_player_record(&hero);
-        V3RuntimeService::absorb_legacy_bag_item(&mut hero, rec, "滤鼎催化液")
-    };
-    assert_eq!(moved, 3);
-    assert!(
-        hero.inventory.bag[0].is_none(),
-        "native bag slot must be emptied when moved"
-    );
-    assert_eq!(
-        svc.ensure_player_record(&hero).bag.count_item("滤鼎催化液"),
-        3
     );
 
     // P0-4: Fixed & Rare World Bosses award 强化宝石, NEVER retired 免死金牌.
@@ -874,27 +833,35 @@ fn p0_batch1_exploits_blocked_tower_boss_gem_single_copy_and_stalled_proxy_guard
         .find(|b| b.kind == BossKind::Fixed && b.alive)
         .map(|b| b.boss_id.clone())
         .expect("alive fixed boss");
-    let (owner, notice) = svc
+    let settled = svc
         .settle_live_world_boss_kill(
             &fixed_id,
             "镇山妖王",
             &[("屠龙勇者".into(), 999_999)],
             &|_| None,
+            items,
             now_ms + 5_000,
             &mut rng,
         )
         .expect("fixed boss kill");
-    assert_eq!(owner, "屠龙勇者");
+    assert_eq!(settled.owner, "屠龙勇者");
     assert!(
-        !notice.contains("免死金牌"),
-        "boss drop must never mention 免死金牌: {notice}"
+        !settled.notice.contains("免死金牌"),
+        "boss drop must never mention 免死金牌: {}",
+        settled.notice
     );
     let winner_rec = svc.players.get("屠龙勇者").unwrap();
-    assert_eq!(winner_rec.bag.count_item("免死金牌"), 0);
-    assert!(
-        winner_rec.bag.count_item("强化宝石") > 0,
-        "fixed boss must grant 强化宝石"
-    );
+    let count_in = |name: &str| -> u64 {
+        winner_rec
+            .bag
+            .item_bag
+            .iter()
+            .filter(|i| i.name == name)
+            .map(|i| i.quantity)
+            .sum()
+    };
+    assert_eq!(count_in("免死金牌"), 0);
+    assert!(count_in("强化宝石") > 0, "fixed boss must grant 强化宝石");
 
     // P0-5: Legacy 2.0 recycler refuses any V3 equip proxy (`item_uid != 0`).
     let mut proxy = xlqy3_shared::models::ItemSlot::default();
@@ -908,7 +875,8 @@ fn p0_batch1_exploits_blocked_tower_boss_gem_single_copy_and_stalled_proxy_guard
 }
 
 #[test]
-fn p0_batch2_teleport_guards_uid_collision_immunity_and_atomic_vending_v3_commit() {
+fn p0_batch2_teleport_guards_and_uid_collision_immunity() {
+    let items = test_catalogue();
     let mut svc = V3RuntimeService::without_storage();
     let mut rng = rand::rngs::StdRng::seed_from_u64(99);
     let now_ms = 1_760_000_000_000_u64;
@@ -923,6 +891,7 @@ fn p0_batch2_teleport_guards_uid_collision_immunity_and_atomic_vending_v3_commit
     };
     let (st_dead, tp_dead) = svc.handle_session_action(
         &mut dead_hero,
+        items,
         now_ms,
         V3ActionKind::SecretRealmTravel,
         "ling_shou_gu",
@@ -947,6 +916,7 @@ fn p0_batch2_teleport_guards_uid_collision_immunity_and_atomic_vending_v3_commit
     };
     let (st_sale, tp_sale) = svc.handle_session_action(
         &mut vendor,
+        items,
         now_ms,
         V3ActionKind::LandScrollTravel,
         "仙霞岭",
@@ -972,7 +942,7 @@ fn p0_batch2_teleport_guards_uid_collision_immunity_and_atomic_vending_v3_commit
     };
     bag.stalled_equips.insert(10_001, eq1);
     let eq2 = V3EquipmentItem {
-        item_uid: 10_001, // simulated restart collision!
+        item_uid: 10_001,
         name: "新掉神器剑".into(),
         slot_kind: 0,
         tier: EquipTier::Divine,
@@ -987,70 +957,6 @@ fn p0_batch2_teleport_guards_uid_collision_immunity_and_atomic_vending_v3_commit
         "colliding UID must be reassigned past stalled_equips max: {assigned}"
     );
     assert!(bag.stalled_equips.contains_key(&10_001));
-
-    // P0-7: `plan_stalled_equip_sale` strips the buyer proxy before the sale & allocates fresh buyer UID.
-    let mut seller = PlayerState {
-        name: "原子卖家".into(),
-        gold: 1_000_000,
-        ..PlayerState::default()
-    };
-    let mut buyer = PlayerState {
-        name: "原子买家".into(),
-        gold: 2_000_000,
-        ..PlayerState::default()
-    };
-    {
-        let srec = svc.ensure_player_record(&seller);
-        srec.bag.stalled_equips.insert(
-            42,
-            V3EquipmentItem {
-                item_uid: 42,
-                name: "神兵利器".into(),
-                slot_kind: 0,
-                tier: EquipTier::Divine,
-                level: 70,
-                affixes: vec![],
-                enhance_stars: 5,
-                temp_enchant: None,
-            },
-        );
-        let brec = svc.ensure_player_record(&buyer);
-        brec.bag.stalled_equips.insert(
-            42,
-            V3EquipmentItem {
-                item_uid: 42,
-                name: "买家自有摊位神器".into(),
-                slot_kind: 1,
-                tier: EquipTier::Divine,
-                level: 70,
-                affixes: vec![],
-                enhance_stars: 3,
-                temp_enchant: None,
-            },
-        );
-    }
-    let mut proxy_slot = xlqy3_shared::models::ItemSlot::default();
-    proxy_slot.name = "神兵利器".into();
-    proxy_slot.item_uid = 42;
-    buyer.inventory.bag[0] = Some(proxy_slot);
-    let (buyer_v3, seller_v3) = svc
-        .plan_stalled_equip_sale(&mut buyer, &seller, 42)
-        .expect("planned atomic sale");
-    assert!(
-        buyer.inventory.bag[0].is_none(),
-        "proxy must be stripped BEFORE sqlite commit"
-    );
-    assert!(!seller_v3.bag.stalled_equips.contains_key(&42));
-    assert!(
-        buyer_v3.bag.stalled_equips.contains_key(&42),
-        "buyer's own stalled equip must stay intact"
-    );
-    assert_eq!(buyer_v3.bag.equip_bag.len(), 1);
-    assert_ne!(
-        buyer_v3.bag.equip_bag[0].item_uid, 42,
-        "buyer must get fresh non-colliding UID"
-    );
-    let _ = &mut seller;
 }
 
 #[test]
@@ -1085,6 +991,7 @@ fn money_repair_deducts_tiered_gold_and_composable_filter_persists_over_wire() {
 
     let (st, _) = svc.handle_session_action(
         &mut player,
+        test_catalogue(),
         now_ms,
         V3ActionKind::MaterialRepair,
         "all",
@@ -1115,6 +1022,7 @@ fn money_repair_deducts_tiered_gold_and_composable_filter_persists_over_wire() {
     };
     let (st_f, _) = svc.handle_session_action_with_filter(
         &mut player,
+        test_catalogue(),
         now_ms,
         V3ActionKind::UpdateEquipFilter,
         "",
@@ -1165,7 +1073,7 @@ fn secret_realm_wuxing_checks_ascension_before_charging_and_lands_in_open_space(
             assert_eq!(options[6].entry_fee, 20_000);
         }
         let (result, travel) = svc.handle_session_action(
-            &mut player, 1, V3ActionKind::SecretRealmTravel, target, 0, 0, 0, 0, &mut rng,
+            &mut player, test_catalogue(), 1, V3ActionKind::SecretRealmTravel, target, 0, 0, 0, 0, &mut rng,
         );
         assert_eq!(result.ok, success);
         assert_eq!(travel.is_some(), success);
@@ -1189,7 +1097,7 @@ fn guide_land_scroll_uses_the_listed_entrance_without_bypassing_realm_access() {
     };
     let mut travel = |action, map: &str| {
         service.handle_session_action(
-            &mut hero, 1_780_729_200_000, action, map, 0, 0, 0, 0, &mut rng,
+            &mut hero, test_catalogue(), 1_780_729_200_000, action, map, 0, 0, 0, 0, &mut rng,
         )
     };
     let (state, _) = travel(V3ActionKind::Status, "");

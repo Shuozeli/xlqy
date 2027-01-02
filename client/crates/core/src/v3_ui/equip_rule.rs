@@ -1,6 +1,8 @@
-//! The keep-or-recycle rule for dropped equipment.
+//! The keep-or-recycle rule for equipment in the unified 1,000-slot `world.bag`.
 
-use super::*;
+use crate::item_catalogue::definition_by_id;
+use crate::world::{ItemDef, ItemInstance};
+use crate::ItemKind;
 
 /// Bit 5 marks an explicitly configured `tier_mask` (matching server `v3::equipment`).
 pub const TIER_MASK_EXPLICIT: u8 = 1 << 5;
@@ -52,19 +54,52 @@ pub fn canonical_affix_bit(affix_id: &str) -> Option<u32> {
         .map(|idx| 1u32 << idx)
 }
 
-/// The bit of a 3.0 place in `slot_mask`. The places are 0 武器, 1 头盔,
-/// 2 衣服, 3 项链, 4 护腕, 5 靴子, 6 戒指; the bits are in the order of
-/// [`canonical_slot_labels`].
-pub fn canonical_equip_slot_bit(slot_kind: u8) -> u16 {
-    1 << match slot_kind {
-        1 => 1,
-        2 => 3,
-        3 => 2,
-        4 => 4,
-        5 => 6,
-        6 => 5,
+/// Map `ItemKind` to the canonical `EquipFilterRule::slot_mask` bit:
+/// `0=武器, 1=头盔, 2=项链, 3=衣服, 4=护腕, 5=戒指, 6=靴子`.
+pub fn canonical_item_kind_bit(kind: ItemKind) -> u16 {
+    match kind {
+        ItemKind::Weapon => 1 << 0,
+        ItemKind::Hat => 1 << 1,
+        ItemKind::Adorn => 1 << 2,
+        ItemKind::Cloth => 1 << 3,
+        ItemKind::Wrist => 1 << 4,
+        ItemKind::Ring => 1 << 5,
+        ItemKind::Shoes => 1 << 6,
         _ => 0,
     }
+}
+
+/// Map source `ItemSlot::kind` (`0=头盔, 1=项链, 2=戒指, 3=护腕, 4=衣服, 5=靴子, 6=武器`)
+/// to the canonical `EquipFilterRule::slot_mask` bit (matching server `canonical_item_kind_bit`).
+pub fn canonical_equip_slot_kind_bit(equip_slot: i64) -> u16 {
+    match equip_slot {
+        6 => 1 << 0,
+        0 => 1 << 1,
+        1 => 1 << 2,
+        4 => 1 << 3,
+        3 => 1 << 4,
+        2 => 1 << 5,
+        5 => 1 << 6,
+        _ => 0,
+    }
+}
+
+/// Match an innate affix display line (`★ 天生：攻击百分比 +8%` or English) to its canonical bit.
+pub fn affix_line_bit(line: &str) -> Option<u32> {
+    let keywords: [([&str; 2], u32); 8] = [
+        ([crate::tr!("攻击百分比"), "Attack %"], 1 << 0),
+        ([crate::tr!("防御百分比"), "Defense %"], 1 << 1),
+        ([crate::tr!("气血百分比"), "Max HP %"], 1 << 2),
+        ([crate::tr!("每秒回血"), "HP Regen"], 1 << 3),
+        ([crate::tr!("攻击吸血"), "Lifesteal"], 1 << 4),
+        ([crate::tr!("暴击率"), "Crit Rate"], 1 << 5),
+        ([crate::tr!("五行攻击"), "Five-Element Atk"], 1 << 6),
+        ([crate::tr!("五行防御"), "Five-Element Def"], 1 << 7),
+    ];
+    keywords
+        .iter()
+        .find(|(keys, _)| keys.iter().any(|k| line.contains(k)))
+        .map(|(_, bit)| *bit)
 }
 
 /// Composable multi-dimensional equipment filter rule mirroring server `EquipFilterRule` 1:1.
@@ -219,34 +254,76 @@ impl UiEquipFilterRule {
     }
 }
 
-/// Pure client-side mirror of server `should_keep_equipment` for live bag preview.
-pub fn should_keep_ui_equip(item: &UiEquipEntry, rule: &UiEquipFilterRule) -> bool {
-    if rule.protect_enchanted && (item.enchant_label.is_some() || item.enchant_remaining_secs > 0) {
-        return true;
-    }
-    if rule.protect_enhanced && item.enhance_stars > 0 {
-        return true;
-    }
-    if rule.slot_mask != 0 {
-        let bit = canonical_equip_slot_bit(item.slot_kind);
-        if (rule.slot_mask & bit) == 0 {
-            return false;
+/// Canonical slot bit for a bag item (0 for non-gear / pets / mounts).
+fn bag_item_slot_bit(item: &ItemInstance, defs: &[ItemDef]) -> u16 {
+    if let Some(def) = definition_by_id(defs, &item.definition_id) {
+        let bit = canonical_item_kind_bit(def.kind);
+        if bit != 0 {
+            return bit;
+        }
+        if def.kind != ItemKind::Unknown {
+            return 0;
         }
     }
-    if rule.min_level > 0 && item.level < rule.min_level {
+    if item.equippable {
+        canonical_equip_slot_kind_bit(item.equip_slot)
+    } else {
+        0
+    }
+}
+
+/// Whether `item` is one of the 7 equipment pieces evaluated by `UiEquipFilterRule`.
+pub fn is_bag_filter_equipment(item: &ItemInstance, defs: &[ItemDef]) -> bool {
+    bag_item_slot_bit(item, defs) != 0
+}
+
+/// Pure client-side mirror of server `should_keep_bag_slot` for live `world.bag` preview.
+pub fn should_keep_bag_item(
+    item: &ItemInstance,
+    defs: &[ItemDef],
+    rule: &UiEquipFilterRule,
+) -> bool {
+    let slot_bit = bag_item_slot_bit(item, defs);
+    if slot_bit == 0 {
+        return true;
+    }
+    if item.bound || !item.inlay_stacks.is_empty() || !item.refine_lines.is_empty() {
+        return true;
+    }
+    if rule.protect_enchanted
+        && (!item.v3_enchant_label.is_empty() || item.v3_enchant_remaining_secs > 0)
+    {
+        return true;
+    }
+    if rule.protect_enhanced && item.enchant > 0 {
+        return true;
+    }
+    if rule.slot_mask != 0 && (rule.slot_mask & slot_bit) == 0 {
+        return false;
+    }
+    let level = definition_by_id(defs, &item.definition_id)
+        .map_or(0, |d| d.req.level.clamp(0, i64::from(u16::MAX)) as u16);
+    if rule.min_level > 0 && level < rule.min_level {
         return false;
     }
 
     let effective_tiers = rule.effective_tier_mask();
-    let tier_bit = 1u8 << item.tier.min(4);
+    let tier_bit = 1u8 << (item.item_class.clamp(0, 4) as u8);
     let tier_enabled = effective_tiers != 0;
     let tier_ok = (effective_tiers & tier_bit) != 0;
 
+    let affix_cnt = item.v3_innate_affixes.len();
+    let gold_cnt = item
+        .v3_innate_affixes
+        .iter()
+        .filter(|l| l.starts_with('★'))
+        .count();
+
     let affix_cnt_enabled = rule.min_affixes > 0;
-    let affix_cnt_ok = item.affixes.len() >= usize::from(rule.min_affixes);
+    let affix_cnt_ok = affix_cnt >= usize::from(rule.min_affixes);
 
     let gold_cnt_enabled = rule.min_gold_affixes > 0;
-    let gold_cnt_ok = item.gold_count() >= usize::from(rule.min_gold_affixes);
+    let gold_cnt_ok = gold_cnt >= usize::from(rule.min_gold_affixes);
 
     let wanted_mask = rule.affix_mask;
     let wanted_enabled = wanted_mask != 0;
@@ -254,11 +331,11 @@ pub fn should_keep_ui_equip(item: &UiEquipEntry, rule: &UiEquipFilterRule) -> bo
         false
     } else {
         let mut matched = 0u32;
-        for a in &item.affixes {
-            if rule.affix_require_gold && !a.is_gold {
+        for line in &item.v3_innate_affixes {
+            if rule.affix_require_gold && !line.starts_with('★') {
                 continue;
             }
-            if let Some(bit) = canonical_affix_bit(&a.id) {
+            if let Some(bit) = affix_line_bit(line) {
                 if (wanted_mask & bit) != 0 {
                     matched |= bit;
                 }
@@ -293,8 +370,27 @@ pub fn should_keep_ui_equip(item: &UiEquipEntry, rule: &UiEquipFilterRule) -> bo
     }
 }
 
-/// Returns `(kept_count, recycled_count)` over `equips` for live filter preview.
-pub fn preview_filter_counts(equips: &[UiEquipEntry], rule: &UiEquipFilterRule) -> (usize, usize) {
-    let kept = equips.iter().filter(|e| should_keep_ui_equip(e, rule)).count();
-    (kept, equips.len().saturating_sub(kept))
+/// Returns `(kept_count, recycled_count)` over equipment in `world.bag` for live filter preview.
+pub fn preview_bag_filter_counts(
+    bag: &[ItemInstance],
+    defs: &[ItemDef],
+    rule: &UiEquipFilterRule,
+) -> (usize, usize) {
+    let mut kept = 0usize;
+    let mut recycled = 0usize;
+    for item in bag {
+        if !is_bag_filter_equipment(item, defs) {
+            continue;
+        }
+        if should_keep_bag_item(item, defs, rule) {
+            kept += 1;
+        } else {
+            recycled += 1;
+        }
+    }
+    (kept, recycled)
 }
+
+#[cfg(test)]
+#[path = "equip_rule_tests.rs"]
+mod tests;

@@ -100,7 +100,15 @@ async fn the_record_is_back_after_a_restart() {
 
     // Assert
     let v3 = &mut world.lease().await.v3;
-    assert_eq!(v3.ensure_player_record(&hero()).bag.count_item("天兽令"), 7);
+    let count: u64 = v3
+        .ensure_player_record(&hero())
+        .bag
+        .item_bag
+        .iter()
+        .filter(|i| i.name == "天兽令")
+        .map(|i| i.quantity)
+        .sum();
+    assert_eq!(count, 7);
 }
 
 #[tokio::test]
@@ -166,7 +174,15 @@ async fn a_deleted_characters_record_is_forgotten() {
     // Assert
     let v3 = &mut world.lease().await.v3;
     assert!(!v3.knows(NAME));
-    assert_eq!(v3.ensure_player_record(&hero()).bag.count_item("天兽令"), 0);
+    let count: u64 = v3
+        .ensure_player_record(&hero())
+        .bag
+        .item_bag
+        .iter()
+        .filter(|i| i.name == "天兽令")
+        .map(|i| i.quantity)
+        .sum();
+    assert_eq!(count, 0);
 }
 
 #[tokio::test]
